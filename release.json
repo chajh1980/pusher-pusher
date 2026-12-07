@@ -1,15 +1,8 @@
 {
   "version": "9.3",
   "sourceRepository": "chajh1980/pusher-pusher-source",
-  "gameCodeCommit": "fa03d24f4147561e61366033064e60da7ee2f7d3",
+  "gameCodeCommit": "f0a3d0da114ebc29696b9ed3ba74b0515a4448eb",
   "pack": "index.17ca0e3303e349227f753432e1308c33841c59901c7169a92d5c0d9e1e11990d.pck",
-  "sha256": "6d04802783dea0e66bc5b86d87f5aa1e4362dcb6fa4a4c106e815e778bfa5c80",
-  "bytes": 17759312,
-  "source_commit": "f0a3d0d",
-  "v93_commit": "0e3f82e",
-  "pack_sha256": "17ca0e3303e349227f753432e1308c33841c59901c7169a92d5c0d9e1e11990d",
-  "pack_bytes": 17020684,
-  "runtime_js_sha256": "296f55f5435dc377a1115f59bead0f72ca760868eb007bf9fdbf4e7761aa25be",
-  "updated_at": "2026-12-07T06:17:08Z",
-  "notes": "v9.3 boss 2-phase, 8 boss-pusher gimmicks, enemy HUD, battle readability + live 16-bit diorama title screen"
+  "sha256": "17ca0e3303e349227f753432e1308c33841c59901c7169a92d5c0d9e1e11990d",
+  "bytes": 17020684
 }
