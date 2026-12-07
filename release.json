@@ -1,8 +1,8 @@
 {
-  "version": "8.4",
+  "version": "9.2",
   "sourceRepository": "chajh1980/pusher-pusher-source",
-  "gameCodeCommit": "4b90e358da149aebaec9a25d80643694bc884913",
-  "pack": "index.51510ebf1bfcc4cea88b1326a1404601a59da2512ed64c35e44c5000dd2b8867.pck",
-  "sha256": "51510ebf1bfcc4cea88b1326a1404601a59da2512ed64c35e44c5000dd2b8867",
-  "bytes": 17084628
+  "gameCodeCommit": "fa03d24f4147561e61366033064e60da7ee2f7d3",
+  "pack": "index.6d04802783dea0e66bc5b86d87f5aa1e4362dcb6fa4a4c106e815e778bfa5c80.pck",
+  "sha256": "6d04802783dea0e66bc5b86d87f5aa1e4362dcb6fa4a4c106e815e778bfa5c80",
+  "bytes": 17759312
 }
