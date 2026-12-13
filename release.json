@@ -1,8 +1,8 @@
 {
-  "version": "10.2-first-session-ux",
+  "version": "10.3-opening-feedback",
   "sourceRepository": "chajh1980/pusher-pusher-source",
-  "gameCodeCommit": "c5de6ae74d41d3dcbcfdc8219834fcdd25dc6bb8",
-  "pack": "index.c54bc40fcff83e084fdcbe0284ac94533af62c0bace4bdc1f2a8853ae497b11b.pck",
-  "sha256": "c54bc40fcff83e084fdcbe0284ac94533af62c0bace4bdc1f2a8853ae497b11b",
-  "bytes": 16354840
+  "gameCodeCommit": "142e8f7687d41ac589989cc4b2966ee2aab7cb0a",
+  "pack": "index.b67405d22c44fe63257f9a6c73f522852e921fbe20a761da95e0845569de9483.pck",
+  "sha256": "b67405d22c44fe63257f9a6c73f522852e921fbe20a761da95e0845569de9483",
+  "bytes": 16361880
 }
