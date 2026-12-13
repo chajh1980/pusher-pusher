@@ -1,8 +1,8 @@
 {
-  "version": "10.0-legion-rush",
+  "version": "10.2-first-session-ux",
   "sourceRepository": "chajh1980/pusher-pusher-source",
-  "gameCodeCommit": "ee520b99dad70c2bae3f85be0205e2db1b48f112",
-  "pack": "index.7bbc9d7252368885503b3c75c0748e5c10741b0c476eed075371f37838fe8cd2.pck",
-  "sha256": "7bbc9d7252368885503b3c75c0748e5c10741b0c476eed075371f37838fe8cd2",
-  "bytes": 16349208
+  "gameCodeCommit": "c5de6ae74d41d3dcbcfdc8219834fcdd25dc6bb8",
+  "pack": "index.c54bc40fcff83e084fdcbe0284ac94533af62c0bace4bdc1f2a8853ae497b11b.pck",
+  "sha256": "c54bc40fcff83e084fdcbe0284ac94533af62c0bace4bdc1f2a8853ae497b11b",
+  "bytes": 16354840
 }
