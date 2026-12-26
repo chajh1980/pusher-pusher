@@ -672,17 +672,30 @@ const Lang=(()=>{
  const supported=['en','zh-Hans','zh-Hant'];
  const url=new URL(location.href);
  const requested=url.searchParams.get('lang');
+ const padTransition=url.searchParams.get('pad-return')==='1'&&supported.includes(requested);
+ if(url.searchParams.has('pad-return')){
+  url.searchParams.delete('pad-return');
+  try{history.replaceState(history.state,'',url.href)}catch{}
+ }
  let saved=null;
  try{saved=localStorage.getItem('rollbrawl-language')}catch{}
  const browser=navigator.language||'en';
+ let leavingPad=false;
+ window.addEventListener('pageshow',()=>{leavingPad=false});
  const automatic=/^zh(?:-|$)/i.test(browser)?(/(?:^|-)(?:TW|HK|MO|Hant)(?:-|$)/i.test(browser)?'zh-Hant':'zh-Hans'):'en';
  const code=supported.includes(requested)?requested:supported.includes(saved)?saved:
   location.protocol==='file:'&&url.pathname.endsWith('/dev-ko.html')&&!url.searchParams.has('lang')&&!saved?'ko':automatic;
- return {code,index:['ko',...supported].indexOf(code),pick(code){
+ if(padTransition)document.body.dataset.input='pad';
+ return {code,index:['ko',...supported].indexOf(code),padTransition,get leavingPad(){return leavingPad},pick(code){
   if(!supported.includes(code))return;
   try{localStorage.setItem('rollbrawl-language',code)}catch{}
   const next=new URL(location.href);next.searchParams.set('lang',code);
-  location.assign(next.href);
+  if(document.body.dataset.input==='pad'){
+   next.searchParams.set('pad-return','1');leavingPad=true;
+   setTimeout(()=>{leavingPad=false},1000);
+  }
+  else next.searchParams.delete('pad-return');
+  try{location.assign(next.href)}catch(error){leavingPad=false;throw error}
  }};
 })();
 function L(ko,en,cn,tw){return [ko,en,cn,tw][Lang.index]}
@@ -3356,6 +3369,10 @@ function setupDeckControls({cancelSelection=()=>{}}={}){
    !document.activeElement||document.activeElement===document.body))schedule();
  }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','disabled','inert']});
  syncTabs();
+ if(Lang.padTransition){
+  controlled=true;
+  focus(fallback(groups()));
+ }
  return press;
 }
 
@@ -3372,7 +3389,7 @@ function connectGamepad(press){
  }
  new MutationObserver(legend).observe($('goLab'),{childList:true});
  const buttons=['accept','back','primary','book','prev','next','pageUp','pageDown'];
- let previous=0,held='',repeatAt=0,index=-1,waitForRelease=false;
+ let previous=0,held='',repeatAt=0,index=-1,waitForRelease=Lang.padTransition;
  let suspended=false;
  function reset(){
   previous=0;held='';repeatAt=0;waitForRelease=true;
@@ -3380,6 +3397,7 @@ function connectGamepad(press){
  function input(kind){
   if(document.body.dataset.input!==kind){document.body.dataset.input=kind;legend()}
  }
+ if(Lang.padTransition)legend();
  document.addEventListener('pointerdown',()=>input('pointer'),true);
  window.addEventListener('keydown',e=>{
   if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^(Arrow\w+|Enter|Escape|Tab|[qQeE ])$/.test(e.key)){
@@ -3391,14 +3409,17 @@ function connectGamepad(press){
  function wake(){suspended=false}
  window.addEventListener('blur',sleep);
  window.addEventListener('focus',wake);
+ window.addEventListener('pageshow',()=>{reset();wake()});
  document.addEventListener('visibilitychange',()=>document.hidden?sleep():wake());
  function poll(now){
-  if(suspended||document.hidden)return;
+  if(suspended||document.hidden||Lang.leavingPad)return;
   const pads=navigator.getGamepads();
   const valid=p=>p?.connected&&p.mapping==='standard';
   const pad=valid(pads[index])?pads[index]:Array.from(pads).find(valid);
   if(!pad||!pad.connected||pad.mapping!=='standard'){
-   if(index!==-1){index=-1;reset();if(document.body.dataset.input==='pad')input('pointer')}
+   if(index!==-1||Lang.padTransition&&document.body.dataset.input==='pad'){
+    index=-1;reset();if(document.body.dataset.input==='pad')input('pointer');
+   }
    return;
   }
   if(index!==-1&&index!==pad.index)reset();
