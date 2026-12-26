@@ -729,6 +729,9 @@ html:lang(en) :is(.pick span,.slot span){white-space:normal;line-height:1.1;text
 @keyframes tutorial-attention{0%,100%{border-left-color:#ffda74}40%{border-left-color:#fff8db;box-shadow:inset 0 0 0 2px #ffe6a3}}
 @media(prefers-reduced-motion:reduce){#tutorial.tutorial-nudge{animation:none;border-left-color:#fff8db;outline:1px solid #ffe6a3}}
 
+#lab.tutorial-active #growthInfo,#lab.tutorial-active #fuseAll{display:none!important}
+#lab.tutorial-active:has(.enhancement-condition:not([hidden])) .fusion-receipt>span>span{display:none}
+
 body.front-boot #lab,body.front-visible #lab{visibility:hidden}
 body.front-boot{background:#171329}
 #frontDoor{position:fixed;inset:0;z-index:900;background:#16182c;overflow:auto;font-size:16px;isolation:isolate;text-shadow:0 2px #101125}
@@ -759,6 +762,16 @@ body.front-boot{background:#171329}
 @media(max-height:760px) and (min-width:701px){.fd-content{padding-top:23px;padding-bottom:45px}.fd-brand{width:90%;margin-bottom:15px}.fd-crown{height:28px}.fd-option{font-size:21px;min-height:43px;padding-top:7px;padding-bottom:7px}.fd-page h2{margin-bottom:10px}.fd-storage{margin-top:9px}.fd-footer{bottom:12px}}
 @media(max-width:700px){.fd-shade{background:linear-gradient(90deg,#17162bd9,#17162b70),linear-gradient(0deg,#131327f5 10%,#141429aa 70%,#17162b11)}.fd-art{object-fit:cover;object-position:80% center}.fd-content{width:100%;padding:38px 24px 85px;justify-content:center;min-height:100%;align-items:center}.fd-brand{max-width:440px;margin-bottom:28px}.fd-page{max-width:390px;padding-left:0}.fd-option{font-size:21px;min-height:49px}.fd-footer{position:absolute;bottom:14px;font-size:14px;flex-direction:column;gap:3px}.fd-footer span:last-child{display:none}.fd-subtitle{font-size:14px}.fd-page h2{font-size:20px}}
 @media(max-height:540px) and (min-width:701px){.fd-content{width:55%;padding-top:14px;min-height:100%;justify-content:flex-start}.fd-brand{width:70%;margin-bottom:8px}.fd-crown{display:none}.fd-option{font-size:17px;min-height:34px;padding-block:5px}.fd-option small{font-size:14px;margin:0}.fd-footer{display:none}.fd-page h2{font-size:18px}.fd-storage{margin-top:4px}}
+
+.battle-feedback-layer{position:absolute;inset:-6% -4%;width:108%;height:112%;pointer-events:none;z-index:4;overflow:hidden}
+.enhancement-chip{position:absolute;display:flex;align-items:center;gap:5px;padding:3px 6px;border:1px solid var(--proc-color);background:#171426f5;color:var(--proc-color);box-shadow:2px 2px #080a16;font:14px/18px Gal,system-ui,sans-serif;white-space:nowrap;text-shadow:none}
+.proc-icon{display:block;width:10px;height:10px;flex:none;background:currentColor;clip-path:polygon(40% 0,70% 0,60% 40%,100% 40%,30% 100%,40% 60%,0 60%)}
+.proc-icon.protection{clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+.enhancement-condition{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);max-width:98%;padding:4px 7px;background:#171426f5;border:1px solid #b49356;color:#ffe0a0;font:14px/20px Gal,system-ui,sans-serif;white-space:nowrap;overflow-x:auto;z-index:4;text-shadow:none}
+#labGrid button.barrage-target .figure:after{content:"";position:absolute;inset:-12% 5% 0;border:2px solid #ff755f;box-shadow:0 0 0 1px #361325;pointer-events:none;animation:barrage-focus 1s steps(3) infinite}
+.fatal-barrage-tile{position:absolute;border:3px solid #ff9470;background:#ff4e3933;box-shadow:0 0 0 2px #241020;transform:skewX(-10deg)}
+@keyframes barrage-focus{50%{border-color:#ffd6a1;box-shadow:0 0 7px #ff684d}}
+@media(prefers-reduced-motion:reduce){#labGrid button.barrage-target .figure:after{animation:none}}
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
@@ -2917,9 +2930,18 @@ const Tactical=(()=>{
    for(const unit of units)unit.action=undefined;
   };
   let death=null,tick=0,blast=[],barrage=null;
+  const enhancementEvents=[],diagonalGuards=new WeakMap();
+  const enhancement=(unit,type)=>{
+   if(record&&!unit.side&&unit.enhanced)enhancementEvents.push({tick,id:unit.id,role:unit.role,type});
+  };
+  const result=value=>{
+   if(record)Object.defineProperty(value,'enhancementEvents',{value:enhancementEvents});
+   return value;
+  };
   const immune=target=>target.role==='골'||(tick<=12&&actors.some(other=>
    other.role==='골'&&other.enhanced&&other.hp>0&&other.side===target.side&&
-   row(other.pos)===row(target.pos)&&Math.abs(other.pos-target.pos)===1));
+   row(other.pos)===row(target.pos)&&Math.abs(other.pos-target.pos)===1&&
+   (enhancement(other,'ally-displacement-blocked'),true)));
   const context=()=>({tick,live:actors.filter(u=>u.hp>0),hits:activeHits,slots,move,immune,
    strike:(source,victim,amount)=>{
     if(powers)amount=powers.strike(source,victim,amount,tick);
@@ -2938,6 +2960,7 @@ const Tactical=(()=>{
     const landing=[foe.pos+unit.dir,foe.pos-flank,foe.pos+flank].find(pos=>neighbors[pos]&&dist(pos,foe.pos)===1&&!slots.has(pos));
     if(landing===undefined)continue;
     if(!tick)unit.open=foe.id;
+    if(tick&&unit.leaptAgain)enhancement(unit,'second-leap');
     move(unit,landing);unit.lock=foe;unit.uses++;break;
    }
   }
@@ -2948,6 +2971,7 @@ const Tactical=(()=>{
     for(const offset of unit.enhanced?[0,-1,1]:[0]){
      const ally=slots.get(behind+offset);
      if(ally?.side===unit.side&&row(ally.pos)===row(behind))ally.guard=unit;
+     if(ally?.guard===unit){if(offset)diagonalGuards.set(ally,unit);else diagonalGuards.delete(ally)}
     }
     unit.remaining=unit.enhanced?Math.floor(unit.max*.6):Infinity;
     continue;
@@ -2959,6 +2983,7 @@ const Tactical=(()=>{
     if(col(foe.pos)===col(unit.pos)&&dest!==undefined&&!immune(foe)){
      unit.open=foe.id;move(foe,dest);unit.uses++;
      if(unit.enhanced)foe.rootedUntil=4;
+     if(unit.enhanced)enhancement(unit,'pull-root');
     }
    }else if(!unit.rootedUntil)leap(unit);
   }
@@ -3017,6 +3042,7 @@ const Tactical=(()=>{
       .sort((left,right)=>left.hp/left.max-right.hp/right.max).slice(0,unit.enhanced?2:1);
      if(friends.length){
       if(record)unit.action={type:'heal',aim:friends[0].pos};
+      if(friends.length>1)enhancement(unit,'second-heal');
       friends.forEach((friend,i)=>{friend.hp=Math.min(friend.max,friend.hp+(training?training.heal(unit,friend,i?10:20,context()):(i?10:20)))});
       unit.uses++;unit.heal=false;powers?.sync(tick,training?.report().events);continue;
      }
@@ -3033,11 +3059,13 @@ const Tactical=(()=>{
     if(record)unit.action={type:'attack',aim:target.pos};
     let damage=unit.power,charged=false;
     if(unit.role==='검'){
+     if(unit.carry)enhancement(unit,'carry-haste');
      if(unit.last===target.id||unit.carry){unit.ready--;unit.uses++}
      unit.carry=false;
      unit.last=target.id;
     }
     if(unit.role==='기'&&unit.run>=2&&unit.uses<(unit.enhanced?2:1)&&at(unit,1)===target&&!immune(target)){
+     if(unit.uses===1)enhancement(unit,'second-charge');
      charged=true;
      const dest=landingAt(target.pos+unit.dir,target);
      if(dest!==undefined)move(target,dest);
@@ -3049,13 +3077,16 @@ const Tactical=(()=>{
      if(unit.enhanced){
       const extra=foes.find(other=>other!==target&&dist(other.pos,target.pos)<=1);
       if(extra)victims.push(extra);
+      if(extra)enhancement(unit,'extra-arrow');
      }
     }
     if(spear)unit.uses++;
+    if(line.length>1||line.some(v=>distance(v)===3)||(line.length&&distance(line[0])===2&&!thrust))enhancement(unit,'extended-pierce');
     if(unit.role==='폭'){
      victims=foes.filter(other=>unit.enhanced?dist(other.pos,target.pos)<=1:
       Math.abs(col(other.pos)-col(target.pos))+Math.abs(row(other.pos)-row(target.pos))<=1);
      if(victims.length>1)unit.uses++;
+     if(victims.some(v=>Math.abs(col(v.pos)-col(target.pos))===1&&Math.abs(row(v.pos)-row(target.pos))===1))enhancement(unit,'diagonal-blast');
     }
     if(training)({victims,damage}=training.attack(unit,target,victims,damage,context(),charged));
     if(record&&unit.side&&unit.role==='폭'&&!unit.firstBlast)unit.firstBlast=victims.map(v=>v.role);
@@ -3066,6 +3097,7 @@ const Tactical=(()=>{
      const guard=victim.guard;
      if(guard?.hp>0&&guard.remaining>0&&dist(guard.pos,victim.pos)<=2){
       const share=Math.min(guard.remaining,Math.round(amount*(training?training.share(guard,context()):.4)));
+      if(share>0&&diagonalGuards.get(victim)===guard)enhancement(guard,'diagonal-guard');
       guard.remaining-=share;
       hits.push([guard,share,unit],[victim,amount-share,unit]);guard.uses++;
      }else hits.push([victim,amount,unit]);
@@ -3103,10 +3135,10 @@ const Tactical=(()=>{
    capture();
    const alive=live.filter(unit=>unit.hp>0);
    if(!alive.some(unit=>unit.side)||!alive.some(unit=>!unit.side)){
-    return {win:alive.length?alive[0].side===0:null,frames,units,death,blast,barrage,tick,...(zone?{field:zone.report()}:{}),...(training?{training:training.report()}:{}),...(powers?{powers:powers.report()}:{})};
+    return result({win:alive.length?alive[0].side===0:null,frames,units,death,blast,barrage,tick,...(zone?{field:zone.report()}:{}),...(training?{training:training.report()}:{}),...(powers?{powers:powers.report()}:{})});
    }
   }
-  return {win:null,timeout:true,frames,units,death,blast,barrage,tick:180,...(zone?{field:zone.report()}:{}),...(training?{training:training.report()}:{}),...(powers?{powers:powers.report()}:{})};
+  return result({win:null,timeout:true,frames,units,death,blast,barrage,tick:180,...(zone?{field:zone.report()}:{}),...(training?{training:training.report()}:{}),...(powers?{powers:powers.report()}:{})});
  }
  function formation(roles,withCounts=false){
   const base={방:'E1',창:'E2',기:'B4',궁:'E5',폭:'F3',사:'D2',암:'G5',공:'H3',검:'C1',골:'I1'};
@@ -6653,7 +6685,7 @@ function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
    L('빈칸을 선택해 병사를 옮겨 보세요.','Choose an empty tile to move the selected soldier.','选择空位，移动已选中的士兵。','選擇空位，移動已選中的士兵。'):
    L('옮길 아군을 먼저 선택하세요.','Select an ally you would like to move.','先选择您想移动的友军。','先選擇您想移動的友軍。')):text[0];
   const detail=step==='place'?L('배치는 자유입니다. 지금 전투 시작(X)을 눌러도 됩니다.','Positioning is optional. You can start battle now with X.','部署可自由选择，也可按X立即开始战斗。','部署可自由選擇，也可按X立即開始戰鬥。'):text[1];
-  if(lastText!==title){goal.textContent=title;why.textContent=step==='place'&&fusedRole?term(Tactical.stats[fusedRole][4].split(' · ')[0])+' · '+L('합성 해금: ','Fusion unlocked: ','合成解锁：','合成解鎖：')+term(Tactical.upgrades[fusedRole])+' '+detail:['watch','done'].includes(step)&&fusedRole?term(Tactical.stats[fusedRole][4].split(' · ')[0])+' · '+term(Tactical.upgrades[fusedRole])+' '+detail:detail;lastText=title}
+  if(lastText!==title){goal.textContent=title;why.textContent=['watch','done'].includes(step)&&fusedRole?term(Tactical.stats[fusedRole][4].split(' · ')[0])+' · '+term(Tactical.upgrades[fusedRole])+' '+detail:detail;lastText=title}
   next.hidden=step!=='done';next.textContent=L('원정으로 이동 · A','Go to expedition · A','进入远征 · A','進入遠征 · A');
   panel.dataset.step=step;
   if(shownStep!==step){shownStep=step;targets()[0]?.focus({preventScroll:true})}
@@ -6857,9 +6889,108 @@ function createFrontDoor(api){
  return {open(){if(visible)return;api.pause?.();show('pause')},press,isOpen:()=>visible};
 }
 
+const BattleFeedback=(()=>{
+ const skills={
+  'ally-displacement-blocked':[['진형 수호','Hold fast','阵型守护','陣型守護'],['골','같은 줄 옆 아군의 밀침·당김을 개전 3초간 저지','First 3s: block displacement of adjacent row allies','开战3秒：阻止同排相邻友军被推拉','開戰3秒：阻止同排相鄰友軍被推拉'],true],
+  'second-leap':[['재도약','Second leap','再次跃袭','再次躍襲'],['암','첫 처치 후 다시 도약','Leap again after the first kill','首次击杀后再次跃袭','首次擊殺後再次躍襲']],
+  'pull-root':[['속박','Root','定身','定身'],['공','개전 당김 성공 시 잠시 이동 봉쇄','Opening pull: briefly root the target','开场拉拽成功：短暂定身','開場拉拽成功：短暫定身']],
+  'second-heal':[['쌍치유','Twin mend','双重治疗','雙重治療'],['사','주변 부상 아군 2명에게 동시 회복','Heal two nearby wounded allies together','同时治疗周围两名受伤友军','同時治療周圍兩名受傷友軍'],true],
+  'carry-haste':[['연전','Follow-through','乘胜追击','乘勝追擊'],['검','처치 후 다음 대상 공격도 가속','After a kill: hasten the next attack','击杀后：加速攻击下一个目标','擊殺後：加速攻擊下一個目標']],
+  'second-charge':[['재돌격','Second charge','再次冲锋','再次衝鋒'],['기','직진 2칸 후 두 번째 돌격 가능','Two forward steps: a second charge is possible','直进两格后：可再次冲锋','直進兩格後：可再次衝鋒']],
+  'extra-arrow':[['갈래 화살','Split arrow','分裂箭','分裂箭'],['궁','4칸 이상 원거리 사격 시 표적 옆 적 추가 타격','Long shot (4+ tiles): strike a neighboring enemy too','远射（4格以上）：追加命中目标旁敌人','遠射（4格以上）：追加命中目標旁敵人']],
+  'extended-pierce':[['관통창','Long pierce','贯穿枪','貫穿槍'],['창','정면 2·3칸의 적까지 관통','Pierce enemies two or three tiles directly ahead','贯穿正前方第二、三格的敌人','貫穿正前方第二、三格的敵人']],
+  'diagonal-blast':[['광역 폭발','Wide blast','广域爆破','廣域爆破'],['폭','폭발 표적의 대각선 적까지 타격','Blast also strikes diagonal neighbors of the target','爆炸追加命中目标斜邻敌人','爆炸追加命中目標斜鄰敵人']],
+  'diagonal-guard':[['넓은 엄호','Wide guard','广域掩护','廣域掩護'],['방','뒤 대각선 아군 피해도 나누어 받음','Share damage to allies diagonally behind','分担后方斜邻友军受到的伤害','分擔後方斜鄰友軍受到的傷害'],true]
+ };
+ const text=values=>L(...values);
+ const active=(outcome,time)=>{
+  const latest=new Map();
+  for(const e of outcome?.enhancementEvents||[]){
+   const start=e.tick+1;
+   if(skills[e.type]&&time>=start&&time<start+3.2&&!outcome.units[e.id]?.side)latest.set(e.id,e);
+  }
+  return [...latest.values()];
+ };
+ const fatal=outcome=>outcome?.win===false?(outcome.barrage||[]).filter(hit=>hit.lethal):[];
+ function create(view){
+  const layer=document.createElement('div');layer.className='battle-feedback-layer';layer.setAttribute('aria-hidden','true');
+  const condition=document.createElement('span');condition.className='enhancement-condition';condition.hidden=true;
+  view.closest('.battleLab').append(condition);
+  let timer,chipTimer;
+  function clear(){clearTimeout(timer);clearTimeout(chipTimer);layer.replaceChildren();condition.hidden=true}
+  function hint(unit,count){
+   const skill=unit&&!unit.side&&count>=3?Object.values(skills).find(s=>s[1][0]===unit.role):null;
+   condition.hidden=!skill;
+   if(skill){condition.dataset.role=unit.role;condition.textContent='◆ '+text(skill[1].slice(1))}
+   else delete condition.dataset.role;
+  }
+  function align(){
+   const rect=view.getBoundingClientRect(),host=view.closest('.battleLab'),base=host.getBoundingClientRect();
+   Object.assign(layer.style,{inset:'auto',left:rect.left-base.left-host.clientLeft+'px',top:rect.top-base.top-host.clientTop+'px',width:rect.width+'px',height:rect.height+'px'});
+  }
+  function paint(c,{outcome,time,actors,bars,w,h,point,reduced,firstBoss,playing,ending}){
+   align();
+   layer.replaceChildren();
+   if(!playing&&!ending)return;
+   const occupied=bars.map(b=>({...b}));
+   const layerRect=layer.getBoundingClientRect();
+   for(const el of view.closest('.battleLab').querySelectorAll('#fieldNote:not([hidden]),#boons:not([hidden]),#inscribed:not([hidden])')){
+    const r=el.getBoundingClientRect();occupied.push({left:r.left-layerRect.left,right:r.right-layerRect.left,top:r.top-layerRect.top,bottom:r.bottom-layerRect.top});
+   }
+   if(playing&&firstBoss&&time<13){
+    for(const hit of outcome.barrage||[]){
+     const actor=actors.find(a=>!a.side&&a.role===hit.role);
+     if(!actor)continue;
+     const {x,y,size}=actor;c.save();c.strokeStyle='#ff755f';c.lineWidth=3;
+     c.globalAlpha=reduced?.9:.65+.3*Math.sin(time*3)**2;
+     c.strokeRect(x-size*.42,y-size,size*.84,size*1.04);c.restore();
+    }
+   }
+   for(const event of active(outcome,time)){
+    const actor=actors.find(a=>a.id===event.id);
+    const state=outcome.frames[Math.floor(time)]?.[event.id];
+    if(!state)continue;
+    const {x,y,size,lift=0}=actor||point(state.pos),skill=skills[event.type],color=skill[2]?'#91f5dc':'#ffdc8c';
+    const progress=(time-event.tick-1)/3.2;
+    if(playing){c.save();c.strokeStyle=color;c.lineWidth=2;c.globalAlpha=reduced?1:1-progress*.6;
+    c.beginPath();c.ellipse(x,y-size*.15,size*(reduced?.43:.32+progress*.24),size*.17,0,0,Math.PI*2);c.stroke();c.restore();}
+    const chip=document.createElement('span');chip.className='enhancement-chip';chip.dataset.unitId=event.id;chip.dataset.proc=event.type;
+    chip.style.setProperty('--proc-color',color);
+    const glyph=document.createElement('i');glyph.className=skill[2]?'proc-icon protection':'proc-icon strike';
+    const label=document.createElement('span');label.textContent=text(skill[0]);chip.append(glyph,label);layer.append(chip);
+    const cw=chip.offsetWidth,ch=chip.offsetHeight;
+    let left=Math.max(3,Math.min(w-cw-3,x-cw/2)),top=Math.max(3,y-lift-size-29),found=false;
+    const collides=(l,t)=>occupied.some(b=>l<b.right+3&&l+cw+3>b.left&&t<b.bottom+3&&t+ch+3>b.top);
+    for(let step=0;step<Math.ceil(h/(ch+4));step++){
+     const candidate=Math.round(top-step*(ch+4));
+     if(candidate>=3&&!collides(left,candidate)){top=candidate;found=true;break}
+    }
+    if(!found)for(let t=3;t+ch<h&&!found;t+=ch+4)for(let l=3;l+cw<w;l+=cw+4){
+     if(!collides(l,t)){left=l;top=t;found=true;break}
+    }
+    chip.style.left=left+'px';chip.style.top=Math.max(3,Math.min(h-ch-3,top))+'px';
+    occupied.push({left,right:left+cw,top,bottom:top+ch});
+   }
+  }
+  function result(outcome,point,firstBoss){
+   align();
+   chipTimer=setTimeout(()=>layer.querySelectorAll('.enhancement-chip').forEach(chip=>chip.remove()),800);
+   if(!firstBoss)return;
+   for(const hit of fatal(outcome)){
+    const {x,y,size}=point(hit.pos),mark=document.createElement('i');mark.className='fatal-barrage-tile';mark.dataset.pos=hit.pos;
+    Object.assign(mark.style,{left:x-size*.43+'px',top:y-size*.55+'px',width:size*.86+'px',height:size*.55+'px'});layer.append(mark);
+   }
+   timer=setTimeout(()=>layer.replaceChildren(),1000);
+  }
+  return {attach:()=>view.closest('.battleLab').append(layer),clear,hint,paint,result};
+ }
+ return {create,active,fatal,skills};
+})();
+
 ;(()=>{
  const {stats,bonus,label}=Tactical;
  const info=$('labInfo'),go=$('goLab'),view=$('battleView');
+ const battleFeedback=BattleFeedback.create(view);
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  let fast=false;
  const reduced={get matches(){return fast||motion.matches},addEventListener:(...args)=>motion.addEventListener(...args),removeEventListener:(...args)=>motion.removeEventListener(...args)};
@@ -7052,6 +7183,7 @@ function createFrontDoor(api){
   button.dataset.coord=label(pos);
   return button;
  });
+ battleFeedback.attach();
  function dragTarget(element,source){
   const button=element?.closest('#labGrid button,.pick');
   if(!button)return null;
@@ -7149,6 +7281,11 @@ function createFrontDoor(api){
  }
  document.addEventListener('pointerdown',clearCursorPreview,true);
  document.addEventListener('focusin',event=>{
+  if(mode==='plan'){
+   const button=event.target.closest('#labGrid button,.pick');
+   const pos=cells.indexOf(button),unit=pos>=0?run.team.find(u=>u.pos===pos):cardUnits.get(button);
+   battleFeedback.hint(unit||selected,unit?strength(unit):selected?strength(selected):0);
+  }
   clearCursorPreview();
   if(mode!=='plan'||!selected||selected.side||drag||run.coins||!outcome||
      !['keys','pad'].includes(document.body.dataset.input))return;
@@ -7270,6 +7407,7 @@ function createFrontDoor(api){
    button.classList.add(unit.side?'foe':'ally');
    if(positions.has(pos-9))button.classList.add('stacked');
    if(!unit.side&&threat.includes(unit.role))button.classList.add('threat');
+   if(mode==='plan'&&run.relic&&!run.chapter&&!unit.side&&outcome?.barrage?.some(hit=>hit.role===unit.role))button.classList.add('barrage-target');
    if(!unit.side&&bench.includes(selected))button.classList.add('swap');
    if(!unit.side&&run.linksFor(unit).length)button.classList.add('linked');
    button.setAttribute('aria-label',title+' '+unitName(unit)+(multiple?' '+count+L("장"," copies","张","張"):'')+
@@ -7520,14 +7658,16 @@ function createFrontDoor(api){
   const ranks=outcome.units.filter(u=>!u.side).sort((a,b)=>(b.damage||0)-(a.damage||0)).slice(0,3)
    .map(u=>({role:u.role,damage:u.damage||0}));
   const fallen=outcome.win===false&&outcome.death;
+  const fatalBarrage=run.relic&&!run.chapter?BattleFeedback.fatal(outcome):[];
   const hint=run.field&&outcome.win===false?
    StageText.cause(run.field.code,outcome.field.hint):term(run.retryHint);
   command({role:fallen?.role||ranks[0]?.role,
    title:fallen?L("첫 전사 · ","First fallen · ","首位阵亡 · ","首位陣亡 · ")+roleName(fallen.role):outcome.win===null?L("무승부","Draw","平局","平局"):L("최다 피해","Top damage","最高伤害","最高傷害"),
    sub:hint||(ranks[0]?roleName(ranks[0].role)+' · '+ranks[0].damage:L("전투 종료","Battle over","战斗结束","戰鬥結束")),retryHint:!!hint,ranks,
-   summary:[L("피해 기여도","Damage dealt","伤害贡献","傷害貢獻"),L("상위 ","Top ","前 ","前 ")+ranks.length+L("명",ranks.length===1?" unit":" units","人","人")],foot:[]});
+   summary:[L("피해 기여도","Damage dealt","伤害贡献","傷害貢獻"),L("상위 ","Top ","前 ","前 ")+ranks.length+L("명",ranks.length===1?" unit":" units","人","人")],foot:fatalBarrage.length?[L("포격으로 전사","Fallen to barrage","炮击阵亡","砲擊陣亡"),fatalBarrage.length+L("명",fatalBarrage.length===1?" unit":" units","人","人")]:[]});
  }
  function controls(state){
+  battleFeedback.clear();
   clearCursorPreview();
   clearDrag();
   if(state!=='plan'){
@@ -7631,6 +7771,7 @@ function createFrontDoor(api){
   }
   commandPlan();
   board(focus,threat);
+  battleFeedback.hint(selected,selected?strength(selected):0);
   FieldView.preview(run.field,cells,run.peek?null:$('fieldNote'));
   info.scrollTop=0;
   info.textContent='';
@@ -7668,7 +7809,7 @@ function createFrontDoor(api){
   });
  }
  let tracks,activeTerrain;
- function paintBattle(time){
+ function paintBattle(time,ending=false){
   const ratio=Math.min(2,devicePixelRatio),w=view.clientWidth,h=view.clientHeight;
   if(!w||!h)return;
   if(view.width!==Math.round(w*ratio)||view.height!==Math.round(h*ratio)){
@@ -7733,7 +7874,7 @@ function createFrontDoor(api){
     }
    }
    if(change&&effects)bursts.push({x,y,size,heal:change>0});
-   actors.push({x,y,size,dir,lift,lean,shot,change,hp:state.hp/unit.max,side:unit.side,
+   actors.push({id,role:unit.role,x,y,size,dir,lift,lean,shot,change,hp:state.hp/unit.max,side:unit.side,
     boss:unit.boss,count:unit.count,core:unit.core,sprite:unit.core?null:spriteFor(unit.role,phase,row,unit.side,unit.boss)});
   }
   actors.sort((a,b)=>a.y-b.y);
@@ -7800,6 +7941,7 @@ function createFrontDoor(api){
     c.strokeText(count,left+bar+2,top+height+2);c.fillText(count,left+bar+2,top+height+2);
    }
   }
+  battleFeedback.paint(c,{outcome,time,actors,bars,w,h,point,reduced:reduced.matches,firstBoss:!!run.relic&&!run.chapter,playing:mode==='play',ending});
   if(isles()&&mode==='play'&&outcome.barrage&&time>=13&&time<17){
    const progress=(time-13)/4;
    c.save();
@@ -7839,7 +7981,11 @@ function createFrontDoor(api){
   }
   save();
   controls('result');
-  paintBattle(frames.length-1);
+  paintBattle(frames.length-1,true);
+  battleFeedback.result(outcome,pos=>{
+   const t=tiles[pos],w=view.clientWidth,h=view.clientHeight;
+   return {x:w*(4+t.left+t.width*.5)/108,y:h*(6+t.top+t.height*.93)/112,size:Math.min(w*t.width/108*1.12,h*t.height/112*1.19)};
+  },!!run.relic&&!run.chapter);
   const verdict=timeout?L("시간 초과","Time limit","时间耗尽","時間耗盡"):win===null?L("무승부","Draw","平局","平局"):win?(regionClear()?L("지역 돌파","Region cleared","地区突破","地區突破"):run.level===2?L("원정 승리","Expedition won","远征胜利","遠征勝利"):L("승리","Victory","胜利","勝利")):L("패배","Defeat","失败","失敗");
   $('phase').textContent=verdict;
   commandResult();
