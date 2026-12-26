@@ -5973,7 +5973,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   open(L("캡슐 제거","Remove Capsule","移除胶囊","移除膠囊"),L("기력 2를 써서 다음 한 알을 버립니다. 코인은 차감되지 않습니다.","Spend 2 energy to discard the next capsule. No coins are spent.","消耗2点能量丢弃下一颗胶囊，不消耗金币。","消耗2點能量丟棄下一顆膠囊，不消耗金幣。"));
   option('discard',codexName(role)+L(" 제거",": remove","移除","移除"),L("버리고 다음 한 알 확인","Discard and reveal the next capsule","丢弃并查看下一颗胶囊","丟棄並查看下一顆膠囊"),portrait(role),()=>intervene('remove'));
  }
- return {showReceipt,book,remove,reward,report,cause,archive,tactics,confirmRun,gear,relic,placeName:()=>trialsText(getRun())};
+ return {close,showReceipt,book,remove,reward,report,cause,archive,tactics,confirmRun,gear,relic,placeName:()=>trialsText(getRun())};
 }
 
 function recruitmentSequence({drops,frames,machine,preview,portrait,artByRole,onOpen,onDone,reduced}){
@@ -5990,19 +5990,29 @@ function recruitmentSequence({drops,frames,machine,preview,portrait,artByRole,on
   return {...group,node,shell,figure,badge,opened:false};
  });
  let raf,finished=false;
+ const arrivals=new Set();
+ function cleanup(){
+  cancelAnimationFrame(raf);reduced.removeEventListener('change',motion);
+  cabinet.style.transform='';layer.remove();
+ }
+ function cancel(){
+  if(finished)return;finished=true;cleanup();
+  for(const target of arrivals)target.classList.remove('arrived');
+  arrivals.clear();
+ }
  const paint=(m,time=0)=>paintMachine(ctx,m,time,(m.spin||0)*Math.PI*2,m.mod,0,preview);
  function finish(){
-  if(finished)return;finished=true;cancelAnimationFrame(raf);
-  reduced.removeEventListener('change',motion);
+  if(finished)return;finished=true;cleanup();
   for(const entry of entries)if(!entry.opened){entry.opened=true;onOpen(entry.role,entry.count)}
   cabinet.style.transform='';paint(machine);layer.remove();onDone();
  }
  function motion(){if(reduced.matches)finish()}
  reduced.addEventListener('change',motion);
- if(reduced.matches){finish();return}
+ if(reduced.matches){finish();return cancel}
  let last=performance.now(),elapsed=0;
  const stagger=groups.length>1?Math.min(110,800/(groups.length-1)):0;
  function render(now){
+  if(finished)return;
   elapsed+=Math.min(120,Math.max(0,now-last));last=now;
   const spin=Math.min(1,elapsed/260);
   paint(frames.length?frames[Math.min(frames.length-1,Math.floor(spin*frames.length))]:machine,elapsed/1000);
@@ -6027,7 +6037,7 @@ function recruitmentSequence({drops,frames,machine,preview,portrait,artByRole,on
      const p=Math.min(1,(t-440)/300),ease=1-Math.pow(1-p,2);
      if(to){x+=(to.x+to.width/2-x)*ease;y+=(to.y+to.height/2-y)*ease-4*p*(1-p)*Math.min(110,Math.abs(to.y-y)*.25+35)}
      zoom=1-.45*p;
-     if(p>.82)target?.classList.add('arrived');
+     if(p>.82&&target&&!target.classList.contains('arrived')){arrivals.add(target);target.classList.add('arrived')}
     }
    }
    entry.node.style.cssText='left:'+x+'px;top:'+y+'px;width:'+size+'px;height:'+size+'px;transform:translate(-50%,-50%) scale('+zoom+')';
@@ -6042,6 +6052,7 @@ function recruitmentSequence({drops,frames,machine,preview,portrait,artByRole,on
   if(elapsed>=740+(entries.length-1)*stagger)finish();else raf=requestAnimationFrame(render);
  }
  raf=requestAnimationFrame(render);
+ return cancel;
 }
 
 function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=()=>false,openMenu=()=>{}}={}){
@@ -6781,9 +6792,18 @@ function createFrontDoor(api){
   function heading(text){const h=document.createElement('h2');h.textContent=text;page.append(h)}
   function line(text,cls='fd-copy'){const p=document.createElement('p');p.className=cls;p.textContent=text;page.append(p)}
   function button(id,label,fn,detail){const b=document.createElement('button');b.type='button';b.id=id;b.className='fd-option';const s=document.createElement('span');s.textContent=label;b.append(s);if(detail){const d=document.createElement('small');d.textContent=detail;b.append(d)}b.addEventListener('click',fn);page.append(b);return b}
-  function game(){hide();api.continueRun()}
-  function train(){hide();api.tutorial(completed=>{if(completed)put(trainedKey,'1');api.continueRun()})}
-  function openExternal(kind){hide();external=kind;api[kind]();if(document.getElementById('layer')?.hidden){external=null;if(kind==='book')show('title')}}
+  function game(){if(api.locked()){storageNotice();return}hide();api.continueRun()}
+  function train(){hide();api.tutorial(completed=>{if(completed)put(trainedKey,'1');if(api.locked())show('title');else api.continueRun()})}
+  function openExternal(kind){
+   if(kind==='newRun'&&api.locked()){storageNotice();return}
+   const origin=screen,version=api.sessionVersion?.();hide();external={kind,origin,version};
+   api[kind]();
+   if(document.getElementById('layer')?.hidden){external=null;if(api.sessionVersion?.()===version)show(origin)}
+  }
+  function storageNotice(){
+   if(page.querySelector('.fd-storage'))return;
+   line(L('저장을 불러올 수 없어 원정을 시작할 수 없습니다. 기존 저장은 보존됩니다.','The save is unavailable. Your existing save is preserved; a new expedition cannot start.','存档不可用，无法开始远征。现有存档会保留。','存檔無法讀取，無法開始遠征。現有存檔會保留。'),'fd-storage');
+  }
   if(mode==='title'){
    if(api.hasSave())button('fdContinue',L('이어하기','Continue expedition','继续远征','繼續遠征'),game,api.summary());
    if(!get(trainedKey))button('fdTrain',L('훈련장','Training grounds','训练场','訓練場'),train,L('뽑기 · 합성 · 전투를 배우세요','Learn to recruit, fuse and fight','学习招募、合成与战斗','學習招募、合成與戰鬥'));
@@ -6831,7 +6851,7 @@ function createFrontDoor(api){
   return true;
  }
  window.addEventListener('keydown',e=>{if(!visible||e.altKey||e.ctrlKey||e.metaKey)return;const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'accept',' ':'accept',Escape:'back',x:'primary',X:'primary',y:'book',Y:'book'};if(screen==='intro'||map[e.key]){e.preventDefault();e.stopImmediatePropagation();press(map[e.key]||'accept')}else if(e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();press(e.shiftKey?'up':'down')}},true);
- const layer=document.getElementById('layer');if(layer)new MutationObserver(()=>{if(external&&layer.hidden){const previous=external;external=null;if(previous==='book')show('title')}}).observe(layer,{attributes:true,attributeFilter:['hidden']});
+ const layer=document.getElementById('layer');if(layer)new MutationObserver(()=>{if(external&&layer.hidden){const previous=external;external=null;if(api.sessionVersion?.()===previous.version)show(previous.origin)}}).observe(layer,{attributes:true,attributeFilter:['hidden']});
  if(new URL(location.href).searchParams.has('seed'))hide();
  else{const returning=get('rollbrawl-front-return');put('rollbrawl-front-return','');if(returning)show('settings');else if(!api.hasSave()&&!get(seenKey))intro(()=>show('title'));else show('title')}
  return {open(){if(visible)return;api.pause?.();show('pause')},press,isOpen:()=>visible};
@@ -6872,7 +6892,10 @@ function createFrontDoor(api){
  let guideSpace=false;
  let run,selected,outcome,animation,mode='loading';
  let paused=false,speed=1,resumeBattle;
- let recruitmentCounts=null;
+ let recruitmentCounts=null,cancelRecruitment=null,recruitmentEpoch=0,entryVersion=0;
+ function stopRecruitment(){
+  recruitmentEpoch++;cancelRecruitment?.();cancelRecruitment=null;recruitmentCounts=null;
+ }
  const firstReadyRoles=new Set();
  const strength=unit=>run.strength(unit);
  const canFuse=unit=>mode==='plan'&&run.canFuse(unit);
@@ -7890,8 +7913,10 @@ function createFrontDoor(api){
   selected=null;save();controls('draw');
   $('recruitStatus').textContent='';info.textContent='';
   sound('coin_clink_1');
-  recruitmentSequence({drops,frames,machine:run.machine,preview:run.preview,portrait,artByRole,reduced,
+  const epoch=++recruitmentEpoch;
+  cancelRecruitment=recruitmentSequence({drops,frames,machine:run.machine,preview:run.preview,portrait,artByRole,reduced,
    onOpen(role,count){
+    if(epoch!==recruitmentEpoch)return;
     if(bonusNames[role])return;
     const before=recruitmentCounts.get(role)||0;
     recruitmentCounts.set(role,before+count);
@@ -7899,6 +7924,8 @@ function createFrontDoor(api){
     roster();
    },
    onDone(){
+    if(epoch!==recruitmentEpoch)return;
+    cancelRecruitment=null;
     recruitmentCounts=null;showMachine();controls('plan');
     if(run.coins)board();else plan();
     highlight(drops);
@@ -7910,6 +7937,8 @@ function createFrontDoor(api){
   });
  }
  function enter(next,slot=null){
+  stopRecruitment();entryVersion++;
+  $('recruitStatus').textContent='';
   clearCursorPreview();clearDrag();cancelAnimationFrame(animation);resumeBattle=null;
   legacySlot=slot;legacyDone=false;guideSpace=false;outcome=null;selected=null;
   $('inscribed').textContent='';run=next;firstReadyRoles.clear();showMachine();plan();restoreCompletion();
@@ -8062,7 +8091,7 @@ function createFrontDoor(api){
    tutorial?.stop();$('tutorial')?.remove();
    training=true;tutorialStarted=false;codex=Inscriptions.fresh();guideSetting='off';
    tutorial=createTutorial({getRun:()=>run,getSelected:()=>selected,getMode:()=>mode,getOutcome:()=>outcome,onExit(completed){
-    tutorialStarted=false;tutorial.stop();cancelAnimationFrame(animation);
+    tutorialStarted=false;tutorial.stop();stopRecruitment();journal.close();cancelAnimationFrame(animation);
     sessionActive=false;training=false;
     ({codex,earned,settled,honors,profile,guideSetting}=original);
     enter(original.run,original.legacySlot);
@@ -8078,7 +8107,7 @@ function createFrontDoor(api){
   frontDoor=typeof createFrontDoor==='function'?createFrontDoor({
    hasSave:()=>lastSave!==null||!!Object.keys(legacy?.slots||{}).length,
    summary:()=>$('stage').textContent+' · '+getMerit()+L(' 전훈',' merit',' 战功',' 戰功'),
-   locked:()=>storageLocked,pause:pauseForMenu,continueRun,
+   sessionVersion:()=>entryVersion,locked:()=>storageLocked,pause:pauseForMenu,continueRun,
    newRun(){if(training||storageLocked)return;if(lastSave!==null||!run.main){journal.confirmRun();return}continueRun()},
    book:()=>journal.book(),tutorial:trainingSession,
    applySettings(settings){speed=settings.speed===2?2:1;fast=!!settings.fast;$('speed').textContent=speed+'×';setAudioVolume(settings.volume)}
