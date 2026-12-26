@@ -7175,6 +7175,9 @@ function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
 const ExpeditionFeedback=(()=>{
  let receiptTimer,previousNodes;
  const bossImages=new Map();
+ const fallbackStyle=document.createElement('style');
+ fallbackStyle.textContent='#cmdIcon.illuminated-boss:not([data-boss-ready="true"]) canvas{visibility:visible}';
+ document.head.append(fallbackStyle);
  let lastStage;
  if(typeof WebAssets!=='undefined')WebAssets.onEnter(()=>{if(lastStage)stage(...lastStage)});
  function stage(run,mode){
@@ -7184,12 +7187,11 @@ const ExpeditionFeedback=(()=>{
   if(icon){
    icon.classList.toggle('illuminated-boss',!!bossArt);
    icon.style.removeProperty('background-image');
-   icon.dataset.bossArt=bossArt||'';
+   icon.dataset.bossArt=bossArt||'';icon.dataset.bossReady='false';
    if(bossArt){
     let pending=bossImages.get(bossArt);
     if(!pending){const image=new Image();image.src=bossArt;pending=image.decode().then(()=>true,()=>false);bossImages.set(bossArt,pending)}
-    const pixel=icon.querySelector('canvas');if(pixel)pixel.style.visibility='visible';
-    pending.then(ok=>{if(icon.dataset.bossArt!==bossArt)return;if(ok){if(pixel)pixel.style.visibility='';icon.style.backgroundImage='url("'+bossArt+'")'}else {if(pixel)pixel.style.visibility='visible'}});
+    pending.then(ok=>{if(icon.dataset.bossArt!==bossArt)return;if(ok){icon.dataset.bossReady='true';icon.style.backgroundImage='url("'+bossArt+'")'}});
    }
   }
   const slots=document.getElementById('codexSlots');
