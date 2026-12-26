@@ -496,6 +496,9 @@ nav button,.minor{display:grid;place-items:center;padding:8px;color:#f7deab;back
 }
 
 #command{font-variant-numeric:tabular-nums}
+@media(min-width:1100px) and (min-height:651px){
+ #lab[data-mode=play] #command[data-event=death] #cmdTitle{white-space:normal;text-wrap:balance}
+}
 #command[data-event=death] #cmdHero{border-color:#e2878e;background-color:#512432}
 #command[data-blast] #cmdSummary{color:#ffd197;background:#502c27;box-shadow:inset 3px 0 #ff9775;padding:4px 6px}
 #cmdSummary>span:last-child,#cmdFoot>span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -8108,7 +8111,7 @@ const BattleFeedback=(()=>{
   const featured=death?null:(warning||shownHits)?boss:source;
   command({side:featured?.side||0,boss:!!featured?.boss,event:death?'death':shownHits?'blast':null,blast:!!shownHits,role:death?.role||((warning||shownHits)?boss?.role:source?.role)||alive[0]?.role,
    title:death?L("첫 전사 · ","First fallen · ","首位阵亡 · ","首位陣亡 · ")+roleName(death.role):warning?attackName():shownHits?(special()?attackName():isles()?L("해일 도달","Wave impact","海啸抵达","海嘯抵達"):L("성채 포격 완료","Barrage complete","炮击结束","砲擊結束")):L("교전 중","Engaging","交战中","交戰中"),
-   sub:death?journal.cause(death):warning?((12-tick)/4).toFixed(2)+L("초 뒤 · ","s until impact · ","秒后 · ","秒後 · ")+run.barrageDamage+L(" 피해"," damage","伤害","傷害"):
+   sub:death?journal.cause(death):warning?((12-tick)/4).toFixed(2)+L("초 뒤 · ","s · ","秒后 · ","秒後 · ")+run.barrageDamage+L(" 피해"," damage","伤害","傷害"):
     waveMoment?L("조수왕 · ","Tide King · ","潮汐王 · ","潮汐王 · ")+hits.length+L("명 피격",hits.length===1?" ally hit":" allies hit","名友军受击","名友軍受擊"):
     source?(source.boss?L("보스 일반 공격","Boss attack","首领普通攻击","首領普通攻擊"):roleName(source.role)+L(" 공격"," attack","攻击","攻擊")):L("개전 · 전진 중","Battle begins · Advancing","开战 · 前进中","開戰 · 前進中"),
    summary:shownHits?[attackName(),shownHits.length+L("명 · 피해 ",shownHits.length===1?" unit · Damage ":" units · Damage ","人 · 伤害 ","人 · 傷害 ")+shownHits.reduce((sum,h)=>sum+h.damage,0)]:[L("생존 병력","Survivors","存活兵力","存活兵力"),L("아군 ","Allies ","友军 ","友軍 ")+alive.length+L("명",alive.length===1?" unit":" units","人","人")],
