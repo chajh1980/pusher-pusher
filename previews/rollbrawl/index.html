@@ -612,6 +612,10 @@ html:lang(en) :is(.pick span,.slot span){white-space:normal;line-height:1.1;text
  html:not(:lang(ko)) #fieldNote{white-space:normal}
 }
 
+@media(min-width:1100px) and (min-height:651px){
+ html:not(:lang(ko)) :is(#kit button,#kit button small,.pick em,.slot,.slot small,#cmdSub,#energy,#growthInfo,#keyGuide,#details .record,.codex-faction,.codex-epithet,.chapter,.banner,.orders,#labGrid b,.armyLab b,.impacts>div,.impact-map span){font-size:14px}
+}
+
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
 @media(min-width:1050px) and (min-height:670px){
@@ -811,6 +815,8 @@ const term=(()=>{
   ['동시 전멸','Mutual Defeat','同归于尽','同歸於盡'],
   ['성채 포격','Citadel Barrage','城堡炮击','城堡砲擊'],
   ['쇄도하는 해일','Surging Tidal Wave','汹涌海啸','洶湧海嘯'],
+  ['십자포','Cross Cannon','十字炮','十字砲'],
+  ['제단 낙뢰','Altar Lightning','祭坛落雷','祭壇落雷'],
   ['해일','Tidal wave','海啸','海嘯'],
   ['조수왕','Tide King','潮汐王','潮汐王'],
   ['보스 일반 공격','Boss attack','首领普通攻击','首領普通攻擊'],
@@ -2219,7 +2225,9 @@ const Tactical=(()=>{
    const percent=100+bonus(unit.count);
    const max=Math.round(health*13*(percent+(unit.vitality||0))/1000);
    const power=Math.round(attack*(percent+(unit.force||0))/100);
-   return {...unit,id,max,hp:max,power,range,delay,dir:unit.side?9:-9,ready:delay,uses:0,run:0,heal:true,enhanced:unit.count>=3};
+   const actor={...unit,id,max,hp:max,power,range,delay,dir:unit.side?9:-9,ready:delay,uses:0,run:0,heal:true,enhanced:unit.count>=3};
+   if(unit.shield)actor.barrier=Math.round(max*unit.shield/100);
+   return actor;
   });
   const order='방창궁사기폭암공검골';
   const actors=[...units].sort((left,right)=>left.side-right.side||order.indexOf(left.role)-order.indexOf(right.role)||left.pos-right.pos);
@@ -2290,6 +2298,11 @@ const Tactical=(()=>{
     }
    }
    for(const unit of tick%8<4?live:[...live].reverse()){
+    // Accumulate fractional cooldown credit for the first five seconds only.
+    if(unit.haste&&tick<=20){
+     unit.credit=(unit.credit||0)+unit.haste;
+     if(unit.credit>=100){unit.ready--;unit.credit-=100}
+    }
     if(unit.ready>tick)continue;
     const foes=live.filter(other=>other.side!==unit.side);
     const gap=other=>Math.abs(col(other.pos)-col(unit.pos));
@@ -2358,8 +2371,11 @@ const Tactical=(()=>{
      }else hits.push([victim,amount,unit]);
     }
    }
-   for(const [victim,amount,source,impact] of hits){
+   for(const [victim,rawDamage,source,impact] of hits){
     if(victim.hp<=0)continue;
+    const absorbed=Math.min(victim.barrier||0,rawDamage);
+    if(absorbed)victim.barrier-=absorbed;
+    const amount=rawDamage-absorbed;
     if(impact!==undefined)barrage.push({role:victim.role,pos:impact,damage:Math.min(victim.hp,amount),lethal:victim.hp<=amount});
     if(record)source.damage=(source.damage||0)+Math.min(victim.hp,amount);
     victim.hp-=amount;
@@ -2546,7 +2562,8 @@ const Campaign=((Drum,Tactical)=>class Campaign {
   return choices;
  }
  get guildRoles(){return {wide:'궁폭공사',magnet:'골기창',double:'검암방'}[this.gear]||''}
- get barrageDamage(){return this.relic==='ward'?Campaign.barrageWard:Campaign.barrageBase}
+ get activeRelics(){return this.relic?[this.relic]:[]}
+ get barrageDamage(){return this.activeRelics.includes('ward')?Campaign.barrageWard:Campaign.barrageBase}
  relicTargets(id=this.relic){
   return this.team.filter(u=>{
    if(id==='wall')return u.pos<63;
@@ -2612,16 +2629,16 @@ const Campaign=((Drum,Tactical)=>class Campaign {
   });
  }
  simulate(){
-  const targets=new Set(this.relicTargets());
+  const targets=this.activeRelics.map(id=>[id,new Set(this.relicTargets(id))]);
   const allies=this.team.map(u=>{
    const links=this.linksFor(u);
    const boost=keys=>links.some(link=>keys.includes(link[3]))?8:0;
    let vitality=boost(['armor','oath']),force=boost(['charge','volley']);
-   if(targets.has(u)){
-    if(this.relic==='wall')vitality+=15;
-    if(this.relic==='bow'||this.relic==='wing')force+=15;
-    if(this.relic==='forge')force+=8;
-    if(this.relic==='guild')vitality+=18;
+   for(const [id,units] of targets)if(units.has(u)){
+    if(id==='wall')vitality+=15;
+    if(id==='bow'||id==='wing')force+=15;
+    if(id==='forge')force+=8;
+    if(id==='guild')vitality+=18;
    }
    return {...u,count:this.strength(u),vitality,force};
   });
@@ -2631,6 +2648,7 @@ const Campaign=((Drum,Tactical)=>class Campaign {
    foe.vitality=(foe.vitality||0)+bonus;
    foe.force=bonus;
   }
+  this.applyBoosts?.(allies);
   return Tactical.simulate(allies,foes,true,this.danger,this.barrageDamage);
  }
  fight(){
@@ -2699,6 +2717,200 @@ const Campaign=((Drum,Tactical)=>class Campaign {
  }
 })(...(typeof module==='undefined'?[Drum,Tactical]:[require('./drum').Drum,require('./tactical')]));
 if(typeof module!=='undefined')module.exports=Campaign;
+
+// Import into the twelve-battle profile without changing the independent campaigns.
+// Rewards are entitlements, never increments. Spending must be recorded separately.
+const LegacyExpeditions=((Campaign)=>{
+ const regions=['crown','isles'];
+ const prefix='rollbrawl:legacy:v1:';
+ const suffix=region=>region==='crown'?'':':isles';
+ function readRun(raw,region){
+  const run=Campaign.restore(raw);
+  if(run.region!==region||!Array.isArray(run.history)||run.history.length<run.level||
+    run.history.length>Math.min(3,run.level+1)||
+    run.history.some(h=>!Number.isInteger(h?.tick)||h.tick<=0))throw Error('Invalid legacy expedition');
+  if(run.history.length!==run.level&&!(run.level===2&&run.fight()?.win))throw Error('Invalid legacy victory');
+  return run;
+ }
+ function records(raw){
+  if(raw===null)return [];
+  const entries=JSON.parse(raw);
+  if(!Array.isArray(entries))throw Error('Invalid clear records');
+  return entries.filter(e=>Number.isInteger(e?.seed)&&e.seed>=0&&e.seed<=0xffffffff&&
+   Number.isInteger(e.ticks)&&e.ticks>0&&[0,1,2,3].includes(e.rank??0)).slice(0,30);
+ }
+ function summary(storage){
+  const medals=regions.filter(region=>storage.getItem(prefix+region)==='1');
+  if(medals.length===2)medals.push('both');
+  return {medals,merit:medals.length===3?100:40*medals.length};
+ }
+ function open(storage,saveKey){
+  if(!saveKey.startsWith('rollbrawl-3:'))throw Error('Invalid legacy save key');
+  const slots={},invalid=[],archive={};
+  for(const region of regions){
+   const medal=prefix+region;
+   const record=storage.getItem(medal);
+   if(record!==null&&record!=='1')throw Error('Invalid legacy medal');
+   const rank=Number(storage.getItem('rollbrawl:rank'+suffix(region)));
+   const entry=archive[region]={rank:[0,1,2,3].includes(rank)?rank:0,clears:[]};
+   const entries=storage.getItem('rollbrawl:clears'+suffix(region));
+   try{entry.clears=records(entries)}catch{invalid.push('clears:'+region)}
+   let clear=entry.clears.length>0;
+   const source=saveKey+suffix(region),key=prefix+'slot:'+source;
+   const original=storage.getItem(source);
+   let checkpoint=storage.getItem(key);
+   const raw=checkpoint??original;
+   if(raw!==null&&checkpoint!=='closed'){
+    let run;
+    try{run=readRun(raw,region)}catch{invalid.push(source)}
+    if(run?.history.length===3){
+     clear=true;
+     const ticks=run.history.reduce((sum,h)=>sum+h.tick,0);
+     const index=entry.clears.findIndex(c=>c.seed===run.seed&&(c.rank??0)===run.rank);
+     if(index<0||entry.clears[index].ticks>ticks){
+      if(index>=0)entry.clears.splice(index,1);
+      entry.clears.unshift({seed:run.seed,rank:run.rank,ticks,gear:run.gear,relic:run.relic});
+     }
+    }
+    else if(run&&(run.level>0||run.coins<10||run.energy<3)){
+     let previous={seed:run.seed,rank:run.rank,level:run.level,coins:run.coins};
+     slots[region]={run,save(next){
+      if(!previous||storage.getItem(key)!==checkpoint)throw Error('Stale legacy slot');
+      if(next===null){storage.setItem(key,'closed');previous=null;return}
+      const data=next.save();
+      const updated=readRun(data,region);
+      if(updated.seed!==previous.seed||updated.rank!==previous.rank||updated.level<previous.level||
+        (updated.level===previous.level&&updated.coins>previous.coins))throw Error('Different legacy expedition');
+      // The winning checkpoint itself is a durable receipt if the medal write fails.
+      storage.setItem(key,data);
+      checkpoint=data;
+      previous=updated.history.length===3?null:updated;
+      if(!previous)storage.setItem(medal,'1');
+     }};
+    }
+   }
+   if(clear&&!record)storage.setItem(medal,'1');
+  }
+  return {...summary(storage),slots,invalid,archive};
+ }
+ return {open,summary};
+})(typeof module==='undefined'?Campaign:require('./campaign'));
+if(typeof module!=='undefined')module.exports=LegacyExpeditions;
+
+const Voyage=((Campaign,Tactical)=>{
+ const regions=['crown','isles','mist','temple'];
+ const copy=value=>JSON.parse(JSON.stringify(value));
+ class Voyage extends Campaign {
+  constructor(seed,chapter=0,past=[],carried=null){
+   if(!Number.isInteger(chapter)||chapter<0||chapter>3)throw Error('여정 지역 오류');
+   const routeSeed=seed>>>0;
+   const regionalSeed=chapter?(routeSeed+Math.imul(chapter,0x9e3779b9))>>>0:routeSeed;
+   super(regionalSeed,0,chapter===1?'isles':'crown');
+   this.main=true;this.routeSeed=routeSeed;this.chapter=chapter;
+   this.region=regions[chapter];this.past=copy(past);this.carried=copy(carried);
+   if(carried){
+    this.deploy(copy(carried.unit));
+    if(carried.fused>1)this.fused[carried.unit.role]=carried.fused;
+   }
+   this.configureEnemy();
+  }
+  get activeRelics(){return [...new Set([...(this.past||[]).map(p=>p.relic),this.relic].filter(Boolean))]}
+  get bossRole(){return {mist:'골',temple:'사'}[this.region]||super.bossRole}
+  get pattern(){return {mist:'십자포',temple:'제단 낙뢰'}[this.region]||super.pattern}
+  get danger(){
+   if(!['mist','temple'].includes(this.region))return super.danger;
+   if(this.level!==2||!this.relic)return [];
+   return Array.from({length:90},(_,i)=>i).filter(pos=>this.region==='mist'?
+    pos%9===4||Math.floor(pos/9)===7:
+    [2,6].includes(pos%9)||Math.floor(pos/9)===8);
+  }
+  get retryHint(){
+   const hint=super.retryHint;
+   return hint==='성채 포격'&&['mist','temple'].includes(this.region)?this.pattern:hint;
+  }
+  startRound(){super.startRound();this.configureEnemy()}
+  configureEnemy(){
+   const layouts={
+    mist:[
+     '골E2 창C2 궁G3 폭B4 기H1',
+     '골E2 방D1 창F1 궁B4 폭H4 사E4 암A2',
+     '골E2 방D2 창F2 궁B4 폭H4 사E4 암A1 기I1 공E1'
+    ],
+    temple:[
+     '사E3 방C1 검G1 궁B4 암H2',
+     '사E3 방C1 골G1 궁B4 폭H4 기D2 창F2',
+     '사E3 방C1 골G1 궁B4 폭H4 기D2 창F2 암I2 공A2'
+    ]
+   };
+   if(!layouts[this.region])return;
+   this.enemy=Tactical.parse(layouts[this.region][this.level],1).map(u=>({...u,
+    pos:this.seed&1?u.pos+8-2*(u.pos%9):u.pos,
+    count:this.level===0?(u.role==='궁'?2:1):this.level===1?('암폭'.includes(u.role)?3:2):u.role===this.bossRole?4:3}));
+  }
+  pull(snapshot){
+   const role=this.carried?.unit.role;
+   const before=this.owned.find(u=>u.role===role)?.count||0;
+   const roles=super.pull(snapshot);
+   if(role){
+    const after=this.owned.find(u=>u.role===role)?.count||0;
+    this.energy+=Math.max(0,after-6)-Math.max(0,before-6);
+   }
+   return roles;
+  }
+  carryForward(role){
+   if(this.chapter>=3||this.level!==2||this.history.length!==3)return false;
+   const recorded=this.battles[2]?.at(-1),fight=this.fight();
+   if(!recorded?.win||!fight?.win||recorded.tick!==fight.tick||
+    JSON.stringify(recorded.formation)!==JSON.stringify(this.team.map(u=>({role:u.role,pos:u.pos,count:this.strength(u)}))))return false;
+   const unit=this.owned.find(u=>u.role===role);
+   if(!unit)return false;
+   const carried={unit:{...unit,count:Math.min(3,unit.count)},fused:Math.min(3,this.strength(unit))};
+   const past=[...this.past,{region:this.region,history:copy(this.history),role,gear:this.gear,relic:this.relic}];
+   return new Voyage(this.routeSeed,this.chapter+1,past,carried);
+  }
+  save(){
+   return JSON.stringify({...JSON.parse(super.save()),main:true,region:this.region,
+    chapter:this.chapter,routeSeed:this.routeSeed,past:this.past,carried:this.carried});
+  }
+  static restore(raw){
+   const data=JSON.parse(raw);
+   const {chapter,routeSeed,past,carried,level,coins,team,bench,fused,gear,relic,log,history,battles,attempts}=data;
+   if(data.main!==true||!Number.isInteger(routeSeed)||routeSeed<0||routeSeed>0xffffffff||
+    !Number.isInteger(chapter)||chapter<0||chapter>3||data.region!==regions[chapter]||
+    !Array.isArray(past)||past.length!==chapter||data.formationVersion!==2||data.rank!==0)throw Error('여정 기록 오류');
+   if(past.some((p,i)=>p.region!==regions[i]||!Array.isArray(p.history)||p.history.length!==3||
+    !Tactical.pool(9).includes(p.role)||!['wide','magnet','double'].includes(p.gear)||!Campaign.relics.includes(p.relic)))throw Error('이전 지역 기록 오류');
+   if(chapter===0?carried!==null:!carried||!carried.unit||carried.unit.role!==past.at(-1).role||
+    carried.unit.side!==0||!Number.isInteger(carried.unit.pos)||carried.unit.pos<45||carried.unit.pos>89||
+    !Number.isInteger(carried.unit.count)||carried.unit.count<1||carried.unit.count>3||
+    !Number.isInteger(carried.fused)||carried.fused<1||carried.fused>carried.unit.count)throw Error('계승 기록 오류');
+   if(![0,1,2].includes(level)||!Number.isInteger(coins)||coins<0||coins>10||
+    !['normal','wide','magnet','double'].includes(gear)||(relic!==null&&!Campaign.relics.includes(relic))||
+    (level<2&&relic!==null)||!Array.isArray(log)||log.length!==level+1)throw Error('원정 기록 오류');
+   const run=new this(routeSeed,chapter,past,carried);
+   if(run.seed!==data.seed)throw Error('여정 시드 오류');
+   for(let wave=0;wave<=level;wave++){
+    if(wave){run.level=wave;run.gear=gear;if(wave===2)run.relic=relic;run.startRound()}
+    const events=log[wave];
+    if(!Array.isArray(events)||events.length>256)throw Error('입력 횟수 오류');
+    for(const event of events)if(event==='pull'?!run.pull().length:!run.intervene(event))throw Error('모집 기록 오류');
+    if(run.coins!==(wave===level?coins:0))throw Error('잔액 오류');
+   }
+   const counts=units=>units.map(u=>u.role+u.count).sort().join();
+   if(!Array.isArray(team)||!Array.isArray(bench)||!fused||
+    counts(run.owned)!==counts([...team,...bench])||team.length!==run.team.length||
+    [...team,...bench].some(u=>u.side!==0||!Number.isInteger(u.pos)||u.pos<45||u.pos>89)||
+    new Set(team.map(u=>u.pos)).size!==team.length||
+    Object.entries(fused).some(([role,n])=>!Number.isInteger(n)||n<2||n>6||!run.owned.some(u=>u.role===role&&u.count>=n)))throw Error('편성 기록 오류');
+   if(!Array.isArray(history)||history.length<level||history.length>level+1||
+    !Array.isArray(battles)||!Number.isInteger(attempts)||attempts<0)throw Error('전투 기록 오류');
+   Object.assign(run,{team,bench,fused,history,battles,attempts});
+   return run;
+  }
+ }
+ return Voyage;
+})(...(typeof module==='undefined'?[Campaign,Tactical]:[require('./campaign'),require('./tactical')]));
+if(typeof module!=='undefined')module.exports=Voyage;
 
 // Source landmarks in the three 448 × 600 backdrops. The gate, side walls
 // and parapet stay outside the playable surface, even on very wide screens.
@@ -2829,6 +3041,127 @@ const Arena=(()=>{
   }
   c.restore();
  }
+ function renderHighlands(c,w,h,grid,width,height,level,region){
+  const mist=region==='mist';
+  const palettes=mist?[
+   {sky:'#9bb6b0',haze:'#c8d4bf',far:'#698c86',near:'#416873',ground:'#36545f',tile:'#637c7b',seam:'#9cae9e',dark:'#263e4d',metal:'#beaa7a',accent:'#a9d9d1'},
+   {sky:'#73869a',haze:'#b3abb1',far:'#66768d',near:'#46566d',ground:'#36475d',tile:'#65717e',seam:'#a9a7a4',dark:'#28374f',metal:'#d6aa77',accent:'#d2d8cb'},
+   {sky:'#263950',haze:'#617784',far:'#465c70',near:'#2d485c',ground:'#294254',tile:'#516b72',seam:'#8caaa8',dark:'#1b3548',metal:'#acb2a0',accent:'#a9e8dc'}
+  ]:[
+   {sky:'#d6b976',haze:'#f0d7a0',far:'#b99163',near:'#866952',ground:'#675540',tile:'#998268',seam:'#dec495',dark:'#453e3d',metal:'#e8c76f',accent:'#f8e9b0'},
+   {sky:'#aa785e',haze:'#dfad78',far:'#9c6e5a',near:'#77544e',ground:'#624d4d',tile:'#91756a',seam:'#d7ac7b',dark:'#463940',metal:'#f0bb68',accent:'#ffe0a0'},
+   {sky:'#292e50',haze:'#666489',far:'#55546f',near:'#3b405f',ground:'#42435b',tile:'#686478',seam:'#b8a6a2',dark:'#302f4b',metal:'#d9b579',accent:'#efddba'}
+  ];
+  const p=palettes[level]||palettes[0];
+  const noise=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
+  const gw=Math.round(grid.clientWidth*w/width),gh=Math.round(grid.clientHeight*h/height),gy=Math.round(grid.offsetTop*h/height);
+  const unit=Math.max(1,Math.round(Math.min(w/350,h/500)));
+  const rect=(x,y,rw,rh,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(rw)),Math.max(1,Math.round(rh)))};
+  const polygon=(pts,color)=>{c.fillStyle=color;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(Math.round(x),Math.round(y)):c.moveTo(Math.round(x),Math.round(y)));c.closePath();c.fill()};
+  const point=(file,rank)=>{const q=corner(file,rank);return [(w-gw)/2+q[0]*gw/100,gy+q[1]*gh/100]};
+  const floor=[[0,0],[9,0],[9,10],[0,10]].map(([x,y])=>point(x,y));
+  const horizon=Math.max(12,gy*.67);
+  c.imageSmoothingEnabled=false;
+  rect(0,0,w,h,p.ground);
+  for(let y=0;y<horizon;y+=4*unit)rect(0,y,w,4*unit,y<horizon*.58?p.sky:p.haze);
+  if(mist){
+   for(let i=0;i<9;i++){
+    const x=(i-1)*w/7,y=horizon-(i%3+1)*10*unit;
+    polygon([[x-75*unit,horizon+8*unit],[x-13*unit,y-17*unit],[x,y-27*unit],[x+28*unit,y-9*unit],[x+76*unit,horizon+8*unit]],p.far);
+    polygon([[x-13*unit,y-17*unit],[x,y-27*unit],[x+12*unit,y-19*unit]],p.haze+'a0');
+   }
+   for(let i=0;i<6;i++){
+    const x=(i-.5)*w/5,y=horizon+(i%2)*11*unit;
+    polygon([[x-95*unit,horizon+48*unit],[x-12*unit,y-22*unit],[x+13*unit,y-10*unit],[x+100*unit,horizon+48*unit]],p.near);
+   }
+   for(let i=0;i<4;i++){
+    const y=horizon+(i*19+4)*unit;
+    rect(0,y,w,3*unit,p.haze+'42');
+    for(let x=(i%2)*22*unit;x<w;x+=64*unit)rect(x,y-2*unit,39*unit,2*unit,p.haze+'28');
+   }
+  }else{
+   const sunX=w*.79,sunY=horizon*.46,r=Math.max(7,Math.min(23,horizon*.3));
+   for(let dy=-r;dy<=r;dy+=unit){const span=Math.sqrt(r*r-dy*dy);rect(sunX-span,sunY+dy,span*2,unit,p.accent)}
+   for(let i=0;i<7;i++){
+    const x=(i-.5)*w/5,y=horizon-(i%3)*8*unit;
+    polygon([[x-83*unit,horizon+22*unit],[x-27*unit,y-18*unit],[x+12*unit,y-13*unit],[x+85*unit,horizon+22*unit]],p.far);
+   }
+   for(let i=0;i<5;i++){
+    const x=(i+.25)*w/5,y=horizon+6*unit;
+    polygon([[x-85*unit,horizon+49*unit],[x-20*unit,y-9*unit],[x+31*unit,y-5*unit],[x+91*unit,horizon+49*unit]],p.near);
+   }
+  }
+  // Projected masonry keeps the same nine files and ten ranks as placement.
+  polygon(floor.map(([x,y])=>[x,y+7*unit]),p.dark);
+  polygon(floor,p.ground);
+  for(let rank=0;rank<10;rank++)for(let file=0;file<9;file++){
+   const inset=.025;
+   polygon([[file+inset,rank+inset],[file+1-inset,rank+inset],[file+1-inset,rank+1-inset],[file+inset,rank+1-inset]].map(([x,y])=>point(x,y)),p.tile+Math.round(18+noise(file+11,rank)*35).toString(16).padStart(2,'0'));
+   if(noise(file,rank)>.36){
+    const a=point(file+.13,rank+.13+noise(rank,file)*.65);
+    rect(a[0],a[1],Math.max(unit,(point(file+.49,rank)[0]-a[0])*.55),unit,rank%2?p.seam+'28':p.dark+'30');
+   }
+   if(noise(file+9,rank)>.7){
+    const a=point(file+.67,rank+.31),b=point(file+.67,rank+.57);
+    rect(a[0],a[1],unit,b[1]-a[1],p.dark+'26');
+   }
+  }
+  for(const file of [0,9])polygon([[file-.035,0],[file+.035,0],[file+.035,10],[file-.035,10]].map(([x,y])=>point(x,y)),p.seam+'9e');
+  for(const rank of [0,5,10])polygon([[0,rank-.018],[9,rank-.018],[9,rank+.018],[0,rank+.018]].map(([x,y])=>point(x,y)),p.seam+'73');
+  // Mask the board before drawing landmarks, including on narrow screens.
+  c.save();c.beginPath();c.rect(0,0,w,h);floor.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip('evenodd');
+  const archW=Math.min(gw*.49,gy*1.75),ax=w/2,ay=gy-3*unit,s=Math.max(.3,Math.min(archW/100,(gy-4*unit)/68));
+  if(mist){
+   // A cross cannon above a cloud fortress; its muzzle faces the board.
+   rect(ax-archW*.58,ay-13*s,archW*1.16,13*s,p.dark);
+   for(const side of [-1,1]){
+    const x=ax+side*archW*.39;
+    rect(x-10*s,ay-46*s,20*s,34*s,p.near);rect(x-12*s,ay-48*s,24*s,5*s,p.seam);
+    rect(x-4*s,ay-59*s,8*s,11*s,p.dark);rect(x-6*s,ay-62*s,12*s,3*s,p.metal);
+    rect(x-3*s,ay-35*s,6*s,13*s,p.accent+'a0');
+   }
+   polygon([[ax-37*s,ay-28*s],[ax-22*s,ay-45*s],[ax+22*s,ay-45*s],[ax+37*s,ay-28*s]],p.near);
+   rect(ax-29*s,ay-28*s,58*s,17*s,p.dark);
+   rect(ax-3*s,ay-57*s,6*s,40*s,p.metal);
+   rect(ax-29*s,ay-40*s,58*s,6*s,p.metal);
+   rect(ax-18*s,ay-36*s,36*s,3*s,p.accent);
+   polygon([[ax-7*s,ay-16*s],[ax+7*s,ay-16*s],[ax+11*s,ay-5*s],[ax-11*s,ay-5*s]],p.metal);
+   rect(ax-4*s,ay-15*s,8*s,7*s,p.dark);rect(ax-2*s,ay-14*s,4*s,5*s,p.accent);
+  }else{
+   // The high priest's altar is a fixed focal point; lightning is carved in gold.
+   for(const side of [-1,1]){
+    const x=ax+side*archW*.42;
+    rect(x-8*s,ay-45*s,16*s,42*s,p.near);rect(x-10*s,ay-49*s,20*s,5*s,p.metal);
+    rect(x-11*s,ay-6*s,22*s,5*s,p.metal);
+    rect(x-3*s,ay-39*s,6*s,25*s,p.seam);
+    polygon([[x,ay-65*s],[x+8*s,ay-49*s],[x,ay-44*s],[x-8*s,ay-49*s]],p.metal);
+   }
+   for(const [dy,ww] of [[-26,.48],[-39,.37]])polygon([[ax-archW*ww,ay+dy*s],[ax-archW*ww*.66,ay+(dy-5)*s],[ax,ay+(dy-11)*s],[ax+archW*ww*.66,ay+(dy-5)*s],[ax+archW*ww,ay+dy*s]],p.metal);
+   rect(ax-23*s,ay-27*s,46*s,21*s,p.near);rect(ax-19*s,ay-22*s,38*s,3*s,p.seam);
+   polygon([[ax-5*s,ay-48*s],[ax+3*s,ay-48*s],[ax-2*s,ay-35*s],[ax+7*s,ay-35*s],[ax-7*s,ay-17*s],[ax-3*s,ay-31*s],[ax-11*s,ay-31*s]],p.accent);
+   rect(ax-25*s,ay-7*s,50*s,4*s,p.metal);
+  }
+  for(const side of [-1,1])for(const rank of [1.6,5.4,8.7]){
+   const a=point(side<0?0:9,rank),margin=side<0?a[0]:w-a[0],scale=Math.min(1.8,margin/30,gh/280);
+   if(scale<.28)continue;
+   const x=a[0]+side*margin*.54,y=a[1];
+   rect(x-13*scale,y+8*scale,26*scale,5*scale,p.dark);
+   if(mist){
+    rect(x-8*scale,y-23*scale,16*scale,31*scale,p.near);
+    rect(x-10*scale,y-26*scale,20*scale,5*scale,p.seam);
+    rect(x-3*scale,y-37*scale,6*scale,11*scale,p.dark);
+    rect(x-12*scale,y-8*scale,24*scale,3*scale,p.metal);
+    rect(x-2*scale,y-19*scale,4*scale,9*scale,p.accent);
+   }else{
+    rect(x-8*scale,y-24*scale,16*scale,32*scale,p.near);
+    rect(x-11*scale,y-27*scale,22*scale,5*scale,p.metal);
+    rect(x-10*scale,y-5*scale,20*scale,4*scale,p.seam);
+    polygon([[x,y-42*scale],[x+9*scale,y-28*scale],[x,y-24*scale],[x-9*scale,y-28*scale]],p.metal);
+    rect(x-2*scale,y-20*scale,4*scale,12*scale,p.accent);
+   }
+  }
+  c.restore();
+ }
  function render(level,region='crown'){
   const scene=$('scenery'),grid=$('labGrid');
   const width=scene.clientWidth,height=scene.clientHeight;
@@ -2836,6 +3169,7 @@ const Arena=(()=>{
   const w=scene.width=Math.round(width*.75),h=scene.height=Math.round(height*.75);
   const c=scene.getContext('2d');
   if(region==='isles'){renderIsles(c,w,h,grid,width,height,level);return}
+  if(region==='mist'||region==='temple'){renderHighlands(c,w,h,grid,width,height,level,region);return}
   const image=images[level],{top,bottom,wall,light}=scenery[level];
   c.imageSmoothingEnabled=false;
   const gw=Math.round(grid.clientWidth*w/width),gh=Math.round(grid.clientHeight*h/height);
@@ -2999,7 +3333,7 @@ const Arena=(()=>{
 
 // Expedition decisions and records share a modal so the board stays usable
 // on narrow phones. None of these views run a second combat simulation.
-function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,intervene,getGuide,setGuide}){
+function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,intervene,getGuide,setGuide,campaignMode=false,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain}){
  const layer=$('layer'),choices=$('choices'),details=$('details');
  const places=[
   {name:L("왕가의 성문","Royal Gate","王城之门","王城之門"),note:L("잿불 왕관이 깨진 밤, 성문 아래 서약의 성물이 깨어났습니다. 봉인된 병사를 불러 왕도로 향하세요.","When the Ember Crown shattered, an oath relic awoke beneath the gate. Summon sealed soldiers and march to the capital.","余烬王冠破碎之夜，城门下的誓约圣物苏醒了。召唤封印的士兵，进军王都。","餘燼王冠破碎之夜，城門下的誓約聖物甦醒了。召喚封印的士兵，進軍王都。")},
@@ -3011,8 +3345,21 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   {name:L("등불 해협","Lantern Strait","灯火海峡","燈火海峽"),note:L("황혼의 등불이 사라지고 봉인의 길이 드러납니다. 암살자가 후열로 도약합니다.","At dusk, the lanterns fade and reveal the path to the seal. Assassins leap to the back line.","黄昏时灯火渐隐，通往封印的航道显现。刺客跃入后排。","黃昏時燈火漸隱，通往封印的航道顯現。刺客躍入後排。")},
   {name:L("조수달 신전","Tidemoon Shrine","潮月神殿","潮月神殿"),note:L("밤의 신전에서 조수왕이 봉인을 깨려 합니다. 3초 뒤 보스가 살아 있으면 해일이 덮칩니다.","At the night shrine, the Tide King moves to break the seal. If the boss survives to 3s, a tidal wave strikes.","夜幕中的神殿里，潮汐王正要打破封印。若首领存活到第3秒，海啸便会袭来。","夜幕中的神殿裡，潮汐王正要打破封印。若首領存活到第3秒，海嘯便會襲來。")}
  ];
+ const mistPlaces=[
+  {name:L("단애의 돌다리","Cliff Bridge","断崖石桥","斷崖石橋"),note:L("운무 산성의 좁은 다리에서 두 전선이 만납니다.","Two fronts meet on a narrow bridge in the Mist Citadel.","云雾山城的窄桥上，两条战线相遇。","雲霧山城的窄橋上，兩條戰線相遇。")},
+  {name:L("운무 봉화대","Mist Beacon","云雾烽火台","雲霧烽火臺"),note:L("봉화대의 안개가 시야를 가립니다.","Mist at the beacon obscures the field.","烽火台的浓雾遮蔽战场。","烽火臺的濃霧遮蔽戰場。")},
+  {name:L("천공 기관장의 요새","Sky Engineer's Fortress","天空机关长要塞","天空機關長要塞"),note:L("천공 기관장이 십자포를 겨눕니다. 위험 칸을 피하세요. 발사까지 3초입니다.","The Sky Engineer aims a cross cannon. Avoid marked tiles before it fires in 3 seconds.","天空机关长瞄准十字炮。3秒后开火，请避开危险格。","天空機關長瞄準十字炮。3秒後開火，請避開危險格。")}
+ ];
+ const templePlaces=[
+  {name:L("양극의 제단","Twin Altars","两极祭坛","兩極祭壇"),note:L("황금 사원의 제단을 두고 싸움이 시작됩니다.","The fight for the Golden Temple's altar begins.","争夺黄金神庙祭坛的战斗开始了。","爭奪黃金神廟祭壇的戰鬥開始了。")},
+  {name:L("거울 회랑","Mirror Hall","镜之回廊","鏡之迴廊"),note:L("거울 회랑의 결계가 전열을 흔듭니다.","The Mirror Hall's wards disrupt the front line.","镜之回廊的结界扰乱前线。","鏡之迴廊的結界擾亂前線。")},
+  {name:L("천륜의 대사제의 제단","High Priest's Altar","天轮大祭司祭坛","天輪大祭司祭壇"),note:L("천륜의 대사제가 제단 낙뢰를 예고합니다. 위험 칸을 피하세요. 낙뢰까지 3초입니다.","The High Priest marks altar lightning. Avoid marked tiles before it strikes in 3 seconds.","天轮大祭司预告祭坛落雷。3秒后落下，请避开危险格。","天輪大祭司預告祭壇落雷。3秒後落下，請避開危險格。")}
+ ];
+ const regionNames={crown:L("왕도","Crown Lands","王都","王都"),isles:L("남방 군도","Southern Isles","南方群岛","南方群島"),mist:L("운무 산성","Mist Citadel","云雾山城","雲霧山城"),temple:L("황금 사원","Golden Temple","黄金神庙","黃金神廟")};
  const isles=()=>getRun().region==='isles';
- const place=level=>(isles()?islesPlaces:places)[level];
+ const place=(level,region=getRun().region)=>({crown:places,isles:islesPlaces,mist:mistPlaces,temple:templePlaces}[region]||places)[level];
+ const main=()=>campaignMode&&getRun().main===true;
+ const fightNumber=run=>(run.chapter||0)*3+run.level+1;
  const recordsKey=()=>isles()?'rollbrawl:clears:isles':'rollbrawl:clears';
  const rankKey=()=>isles()?'rollbrawl:rank:isles':'rollbrawl:rank';
  const tideRule=()=>L("개전 시 아군 2명 이상인 열이 고정됩니다. 3초에 보스 생존 시 해당 열의 생존 아군 전원이 행에 관계없이 해일 피해 ","Columns with 2+ allies lock at the start. If the boss survives to 3s, all survivors in those columns take tidal wave damage ","开战时锁定有至少2名友军的列。若首领存活到第3秒，该列所有存活友军不论行数均受到海啸伤害 ","開戰時鎖定有至少2名友軍的列。若首領存活到第3秒，該列所有存活友軍不論行數均受到海嘯傷害 ")+getRun().barrageDamage+L(". 용비늘 방패는 피해를 줄입니다.",". Dragonscale Shield reduces it.","。龙鳞盾牌可减伤。","。龍鱗盾牌可減傷。");
@@ -3110,6 +3457,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
  }
  const tier=rank=>rank?L("승천 ","Ascension ","进阶 ","進階 ")+rank:L("일반","Normal","普通","普通");
  function archive(){
+  if(campaignMode)return;
   const run=getRun(),ticks=run.history.reduce((s,v)=>s+v.tick,0);
   const matches=r=>r.seed===run.seed&&(r.rank||0)===run.rank;
   const list=records().filter(r=>!matches(r));
@@ -3124,6 +3472,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
  }
  const difficulty=rank=>L("직접 배치 · 적 체력·공격력  ","Manual placement · Enemy HP/ATK: battle ","手动布阵 · 敌方生命与攻击：第","手動布陣 · 敵方生命與攻擊：第")+Campaign.difficulty.map((n,i)=>(i+1)+L("전 +"," +","战 +","戰 +")+n*rank+'%').join(' · ');
  function challenges(){
+  if(campaignMode){legacyHall('ascension');return}
   open(L("승천 원정","Ascension","进阶远征","進階遠征"),L("세 전투를 완주할 때마다 다음 단계가 열립니다. 일반의 적 약화가 사라집니다. 적의 기본 체력과 공격력이 전장마다 다르게 오릅니다.","Clear all three battles to unlock the next tier. Normal mode’s enemy reduction is removed. Enemy base HP and ATK increase by battlefield.","完成三场战斗解锁下一阶。普通难度的敌方削弱将取消，各战场的敌方基础生命与攻击增幅不同。","完成三場戰鬥解鎖下一階。普通難度的敵方削弱將取消，各戰場的敵方基礎生命與攻擊增幅不同。"));
   for(let rank=1;rank<=3;rank++){
    if(rank<=unlocked())option('tier'+rank,tier(rank),difficulty(rank),'shield',()=>confirmRun(null,rank));
@@ -3171,6 +3520,15 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   for(const id of Object.keys(relic)){const [name,,,hint]=relicInfo(id);line(name+' · '+hint)}
  }
  function realms(){
+  if(main()&&['mist','temple'].includes(getRun().region)){
+   const region=getRun().region;
+   open(L("세력 도감","Factions","势力图鉴","勢力圖鑑"),regionNames[region]);
+   line(region==='mist'?L("운무 산성의 협로와 봉화대 너머에 천공 기관장이 기다립니다.","Beyond the Mist Citadel's bridges and beacon waits the Sky Engineer.","云雾山城的窄桥与烽火台之后，天空机关长正在等待。","雲霧山城的窄橋與烽火臺之後，天空機關長正在等待。"):
+    L("황금 사원의 제단을 넘어 천륜의 대사제에게 향합니다.","Beyond the Golden Temple's altars waits the High Priest.","越过黄金神庙的祭坛，前往天轮大祭司所在之处。","越過黃金神廟的祭壇，前往天輪大祭司所在之處。"));
+   line(place(2).note);
+   option('back',L("수첩으로","Back to Journal","返回手册","返回手冊"),'','reset',book);
+   return;
+  }
   if(isles()){
    open(L("세력 도감","Factions","势力图鉴","勢力圖鑑"),L("남방 군도의 봉인과 바닷길에 얽힌 세력.","Factions tied to the Southern Isles' seal and sea routes.","与南方群岛的封印及航道有关的势力。","與南方群島的封印及航道有關的勢力。"));
    line(L("남방 군도","Southern Isles","南方群岛","南方群島"),'h3');
@@ -3208,7 +3566,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   for(let level=run.level;level>=0;level--){
    const log=run.log[level];
    const actions=[L("투시","Scan","透视","透視"),L("섞기","Shuffle","洗牌","洗牌"),L("제거","Remove","移除","移除")].map((name,i)=>name+' '+log.filter(v=>v===['scan','shake','remove'][i]).length);
-   line((level+1)+L("전 · "," · ","战 · ","戰 · ")+place(level).name+(isles()?'':' · '+term(Tactical.trials[level][0])),'h3');
+   line((main()?(run.chapter||0)*3+level+1:level+1)+L("전 · "," · ","战 · ","戰 · ")+place(level).name+(isles()||main()?'':' · '+term(Tactical.trials[level][0])),'h3');
    if(isles()){line(place(level).note);line(enemySkill(level))}
    line(actions.join(' · '));
    const list=run.battles[level]||[];
@@ -3228,16 +3586,71 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
    line(L("일반 원정","Normal Expedition","普通远征","普通遠征"),'h3');line(L("적의 기본 체력과 공격력이 ","Enemy base HP and ATK reduced by ","敌方基础生命与攻击降低","敵方基礎生命與攻擊降低")+Campaign.normalRelief+L("% 낮습니다. 패배하거나 비기면 결과의 짧은 안내를 보고 재배치하세요. 병력은 그대로 유지됩니다.","%. After a defeat or draw, use the result hints to reposition. You keep all soldiers.","%。失败或平局后可参考提示重新布阵，保留全部兵力。","%。失敗或平局後可參考提示重新布陣，保留全部兵力。"));
    line(L("기력 3칸","3 Energy","3点能量","3點能量"),'h3');line(L("투시 1로 다음 한 알을 확인합니다. 섞기 1로 순서를 바꾸거나, 제거 2로 확인한 알을 버리고 다음 알을 봅니다.","Scan costs 1 to reveal the next capsule. Shuffle costs 1 to reorder. Remove costs 2 to discard the revealed capsule and reveal the next.","透视消耗1点，查看下一颗胶囊。洗牌消耗1点，打乱顺序。移除消耗2点，丢弃已查看的胶囊并查看下一颗。","透視消耗1點，查看下一顆膠囊。洗牌消耗1點，打亂順序。移除消耗2點，丟棄已查看的膠囊並查看下一顆。"));
    line(L("출전과 합성","Deploy & Merge","出战与合成","出戰與合成"),'h3');line(L("중복 카드를 합성하세요. 출전 병사를 빈칸이나 다른 병사로 드래그해 이동·교환합니다. 대기 카드를 출전 병사로 드래그하면 교체합니다. 병사와 대상을 차례로 눌러도 됩니다.","Merge duplicate cards. Drag a deployed soldier onto a tile or another soldier to move or swap. Drag a reserve onto a deployed soldier to replace it. You can also select a soldier, then its target.","合成重复卡牌。将出战士兵拖到空格或其他士兵上以移动或交换。将替补拖到出战士兵上即可替换，也可依次点击士兵与目标。","合成重複卡牌。將出戰士兵拖到空格或其他士兵上以移動或交換。將替補拖到出戰士兵上即可替換，也可依次點擊士兵與目標。"));
-   line(L("세 전투","Three Battles","三场战斗","三場戰鬥"),'h3');
-   line(L("패배하거나 비기면 무료로 재배치하고 전투를 다시 시작하세요. 1전과 2전 승리 후 장치와 유물을 고릅니다.","After a defeat or draw, reposition and retry for free. Choose a device after battle 1 and a relic after battle 2.","失败或平局后可免费重新布阵再战。第1、2战获胜后分别选择装置与遗物。","失敗或平局後可免費重新布陣再戰。第1、2戰獲勝後分別選擇裝置與遺物。"));
-   line(isles()?tideRule():L("마지막 전투에서는 3초 뒤 붉은 칸에 남은 아군이 ","In the final battle, allies on red tiles at 3 seconds take ","最终战开始3秒后，红格上的友军受到","最終戰開始3秒後，紅格上的友軍受到")+getRun().barrageDamage+L(" 피해를 받습니다."," damage.","点伤害。","點傷害。"));
+   line(main()?L("열두 전투","Twelve Battles","十二场战斗","十二場戰鬥"):L("세 전투","Three Battles","三场战斗","三場戰鬥"),'h3');
+   line(main()?L("네 지역을 차례로 돌파합니다. 패배하거나 비기면 무료로 재배치하고 다시 도전하세요. 각 지역 보스 승리 후 보유 병종 하나를 다음 지역에 이월합니다.","Cross four regions in order. After a loss or draw, reposition and retry for free. After each regional boss, carry one owned class into the next region.","依次突破四个地区。失败或平局后可免费调整阵型重试。每次击败地区首领后，选择一类已拥有兵种带往下一区域。","依序突破四個地區。失敗或平局後可免費調整陣型重試。每次擊敗地區首領後，選擇一類已擁有兵種帶往下一區域。"):
+    L("패배하거나 비기면 무료로 재배치하고 전투를 다시 시작하세요. 1전과 2전 승리 후 장치와 유물을 고릅니다.","After a defeat or draw, reposition and retry for free. Choose a device after battle 1 and a relic after battle 2.","失败或平局后可免费重新布阵再战。第1、2战获胜后分别选择装置与遗物。","失敗或平局後可免費重新布陣再戰。第1、2戰獲勝後分別選擇裝置與遺物。"));
+   line(main()&&['mist','temple'].includes(getRun().region)?place(2).note:isles()?tideRule():L("마지막 전투에서는 3초 뒤 붉은 칸에 남은 아군이 ","In the final battle, allies on red tiles at 3 seconds take ","最终战开始3秒后，红格上的友军受到","最終戰開始3秒後，紅格上的友軍受到")+getRun().barrageDamage+L(" 피해를 받습니다."," damage.","点伤害。","點傷害。"));
    const enabled=getGuide()==='on';
    option('guideToggle',L("첫 전투 안내 ","First-battle tips: ","首战提示：","首戰提示：")+(enabled?L("끄기","Off","关闭","關閉"):L("켜기","On","开启","開啟")),enabled?L("짧은 조작 안내를 숨깁니다.","Hide short control tips.","隐藏简短操作提示。","隱藏簡短操作提示。"):L("첫 일반 전투에서 조작 안내를 다시 표시합니다.","Show control tips again in the first normal battle.","在普通远征首战重新显示操作提示。","在普通遠征首戰重新顯示操作提示。"),'help',()=>{
     setGuide(enabled?'off':'on');guide();
    });
    option('back',L("수첩으로","Back to Journal","返回手册","返回手冊"),L("원정 현황 보기","View expedition status","查看远征状态","查看遠征狀態"),'reset',book);
  }
+ function legacyHall(section='overview'){
+  const legacy=getLegacy?.()||{},archive=legacy.archive||{},slots=legacy.slots||{};
+  open(L("구 원정 기록실","Legacy Expedition Archive","旧远征档案室","舊遠征檔案室"),L("구 3전 원정은 기록으로 보관됩니다. 새 원정은 12전 본편에서 시작합니다.","Three-battle expeditions are kept as records. New expeditions begin in the twelve-battle campaign.","旧三战远征作为记录保存。新远征从十二战本篇开始。","舊三戰遠征作為紀錄保存。新遠征從十二戰本篇開始。"));
+  const medals=legacy.medals||[];
+  line(L("영구 훈장 · ","Permanent medals · ","永久勋章 · ","永久勳章 · ")+(medals.length?medals.map(id=>id==='both'?L("양 지역 완주","Both regions cleared","双地区通关","雙地區通關"):regionNames[id]||id).join(' · '):L("아직 없음","None yet","暂无","暫無")));
+  line(L("이관 전훈 · ","Imported merit · ","继承战功 · ","繼承戰功 · ")+(legacy.merit||0));
+  for(const region of ['crown','isles']){
+   const records=archive[region]?.clears||[];
+   const best=records.length?records.reduce((a,b)=>a.ticks<=b.ticks?a:b):null;
+   line(regionNames[region]+' · '+(best?L("최고 완주 ","Best clear ","最佳通关 ","最佳通關 ")+best.ticks/4+L("초 · 시드 ","s · Seed ","秒 · 种子 ","秒 · 種子 ")+best.seed:L("완주 기록 없음","No clear recorded","暂无通关记录","暫無通關紀錄")),'h3');
+   line(L("구 승천 개방 · ","Legacy Ascension unlocked · ","旧进阶解锁 · ","舊進階解鎖 · ")+(archive[region]?.rank||0)+L("단계 · 열람 전용"," tiers · read only","阶 · 仅供查阅","階 · 僅供查閱"));
+   if(section==='records')for(const record of records)line(L("시드 ","Seed ","种子 ","種子 ")+record.seed+' · '+record.ticks/4+L("초 · ","s · ","秒 · ","秒 · ")+tier(record.rank||0));
+   if(slots[region])option('resume-'+region,regionNames[region]+L(" 마무리"," · Finish legacy run"," · 完成旧远征"," · 完成舊遠征"),L("진행 중인 구 원정을 한 번 마무리합니다.","Finish this existing three-battle expedition once.","仅可完成一次正在进行的旧三战远征。","僅可完成一次正在進行的舊三戰遠征。"),'flag',()=>resumeLegacy(region));
+  }
+  if(section!=='records')option('legacy-records',L("모든 구 완주 기록","All Legacy Clears","全部旧通关记录","全部舊通關紀錄"),L("지역별 보관 기록 열람","View saved clears by region","查看各地区保存记录","查看各地區保存紀錄"),'star',()=>legacyHall('records'));
+  option('back',L("수첩으로","Back to Journal","返回手册","返回手冊"),L("현재 원정 보기","View current expedition","查看当前远征","查看目前遠征"),'reset',book);
+ }
+ function campaignBook(){
+  const run=getRun(),isMain=main();
+  open(L("원정 수첩","Expedition Journal","远征手册","遠征手冊"),(isMain?fightNumber(run)+L("/12전 · ","/12 · ","/12战 · ","/12戰 · "):L("구 원정 · ","Legacy run · ","旧远征 · ","舊遠征 · "))+place(run.level).name+L(" · 시드 "," · Seed "," · 种子 "," · 種子 ")+(run.routeSeed??run.seed));
+  line(regionNames[run.region]+' · '+place(run.level).note);
+  line(L("보유 전훈 · ","Total merit · ","战功总计 · ","戰功總計 · ")+(getMerit?.()??0));
+  if(run.region==='isles'&&run.level===2)line(tideRule());
+  if(run.gear&&gear[run.gear])line(gear[run.gear].slice(0,2).join(' · '));
+  if(run.relic&&relic[run.relic])relicSummary();
+  if(isMain){
+   for(const id of run.activeRelics)if(id!==run.relic)line(relicInfo(id).slice(0,2).join(' · '));
+   line(L("원정 경로","Campaign Route","远征路线","遠征路線"),'h3');
+   for(const region of ['crown','isles','mist','temple']){
+    const entry=(run.past||[]).find(item=>item.region===region);
+    const history=region===run.region?run.history:entry?.history;
+    line(regionNames[region]+' · '+(history?.length?history.length+L("/3전 승리","/3 wins","/3战获胜","/3戰獲勝"):L("아직 기록 없음","No wins yet","暂无胜场","暫無勝場"))+(entry?.role?L(" · 계승 "," · Carried "," · 继承 "," · 繼承 ")+roleName(entry.role):''));
+   }
+  }
+  option('language',L('언어','Language','语言','語言'),'English · 简体中文 · 繁體中文','help',()=>{
+   open(L('언어','Language','语言','語言'));
+   for(const [code,label] of [['en','English'],['zh-Hans','简体中文'],['zh-Hant','繁體中文']])option(code,label,'','help',()=>Lang.pick(code));
+  });
+  option('guide',L("원정 방법","How to Play","远征指南","遠征指南"),L("모집 · 합성 · 교체 · 전투","Recruit · Merge · Swap · Fight","招募 · 合成 · 替换 · 战斗","招募 · 合成 · 替換 · 戰鬥"),'help',guide);
+  option('codex',L("병종 도감","Unit Codex","兵种图鉴","兵種圖鑑"),L("병종과 합성 효과","Classes and merge effects","兵种与合成效果","兵種與合成效果"),'shield',codex);
+  option('links',L("진형 연계","Formation Links","阵型连携","陣型連攜"),run.links.map(term).join(' · ')||L("인접 병사 효과","Adjacent unit bonuses","相邻士兵效果","相鄰士兵效果"),'flag',tactics);
+  option('log',L("작전 일지","Battle Log","作战日志","作戰日誌"),L("현재 지역의 전투 기록","Current region's battle record","当前地区战斗记录","目前地區戰鬥紀錄"),'flag',battleLog);
+  option('realms',L("세력 도감","Factions","势力图鉴","勢力圖鑑"),L("지역의 이야기","Stories of this region","地区故事","地區故事"),'flag',realms);
+  option('legacy',L("구 원정 기록실","Legacy Expedition Archive","旧远征档案室","舊遠征檔案室"),L("영구 훈장 · 전훈 · 최고 완주 · 승천 기록","Medals · merit · best clears · Ascension records","勋章 · 战功 · 最佳通关 · 进阶记录","勳章 · 戰功 · 最佳通關 · 進階紀錄"),'star',legacyHall);
+  if(!isMain){
+   option('return-main',L("본편으로 일시 복귀","Return to Main Campaign","暂返本篇","暫返本篇"),L("구 원정 마무리 진행을 보관합니다.","Pause this legacy run and return to the campaign.","保存旧远征进度并返回本篇。","儲存舊遠征進度並返回本篇。"),'flag',returnMain);
+   option('end-legacy',L("구 원정 포기","End Legacy Run","放弃旧远征","放棄舊遠征"),L("이 마무리 슬롯은 다시 열 수 없습니다.","This finishing slot cannot be reopened.","此收尾存档无法重新开启。","此收尾存檔無法重新開啟。"),'reset',()=>{
+    open(L("구 원정 포기","End Legacy Run","放弃旧远征","放棄舊遠征"),L("이 구 원정을 영구 종료하시겠습니까?","Permanently end this legacy expedition?","确定永久结束此旧远征吗？","確定永久結束此舊遠征嗎？"));
+    option('confirm-end',L("포기 확정","Confirm End","确认放弃","確認放棄"),L("본편으로 돌아갑니다.","Return to the main campaign.","返回本篇。","返回本篇。"),'reset',endLegacy);
+    option('back',L("돌아가기","Back","返回","返回"),'','flag',book);
+   });
+  }
+ }
  function book(){
+  if(campaignMode){campaignBook();return}
   const run=getRun(),list=records();
   open(L("원정 수첩","Expedition Journal","远征手册","遠征手冊"),trialsText(run)+L(" · 남은 캡슐 "," · Capsules left: "," · 剩余胶囊："," · 剩餘膠囊：")+run.machine.balls.length+L("알 · 시드 "," · Seed ","颗 · 种子 ","顆 · 種子 ")+run.seed);
   line(place(run.level).note);
@@ -3266,14 +3679,60 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   option('daily',L("오늘의 원정","Daily Expedition","每日远征","每日遠征"),seed+L(" · 매일 같은 시작 조건으로 도전"," · Shared starting conditions each day"," · 每天以相同初始条件挑战"," · 每天以相同初始條件挑戰"),'coin',()=>confirmRun(seed));
  }
  function confirmRun(seed,rank=0){
+  if(campaignMode){
+   if(!main()){
+    open(L("구 원정 마무리 중","Legacy Run in Progress","旧远征进行中","舊遠征進行中"),L("구 원정을 마무리하거나 포기한 뒤 본편 새 원정을 시작할 수 있습니다.","Finish or end this legacy run before starting a new campaign.","请先完成或放弃旧远征，再开始新的本篇远征。","請先完成或放棄舊遠征，再開始新的本篇遠征。"));
+    option('legacy',L("구 원정 기록실","Legacy Archive","旧远征档案室","舊遠征檔案室"),'','star',legacyHall);
+    option('end-legacy',L("구 원정 포기","End Legacy Run","放弃旧远征","放棄舊遠征"),L("포기 확인 화면으로 이동","Review the permanent end","查看永久结束确认","查看永久結束確認"),'reset',()=>{
+     open(L("구 원정 포기","End Legacy Run","放弃旧远征","放棄舊遠征"),L("이 마무리 슬롯을 영구 종료하시겠습니까?","Permanently close this finishing slot?","确定永久关闭此收尾存档吗？","確定永久關閉此收尾存檔嗎？"));
+     option('confirm-end',L("포기 확정","Confirm End","确认放弃","確認放棄"),'','reset',endLegacy);
+     option('back',L("돌아가기","Back","返回","返回"),'','flag',book);
+    });
+    return;
+   }
+   open(L("새 12전 원정","New Twelve-Battle Campaign","新十二战远征","新十二戰遠征"),L("현재 원정을 종료하고 네 지역의 첫 전투부터 다시 시작합니다.","End this expedition and restart at the first battle of four regions.","结束当前远征，从四个地区的第一战重新开始。","結束目前遠征，從四個地區的第一戰重新開始。"));
+   option('reset',L("새 원정 시작","Start New Campaign","开始新远征","開始新遠征"),L("현재 원정의 승리 전훈을 정산합니다.","Settle merit earned from victories in this run.","结算本次远征获胜战功。","結算本次遠征獲勝戰功。"),'reset',()=>startRun());
+   option('back',L("돌아가기","Back","返回","返回"),'','flag',book);
+   return;
+  }
   open(L("새 원정","New Expedition","新远征","新遠征"),L("지금 편성을 정리하고 첫 전투부터 시작합니다.","Reset this formation and start from battle 1.","清空当前编队，从第1战重新开始。","清空目前編隊，從第1戰重新開始。"));
   option('reset',L("시작하기","Start","开始","開始"),tier(rank)+(seed?L(" · 시드 "," · Seed "," · 种子 "," · 種子 ")+seed:L(" · 새로운 캡슐 배치"," · New capsule layout"," · 新胶囊布局"," · 新膠囊佈局")),'reset',()=>startRun(seed,rank,getRun().region));
  }
  function trialsText(run){
   return place(run.level).name;
  }
+ function campaignReward(run){
+  const final=run.chapter===3;
+  open(final?L("12전 완주","Twelve Battles Cleared","十二战通关","十二戰通關"):L("지역 돌파","Region Cleared","地区突破","地區突破"),regionNames[run.region]+L(" · "," · "," · "," · ")+(final?L("원정 결산","Campaign Settlement","远征结算","遠征結算"):L("계승 병종 선택","Choose a Carryover Class","选择继承兵种","選擇繼承兵種")));
+  layer.dataset.deckAutofocus='choices';
+  if(final)line(L("천륜의 대사제가 물러나고 네 지역의 봉인이 다시 이어집니다.","The High Priest retreats and the seals of all four regions reconnect.","天轮大祭司退去，四地封印重新相连。","天輪大祭司退去，四地封印重新相連。"));
+  if(final)line(L("완주 전훈 +110 · 현재 보유 ","Clear merit +110 · Current total ","通关战功 +110 · 当前总计 ","通關戰功 +110 · 目前總計 ")+(getMerit?.()??0));
+  else line(L("현재 보유한 병종 하나를 다음 지역으로 이월합니다. 수량은 최대 3장으로 정규화됩니다.","Carry one owned class into the next region. Its count is capped at 3 cards.","选择一类当前拥有的兵种带往下一区域，数量上限为3张。","選擇一類目前擁有的兵種帶往下一區域，數量上限為3張。"));
+  for(const region of ['crown','isles','mist','temple']){
+   if(!final&&region!==run.region)continue;
+   const past=(run.past||[]).find(entry=>entry.region===region);
+   const entry=region===run.region?{history:run.history,gear:run.gear,relic:run.relic,role:run.carryRole}:past;
+   if(!entry)continue;
+   line(regionNames[region]+' · '+(entry.history||[]).length+L("/3전","/3 wins","/3战","/3戰")+(entry.role?L(" · 계승 "," · Carried "," · 继承 "," · 繼承 ")+roleName(entry.role):'')+(entry.gear&&gear[entry.gear]?' · '+gear[entry.gear][0]:'')+(entry.relic&&relic[entry.relic]?' · '+relicInfo(entry.relic)[0]:''),'h3');
+   (entry.history||[]).forEach((h,i)=>line(((['crown','isles','mist','temple'].indexOf(region)*3)+i+1)+L("전 · "," · ","战 · ","戰 · ")+place(i,region).name+' · '+h.tick/4+L("초 · ","s · ","秒 · ","秒 · ")+(h.attempts||1)+L("회 도전"," attempts","次挑战","次挑戰")));
+  }
+  if(final){
+   option('fresh',L("새 12전 원정","New Twelve-Battle Campaign","新十二战远征","新十二戰遠征"),L("네 지역을 처음부터 다시 시작합니다.","Start again from the first of four regions.","从四个地区的起点重新开始。","從四個地區的起點重新開始。"),'flag',()=>startRun());
+   return;
+  }
+  for(const unit of run.owned){
+   option('carry-'+unit.role,roleName(unit.role)+' ×'+Math.min(3,unit.count||1),L("현재 ","Owned: ","当前 ","目前 ")+(unit.count||1)+L("장 · 다음 지역 최대 3장"," cards · next region max 3","张 · 下一区域最多3张","張 · 下一區域最多3張"),portrait(unit.role),()=>carryForward(unit.role));
+  }
+ }
  function reward(){
   const run=getRun();
+  if(main()&&run.level===2){campaignReward(run);return}
+  if(campaignMode&&run.level===2){
+   open(L("구 원정 마무리","Legacy Expedition Finished","旧远征完成","舊遠征完成"),regionNames[run.region]+L(" · 3전 완주"," · Three battles cleared"," · 三战通关"," · 三戰通關"));
+   line(L("완주 기록과 이관 보상은 구 원정 기록실에 보관됩니다.","The clear and imported rewards are kept in the legacy archive.","通关记录与继承奖励保存在旧远征档案室。","通關紀錄與繼承獎勵保存在舊遠征檔案室。"));
+   option('finish-legacy',L("본편으로 돌아가기","Return to Main Campaign","返回本篇","返回本篇"),L("구 마무리 슬롯을 종료합니다.","Close this legacy finishing slot.","关闭旧远征收尾存档。","關閉舊遠征收尾存檔。"),'flag',endLegacy);
+   return;
+  }
   if(run.level===2){
    open(L("원정 완주","Expedition Complete","远征通关","遠征通關"),place(2).name+L(" 돌파 · 시드 "," cleared · Seed ","突破 · 种子 ","突破 · 種子 ")+run.seed+' · '+gear[run.gear][0]+' · '+relicInfo(run.relic)[0]);
    layer.dataset.deckAutofocus='choices';
@@ -3294,7 +3753,8 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   if(run.level)layer.firstElementChild.classList.add('relic-sheet');
   for(const key of keys){
    const [title,desc,graphic]=run.level?relicInfo(key):items[key];
-   const button=option(key,title,desc,graphic,()=>next(key));
+   const held=main()&&run.activeRelics.includes(key);
+   const button=option(key,title,held?L("보유 중 · 중첩 없음","Owned · Does not stack","已有 · 不叠加","已有 · 不疊加"):desc,graphic,()=>next(key));
    if(run.level){
     button.classList.add('relic-choice');
     const status=document.createElement('span');status.className='relic-status';
@@ -3313,7 +3773,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   }
  }
  function cause(death){
-  if(death.barrage)return isles()?L("해일","Tidal wave","海啸","海嘯"):L("성채 포격","Citadel barrage","要塞炮击","要塞炮擊");
+  if(death.barrage)return isles()?L("해일","Tidal wave","海啸","海嘯"):main()&&getRun().region==='mist'?L("십자포","Cross cannon","十字炮","十字炮"):main()&&getRun().region==='temple'?L("제단 낙뢰","Altar lightning","祭坛落雷","祭壇落雷"):L("성채 포격","Citadel barrage","要塞炮击","要塞炮擊");
   return getRun().relic&&death.source===getRun().bossRole?L("보스 일반 공격","Boss normal attack","首领普通攻击","首領普通攻擊"):roleName(death.source);
  }
  function impactMap(outcome){
@@ -3343,12 +3803,13 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
  }
  function barrageReport(outcome,previous){
   const hits=outcome.barrage;
-  if(!hits){line(isles()?L("해일 미발동","Tidal wave did not strike","海啸未发动","海嘯未發動"):L("성채 포격 미발동","Citadel barrage did not fire","要塞炮击未触发","要塞炮擊未觸發"));return}
-  const central=outcome.win===false&&getRun().pattern==='중앙 돌파';
+  const hazard=main()&&getRun().region==='mist'?L("십자포","Cross cannon","十字炮","十字炮"):main()&&getRun().region==='temple'?L("제단 낙뢰","Altar lightning","祭坛落雷","祭壇落雷"):isles()?L("해일","Tidal wave","海啸","海嘯"):L("성채 포격","Citadel barrage","要塞炮击","要塞炮擊");
+  if(!hits){line(hazard+L(" 미발동"," did not strike","未触发","未觸發"));return}
+  const central=outcome.win===false&&getRun().region==='crown'&&getRun().pattern==='중앙 돌파';
   if(central)impactMap(outcome);
   const before=previous?.barrage;
   const total=list=>list.reduce((sum,h)=>sum+h.damage,0);
-  line((isles()?L("3초 해일 · ","Tidal wave at 3s · ","3秒海啸 · ","3秒海嘯 · "):L("3초 포격 · ","Barrage at 3s · ","3秒炮击 · ","3秒炮擊 · "))+(before?before.length+'→':'')+hits.length+L("명 피격",hits.length===1?" soldier hit":" soldiers hit","人受击","人受擊"),'h3');
+  line(hazard+L(" · 3초 · "," · 3s · "," · 3秒 · "," · 3秒 · ")+(before?before.length+'→':'')+hits.length+L("명 피격",hits.length===1?" soldier hit":" soldiers hit","人受击","人受擊"),'h3');
   line(L("실제 피해 합계 ","Total damage taken: ","实际总伤害：","實際總傷害：")+(before?total(before)+' → ':'')+total(hits));
   const group=document.createElement('div');group.className='impacts';
   for(const hit of hits){
@@ -3374,7 +3835,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
    line(L("첫 전사  ","First fallen: ","首位阵亡：","首位陣亡：")+outcome.death.tick/4+L("초 · ","s · ","秒 · ","秒 · ")+roleName(outcome.death.role)+' ← '+cause(outcome.death));
   }
   const previous=run.battles[run.level]?.at(-2);
-  if(run.relic)barrageReport(outcome,previous);
+  if(run.relic||main()&&run.level===2)barrageReport(outcome,previous);
   if(previous){
    const changes=[];
    for(const u of run.team){
@@ -3717,7 +4178,10 @@ function connectGamepad(press){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const params=new URLSearchParams(location.search);
  const saveKey='rollbrawl-3:'+location.pathname+':'+(params.get('seed')||'');
- const routeKey=region=>saveKey+(region==='isles'?':isles':'');
+ const mainKey='rollbrawl-12:'+location.pathname+':'+(params.get('seed')||'');
+ const legacyKey=mainKey+':legacy';
+ let mainRun,legacySlot,legacyDone=false,lastSave=null,storageLocked=false;
+ let earned=0,settled=false;
  const guideKey='rollbrawl:expedition-guide';
  let guideSetting='on';
  try{guideSetting=localStorage.getItem(guideKey)||'on'}catch{}
@@ -3730,10 +4194,35 @@ function connectGamepad(press){
  const strength=unit=>run.strength(unit);
  const canFuse=unit=>mode==='plan'&&run.canFuse(unit);
  const visibleCanFuse=(unit,count)=>strength(unit)<Math.min(6,count);
+ function getLegacy(){
+  try{return LegacyExpeditions.open(localStorage,saveKey)}
+  catch{$('saveError').hidden=false;return null}
+ }
+ function getMerit(){
+  try{return earned+LegacyExpeditions.summary(localStorage).merit}
+  catch{return earned}
+ }
+ function payout(){
+  const won=mainRun.battles[mainRun.level]?.some(f=>f.win===true);
+  const wins=mainRun.chapter*3+Math.max(mainRun.history.length,mainRun.level+Number(!!won));
+  return wins>=12?110:wins>=9?65:wins>=6?35:wins>=3?15:wins?3:0;
+ }
+ // A single write commits the current run and its settlement together.
+ function storeMain(next,total,paid){
+  if(storageLocked||localStorage.getItem(mainKey)!==lastSave)throw Error('Save unavailable or changed');
+  const raw=JSON.stringify({...JSON.parse(next.save()),earned:total,settled:paid});
+  if(raw!==lastSave)localStorage.setItem(mainKey,raw);
+  lastSave=raw;earned=total;settled=paid;mainRun=next;
+ }
  function save(){
   try{
-   localStorage.setItem(routeKey(run.region),run.save());
-   localStorage.setItem(saveKey+':region',run.region||'crown');
+   if(run.main){
+    const clear=run.chapter===3&&run.history.length===3;
+    storeMain(run,earned+(clear&&!settled?payout():0),settled||clear);
+   }else if(!legacyDone){
+    legacySlot.save(run);
+    legacyDone=run.history.length===3;
+   }
    $('saveError').hidden=true;return true;
   }catch{$('saveError').hidden=false;return false}
  }
@@ -3743,7 +4232,7 @@ function connectGamepad(press){
   if(refresh&&run&&mode==='plan')plan();
  }
  function updateGuide(){
-  const firstBattle=mode==='plan'&&run.rank===0&&run.level===0&&run.attempts===0;
+  const firstBattle=mode==='plan'&&run.rank===0&&!run.chapter&&run.level===0&&run.attempts===0;
   const eligible=guideSetting==='on'&&firstBattle;
   const ready=eligible&&run.owned.some(canFuse);
   const hint=$('guideHint');
@@ -3773,9 +4262,14 @@ function connectGamepad(press){
  }
  const isBoss=unit=>!!(unit.boss||unit.side&&unit.role===run.bossRole&&run.relic);
  const isles=()=>run.region==='isles';
- const attackName=()=>isles()?L("해일","Tidal wave","海啸","海嘯"):L("성채 포격","Citadel barrage","城堡炮击","城堡砲擊");
- const targetLabel=()=>isles()?L(" 해일 예상"," · Wave target"," · 预计海啸"," · 預計海嘯"):L(" 포격 예상"," · Barrage target"," · 预计炮击"," · 預計砲擊");
- const unitName=unit=>isles()&&isBoss(unit)?L("조수왕","Tide King","潮汐王","潮汐王"):roleName(unit.role);
+ const leap=()=>run.region==='temple'?run.level===0:run.level===1;
+ const special=()=>run.region==='mist'||run.region==='temple';
+ const regionClear=()=>run.main&&run.chapter<3&&run.level===2;
+ const attackName=()=>special()?term(run.pattern):isles()?L("해일","Tidal wave","海啸","海嘯"):L("성채 포격","Citadel barrage","城堡炮击","城堡砲擊");
+ const targetLabel=()=>special()?' · '+attackName():isles()?L(" 해일 예상"," · Wave target"," · 预计海啸"," · 預計海嘯"):L(" 포격 예상"," · Barrage target"," · 预计炮击"," · 預計砲擊");
+ const unitName=unit=>!isBoss(unit)?roleName(unit.role):
+  run.region==='mist'?L("천공 기관장","Sky Engineer","天空机关长","天空機關長"):
+  run.region==='temple'?L("천륜의 대사제","High Priest","天轮大祭司","天輪大祭司"):isles()?L("조수왕","Tide King","潮汐王","潮汐王"):roleName(unit.role);
  const noWaveTargets=()=>L("해일 표적 없음","No columns targeted","海啸未锁定任何列","海嘯未鎖定任何列");
  const waveRule=()=>L("아군 2명 이상인 열","Columns with 2+ allies","同列至少2名友军","同列至少2名友軍");
  const grid=$('labGrid');
@@ -3829,8 +4323,8 @@ function connectGamepad(press){
  }
  function threatRoles(fight){
   if(run.relic)return fight.blast||[];
-  const enemy=fight.units.find(u=>u.side&&u.role===(run.level?'암':'폭'));
-  if(!run.level)return enemy?.firstBlast||[];
+  const enemy=fight.units.find(u=>u.side&&u.role===(leap()?'암':'폭'));
+  if(!leap())return enemy?.firstBlast||[];
   return enemy?.open===undefined?[]:[fight.units[enemy.open].role];
  }
  function capturePreview(){
@@ -3871,7 +4365,7 @@ function connectGamepad(press){
    button.prepend(mark);
   });
   const before=threatRoles(outcome),after=threatRoles(fight);
-  const title=run.relic?attackName():run.level?L("도약","Leap","跃袭","躍襲"):L("폭발","Blast","爆炸","爆炸");
+  const title=run.relic?attackName():leap()?L("도약","Leap","跃袭","躍襲"):L("폭발","Blast","爆炸","爆炸");
   const change=(before.length!==after.length?before.length+'→':'')+after.length+L("명",after.length===1?" unit":" units","人","人");
   commandPlan(after,links,L("연계 ","Links ","连携 ","連攜 ")+run.links.length+'→'+links.length+L("개","","个","個"));
   $('fieldNote').hidden=false;
@@ -4067,7 +4561,7 @@ function connectGamepad(press){
   const ready=units.filter(canFuse);
   if(!ready.length)return;
   for(const unit of ready){run.fuse(unit);firstReadyRoles.delete(unit.role)}
-  if(guideSetting==='on'&&run.rank===0&&run.level===0&&run.attempts===0)setGuide('done',false);
+  if(guideSetting==='on'&&run.rank===0&&!run.chapter&&run.level===0&&run.attempts===0)setGuide('done',false);
   sound('merge_star3');
   selected=units.length===1?units[0]:null;
   plan();
@@ -4210,11 +4704,11 @@ function connectGamepad(press){
  }
  function commandPlan(predicted,links=run.links,comparison=''){
   if(run.coins||!outcome){command(null);return}
-  const enemy=outcome.units.find(u=>u.side&&u.role===(run.relic?run.bossRole:run.level?'암':'폭'));
+  const enemy=outcome.units.find(u=>u.side&&u.role===(run.relic?run.bossRole:leap()?'암':'폭'));
   const faces=predicted||threatRoles(outcome);
   command({role:enemy?.role||run.enemy[0].role,side:1,boss:isBoss(enemy||run.enemy[0]),
-   title:run.relic?(isles()?L("조수왕 · 해일","Tide King · Wave","潮汐王 · 海啸","潮汐王 · 海嘯"):attackName()):run.level?L("암살자 도약","Assassin leap","刺客跃袭","刺客躍襲"):L("첫 폭발","Opening blast","首次爆炸","首次爆炸"),
-   sub:comparison||(isles()&&run.relic&&!run.danger.length?noWaveTargets():run.relic?L("3초 뒤 · 1인당 ","In 3s · Per unit: ","3秒后 · 每人 ","3秒後 · 每人 ")+run.barrageDamage+L(" 피해"," damage","伤害","傷害"):run.level?L("개전 시 후열 도약","Leaps to the rear at battle start","开战时跃向后排","開戰時躍向後排"):L("첫 폭발 범위 예측","Opening blast targets","首次爆炸目标预测","首次爆炸目標預測")),comparison:selected&&innerWidth<1100?comparison:'',
+   title:run.relic?(isles()?L("조수왕 · 해일","Tide King · Wave","潮汐王 · 海啸","潮汐王 · 海嘯"):attackName()):leap()?L("암살자 도약","Assassin leap","刺客跃袭","刺客躍襲"):L("첫 폭발","Opening blast","首次爆炸","首次爆炸"),
+   sub:comparison||(isles()&&run.relic&&!run.danger.length?noWaveTargets():run.relic?L("3초 뒤 · 1인당 ","In 3s · Per unit: ","3秒后 · 每人 ","3秒後 · 每人 ")+run.barrageDamage+L(" 피해"," damage","伤害","傷害"):leap()?L("개전 시 후열 도약","Leaps to the rear at battle start","开战时跃向后排","開戰時躍向後排"):L("첫 폭발 범위 예측","Opening blast targets","首次爆炸目标预测","首次爆炸目標預測")),comparison:selected&&innerWidth<1100?comparison:'',
    summary:[L("예상 피격","Expected targets","预计受击","預計受擊"),L("아군 ","Allies ","友军 ","友軍 ")+faces.length+L("명",faces.length===1?" unit":" units","人","人")],faces,links:links.map(term),
    foot:run.relic?[(isles()?L("표적","Targets","目标","目標"):L("포격 형태","Barrage pattern","炮击形态","砲擊形態")),isles()?waveRule():term(run.pattern)]:[L("출전 병력","Deployed units","出战兵力","出戰兵力"),run.team.length+L("명 · 연계 ",run.team.length===1?" unit · Links ":" units · Links ","人 · 连携 ","人 · 連攜 ")+links.length]});
  }
@@ -4235,7 +4729,7 @@ function connectGamepad(press){
   const warning=boss&&tick<12&&frame[boss.id].hp>0&&(!isles()||run.danger.length>0);
   const featured=death?null:(warning||shownHits)?boss:source;
   command({side:featured?.side||0,boss:!!featured?.boss,event:death?'death':shownHits?'blast':null,blast:!!shownHits,role:death?.role||((warning||shownHits)?boss?.role:source?.role)||alive[0]?.role,
-   title:death?L("첫 전사 · ","First fallen · ","首位阵亡 · ","首位陣亡 · ")+roleName(death.role):warning?attackName():shownHits?(isles()?L("해일 도달","Wave impact","海啸抵达","海嘯抵達"):L("성채 포격 완료","Barrage complete","炮击结束","砲擊結束")):L("교전 중","Engaging","交战中","交戰中"),
+   title:death?L("첫 전사 · ","First fallen · ","首位阵亡 · ","首位陣亡 · ")+roleName(death.role):warning?attackName():shownHits?(special()?attackName():isles()?L("해일 도달","Wave impact","海啸抵达","海嘯抵達"):L("성채 포격 완료","Barrage complete","炮击结束","砲擊結束")):L("교전 중","Engaging","交战中","交戰中"),
    sub:death?journal.cause(death):warning?((12-tick)/4).toFixed(2)+L("초 뒤 · ","s until impact · ","秒后 · ","秒後 · ")+run.barrageDamage+L(" 피해"," damage","伤害","傷害"):
     waveMoment?L("조수왕 · ","Tide King · ","潮汐王 · ","潮汐王 · ")+hits.length+L("명 피격",hits.length===1?" ally hit":" allies hit","名友军受击","名友軍受擊"):
     source?(source.boss?L("보스 일반 공격","Boss attack","首领普通攻击","首領普通攻擊"):roleName(source.role)+L(" 공격"," attack","攻击","攻擊")):L("개전 · 전진 중","Battle begins · Advancing","开战 · 前进中","開戰 · 前進中"),
@@ -4268,11 +4762,11 @@ function connectGamepad(press){
   $('verdict').hidden=state!=='result';
   $('lab').dataset.mode=mode;
   $('lab').dataset.region=run.region||'crown';
-  document.title=isles()?L("롤브롤 · 남방 군도","RollBrawl · Southern Isles","RollBrawl · 南方群岛","RollBrawl · 南方群島"):L("롤브롤 · 잿불 왕관","RollBrawl · Ember Crown","RollBrawl · 余烬王冠","RollBrawl · 餘燼王冠");
+  document.title=special()?'RollBrawl · '+journal.placeName():isles()?L("롤브롤 · 남방 군도","RollBrawl · Southern Isles","RollBrawl · 南方群岛","RollBrawl · 南方群島"):L("롤브롤 · 잿불 왕관","RollBrawl · Ember Crown","RollBrawl · 余烬王冠","RollBrawl · 餘燼王冠");
   [...$('medals').children].forEach((node,i)=>node.classList.toggle('on',i<=run.level));
   const plan=state==='plan',result=state==='result',playing=state==='play';
   const recruiting=run.coins>0;
-  $('stage').textContent=(run.rank?'★'+run.rank+' ':'')+(run.level+1)+L("전 · "," · ","战 · ","戰 · ")+journal.placeName();
+  $('stage').textContent=(run.rank?'★'+run.rank+' ':'')+(run.main?(run.chapter*3+run.level+1)+'/12':run.level+1)+L("전 · "," · ","战 · ","戰 · ")+journal.placeName();
   $('balance').textContent=run.coins;
   $('duel').hidden=recruiting||state==='draw';
   $('drawLab').hidden=!$('duel').hidden;
@@ -4292,7 +4786,7 @@ function connectGamepad(press){
   $('replayLab').hidden=!result;
   $('newRun').disabled=playing||state==='draw';
   go.disabled=recruiting||state==='draw';
-  go.textContent=playing?L("결과 보기","View result","查看结果","查看結果"):result?(outcome.win?(run.level===2?L("원정 결산","Results","远征结算","遠征結算"):run.level===1?L("유물 선택","Relics","选择遗物","選擇遺物"):L("장치 선택","Gear","选择装置","選擇裝置")):L("재배치","Reposition","重新部署","重新部署")):L("전투 시작","Start battle","开始战斗","開始戰鬥");
+  go.textContent=playing?L("결과 보기","View result","查看结果","查看結果"):result?(outcome.win?(regionClear()?L("병종 계승","Carry","继承兵种","繼承兵種"):run.level===2?L("원정 결산","Results","远征结算","遠征結算"):run.level===1?L("유물 선택","Relics","选择遗物","選擇遺物"):L("장치 선택","Gear","选择装置","選擇裝置")):L("재배치","Reposition","重新部署","重新部署")):L("전투 시작","Start battle","开始战斗","開始戰鬥");
   $('tempo').hidden=!playing;
   $('report').hidden=!result;
   $('book').disabled=playing||state==='draw';
@@ -4305,7 +4799,7 @@ function connectGamepad(press){
   $('tactics').hidden=recruiting||!plan;
   $('tactics').textContent=L("연계 ","Links ","连携 ","連攜 ")+run.links.length;
   $('tactics').title=run.links.map(term).join(' · ');
-  const equipment=[run.gear!=='normal'&&journal.gear[run.gear][0],run.relic&&journal.relic[run.relic][0]].filter(Boolean);
+  const equipment=[run.gear!=='normal'&&journal.gear[run.gear][0],...run.activeRelics.map(id=>journal.relic[id][0])].filter(Boolean);
   $('loadout').hidden=!equipment.length||!plan||recruiting;
   $('loadout').textContent=equipment.map(term).join(' · ');
   const note=$('fieldNote');
@@ -4334,12 +4828,12 @@ function connectGamepad(press){
    const count=(before&&before.length!==threat.length?before.length+'→':'')+threat.length+L("명",threat.length===1?" unit":" units","人","人");
    $('fieldNote').textContent=isles()&&!run.danger.length?noWaveTargets():term(run.pattern)+L(" · 예상 "," · Expected "," · 预计 "," · 預計 ")+count;
   }else if(showThreat){
-   const enemy=outcome.units.find(u=>u.side&&u.role===(run.level?'암':'폭'));
-   if(run.level&&enemy?.open!==undefined)threat=[outcome.units[enemy.open].role];
-   else if(!run.level)threat=enemy?.firstBlast||[];
+   const enemy=outcome.units.find(u=>u.side&&u.role===(leap()?'암':'폭'));
+   if(leap()&&enemy?.open!==undefined)threat=[outcome.units[enemy.open].role];
+   else if(!leap())threat=enemy?.firstBlast||[];
    if(threat.length){
     $('fieldNote').hidden=false;
-    $('fieldNote').textContent=(run.level?L("암살자 도약 · ","Assassin leap · ","刺客跃袭 · ","刺客躍襲 · "):L("첫 폭발 · ","Opening blast · ","首次爆炸 · ","首次爆炸 · "))+threat.map(roleName).join(' / ');
+    $('fieldNote').textContent=(leap()?L("암살자 도약 · ","Assassin leap · ","刺客跃袭 · ","刺客躍襲 · "):L("첫 폭발 · ","Opening blast · ","首次爆炸 · ","首次爆炸 · "))+threat.map(roleName).join(' / ');
    }
   }
   commandPlan();
@@ -4347,7 +4841,7 @@ function connectGamepad(press){
   info.scrollTop=0;
   info.textContent='';
   if(selected){
-   info.textContent=isles()&&isBoss(selected)?unitName(selected):bench.includes(selected)?roleName(selected.role)+L(" · 교체 대기"," · Reserve"," · 替补待命"," · 替補待命"):term(stats[selected.role][4]);
+   info.textContent=(isles()||special())&&isBoss(selected)?unitName(selected):bench.includes(selected)?roleName(selected.role)+L(" · 교체 대기"," · Reserve"," · 替补待命"," · 替補待命"):term(stats[selected.role][4]);
   }
  }
  // Map recorded events onto the same clock as the simulation. A walk occupies
@@ -4549,7 +5043,7 @@ function connectGamepad(press){
   save();
   controls('result');
   paintBattle(frames.length-1);
-  const verdict=timeout?L("시간 초과","Time limit","时间耗尽","時間耗盡"):win===null?L("무승부","Draw","平局","平局"):win?(run.level===2?L("원정 승리","Expedition won","远征胜利","遠征勝利"):L("승리","Victory","胜利","勝利")):L("패배","Defeat","失败","失敗");
+  const verdict=timeout?L("시간 초과","Time limit","时间耗尽","時間耗盡"):win===null?L("무승부","Draw","平局","平局"):win?(regionClear()?L("지역 돌파","Region cleared","地区突破","地區突破"):run.level===2?L("원정 승리","Expedition won","远征胜利","遠征勝利"):L("승리","Victory","胜利","勝利")):L("패배","Defeat","失败","失敗");
   $('phase').textContent=verdict;
   commandResult();
   $('verdict').classList.toggle('victory',!!win);
@@ -4560,7 +5054,7 @@ function connectGamepad(press){
  }
  function play(){
   if(mode==='plan'){outcome=run.fight();if(outcome){
-   if(guideSetting==='on'&&run.rank===0&&run.level===0&&run.attempts===0)setGuide('done',false);
+   if(guideSetting==='on'&&run.rank===0&&!run.chapter&&run.level===0&&run.attempts===0)setGuide('done',false);
    run.attempts++;run.recordBattle(outcome);
   }}
   if(!outcome)return;
@@ -4638,12 +5132,22 @@ function connectGamepad(press){
    }
   });
  }
- function startRun(seed,rank=0,region=run?.region||'crown'){
+ function enter(next,slot=null){
   clearCursorPreview();clearDrag();cancelAnimationFrame(animation);resumeBattle=null;
-  guideSpace=false;
-  run=new Campaign(seed??Date.now(),rank,region);
-  outcome=null;
-  selected=null;showMachine();plan();
+  legacySlot=slot;legacyDone=false;guideSpace=false;outcome=null;selected=null;
+  run=next;firstReadyRoles.clear();showMachine();plan();restoreCompletion();
+ }
+ function startRun(){
+  if(!run.main)return;
+  const next=new Voyage(Date.now());
+  try{storeMain(next,earned+(settled?0:payout()),false)}
+  catch{$('saveError').hidden=false;return}
+  enter(next);
+ }
+ function carryForward(role){
+  if(!run.main||mode!=='result'||!outcome?.win)return;
+  const next=run.carryForward(role);
+  if(next)enter(next);
  }
  go.onclick=()=>{
   if(mode==='play')finish();
@@ -4671,21 +5175,26 @@ function connectGamepad(press){
    }
   }
  }
- function switchRegion(region){
-  if(!['crown','isles'].includes(region)||region===(run.region||'crown')||mode==='play'||mode==='draw')return;
+ function resumeLegacy(region){
   if(!save())return;
-  let saved;
-  try{saved=localStorage.getItem(routeKey(region))}catch{$('saveError').hidden=false;return}
-  let next;
-  if(saved){
-   try{next=Campaign.restore(saved)}catch{$('saveError').hidden=false;return}
-   if((next.region||'crown')!==region){$('saveError').hidden=false;return}
-  }else next=new Campaign(Number(params.get('seed'))||Date.now(),0,region);
-  clearCursorPreview();clearDrag();cancelAnimationFrame(animation);resumeBattle=null;
-  run=next;selected=null;outcome=null;guideSpace=false;
-  showMachine();plan();restoreCompletion();
+  const slot=getLegacy()?.slots[region];
+  if(!slot)return;
+  try{localStorage.setItem(legacyKey,region)}catch{$('saveError').hidden=false;return}
+  enter(slot.run,slot);
  }
- const journal=expeditionJournal({getRun:()=>run,portrait,roleName,startRun,switchRegion,intervene,
+ function returnMain(){
+  if(run.main||!save())return;
+  try{localStorage.removeItem(legacyKey)}catch{$('saveError').hidden=false;return}
+  enter(mainRun);
+ }
+ function endLegacy(){
+  if(run.main)return;
+  if(run.history.length===3){returnMain();return}
+  try{legacySlot.save(null);legacyDone=true}catch{$('saveError').hidden=false;return}
+  returnMain();
+ }
+ const journal=expeditionJournal({getRun:()=>run,portrait,roleName,startRun,intervene,
+  campaignMode:true,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,
   getGuide:()=>guideSetting,setGuide,
   next:reward=>{
    if(mode==='result'&&run.chooseReward(reward)){
@@ -4720,17 +5229,25 @@ function connectGamepad(press){
   if(mode==='result')paintBattle(outcome.frames.length-1);
  }).observe($('scenery'));
  Promise.all([Arena.ready]).then(()=>{
-  let region='crown';
-  try{if(localStorage.getItem(saveKey+':region')==='isles')region='isles'}catch{}
-  try{run=Campaign.restore(localStorage.getItem(routeKey(region)))}catch{
-   run=new Campaign(Number(params.get('seed'))||Date.now(),0,region);
-  }
-  showMachine();plan();
+  let previous;
+  try{
+   lastSave=localStorage.getItem(mainKey);
+   if(lastSave!==null){
+    const data=JSON.parse(lastSave);
+    if(!Number.isSafeInteger(data.earned)||data.earned<0||typeof data.settled!=='boolean')throw Error('Invalid campaign balance');
+    mainRun=Voyage.restore(lastSave);earned=data.earned;settled=data.settled;
+   }
+   previous=localStorage.getItem(legacyKey);
+  }catch{storageLocked=true}
+  mainRun??=new Voyage(Number(params.get('seed'))||Date.now());
+  const legacy=getLegacy();
+  const slot=legacy?.slots[previous];
+  enter(slot?.run||mainRun,slot);
+  if(!legacy||legacy.invalid.length)$('saveError').hidden=false;
   connectGamepad(setupDeckControls({cancelSelection(){
    clearDrag();
    if(mode==='plan'&&selected){selected=null;plan()}
   }}));
-  restoreCompletion();
  }).catch(error=>{info.textContent=L("원정을 불러오지 못했습니다.","Could not load the expedition.","无法加载远征。","無法載入遠征。");console.error(error)});
 })();
 
