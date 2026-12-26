@@ -8750,11 +8750,11 @@ const BattleFeedback=(()=>{
   if($('menuBtn'))$('menuBtn').onclick=()=>{if(training){tutorial?.press('back');return}if(mode!=='draw'&&$('layer').hidden){pauseForMenu();frontDoor?.open()}};
   connectGamepad(setupDeckControls({blocked:()=>!!frontDoor?.isOpen(),intercept(action){
    if(frontDoor?.press(action))return true;
+   if(action==='back'&&drag){clearDrag();return true}
    if(training&&tutorial?.press(action))return true;
    if(action==='menu'){if(mode!=='draw')$('menuBtn')?.click();return true}
    return false;
   },openMenu:()=>$('menuBtn')?.click(),cancelSelection(){
-   clearDrag();
    if(mode==='plan'&&selected){selected=null;plan();return true}
    return false;
   }}));
