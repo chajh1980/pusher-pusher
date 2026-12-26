@@ -732,6 +732,10 @@ html:lang(en) :is(.pick span,.slot span){white-space:normal;line-height:1.1;text
 #lab.tutorial-active #growthInfo,#lab.tutorial-active #fuseAll{display:none!important}
 #lab.tutorial-active:has(.enhancement-condition:not([hidden])) .fusion-receipt>span>span{display:none}
 
+#lab.tutorial-active:has(#tutorial[data-step="done"]) #tutorialSkip,
+#lab.tutorial-active:has(#tutorial[data-step="done"]) .recruit .actions,
+#lab.tutorial-active:has(#tutorial[data-step="done"]) #report{display:none!important}
+
 body.front-boot #lab,body.front-visible #lab{visibility:hidden}
 body.front-boot{background:#171329}
 #frontDoor{position:fixed;inset:0;z-index:900;background:#16182c;overflow:auto;font-size:16px;isolation:isolate;text-shadow:0 2px #101125}
@@ -6620,7 +6624,7 @@ function playIntro(root,done){
  return skip;
 }
 
-function tutorialRun(){return Expedition.start(32)}
+function tutorialRun(){return Expedition.start(1789)}
 
 function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
  const lab=document.getElementById('lab');
@@ -6635,8 +6639,8 @@ function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
  const skip=document.createElement('button');skip.id='tutorialSkip';skip.textContent=L('훈련 건너뛰기 · B / Esc','Skip training · B / Esc','跳过训练 · B / Esc','略過訓練 · B / Esc');
  actions.append(next,skip);panel.append(copy,actions);lab.insertBefore(panel,lab.querySelector('.layout'));
  const texts={
-  draw:[L('코인 하나로 첫 병사를 뽑으세요.','Spend one coin to recruit your first soldier.','投入一枚金币，招募首位士兵。','投入一枚金幣，招募首位士兵。'),L('뽑기는 무작위지만, 다음 결과에는 개입할 수 있습니다.','Recruitment is random. You can influence what comes next.','招募结果随机，但您可以干预接下来的结果。','招募結果隨機，但您可以干預接下來的結果。')],
-  scan:[L('투시로 다음 네 알을 확인하세요.','Scan the next four capsules.','透视接下来的四颗胶囊。','透視接下來的四顆膠囊。'),L('기력 1을 써서, 코인을 쓰기 전에 무엇이 나올지 봅니다.','Spend 1 energy to see what is coming before spending coins.','消耗1点能量，在花金币前查看即将获得的内容。','消耗1點能量，在花金幣前查看即將獲得的內容。')],
+  draw:[L('코인 하나로 한 번 뽑아 보세요.','Spend one coin to recruit once.','投入一枚金币，招募一次。','投入一枚金幣，招募一次。'),L('뽑기는 무작위지만, 다음 결과에는 개입할 수 있습니다.','Recruitment is random. You can influence what comes next.','招募结果随机，但您可以干预接下来的结果。','招募結果隨機，但您可以干預接下來的結果。')],
+  scan:[L('투시로 다음 네 알을 확인하세요.','Scan the next four capsules.','透视接下来的四颗胶囊。','透視接下來的四顆膠囊。'),L('이번 첫 코인에는 보너스로 2기가 나왔습니다. 투시는 기력 1을 씁니다.','Two recruits for one coin! Scan costs 1 energy.','一枚金币招到了两名士兵！透视消耗1点能量。','一枚金幣招到了兩名士兵！透視消耗1點能量。')],
   remove:[L('지정 제거로 원하지 않는 한 알을 버리세요.','Remove one capsule you do not want.','指定移除一颗您不想要的胶囊。','指定移除一顆您不想要的膠囊。'),L('기력 2를 씁니다. 없는 병종보다 같은 병종을 모으면 합성에 가까워집니다.','Costs 2 energy. Collecting matching soldiers brings fusion closer.','消耗2点能量。收集相同兵种，就能更快合成。','消耗2點能量。收集相同兵種，就能更快合成。')],
   recruit:[L('남은 코인으로 병력을 모으세요.','Recruit with your remaining coins.','用剩余金币招募士兵。','用剩餘金幣招募士兵。'),L('전부 뽑기를 써도 됩니다. 같은 병종은 카드에 쌓입니다.','Recruit all is available. Matching soldiers stack on one card.','可以使用全部招募。相同兵种会叠加在同一张卡上。','可以使用全部招募。相同兵種會疊加在同一張卡上。')],
   fuse:[L('3장 이상 모인 병종의 합성을 누르세요.','Fuse a class with at least 3 copies.','合成至少集齐3张的兵种。','合成至少集齊3張的兵種。'),L('모으기만 해서는 강해지지 않습니다. 직접 합성하면 고유 행동이 열립니다.','Copies alone do not upgrade a soldier. Fuse them to unlock its special action.','仅收集不会升级士兵。亲手合成，解锁专属行动。','僅收集不會升級士兵。親手合成，解鎖專屬行動。')],
@@ -6685,10 +6689,22 @@ function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
    L('빈칸을 선택해 병사를 옮겨 보세요.','Choose an empty tile to move the selected soldier.','选择空位，移动已选中的士兵。','選擇空位，移動已選中的士兵。'):
    L('옮길 아군을 먼저 선택하세요.','Select an ally you would like to move.','先选择您想移动的友军。','先選擇您想移動的友軍。')):text[0];
   const detail=step==='place'?L('배치는 자유입니다. 지금 전투 시작(X)을 눌러도 됩니다.','Positioning is optional. You can start battle now with X.','部署可自由选择，也可按X立即开始战斗。','部署可自由選擇，也可按X立即開始戰鬥。'):text[1];
-  if(lastText!==title){goal.textContent=title;why.textContent=['watch','done'].includes(step)&&fusedRole?term(Tactical.stats[fusedRole][4].split(' · ')[0])+' · '+term(Tactical.upgrades[fusedRole])+' '+detail:detail;lastText=title}
+  if(lastText!==title){
+   const outcome=getOutcome();
+   const arrows=(outcome?.enhancementEvents||[]).filter(event=>event.role==='궁'&&event.type==='extra-arrow'&&outcome.units?.[event.id]?.side===0).length;
+   const result=arrows?L('궁수 갈래 화살 × ','Archer split arrow × ','射手分裂箭 × ','射手分裂箭 × ')+arrows+' · ':
+    L('이번 전투에서는 궁수 갈래 화살이 발동하지 않았습니다. ','Archer split arrow did not trigger in this battle. ','本场战斗未触发射手分裂箭。','本場戰鬥未觸發射手分裂箭。');
+   goal.textContent=title;
+   why.textContent=step==='done'?result+detail:step==='watch'&&fusedRole?term(Tactical.stats[fusedRole][4].split(' · ')[0])+' · '+term(Tactical.upgrades[fusedRole])+' '+detail:detail;
+   lastText=title;
+  }
   next.hidden=step!=='done';next.textContent=L('원정으로 이동 · A','Go to expedition · A','进入远征 · A','進入遠征 · A');
   panel.dataset.step=step;
-  if(shownStep!==step){shownStep=step;targets()[0]?.focus({preventScroll:true})}
+  if(shownStep!==step){
+   shownStep=step;
+   const selectedCell=step==='place'&&selectedAlly?document.querySelectorAll('#labGrid button')[selected.pos]:null;
+   (visible(selectedCell)?selectedCell:targets()[0])?.focus({preventScroll:true});
+  }
  }
  function update(){
   if(!active)return;
@@ -6722,7 +6738,7 @@ function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
  }
  function press(action){
   if(!active)return false;
-  if(action==='back'||action==='pause'||action==='menu'){exit(false);return true}
+  if(action==='back'||action==='pause'||action==='menu'){exit(step==='done');return true}
   if(step==='done'&&(action==='accept'||action==='primary')){exit(true);return true}
   if(action==='book'){nudge();return true}
   if(step==='fight'&&action==='accept'&&document.activeElement?.closest('#labGrid'))return false;
@@ -6954,8 +6970,9 @@ const BattleFeedback=(()=>{
     const progress=(time-event.tick-1)/3.2;
     if(playing){c.save();c.strokeStyle=color;c.lineWidth=2;c.globalAlpha=reduced?1:1-progress*.6;
     c.beginPath();c.ellipse(x,y-size*.15,size*(reduced?.43:.32+progress*.24),size*.17,0,0,Math.PI*2);c.stroke();c.restore();}
-    const chip=document.createElement('span');chip.className='enhancement-chip';chip.dataset.unitId=event.id;chip.dataset.proc=event.type;
+    const chip=document.createElement('span');chip.className='enhancement-chip';chip.dataset.unitId=event.id;chip.dataset.proc=event.type;chip.dataset.tick=event.tick;
     chip.style.setProperty('--proc-color',color);
+    if(!reduced&&progress<.2)chip.style.borderColor='#fff8df';
     const glyph=document.createElement('i');glyph.className=skill[2]?'proc-icon protection':'proc-icon strike';
     const label=document.createElement('span');label.textContent=text(skill[0]);chip.append(glyph,label);layer.append(chip);
     const cw=chip.offsetWidth,ch=chip.offsetHeight;
