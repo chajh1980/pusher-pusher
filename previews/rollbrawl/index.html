@@ -116,8 +116,9 @@ nav button,.minor{display:grid;place-items:center;padding:8px;color:#f7deab;back
 #verdict.victory{background:linear-gradient(90deg,transparent,#152346 16% 84%,transparent);color:var(--gold)}
 #verdict svg{width:1em;height:1em}
 @media(prefers-reduced-motion:no-preference){
- .pick.brass-fused{animation:brassFuse .48s ease-out;isolation:isolate}
- .pick.brass-fused:after{content:"";position:absolute;inset:2px;pointer-events:none;border:2px solid #ffe6a0;border-radius:3px;background:radial-gradient(ellipse at center,transparent 40%,#f5be5940 70%,transparent 75%);animation:brassRing .48s ease-out}
+ .pick.brass-fused:is(:disabled,[aria-disabled="true"],.tutorial-unavailable){animation:none}
+ .pick.brass-fused:not(:disabled):not([aria-disabled="true"]):not(.tutorial-unavailable){animation:brassFuse .48s ease-out;isolation:isolate}
+ .pick.brass-fused:not(:disabled):not([aria-disabled="true"]):not(.tutorial-unavailable):after{content:"";position:absolute;inset:2px;pointer-events:none;border:2px solid #ffe6a0;border-radius:3px;background:radial-gradient(ellipse at center,transparent 40%,#f5be5940 70%,transparent 75%);animation:brassRing .48s ease-out}
  @keyframes brassFuse{0%{filter:brightness(1.7);box-shadow:inset 0 0 18px #ffdf88,0 0 12px #eeb952}45%{filter:brightness(1.25)}100%{filter:brightness(1);box-shadow:none}}
  @keyframes brassRing{0%{opacity:1;transform:scale(.75)}100%{opacity:0;transform:scale(1.08)}}
  #verdict{animation:arrive .38s ease-out}
