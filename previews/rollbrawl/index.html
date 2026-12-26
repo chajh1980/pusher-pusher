@@ -677,6 +677,10 @@ html:lang(en) :is(.pick span,.slot span){white-space:normal;line-height:1.1;text
 }
 @media(max-width:700px){#codexSlots .route-boss{display:none}}
 
+#lab .slot canvas{opacity:.4;filter:grayscale(1)}
+#lab .pick,#lab .pick canvas{opacity:1}
+#lab .pick:disabled,#lab .pick.tutorial-unavailable{filter:none;border-color:#a28a64;cursor:default}
+
 #labGrid button[data-terrain="bridge"]:before{
  background:repeating-linear-gradient(120deg,#19121f,#19121f 9px,#352838 9px,#352838 14px);
  box-shadow:inset 0 3px #946542,inset 0 -3px #100d1d;
@@ -723,8 +727,8 @@ html:lang(en) :is(.pick span,.slot span){white-space:normal;line-height:1.1;text
 #lab.tutorial-active #guideHint{display:none}
 @media(max-width:700px){#tutorial{gap:8px;padding:9px;align-items:flex-start}#tutorial strong{font-size:16px}.tutorial-actions{max-width:125px}#tutorial button{padding:8px;font-size:14px}}
 
-#lab.tutorial-active button.tutorial-unavailable{opacity:.48;filter:saturate(.35);cursor:default}
-#lab.tutorial-active button.tutorial-unavailable:hover,#lab.tutorial-active button.tutorial-unavailable:active{filter:saturate(.35)}
+#lab.tutorial-active button.tutorial-unavailable:not(.pick){opacity:.48;filter:saturate(.35);cursor:default}
+#lab.tutorial-active button.tutorial-unavailable:not(.pick):hover,#lab.tutorial-active button.tutorial-unavailable:not(.pick):active{filter:saturate(.35)}
 #tutorial.tutorial-nudge{animation:tutorial-attention .55s ease-out}
 @keyframes tutorial-attention{0%,100%{border-left-color:#ffda74}40%{border-left-color:#fff8db;box-shadow:inset 0 0 0 2px #ffe6a3}}
 @media(prefers-reduced-motion:reduce){#tutorial.tutorial-nudge{animation:none;border-left-color:#fff8db;outline:1px solid #ffe6a3}}
