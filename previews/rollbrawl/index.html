@@ -2253,9 +2253,9 @@ const Training=(()=>{
  const deep=u=>tier(u)>=2&&u.enhanced;
  const large=u=>u.boss||u.core||u.structure||u.barrier>0;
  // Costs affect each role's primary survival, damage or support axis.
- const costs={검:{A:{power:.82},B:{delay:1.12}},골:{A:{max:.85,delay:1.20},B:{max:.92}},방:{A:{max:.94},B:{share:.18}},
-  창:{A:{power:.84},B:{delay:1.15}},기:{A:{delay:1.15},B:{power:.76,max:.90}},궁:{A:{delay:1.12},B:{power:.75}},
-  폭:{A:{single:true},B:{delay:4/3,power:.7}},암:{A:{power:.8},B:{max:.8}},사:{A:{healing:.85},B:{healing:.7,noBarrier:true}},공:{A:{power:.8},B:{noEvacuation:true,max:.82,delay:1.2}}};
+ const costs={검:{A:{power:.85},B:{delay:1.12}},골:{A:{max:.85,delay:1.20},B:{max:.92}},방:{A:{max:.96},B:{share:.18}},
+  창:{A:{power:.84},B:{power:.84}},기:{A:{delay:1.15},B:{power:.76,max:.90}},궁:{A:{power:.9},B:{power:.75}},
+  폭:{A:{single:true},B:{delay:4/3,power:.7}},암:{A:{power:.8},B:{max:.8}},사:{A:{healing:.88},B:{healing:.7,noBarrier:true}},공:{A:{power:.8},B:{noEvacuation:true,max:.82,delay:1.2}}};
  function create(units){
   if(!units.some(u=>tier(u)&&roles.includes(u.role)))return null;
   const events=[];
@@ -2264,7 +2264,7 @@ const Training=(()=>{
   const foes=(u,c)=>c.live.filter(v=>v.side!==u.side&&v.hp>0);
   function protectRear(u,c){
    for(const ally of friends(u,c))if(distance(u.pos,ally.pos)<=2&&(row(ally.pos)-row(u.pos))*u.dir<0){
-    shield(ally,10,c,u);emit(c.tick,u,'seal-A',10,ally);
+    shield(ally,12,c,u);emit(c.tick,u,'seal-A',12,ally);
    }
   }
   function init(){
@@ -2344,7 +2344,7 @@ const Training=(()=>{
   }
   function target(u,target,c){
    if(!tier(u))return target;
-   if(u.role==='궁'&&seal(u,'A'))return foes(u,c).filter(v=>distance(u.pos,v.pos)<=u.range).sort((a,b)=>b.max-a.max||a.id-b.id)[0]||target;
+   if(u.role==='궁'&&seal(u,'A'))return foes(u,c).filter(v=>large(v)&&distance(u.pos,v.pos)<=u.range).sort((a,b)=>b.max-a.max||a.id-b.id)[0]||target;
    if(u.role==='암'&&seal(u,'A')){
     if(u.trainingMark?.hp>0)return u.trainingMark;
     u.trainingMark=foes(u,c).filter(v=>'궁폭사공'.includes(v.role)).sort((a,b)=>distance(u.pos,a.pos)-distance(u.pos,b.pos)||a.id-b.id)[0];
@@ -2371,7 +2371,7 @@ const Training=(()=>{
     if(seal(u,'B')){
      victims=foes(u,c).filter(v=>col(v.pos)===col(u.pos)&&(v.pos-u.pos)/u.dir>0&&(v.pos-u.pos)/u.dir<=2);
      if(!victims.length)victims=[target];
-     for(const v of victims)v.trainingFracture=c.tick+6;
+     for(const v of victims)v.trainingFracture=Math.max(v.trainingFracture||0,c.tick+6);
      emit(c.tick,u,'seal-B',victims.length,target);
     }
    }
@@ -2388,7 +2388,7 @@ const Training=(()=>{
     if(deep(u)){u.trainingFocus=u.trainingLast===target.id?Math.min(3,(u.trainingFocus||0)+1):0;u.trainingLast=target.id;if(u.trainingFocus){damage*=1+u.trainingFocus*.03;emit(c.tick,u,'tier2',u.trainingFocus*.03,target)}}
     if(seal(u,'A')){
      if(large(target)){
-      const extra=damage*.60+Math.min(target.barrier||0,damage*2);
+      const extra=damage*.55+Math.min(target.barrier||0,damage*2);
       damage+=extra;emit(c.tick,u,'seal-A',extra,target);
      }
     }
@@ -2414,9 +2414,9 @@ const Training=(()=>{
    amount*=u.trainingHeal||1;
    if(deep(u)&&!seal(u,'B')){shield(friend,4,c,u);friend.trainingBlessing=u;emit(c.tick,u,'tier2',4,friend)}
    if(seal(u,'A')){
-    amount*=.85;friend.rootedUntil=0;friend.ready=Math.min(friend.ready,c.tick+friend.delay);
+    amount*=costs.사.A.healing;friend.rootedUntil=0;friend.ready=Math.min(friend.ready,c.tick+friend.delay);
     delete friend.trainingBurn;delete friend.trainingHealBlock;delete friend.trainingFear;
-    friend.trainingCleanse=true;shield(friend,10,c,u);emit(c.tick,u,'seal-A',10,friend);
+    friend.trainingCleanse=true;shield(friend,12,c,u);emit(c.tick,u,'seal-A',12,friend);
    }
    if(seal(u,'B')){
     amount*=.7;
@@ -2471,7 +2471,7 @@ const Training=(()=>{
    return amount;
   }
   function dealt(u,v,amount,c){
-   if(u.trainingDrain&&amount>0&&u.hp>0){u.hp=Math.min(u.max,u.hp+amount*.12);emit(c.tick,u,'drain',amount*.12,v)}
+   if(u.trainingDrain&&amount>0&&u.hp>0){u.hp=Math.min(u.max,u.hp+amount*.16);emit(c.tick,u,'drain',amount*.16,v)}
   }
   function killed(u,v,c){
    if(u.hp<=0)return;
@@ -2528,12 +2528,12 @@ const TrainingText=(()=>{
    B:['근접 피해 반사 · 분담 감소·원거리와 폭발에 취약', 'Reflect melee hits · share less, weak to shots and blasts', '反伤近敌 · 分担减少，怕射击与爆炸', '反傷近敵 · 分擔減少，怕射擊與爆炸']},
   창:{
    A:['근처 돌격·도약 적 저지 · 공격력 감소','Stop nearby chargers and raiders · attack down','阻止附近冲锋与跃击敌人 · 攻击降低','阻止附近衝鋒與躍擊敵人 · 攻擊降低'],
-   B:['전방 일렬 관통·피해 증가 표식 · 공격 지연','Pierce a forward line and mark for more damage · slower attacks','贯穿前方直线并施加易伤 · 攻击变慢','貫穿前方直線並施加易傷 · 攻擊變慢']},
+   B:['전방 일렬 관통·피해 증가 표식 · 공격력 감소','Pierce a forward line and mark for more damage · attack down','贯穿前方直线并施加易伤 · 攻击降低','貫穿前方直線並施加易傷 · 攻擊降低']},
   기:{
    A:['보스·구조물·보호막에 강한 돌격과 타격 · 공격 지연', 'Break through bosses, structures and shields · slower attacks', '克制首领、建筑与护盾 · 攻击变慢', '克制首領、建築與護盾 · 攻擊變慢'],
    B:['돌격 후 감쇄·약한 적 추격 · 공격력·체력 감소', 'Resist hits and hunt weak foes after charging · less attack and HP', '冲锋后减伤并追击弱敌 · 攻击和生命降低', '衝鋒後減傷並追擊弱敵 · 攻擊和生命降低']},
   궁:{
-   A:['최대 체력 높은 적 우선·보스와 방벽에 강함 · 공격 지연','Aim for highest max HP, break bosses and shields · slower','优先攻击生命上限最高的敌人，对首领、建筑与护盾增伤 · 攻击变慢','優先攻擊生命上限最高的敵人，對首領、建築與護盾增傷 · 攻擊變慢'],
+   A:['보스·구조물·보호막 우선 공격 및 추가 피해 · 공격력 감소','Prioritize bosses, structures and shields for bonus damage · attack down','优先攻击首领、建筑及护盾并造成额外伤害 · 攻击降低','優先攻擊首領、建築及護盾並造成額外傷害 · 攻擊降低'],
    B:['세 번째 사격마다 인접 적 추가 타격 · 공격력 감소','Every third shot hits a nearby foe too · attack down','每三次射击追加命中邻近敌人 · 攻击降低','每三次射擊追加命中鄰近敵人 · 攻擊降低']},
   폭:{
    A:['보스·구조물·보호막 집중 포격 · 범위 공격 상실','Focus fire on bosses, structures and shields · loses area damage','集中炮击首领、建筑与护盾目标 · 失去范围攻击','集中砲擊首領、建築與護盾目標 · 失去範圍攻擊'],
