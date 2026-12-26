@@ -236,6 +236,14 @@ nav button,.minor{display:grid;place-items:center;padding:8px;color:#f7deab;back
 #tactics{max-width:45%;overflow:hidden;text-overflow:ellipsis;display:block;color:var(--cyan)}
 #labGrid button.danger:before{background:repeating-linear-gradient(135deg,#ff502b47 0 6px,#ae102b57 6px 12px);box-shadow:inset 0 0 0 2px #ff7548}
 :where(#lab[data-region="isles"]) #labGrid button.danger:before{background:repeating-linear-gradient(165deg,#26bed66b 0 5px,#0b597773 5px 10px,#b8f8ff80 10px 12px);box-shadow:inset 0 0 0 2px #a8efff}
+/* A broken ebb line and a solid crest mark columns changed by a formation preview. */
+:where(#lab[data-region="isles"]) #labGrid button[data-wave-change="released"]:before{background:repeating-linear-gradient(165deg,#153e5359 0 4px,#21465a35 4px 9px);box-shadow:inset 0 0 0 1px #90bdc9,inset 0 0 0 3px #18374b}
+:where(#lab[data-region="isles"]) #labGrid button[data-wave-change="added"].danger:before{background:repeating-linear-gradient(165deg,#6de5ea75 0 4px,#195b7975 4px 9px,#d9ffff9c 9px 11px);box-shadow:inset 0 0 0 2px #e3ffff,inset 0 0 0 4px #08718c}
+#labGrid button[data-wave-change] .wave-change-mark{position:absolute;left:17%;bottom:2%;width:66%;height:9px;pointer-events:none;z-index:0}
+#labGrid button[data-wave-change] .figure{z-index:1}
+#labGrid button[data-wave-change="released"] .wave-change-mark{border-top:2px dashed #c7e1dc;border-bottom:2px dashed #10384b;transform:translateY(2px)}
+#labGrid button[data-wave-change="added"] .wave-change-mark{background:#e9ffff;clip-path:polygon(0 50%,12% 50%,12% 28%,26% 28%,26% 5%,41% 5%,41% 28%,55% 28%,55% 5%,70% 5%,70% 28%,84% 28%,84% 50%,100% 50%,100% 76%,0 76%);filter:drop-shadow(0 2px #075873)}
+#labGrid button[data-wave-change]:focus-visible:before{background:#ffbe4588;box-shadow:inset 0 0 0 2px #ffe898}
 #labGrid button.chosen:before{background:#ffb33799;box-shadow:inset 0 0 0 2px #ffee94}
 #labGrid button.boss b{background:#942349;color:#ffeb70}
 #labGrid button.boss .figure:before{box-shadow:0 0 9px 3px #ff4115}
@@ -554,7 +562,8 @@ button[data-deck-focus]{
  z-index:8;
 }
 #lab .card:has(button[data-deck-focus]){z-index:8}
-#labGrid button[data-deck-focus]{outline:2px solid #fff9dc;outline-offset:0;box-shadow:0 0 0 2px #3c1f29,0 0 0 4px #f7bb45!important;z-index:8}
+/* Keep the cursor below the health bars and counts that extend from the next row. */
+#labGrid button[data-deck-focus]{outline:2px solid #fff9dc;outline-offset:0;box-shadow:0 0 0 2px #3c1f29,0 0 0 4px #f7bb45!important;z-index:auto}
 #labGrid button[data-deck-focus]:before{background:#f5bc385e;box-shadow:inset 0 0 0 2px #fff9dc,inset 0 0 0 5px #df8b2b}
 
 @media(min-width:1100px) and (min-height:651px) and (max-height:850px){
@@ -3467,7 +3476,7 @@ function recruitmentSequence({drops,frames,machine,preview,portrait,artByRole,on
 function setupDeckControls({cancelSelection=()=>{}}={}){
  const lab=document.getElementById('lab'),layer=document.getElementById('layer');
  const memories=new Map();
- let controlled=false,last=null,queued=false,sheetTitle=null;
+ let controlled=false,last=null,queued=false,sheetTitle=null,recentFriendly=null,battleFriendly=null;
  const visible=element=>!!element&&!element.disabled&&!element.closest('[hidden],[inert]')&&
   element.getClientRects().length>0&&getComputedStyle(element).visibility!=='hidden';
  const modal=()=>!layer.hidden;
@@ -3488,6 +3497,8 @@ function setupDeckControls({cancelSelection=()=>{}}={}){
   if(!group)return;
   last={id:group.id,key:key(element)};
   memories.set(group.id,last.key);
+  if(controlled&&lab.dataset.mode==='plan'&&group.id==='#labGrid'&&element.classList.contains('ally'))
+   recentFriendly=Array.from(element.parentNode.querySelectorAll('button')).indexOf(element);
  }
  function focus(element){
   if(!visible(element))return;
@@ -3558,7 +3569,19 @@ function setupDeckControls({cancelSelection=()=>{}}={}){
    if(group.items[index])focus(group.items[index]);
   }
  }
- function activate(element){if(visible(element)){focus(element);element.click();schedule()}}
+ function activate(element){
+  if(!visible(element))return;
+  const retry=element.id==='goLab'&&lab.dataset.mode==='result'&&
+   !document.getElementById('verdict').classList.contains('victory');
+  focus(element);element.click();
+  if(retry&&lab.dataset.mode==='plan')focus(retryCell());
+  if(element.closest('#labGrid'))remember(element);
+  schedule();
+ }
+ const retryCell=()=>{
+  const cells=Array.from(document.querySelectorAll('#labGrid button'));
+  return (cells[battleFriendly]?.classList.contains('ally')?cells[battleFriendly]:null)||cells[49];
+ };
  function press(action){
   controlled=true;
   if(action==='back'){
@@ -3591,7 +3614,10 @@ function setupDeckControls({cancelSelection=()=>{}}={}){
   if(event.repeat&&!['up','down','left','right','pageUp','pageDown'].includes(action))return;
   press(action);
  },true);
- document.addEventListener('pointerdown',()=>{controlled=false;clearMark()},true);
+ document.getElementById('goLab').addEventListener('click',()=>{
+  if(lab.dataset.mode==='plan'){battleFriendly=recentFriendly;recentFriendly=null}
+ },true);
+ document.addEventListener('pointerdown',()=>{controlled=false;recentFriendly=null;clearMark()},true);
  document.addEventListener('focusin',event=>{
   if(!lab.contains(event.target)&&!layer.contains(event.target))return;
   remember(event.target);
@@ -3813,8 +3839,15 @@ function connectGamepad(press){
    marks:[...cells.filter(button=>button.classList.contains('ally')),...document.querySelectorAll('.pick')].map(button=>({button,
     threat:button.classList.contains('threat'),label:button.getAttribute('aria-label')}))};
  }
+ function clearWaveChanges(){
+  for(const button of grid.querySelectorAll('[data-wave-change]')){
+   delete button.dataset.waveChange;
+   button.querySelector('.wave-change-mark')?.remove();
+  }
+ }
  function restorePreview(base){
   const note=$('fieldNote');
+  clearWaveChanges();
   cells.forEach((button,pos)=>button.classList.toggle('danger',base.danger[pos]));
   for(const {button,threat,label} of base.marks){
    button.classList.toggle('threat',threat);
@@ -3826,7 +3859,17 @@ function connectGamepad(press){
   commandPlan();
  }
  function compareMove({fight,links,danger},base){
-  cells.forEach((button,pos)=>button.classList.toggle('danger',danger.includes(pos)));
+  clearWaveChanges();
+  const nextDanger=new Set(danger);
+  cells.forEach((button,pos)=>{
+   const next=nextDanger.has(pos);
+   button.classList.toggle('danger',next);
+   if(!isles()||!run.relic||base.danger[pos]===next)return;
+   button.dataset.waveChange=next?'added':'released';
+   const mark=document.createElement('span');
+   mark.className='wave-change-mark';mark.setAttribute('aria-hidden','true');
+   button.prepend(mark);
+  });
   const before=threatRoles(outcome),after=threatRoles(fight);
   const title=run.relic?attackName():run.level?L("도약","Leap","跃袭","躍襲"):L("폭발","Blast","爆炸","爆炸");
   const change=(before.length!==after.length?before.length+'→':'')+after.length+L("명",after.length===1?" unit":" units","人","人");
@@ -3936,7 +3979,7 @@ function connectGamepad(press){
  });
  document.addEventListener('pointercancel',event=>{if(drag?.id===event.pointerId)clearDrag()});
  document.addEventListener('lostpointercapture',event=>{if(drag?.id===event.pointerId)clearDrag()});
- window.addEventListener('blur',clearDrag);
+ window.addEventListener('blur',()=>{clearCursorPreview();clearDrag()});
  document.addEventListener('keydown',event=>{if(event.key==='Escape')clearDrag()});
  document.addEventListener('click',event=>{
   if(ignoreClick&&event.detail&&performance.now()<ignoreClick.until&&
@@ -3955,6 +3998,7 @@ function connectGamepad(press){
   const positions=new Map(all.map((unit,index)=>[unit.pos,index]));
   cells.forEach((button,pos)=>{
    const index=positions.get(pos),unit=all[index];
+   delete button.dataset.waveChange;
    const title=(pos<45?L("적군","Enemy","敌军","敵軍"):L("아군","Ally","友军","友軍"))+(unit?'':L(" 빈칸"," empty tile","空位","空位"));
    button.className=unit&&unit===selected?'chosen':focus?.aim===pos?'aim':focus?.path.includes(pos)?'path':'';
    if(run.danger.includes(pos))button.classList.add('danger');
@@ -4179,6 +4223,8 @@ function connectGamepad(press){
   const alive=outcome.units.filter(u=>!u.side&&frame[u.id].hp>0);
   const death=outcome.death&&outcome.death.tick<=tick?outcome.death:null;
   const hits=tick>=12?outcome.barrage:null;
+  const waveMoment=isles()&&hits?.length>0&&tick<18;
+  const shownHits=isles()?(waveMoment?hits:null):hits;
   const boss=outcome.units.find(u=>u.boss);
   for(let i=commandTick+1;i<=index;i++){
    const unit=outcome.units.find(u=>u.side&&outcome.frames[i][u.id].action?.type==='attack');
@@ -4187,14 +4233,15 @@ function connectGamepad(press){
   commandTick=index;
   const source=commandAttack;
   const warning=boss&&tick<12&&frame[boss.id].hp>0&&(!isles()||run.danger.length>0);
-  const featured=death?null:(warning||hits)?boss:source;
-  command({side:featured?.side||0,boss:!!featured?.boss,event:death?'death':hits?'blast':null,blast:!!hits,role:death?.role||((warning||hits)?boss?.role:source?.role)||alive[0]?.role,
-   title:death?L("첫 전사 · ","First fallen · ","首位阵亡 · ","首位陣亡 · ")+roleName(death.role):warning?attackName():hits?(isles()?L("해일 도달","Wave impact","海啸抵达","海嘯抵達"):L("성채 포격 완료","Barrage complete","炮击结束","砲擊結束")):L("교전 중","Engaging","交战中","交戰中"),
+  const featured=death?null:(warning||shownHits)?boss:source;
+  command({side:featured?.side||0,boss:!!featured?.boss,event:death?'death':shownHits?'blast':null,blast:!!shownHits,role:death?.role||((warning||shownHits)?boss?.role:source?.role)||alive[0]?.role,
+   title:death?L("첫 전사 · ","First fallen · ","首位阵亡 · ","首位陣亡 · ")+roleName(death.role):warning?attackName():shownHits?(isles()?L("해일 도달","Wave impact","海啸抵达","海嘯抵達"):L("성채 포격 완료","Barrage complete","炮击结束","砲擊結束")):L("교전 중","Engaging","交战中","交戰中"),
    sub:death?journal.cause(death):warning?((12-tick)/4).toFixed(2)+L("초 뒤 · ","s until impact · ","秒后 · ","秒後 · ")+run.barrageDamage+L(" 피해"," damage","伤害","傷害"):
+    waveMoment?L("조수왕 · ","Tide King · ","潮汐王 · ","潮汐王 · ")+hits.length+L("명 피격",hits.length===1?" ally hit":" allies hit","名友军受击","名友軍受擊"):
     source?(source.boss?L("보스 일반 공격","Boss attack","首领普通攻击","首領普通攻擊"):roleName(source.role)+L(" 공격"," attack","攻击","攻擊")):L("개전 · 전진 중","Battle begins · Advancing","开战 · 前进中","開戰 · 前進中"),
-   summary:hits?[attackName(),hits.length+L("명 · 피해 ",hits.length===1?" unit · Damage ":" units · Damage ","人 · 伤害 ","人 · 傷害 ")+hits.reduce((sum,h)=>sum+h.damage,0)]:[L("생존 병력","Survivors","存活兵力","存活兵力"),L("아군 ","Allies ","友军 ","友軍 ")+alive.length+L("명",alive.length===1?" unit":" units","人","人")],
-   faces:hits?hits.map(h=>h.role):alive.map(u=>u.role),
-   foot:hits?[(isles()?L("해일로 전사","Fallen to wave","海啸阵亡","海嘯陣亡"):L("포격으로 전사","Fallen to barrage","炮击阵亡","砲擊陣亡")),hits.filter(h=>h.lethal).length+L("명",hits.filter(h=>h.lethal).length===1?" unit":" units","人","人")]:death?[L("첫 전사 시각","First casualty at","首次阵亡时间","首次陣亡時間"),death.tick/4+L("초","s","秒","秒")]:
+   summary:shownHits?[attackName(),shownHits.length+L("명 · 피해 ",shownHits.length===1?" unit · Damage ":" units · Damage ","人 · 伤害 ","人 · 傷害 ")+shownHits.reduce((sum,h)=>sum+h.damage,0)]:[L("생존 병력","Survivors","存活兵力","存活兵力"),L("아군 ","Allies ","友军 ","友軍 ")+alive.length+L("명",alive.length===1?" unit":" units","人","人")],
+   faces:shownHits?shownHits.map(h=>h.role):alive.map(u=>u.role),
+   foot:shownHits?[(isles()?L("해일로 전사","Fallen to wave","海啸阵亡","海嘯陣亡"):L("포격으로 전사","Fallen to barrage","炮击阵亡","砲擊陣亡")),shownHits.filter(h=>h.lethal).length+L("명",shownHits.filter(h=>h.lethal).length===1?" unit":" units","人","人")]:death?[L("첫 전사 시각","First casualty at","首次阵亡时间","首次陣亡時間"),death.tick/4+L("초","s","秒","秒")]:
     [L("직전 적 공격","Latest enemy attack","敌方上次攻击","敵方上次攻擊"),source?(source.boss?L("보스","Boss","首领","首領"):roleName(source.role)):L("아직 없음","None yet","暂无","暫無")]});
  }
  function commandResult(){
