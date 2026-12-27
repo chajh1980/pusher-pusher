@@ -1173,6 +1173,28 @@ body:has(#layer:not([hidden])) #storyPointer,body.front-visible #storyPointer{di
 }
 @media(prefers-reduced-motion:reduce){#lab #clawChoices button{animation:none;transition:none}}
 
+#lessonOverlay{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;image-rendering:auto}
+body.front-visible #lessonOverlay,body:has(#layer:not([hidden])) #lessonOverlay,
+body:has(#lab:not([data-mode=plan])) #lessonOverlay{display:none}
+#lab #story{z-index:9}
+#lab:has(.drag-source) #storyPointer,#lab:has(#story[data-step=hook]) #storyPointer{display:none}
+#lab:has(#story[data-callout=above]) #storyPointer:before{display:none}
+#lab #story[data-callout=above] #storyAction{padding:6px 13px;font-size:clamp(16px,1.3vw,18px)}
+body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidden}
+#lab #story[data-callout]{clip-path:none}
+#story[data-callout] #storyAction{
+ position:fixed;pointer-events:none;max-width:min(35vw,440px);width:max-content;z-index:1;
+ padding:13px 19px;background:linear-gradient(115deg,#203c42,#0c212b);
+ border:2px solid #efc376;border-radius:8px;box-shadow:inset 0 0 0 3px #101f29,0 5px 18px #040817c9;
+ font:600 clamp(16px,1.45vw,23px)/1.38 system-ui,sans-serif;color:#fff3ce;text-wrap:balance
+}
+#story[data-callout] #storyAction:after{content:"";position:absolute;background:#203c42;width:15px;height:15px;
+ border:solid #efc376;border-width:0 0 2px 2px;left:-2px;top:50%;transform:translate(-50%,-50%) rotate(45deg)}
+#story[data-callout=above] #storyAction:after{left:var(--tail);top:100%;transform:translate(-50%,-50%) rotate(-45deg);background:#162e36}
+@media(prefers-reduced-motion:no-preference){
+ #story[data-callout] #storyAction{transition:left .18s ease-out,top .18s ease-out}
+}
+
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
 @media(min-width:1050px) and (min-height:670px){
@@ -7725,6 +7747,121 @@ function playIntro(root,done){
  return skip;
 }
 
+// Cut windows in one screen-sized veil. The real controls handle all input.
+const LessonFocus=(()=>{
+ const lab=document.getElementById('lab'),story=document.getElementById('story');
+ const hint=document.getElementById('storyAction');
+ const veil=document.createElement('canvas'),ctx=veil.getContext('2d');
+ veil.id='lessonOverlay';veil.hidden=true;veil.setAttribute('aria-hidden','true');
+ document.body.append(veil);
+ let frame=0,active=false;
+ const box=node=>node?.getBoundingClientRect();
+ const find=selector=>lab.querySelector(selector);
+ const rect=selector=>box(find(selector));
+ function windowAt(r,pad=0,amount=1,rim=false){
+  if(!r?.width||!r.height)return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(r.left-pad,r.top-pad,r.width+2*pad,r.height+2*pad,Math.min(7,r.height/4));
+  ctx.globalCompositeOperation='destination-out';
+  ctx.fillStyle='#000';ctx.globalAlpha=amount;
+  ctx.fill();
+  if(rim){
+   ctx.globalCompositeOperation='source-over';
+   ctx.globalAlpha=1;
+   ctx.strokeStyle='#ffdf91';ctx.lineWidth=2;ctx.shadowBlur=9;ctx.shadowColor='#ffbe49';
+   ctx.stroke();
+  }
+  ctx.restore();
+ }
+ function pointTo(r,card){
+  // Keep the tip in Lyn's dialogue on narrow screens and when inspecting tiles.
+  if(innerWidth<800||innerHeight<540||hint.hidden)return;
+  story.dataset.callout=card?'above':'beside';
+  const margin=14,w=hint.offsetWidth,h=hint.offsetHeight;
+  const x=card?Math.max(margin,Math.min(innerWidth-w-margin,r.left+r.width/2-w/2)):r.right+24;
+  const y=card?r.top-h-15:r.top+(r.height-h)/2;
+  const obstructed=card&&['#drawCost','#goLab'].some(selector=>{
+   const button=rect(selector);
+   return button.width&&button.right>x&&button.left<x+w&&button.bottom>y;
+  });
+  if(obstructed||x+w>innerWidth-margin||y<box(story).bottom+8||y+h>innerHeight-margin){
+   delete story.dataset.callout;return;
+  }
+  hint.style.left=x+'px';hint.style.top=y+'px';
+  hint.style.setProperty('--tail',r.left+r.width/2-x+'px');
+ }
+ function paint(){
+  frame=0;
+  delete story.dataset.callout;
+  const training=lab.classList.contains('tutorial-active');
+  if(lab.dataset.mode!=='plan'||(!active&&!training)){veil.hidden=true;return}
+  const step=training?find('#tutorial').dataset.step:story.dataset.step;
+  const dragging=find('.drag-source');
+  const placing=dragging||(!training&&['place','move','reserve'].includes(step))||
+   (training&&step==='place'&&find('#labGrid.placing'));
+  const target=training?find('.tutorial-target'):find('.story-cue');
+  const anchor=target?.id==='drawLab'?find('#drawCost'):step==='hook'?find('#clawChoices'):target;
+  const r=placing?rect('.battleLab'):box(anchor);
+  if(!r?.width||!r.height){veil.hidden=true;return}
+  const scale=Math.min(2,window.devicePixelRatio);
+  const width=Math.round(innerWidth*scale),height=Math.round(innerHeight*scale);
+  if(veil.width!==width||veil.height!==height){veil.width=width;veil.height=height}
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  ctx.fillStyle='rgba(4,8,20,.76)';
+  ctx.fillRect(0,0,innerWidth,innerHeight);
+  veil.dataset.step=placing?'place':step;
+  veil.hidden=false;
+  windowAt(rect('#menuBtn'),2,.8);
+  windowAt(rect('#keyGuide'),2,.8);
+  windowAt(rect('#purse'),2,.8);
+  if(placing){
+   // Keep every legal tile and all enemy range indicators available.
+   windowAt(r,1,1,true);
+   windowAt(rect('#formationDrill'),1,.85);
+   windowAt(box(dragging||find('.pick.chosen')),2);
+  }else if(training){
+   for(const button of lab.querySelectorAll('.tutorial-target'))windowAt(box(button),2,1,true);
+   if(step==='remove')windowAt(rect('#fieldNote'),3);
+  }else{
+   const card=step==='roster';
+   if(card){
+    windowAt(rect('#formationDrill'),1,.75);
+    for(const other of lab.querySelectorAll('#bench .pick'))windowAt(box(other),1,.45);
+   }
+   if(['reinforce','summon','last','company'].includes(step))windowAt(rect('#labMachine'),1,.78);
+   if(['hook','grab'].includes(step)){
+    for(const id of ['claw','clawTitle','clawChoices','clawAim'])windowAt(rect('#'+id),2);
+   }
+   if(['hook','company','scan','remove'].includes(step)){
+    windowAt(rect('#drawCost'),2,.65);windowAt(rect('#drawRest'),2,.65);
+   }
+   if(['scan','remove','citadel'].includes(step))windowAt(rect('#fieldNote'),2);
+   if(step==='deploy')windowAt(rect('.battleLab'),0,.65);
+   windowAt(r,step==='hook'?0:4,1,true);
+   pointTo(step==='grab'?rect('#clawAim'):r,card);
+  }
+  const focus=find('[data-deck-focus]:focus');
+  if(focus&&focus!==target&&!focus.closest('#labGrid'))windowAt(box(focus),2);
+ }
+ function refresh(){
+  if(!frame&&(active||!veil.hidden||lab.classList.contains('tutorial-active')))frame=requestAnimationFrame(paint);
+ }
+ function guide(enabled){
+  active=enabled;
+  if(!active){delete story.dataset.callout;veil.hidden=true}
+  refresh();
+ }
+ const observer=new ResizeObserver(refresh);
+ for(const node of [lab,story,find('.battleLab'),find('.deck'),find('#drawCost'),find('#bench')])observer.observe(node);
+ window.addEventListener('resize',refresh);
+ lab.addEventListener('scroll',refresh,true);
+ lab.addEventListener('focusin',refresh);
+ lab.addEventListener('focusout',refresh);
+ return {guide,refresh};
+})();
+
 // Dialogue follows the saved company. No separate tutorial battle or step counter.
 const CrownStory=(()=>{
  const title=L('꺼진 봉화','The Last Ember','最后的余烬','最後的餘燼');
@@ -7801,6 +7938,10 @@ const CrownStory=(()=>{
   const tile=run.team.find(u=>u.role==='창')?.pos-9;
   if(tile>=45&&!run.team.some(u=>u.pos===tile)&&!run.blocked?.includes(tile))return tile;
  }
+ function selectCard(unit){
+  const role=term(Tactical.stats[unit.role][4].split(' · ')[0]);
+  return L(role+' 카드를 고르세요.','Select the '+role+' card.','选择'+role+'卡牌。','選擇'+role+'卡牌。');
+ }
  function roleTip(unit,run){
   if(coverTile(run,unit)!=null)return L('창병 앞에 세우면 뒤에서 창을 찌를 수 있어요.','Stand in front of the Lancer so he can strike past you.','站在长枪兵前面，他就能隔着你突刺。','站在長槍兵前面，他就能隔著你突刺。');
   if(unit.role==='창')return L('둘째 줄에서 적을 마주 보세요. 앞칸은 아군 자리예요.','Face a raider from row two. Leave a tile for an ally.','站在第二排正对敌人，前面留一格给友军。','站在第二排正對敵人，前面留一格給友軍。');
@@ -7809,6 +7950,7 @@ const CrownStory=(()=>{
   return rearRoles.has(unit.role)?L('원거리 병사는 아군 뒤에서 공격해요.','Ranged guards attack from behind your front line.','远程守军在前排身后攻击。','遠程守軍在前排身後攻擊。'):L('근접 병사는 앞에서 적을 맞아 주세요.','Try a melee guard up front to meet the enemy.','近战守军适合在前方迎敌。','近戰守軍適合在前方迎敵。');
  }
  function paint(run,selected,cells){
+  LessonFocus.refresh();
   delete lab.dataset.storyPlacement;
   cells.forEach(button=>{
    delete button.dataset.storyZone;
@@ -7873,6 +8015,7 @@ const CrownStory=(()=>{
   }
   pointer.hidden=true;
   const guide=guiding(run);
+  LessonFocus.guide(guide&&mode==='plan');
   const {chapter,level,coins}=run;
   const aiming=!document.getElementById('clawAim').hidden;
   panel.hidden=!run.story;
@@ -7915,13 +8058,13 @@ const CrownStory=(()=>{
    if(guide&&opening&&coins===9&&run.team.length<2&&run.bench.length){
     const next=['창','궁'].map(role=>run.bench.find(u=>u.role===role)).find(Boolean)||run.bench[0];
     const misplaced=run.team.find(u=>u.role==='궁'?u.pos<72:u.role==='창'&&Math.floor(u.pos/9)!==6);
-    return step('roster',misplaced?L('괜찮아요. 놓은 병사도 눌러 옮길 수 있어요.','You can select a placed guard to move them anytime.','已部署的守军也可以选中后移动。','已部署的守軍也可以選中後移動。'):L('먼저 두 병사로 성문을 지켜요.','First, place two guards to defend the gate.','先部署两名守军保卫城门。','先部署兩名守軍保衛城門。'),roleTip(next,run),'#bench .pick[data-recruit-role="'+next.role+'"]');
+    return step('roster',misplaced?L('괜찮아요. 놓은 병사도 눌러 옮길 수 있어요.','You can select a placed guard to move them anytime.','已部署的守军也可以选中后移动。','已部署的守軍也可以選中後移動。'):L('먼저 두 병사로 성문을 지켜요.','First, place two guards to defend the gate.','先部署两名守军保卫城门。','先部署兩名守軍保衛城門。'),selectCard(next),'#bench .pick[data-recruit-role="'+next.role+'"]');
    }
    if(guide&&opening&&!coins&&run.vacancies){
     const cover=run.bench.find(u=>coverTile(run,u)!=null);
-    if(cover)return step('roster',L('창병 앞이 비어 있어요.','The Lancer needs cover.','长枪兵前面有个空位。','長槍兵前面有個空位。'),roleTip(cover,run),'#bench .pick[data-recruit-role="'+cover.role+'"]');
+    if(cover)return step('roster',L('창병 앞이 비어 있어요.','The Lancer needs cover.','长枪兵前面有个空位。','長槍兵前面有個空位。'),selectCard(cover),'#bench .pick[data-recruit-role="'+cover.role+'"]');
    }
-   if(!coins&&run.vacancies&&(!guide||!level||!run.owned.some(u=>run.canFuse(u))))return step('roster',L('성문을 지킬 병사가 필요해요.','We need guards on the field!','需要守军上阵！','需要守軍上陣！'),L('하단 대기 카드 한 장을 고르세요.','Select a reserve card below, then choose a lit tile.','选择下方的待命卡牌，再点击亮起的空位。','選擇下方的待命卡牌，再點擊亮起的空位。'),'#bench .pick');
+   if(!coins&&run.vacancies&&(!guide||!level||!run.owned.some(u=>run.canFuse(u))))return step('roster',L('성문을 지킬 병사가 필요해요.','We need guards on the field!','需要守军上阵！','需要守軍上陣！'),L('하단 대기 카드 한 장을 고르세요.','Select a reserve card.','选择下方的待命卡牌，再点击亮起的空位。','選擇下方的待命卡牌，再點擊亮起的空位。'),'#bench .pick');
    if(!guide){
     const recap=!skipped&&chapter===1&&level===0&&coins===10&&run.energy===3&&!aiming;
     return step('march',dialogue,recap?toolHelp:'');
@@ -8031,6 +8174,7 @@ function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
   targets()[0]?.focus({preventScroll:true});
  }
  function show(){
+  LessonFocus.refresh();
   clearBlocked();
   for(const button of lab.querySelectorAll('button')){
    if(button.closest('#labGrid')||button.disabled||allowed(button))continue;
@@ -8082,7 +8226,7 @@ function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
   if(step==='retry'&&mode==='plan')step='fight';
   show();
  }
- function stop(){clearBlocked();panel.classList.remove('tutorial-nudge');active=false;panel.hidden=true;lab.classList.remove('tutorial-active');document.querySelectorAll('.tutorial-target').forEach(e=>e.classList.remove('tutorial-target'));document.removeEventListener('click',guard,true)}
+ function stop(){LessonFocus.refresh();clearBlocked();panel.classList.remove('tutorial-nudge');active=false;panel.hidden=true;lab.classList.remove('tutorial-active');document.querySelectorAll('.tutorial-target').forEach(e=>e.classList.remove('tutorial-target'));document.removeEventListener('click',guard,true)}
  function exit(completed){stop();onExit(completed)}
  function guard(event){
   if(!active)return;
