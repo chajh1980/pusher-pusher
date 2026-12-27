@@ -1023,7 +1023,8 @@ nav button:disabled{opacity:.5}
  #lab:has(#story:not([hidden])) #drawLab{grid-row:1;height:100%;gap:3px}
  #lab:has(#story:not([hidden])) #drawRest{grid-row:2}
  #lab:has(#story:not([hidden])) .recruit:has(#duel[hidden]) :is(#drumMeter,#labInfo,#phase){position:absolute;top:7px;left:9px}
- #lab:has(#story:not([hidden])) .recruit:has(#duel[hidden]) #labInfo{top:auto;bottom:94px;right:9px;pointer-events:none}
+ #lab:has(#story:not([hidden])) .recruit:has(#duel[hidden]) :is(#labInfo,#deviceStatus){grid-row:1/2;top:auto;bottom:46px;right:9px;pointer-events:none}
+ #lab:has(#story:not([hidden])) .recruit:has(#labInfo:not(:empty)) #deviceStatus{display:none}
 }
 #story[data-step=summon] img{filter:brightness(.36) sepia(.6) hue-rotate(130deg)}
 @media(prefers-reduced-motion:no-preference){
@@ -7578,7 +7579,7 @@ const CrownStory=(()=>{
  const chapters=[
   [
    L('대장! 대사제가 왕관을 깨뜨리고 우릴 가뒀어요!','Captain! The High Priest broke the Crown and sealed us inside!','队长！大祭司击碎了王冠，把我们封在了里面！','隊長！大祭司擊碎了王冠，把我們封在了裡面！'),
-   L('성벽 위에 그림자가 보여요. 지원군을 골라볼까요?','Raiders on the wall! Let’s see who we can wake before they jump.','城墙上有伏兵！趁他们还没跳下来，先看看能唤醒谁。','城牆上有伏兵！趁他們還沒跳下來，先看看能喚醒誰。'),
+   L('성벽 위에 습격대예요! 후열을 노리고 있어요.','Raiders on the wall! They’re after our back line!','袭击者登上城墙了！他们盯上了我们的后排！','襲擊者登上城牆了！他們盯上了我們的後排！'),
    L('저 포문 뒤에 첫 봉화가 있어요. 제가 불씨를 가져갈게요.','The first beacon is behind those guns. I’ll carry the ember.','第一座烽火台就在炮门后面。火种交给我。','第一座烽火臺就在砲門後面。火種交給我。')
   ],[
    L('군도에서 답신이 왔어요. 바닷물에 젖은 화살 한 발이에요.','A single arrow came back from the Isles. The fletching is soaked.','群岛射来一支回信的箭，箭羽浸透了海水。','群島射來一支回信的箭，箭羽浸透了海水。'),
@@ -7655,6 +7656,10 @@ const CrownStory=(()=>{
   skipped=!skipped;
   try{localStorage.setItem(preference,skipped?'off':'on')}catch{}
  }
+ function removed(name,total){
+  const count=(total-1)+'/'+total;
+  line.textContent=L(name+' 제거 · 미리 본 알 중 '+count+'개 남음',name+' removed · '+count+' previewed capsules left','已移除'+name+' · 预览胶囊剩余 '+count,'已移除'+name+' · 預覽膠囊剩餘 '+count);
+ }
  function position(){
   if(!target)return;
   const anchor=target.id==='drawLab'?document.getElementById('drawCost'):target;
@@ -7712,7 +7717,10 @@ const CrownStory=(()=>{
     return step('march',dialogue,recap?toolHelp:'');
    }
    if(aiming)return step('grab',dialogue,L('집게를 옮긴 뒤 잡으세요.','Aim at a capsule, then grab it.','瞄准一颗胶囊，再抓取。','瞄準一顆膠囊，再抓取。'),'#grab');
-   if(run.peek&&coins&&run.energy>=2)return step('remove',L('이제 캡슐 안이 보여요.','Now we can see inside the capsules.','现在能看清胶囊里的东西了。','現在能看清膠囊裡的東西了。'),L('제거로 필요 없는 알 하나를 버리세요.','Remove lets you discard one capsule before recruiting.','用「移除」丢掉一颗不需要的胶囊，再招募。','用「移除」丟掉一顆不需要的膠囊，再招募。'),'#remove');
+   if(run.peek&&coins&&run.energy>=2)return step('remove',
+    run.scanBalls().some(b=>b.role==='blank')?L('빈 알은 아무 효과가 없어요.','Empty capsules give us nothing.','空壳没有任何效果。','空殼沒有任何效果。'):
+     L('어떤 알을 남길까요?','Which capsules shall we keep?','要留下哪些胶囊？','要留下哪些膠囊？'),
+    L('기력 2로 원치 않는 알을 하나 제거하거나 바로 전부 뽑으세요.','Remove one unwanted capsule for 2 energy, or just press Recruit all.','花2点能量「移除」一颗不想要的胶囊，或直接「全部招募」。','花2點能量「移除」一顆不想要的膠囊，或直接「全部招募」。'),'#remove');
    if(opening&&coins===10)return step('summon',L('대장, 절 깨워 주세요! 성문이 위험해요.','Captain, wake me! They’re at the gate!','队长，快唤醒我！敌人已到城门！','隊長，快喚醒我！敵人已到城門！'),L('왼쪽 기계의 1회 뽑기를 누르세요. 동전 하나로 수비대를 깨웁니다.','Press Recruit once on the left. One coin frees the trapped guards.','点击左边的「招募一次」，花一枚金币唤醒守军。','點擊左邊的「招募一次」，花一枚金幣喚醒守軍。'),'#drawLab');
    if(coins===1)return step('last',L('마지막 동전이에요.','One last coin, Captain.','最后一枚金币了。','最後一枚金幣了。'),L('1회 뽑기를 눌러 전투 준비를 마치세요.','Press Recruit once to finish recruiting.','点击「招募一次」完成招募。','點擊「招募一次」完成招募。'),'#drawLab');
    if(opening&&coins){
@@ -7765,7 +7773,7 @@ const CrownStory=(()=>{
   run.story=true;
   return run;
  }
- return {title,reward,update,start,guiding,toggle,fused};
+ return {title,reward,update,start,guiding,toggle,fused,removed};
 })();
 
 function tutorialRun(){return Expedition.start(1789)}
@@ -9604,9 +9612,15 @@ const BattleFeedback=(()=>{
  };
  $('drawRest').onclick=()=>recruit(run.coins);
  function intervene(action){
-  if(mode!=='plan'||!run.intervene(action))return;
+  if(mode!=='plan')return;
+  const preview=CrownStory.guiding(run)&&run.level===2&&action.startsWith('discard:')?run.scanBalls():null;
+  if(!run.intervene(action))return;
   const lane=clawAim?.options[clawAim.index].lane;
   selected=null;showMachine();plan();
+  if(preview){
+   const removed=preview.find(ball=>ball.id===Number(action.split(':')[1]));
+   if(removed)CrownStory.removed(roleName(removed.role),preview.length);
+  }
   if(lane!==undefined&&(action==='scan'||action==='shake'))openClaw(lane);
   if(action.startsWith('discard:')&&action.split(':')[2]){
    $('fieldNote').hidden=false;
