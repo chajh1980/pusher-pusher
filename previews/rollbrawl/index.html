@@ -5229,9 +5229,10 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   // Percent of the boss's final regional stats. The Citadel remains the learning fight.
   static bossScale=[null,{hp:115,attack:105},{hp:150,attack:124},{hp:220,attack:160}];
   static changes={c000:-2,c001:-6,c020:-7,c021:-7,c200:-2,c220:3,c300:-10,c301:-3,c302:-4,c312:-3,c320:-2,c321:-2};
-  static start(seed,previous=null,pact=0,roles=[],ritual=false){
+  static ritualWard=8;
+  static start(seed,previous=null,pact=0,roles=[],ritual=false,wardEarned=false){
    const focus=roles.length>=3?Array.from(Expedition.roles).find(role=>!roles.includes(role))||null:null;
-   return new Expedition(seed,0,[],null,{pact,variants:Variants.start(previous,seed>>>0),focus,expanded:roles.length>=6,ritual});
+   return new Expedition(seed,0,[],null,{pact,variants:Variants.start(previous,seed>>>0),focus,expanded:roles.length>=6,ritual,wardEarned});
   }
   static get roles(){return (typeof module==='undefined'?Tactical:require('./tactical')).pool(9)}
   static get extra(){return (typeof module==='undefined'?RelicPowers:require('./relic-powers')).ids}
@@ -5257,18 +5258,24 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    this.trainingLedger=state?.trainingLedger;
    this.expanded=state?.expanded??false;
    this.ritual=state?.ritual??false;
+   this.wardEarned=state?.wardEarned===undefined?false:state.wardEarned;
    this.retryUsed=state?.retryUsed??false;
    this.pact=state?.pact??0;
    this.bossCurve=1;
-   if([this.expanded,this.ritual,this.retryUsed].some(v=>typeof v!=='boolean')||
+   if([this.expanded,this.ritual,this.retryUsed,this.wardEarned].some(v=>typeof v!=='boolean')||
      this.ritual&&(!this.expanded||this.pact!==3))throw Error('Invalid milestone');
    if(!chapter&&state?.focus!=null&&!this.setFocus(state.focus))throw Error('Invalid focus');
    this.variants=state?Variants.read(state.variants):Variants.start(null,this.routeSeed);
    if(!validRank(this.pact)||!this.variants)throw Error('Invalid campaign rules');
    this.configureField();
   }
+  get ritualBoss(){return this.ritual&&this.level===2&&this.chapter>=2}
+  get ritualShield(){return this.ritualBoss&&this.wardEarned?Expedition.ritualWard:0}
+  // Keep the last fight reproducible when reloading a victory. Clear on departure.
+  get nextWard(){return this.wardEarned&&!(this.ritual&&this.chapter===3&&this.battles[2]?.at(-1)?.win===true)}
   applyBoosts(allies){
    super.applyBoosts(allies);
+   if(this.ritualShield)for(const unit of allies)unit.shield+=this.ritualShield;
    if(this.trainingLedger)for(const unit of allies){
     const tier=this.trainingLedger.levels[unit.role];
     if(!tier)continue;
@@ -5331,6 +5338,7 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    if(this.battles[this.level]?.length)this.retryUsed=true;
    this.enter();
    super.recordBattle(fight);
+   if(this.ritualBoss&&fight.win===false)this.wardEarned=true;
    this.battles[this.level].at(-1).cause=fight.field.hint;
   }
   carryForward(role){
@@ -5339,7 +5347,7 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   }
   save(){
    const {pact,variants,expanded,focus,ritual,retryUsed,bossCurve}=this;
-   return JSON.stringify({...JSON.parse(super.save()),expedition:{pact,variants,expanded,focus,ritual,retryUsed,bossCurve,shakeVersion:this.machine.shakeVersion}});
+   return JSON.stringify({...JSON.parse(super.save()),expedition:{pact,variants,expanded,focus,ritual,retryUsed,bossCurve,shakeVersion:this.machine.shakeVersion,...(this.wardEarned?{wardEarned:true}:{})}});
   }
   static restore(raw){
    const data=JSON.parse(raw);
@@ -5560,7 +5568,7 @@ const Inscriptions=((Tactical)=>{
  function afterBoss(run,book){
   const role=run.carried?.unit.role;
   if(!role||!run.chapter||book.carry||book.roles.includes(role)||
-     !victory(run)||!run.owned.some(u=>u.role===role&&run.strength(u)>=6))return book;
+     !victory(run)||!run.owned.some(u=>u.role===role&&run.strength(u)>=5))return book;
   return {...book,carry:role,roles:[...book.roles,role]};
  }
  function candidates(run,book){
@@ -6254,7 +6262,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   const run=getRun();
   open(L("병종 도감","Unit Codex","兵种图鉴","兵種圖鑑"),L("두 장부터 직접 합성합니다. 세 장이면 고유 능력이 강화되고 여섯 장에서 최대치에 도달합니다.","Merge from two cards. Unique abilities improve at three cards and reach their maximum at six.","两张起可手动合成。三张强化专属能力，六张达到上限。","兩張起可手動合成。三張強化專屬能力，六張達到上限。"));
   codexSlots();
-  if(getCodex?.())line(L("계승한 병종을 6장까지 합성하고 보스를 쓰러뜨리면 한 종을 새깁니다. 최종전에서는 출전한 미등록 3성 이상 중 한 종을 고릅니다.","Merge a carried class to six cards and beat a boss to inscribe it once per campaign. After the final victory, pick one unmarked class deployed at three stars or higher.","将继承兵种合成至六张并击败首领，每次远征可收录一种。最终战胜利后，可从上阵的三星及以上未收录兵种中再选一种。","將繼承兵種合成至六張並擊敗首領，每次遠征可收錄一種。最終戰勝利後，可從上陣的三星及以上未收錄兵種中再選一種。"));
+  if(getCodex?.())line(L("계승한 병종을 5장 이상 합성하고 보스를 쓰러뜨리면 한 종을 새깁니다. 최종전에서는 출전한 미등록 3성 이상 중 한 종을 고릅니다.","Merge a carried class to at least five cards and beat a boss to inscribe it once per campaign. After the final victory, pick one unmarked class deployed at three stars or higher.","将继承兵种合成至五张以上并击败首领，每次远征可收录一种。最终战胜利后，可从上阵的三星及以上未收录兵种中再选一种。","將繼承兵種合成至五張以上並擊敗首領，每次遠征可收錄一種。最終戰勝利後，可從上陣的三星及以上未收錄兵種中再選一種。"));
   for(const [role,[health,attack,range,delay,info]] of Object.entries(Tactical.stats)){
    const unit=run.owned.find(u=>u.role===role);
    option(role,codexName(role)+'  ×'+(unit?.count||0),term(info.split(' · ')[1]),portrait(role),()=>{
@@ -6587,7 +6595,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
    button.dataset.active=active;
    button.dataset.copies=count;
    const mark=getCodex?.()?.roles.includes(unit.role)?L('★ 각인 완료','★ Inscribed','★ 已铭刻','★ 已銘刻'):
-    L('☆ 6장 보스 승 각인','☆ Inscribe with 6 merged cards + boss win','☆ 合成6张并击败首领刻印','☆ 合成6張並擊敗首領刻印');
+    L('☆ 5장 이상 보스 승 각인','☆ Inscribe with 5+ merged cards + boss win','☆ 合成至少5张并击败首领刻印','☆ 合成至少5張並擊敗首領刻印');
    const condition='3★ '+L(...skill[1].slice(1))+' · '+mark;
    button.setAttribute('aria-description',condition);
    const show=()=>{detail.textContent=condition};
@@ -7930,7 +7938,7 @@ const BattleFeedback=(()=>{
  let honors=Medals.read(),profile=Progress.read(),lastReceipt=null;
  const growth=()=>NEW_FIELDS&&NEW_DRUM||!!mainRun?.variants;
  let earned=0,settled=false,codex=Inscriptions.fresh();
- const newCampaign=(seed,pact=0,ritual=false)=>NEW_DRUM&&NEW_FIELDS?Expedition.start(seed,mainRun?.variants,pact,codex.roles,ritual):NEW_DRUM?new CapsuleVoyage(seed):new Voyage(seed);
+ const newCampaign=(seed,pact=0,ritual=false)=>NEW_DRUM&&NEW_FIELDS?Expedition.start(seed,mainRun?.variants,pact,codex.roles,ritual,mainRun?.nextWard):NEW_DRUM?new CapsuleVoyage(seed):new Voyage(seed);
  const getCodex=()=>run?.boosts?codex:null;
  const finalCandidates=()=>Inscriptions.candidates(run,codex);
  function inscribe(role){
@@ -8815,6 +8823,7 @@ const BattleFeedback=(()=>{
    $('codexSlots').textContent=L("계승 ","Carry ","继承 ","繼承 ")+Number(!!codex.carry)+'/1 · '+L("완주 ","Clear ","通关 ","通關 ")+Number(!!codex.final)+'/1';
    $('drumMeter').textContent=L("기력 ","Energy ","能量 ","能量 ")+run.energy+'/3'+(run.level===1?L(" · 치환 "," · Swap "," · 置换 "," · 置換 ")+Number(!run.replaced)+'/1':'');
    $('boons').textContent=['shield','haste'].map(k=>bonusNames[k]+' '+(run.boosts[k]===3?'MAX':run.boosts[k])).join(' · ');
+   if(plan&&run.ritualShield)$('boons').textContent+=L(' · 의례 방벽',' · Ritual ward',' · 仪式护盾',' · 儀式護盾')+' +'+run.ritualShield+'%';
   }
   $('stage').textContent=(run.pact?'◆ '+['','I','II','III','IV'][run.pact]+' · ':run.rank?'★'+run.rank+' ':'')+(run.main?(run.chapter*3+run.level+1)+'/12':run.level+1)+L("전 · "," · ","战 · ","戰 · ")+journal.placeName();
   $('balance').textContent=run.coins;
