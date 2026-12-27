@@ -428,11 +428,10 @@ nav button,.minor{display:grid;place-items:center;padding:8px;color:#f7deab;back
 #lab .recruit:has(#command:not([hidden])) #tempo button,#lab .recruit:has(#command:not([hidden])) #report{height:42px;padding:0 10px;font-size:13px}
 #lab[data-mode=plan] .recruit:has(#command:not([hidden])) .actions{grid-column:1/-1}
 @media(min-width:1001px) and (min-height:651px){
- #lab[data-mode=plan] .recruit:has(#labInfo:not(:empty)) #cmdHero{min-height:56px;padding:4px;gap:6px}
- #lab[data-mode=plan] .recruit:has(#labInfo:not(:empty)) #cmdIcon{width:36px;height:42px;flex-basis:36px}
- #lab[data-mode=plan] .recruit:has(#labInfo:not(:empty)) #cmdTitle{font-size:16px}
- #lab[data-mode=plan] .recruit:has(#labInfo:not(:empty)) #cmdSub{font-size:11px;margin-top:3px}
- #lab[data-mode=plan] .recruit:has(#labInfo:not(:empty)) #cmdSummary,#lab[data-mode=plan] .recruit:has(#labInfo:not(:empty)) #cmdFoot{display:none}
+ #lab[data-mode=plan] #cmdFoot{font-size:13px;line-height:18px;flex-wrap:wrap;gap:0 4px}
+ #lab[data-mode=plan] #cmdFoot>span:last-child{white-space:normal}
+ #lab[data-mode=plan] #labInfo.last-fall{white-space:pre-line}
+ #lab[data-mode=plan] #labInfo.last-fall:first-line{color:#ffbf8a}
 }
 @media(prefers-reduced-motion:no-preference){
  #command{animation:cabinet-open .24s steps(4,end)}
@@ -954,6 +953,16 @@ nav button:disabled{opacity:.5}
  #lab[data-mode=result] .recruit:has(#command:not([hidden])) :is(#report,#goLab,#replayLab){padding:1px 4px;min-width:0;width:100%;font-size:14px;line-height:1.15;white-space:normal;height:42px;overflow-wrap:normal}
  #lab[data-mode=result] #cmdHero{min-height:72px;padding:6px;gap:7px}
  #lab[data-mode=result] #command{gap:6px}
+ #lab[data-mode=plan] #command{gap:4px}
+ #lab[data-mode=plan] #cmdHero{min-height:74px;padding:6px}
+ #lab[data-mode=plan] #cmdFaces{gap:3px}
+ #lab[data-mode=plan] #cmdFaces canvas{max-width:36px}
+ #lab[data-mode=plan] #cmdFaces:has(canvas:nth-child(7)) canvas{width:calc((100% - 24px)/9)}
+ #lab[data-mode=plan] #cmdLinks{gap:4px}
+ #lab[data-mode=plan] #cmdLinks>span{font-size:13px;padding:3px 6px}
+ #lab[data-mode=plan] #cmdFoot{order:1;font-size:13px}
+ #lab[data-mode=plan] #cmdFoot:not([hidden]){border-top:1px solid #efc68c50;padding-top:4px;color:#efc68c}
+ #lab[data-mode=plan] #cmdFoot>span:last-child{white-space:normal}
  #lab[data-mode=result] #cmdRanks{gap:4px}
  #lab[data-mode=result] #cmdRanks canvas{height:28px}
  #lab[data-mode=result] .recruit:has(#command:not([hidden])) #labInfo{font-size:14px;line-height:20px}
@@ -965,7 +974,11 @@ nav button:disabled{opacity:.5}
  .carry-sheet #choices button{padding:5px 12px;grid-template-columns:54px 1fr;column-gap:10px;border-color:#87663e;background:linear-gradient(105deg,#2e4553,#152531)}
  .carry-sheet #choices canvas{height:48px}
  .carry-sheet #choices button[data-active="3"] small{color:#ffd986}
- .carry-sheet #choices button:hover{border-color:#ffdc78}
+ .carry-sheet #choices button:is(:hover,:focus-visible){border-color:#ffdc78}
+ .carry-sheet #details #carryDetail{min-height:26px;padding:4px 5px;background:#101f2e;color:#ffe4ac;line-height:18px;white-space:nowrap;text-align:center}
+ .carry-sheet #choices small{font-size:13px;font-variant-numeric:tabular-nums}
+ #lab[data-mode=result] #cmdFoot{font-size:13px;line-height:17px}
+ #lab[data-mode=result] #cmdFoot>span:only-child{color:#ffdb8a}
 }
 @media(max-height:619px),(max-width:1000px){
  #clawChoices,#deviceStatus{bottom:58px;left:5px;right:5px}
@@ -4261,8 +4274,9 @@ const CapsuleVoyage=((Voyage,Drum,Tactical)=>{
   replace(role){return this.intervene('replace:'+role)}
   // Each rail reaches the highest eligible capsule in its third of the glass.
   // Don't offer a face that the opening party guarantees would replace.
+  get clawCost(){return 2}
   clawTargets(){
-   if(!this.coins||this.energy<2||!this.log[this.level].includes('pull')||
+   if(!this.coins||this.energy<this.clawCost||!this.log[this.level].includes('pull')||
      this.log[this.level].some(e=>e.startsWith('claw:'))||
      this.gear==='double'&&(11-this.coins)%3===0)return [];
    const owned=new Set(this.owned.map(u=>u.role)),slots=[null,null,null];
@@ -4282,7 +4296,7 @@ const CapsuleVoyage=((Voyage,Drum,Tactical)=>{
    const m=this.machine,index=m.balls.findIndex(b=>b.id===id);
    const [ball]=m.balls.splice(index,1);
    for(let i=0;i<60;i++){m.step();if(snapshot&&i%5===0)snapshot(m)}
-   this.energy-=2;this.coins--;this.peek=null;
+   this.energy-=this.clawCost;this.coins--;this.peek=null;
    this.log[this.level].push('claw:'+id);
    return this.awardCapsules([ball]);
   }
@@ -6042,7 +6056,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   $('closeSheet').focus({preventScroll:true});
  }
  function line(text,tag='p'){
-  const element=document.createElement(tag);element.textContent=text;details.append(element);
+  const element=document.createElement(tag);element.textContent=text;details.append(element);return element;
  }
  function option(id,title,desc,graphic,fn){
   const button=document.createElement('button');
@@ -6470,13 +6484,24 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
    return;
   }
   layer.firstElementChild.classList.add('carry-sheet');
+  const detail=line('');
+  detail.id='carryDetail';
   for(const unit of run.owned){
    const count=Math.min(3,unit.count||1),active=Math.min(3,run.strength(unit));
    const copies=count+L('장',count===1?' card':' cards','张','張');
-   const desc=copies+' · '+'★'.repeat(active)+(active>=2?' +'+Tactical.bonus(active)+'%':'');
+   const skill=BattleFeedback.skillFor(unit.role);
+   const effect=active===3?L(...skill[0]):count===3?L('3★ 미합성','3★ unmerged','待合成3★','待合成3★'):'';
+   const desc=copies+' · '+'★'.repeat(active)+(active>=2?' +'+Tactical.bonus(active)+'%':'')+(effect?' · '+effect:'');
    const button=option('carry-'+unit.role,codexName(unit.role),desc,portrait(unit.role,0,0,0,false,active),()=>carryForward(unit.role));
    button.dataset.active=active;
    button.dataset.copies=count;
+   const mark=getCodex?.()?.roles.includes(unit.role)?L('★ 각인 완료','★ Inscribed','★ 已铭刻','★ 已銘刻'):
+    L('☆ 6장 보스 승 각인','☆ Inscribe with 6 merged cards + boss win','☆ 合成6张并击败首领刻印','☆ 合成6張並擊敗首領刻印');
+   const condition='3★ '+L(...skill[1].slice(1))+' · '+mark;
+   button.setAttribute('aria-description',condition);
+   const show=()=>{detail.textContent=condition};
+   button.onfocus=show;
+   button.onpointerenter=show;
   }
  }
  function reward(){
@@ -7696,6 +7721,7 @@ const BattleFeedback=(()=>{
   'diagonal-guard':[['넓은 엄호','Wide guard','广域掩护','廣域掩護'],['방','뒤 대각선 아군 피해도 나누어 받음','Share damage to allies diagonally behind','分担后方斜邻友军受到的伤害','分擔後方斜鄰友軍受到的傷害'],true]
  };
  const text=values=>L(...values);
+ const skillFor=role=>Object.values(skills).find(s=>s[1][0]===role);
  const active=(outcome,time)=>{
   const latest=new Map();
   for(const e of outcome?.enhancementEvents||[]){
@@ -7712,7 +7738,7 @@ const BattleFeedback=(()=>{
   let timer,chipTimer;
   function clear(){clearTimeout(timer);clearTimeout(chipTimer);layer.replaceChildren();condition.hidden=true}
   function hint(unit,count){
-   const skill=unit&&!unit.side&&count>=3?Object.values(skills).find(s=>s[1][0]===unit.role):null;
+   const skill=unit&&!unit.side&&count>=3?skillFor(unit.role):null;
    condition.hidden=!skill;
    if(skill){condition.dataset.role=unit.role;condition.textContent='◆ '+text(skill[1].slice(1))}
    else delete condition.dataset.role;
@@ -7778,7 +7804,7 @@ const BattleFeedback=(()=>{
   }
   return {attach:()=>view.closest('.battleLab').append(layer),clear,hint,paint,result};
  }
- return {create,active,fatal,skills};
+ return {create,active,fatal,skills,skillFor};
 })();
 
 ;(()=>{
@@ -8276,7 +8302,7 @@ const BattleFeedback=(()=>{
   $('clawAim').hidden=!aiming;
   $('clawChoices').hidden=!aiming;
   $('deviceStatus').hidden=off||aiming||run.gear==='normal';
-  $('drawRest').classList.toggle('skips-claw',!off&&run.energy>=2&&!run.log[run.level].some(e=>e.startsWith('claw:')));
+  $('drawRest').classList.toggle('skips-claw',!off&&run.energy>=run.clawCost&&!run.log[run.level].some(e=>e.startsWith('claw:')));
   $('drawRest').dataset.skip=L('집게 생략','Skips claw','跳过抓取','跳過抓取');
   button.setAttribute('aria-pressed',String(aiming));
   if(off)return;
@@ -8291,18 +8317,19 @@ const BattleFeedback=(()=>{
   }
   button.disabled=!targets.length;
   button.querySelector('span').textContent=aiming?L('취소','Cancel','取消','取消'):
-   used?L('사용함','Used','已用','已用'):run.energy<2?L('기력 부족','Low energy','能量不足','能量不足'):
+   used?L('사용함','Used','已用','已用'):run.energy<run.clawCost?L('기력 부족','Low energy','能量不足','能量不足'):
    run.coins===10?L('1회 후','After 1 draw','首抽后','首抽後'):
    extra?L('추가 회차','Bonus turn','双转回合','雙轉回合'):
    !targets.length?L('표적 없음','No target','无目标','無目標'):
-   L('집게','Claw','抓取','抓取')+' · 2';
-  button.title=L('집게 · 전투당 한 번, 1코인과 기력 2','Claw · Once per battle, 1 coin + 2 energy','抓取 · 每战一次，1金币和2能量','抓取 · 每戰一次，1金幣和2能量');
+   L('집게','Claw','抓取','抓取')+' · '+run.clawCost;
+  const price=L('1코인 + 기력 ','1 coin + ','1金币 + ','1金幣 + ')+run.clawCost+L('',' energy','能量','能量');
+  button.title=L('집게 · 전투당 한 번','Claw · Once per battle','抓取 · 每战一次','抓取 · 每戰一次')+' · '+price;
   if(!aiming)return;
   aimChoices();
   const {options,index}=clawAim;
   $('grab').replaceChildren(roleName(options[index].role));
   const cost=document.createElement('small');
-  cost.textContent=L('1코인 + 기력 2','1 coin + 2 energy','1金币 + 2能量','1金幣 + 2能量');
+  cost.textContent=price;
   $('grab').append(cost);
   $('aimLeft').disabled=$('aimRight').disabled=options.length<2;
   $('aimLeft').ariaLabel=L('왼쪽','Aim left','向左','向左');
@@ -8547,23 +8574,34 @@ const BattleFeedback=(()=>{
   part('cmdFoot',data.foot,()=>data.foot.map(span));
   $('cmdFoot').hidden=!data.foot.length;
  }
+ function previousResult(){
+  const last=run.field&&run.battles[run.level]?.at(-1);
+  if(!last||last.win)return null;
+  if(last.win===null)return {foot:[L('직전 무승부','Last draw','上局平局','上局平局'),last.timeout?
+   L('시간 초과','Time limit','超时','超時'):L('동시 전멸','Mutual defeat','同时全灭','同時全滅')]};
+  const death=last.death;
+  if(!death||!stats[death.role])return null;
+  const cause=death.barrage?journal.cause(death):stats[death.source]?roleName(death.source):StageText.name(run.field.code);
+  const detail=cause+' · '+death.tick/4+L('초','s','秒','秒');
+  return {role:death.role,detail,foot:[L('직전 첫 전사','First lost','上局首亡','上局首亡'),roleName(death.role)+' ← '+detail]};
+ }
  function commandPlan(predicted,links=run.links,comparison=''){
   if(run.coins||!outcome){command(null);return}
   const enemy=outcome.units.find(u=>u.side&&u.role===(run.relic?run.bossRole:leap()?'암':'폭'));
-  const faces=predicted||threatRoles(outcome);
+  const faces=predicted||threatRoles(outcome),previous=previousResult();
   if(run.field&&(!run.relic||run.chapter>=2)){
    const code=run.field.code;
    command({role:enemy?.role||run.enemy[0].role,side:1,boss:!!run.relic,
     title:StageText.name(code),sub:StageText.notice(code),faces:run.enemy.map(u=>u.role),faceSide:1,
     summary:[L('적군','Enemies','敌军','敵軍'),String(run.enemy.length)],links:links.map(term),
-    foot:[]});
+    foot:previous?.foot||[]});
    return;
   }
   command({role:enemy?.role||run.enemy[0].role,side:1,boss:isBoss(enemy||run.enemy[0]),
    title:run.relic?(isles()?L("조수왕 · 해일","Tide King · Wave","潮汐王 · 海啸","潮汐王 · 海嘯"):attackName()):leap()?L("암살자 도약","Assassin leap","刺客跃袭","刺客躍襲"):L("첫 폭발","Opening blast","首次爆炸","首次爆炸"),
    sub:comparison||(isles()&&run.relic&&!run.danger.length?noWaveTargets():run.relic?L("3초 뒤 · 1인당 ","In 3s · Per unit: ","3秒后 · 每人 ","3秒後 · 每人 ")+run.barrageDamage+L(" 피해"," damage","伤害","傷害"):leap()?L("개전 시 후열 도약","Leaps to the rear at battle start","开战时跃向后排","開戰時躍向後排"):L("첫 폭발 범위 예측","Opening blast targets","首次爆炸目标预测","首次爆炸目標預測")),comparison:selected&&innerWidth<1100?comparison:'',
    summary:[L("예상 피격","Expected targets","预计受击","預計受擊"),L("아군 ","Allies ","友军 ","友軍 ")+faces.length+L("명",faces.length===1?" unit":" units","人","人")],faces,links:links.map(term),
-   foot:run.relic?[(isles()?L("표적","Targets","目标","目標"):L("포격 형태","Barrage pattern","炮击形态","砲擊形態")),isles()?waveRule():term(run.pattern)]:[L("출전 병력","Deployed units","出战兵力","出戰兵力"),run.team.length+L("명 · 연계 ",run.team.length===1?" unit · Links ":" units · Links ","人 · 连携 ","人 · 連攜 ")+links.length]});
+   foot:previous?.foot||(run.relic?[(isles()?L("표적","Targets","目标","目標"):L("포격 형태","Barrage pattern","炮击形态","砲擊形態")),isles()?waveRule():term(run.pattern)]:[L("출전 병력","Deployed units","出战兵力","出戰兵力"),run.team.length+L("명 · 연계 ",run.team.length===1?" unit · Links ":" units · Links ","人 · 连携 ","人 · 連攜 ")+links.length])});
  }
  function commandBattle(index){
   const tick=Math.max(0,index-1),frame=outcome.frames[index];
@@ -8596,13 +8634,18 @@ const BattleFeedback=(()=>{
    .map(u=>({role:u.role,damage:u.damage||0}));
   const fallen=outcome.win===false&&outcome.death;
   const fatalBarrage=run.relic&&!run.chapter?BattleFeedback.fatal(outcome):[];
+  const foot=[];
+  if(fatalBarrage.length)foot.push(L('포격으로 전사','Fallen to barrage ','炮击阵亡 ','砲擊陣亡 ')+fatalBarrage.length+L('명','','人','人'));
+  if(run.field&&outcome.units.some(u=>!u.side&&u.count>=3)){
+   foot.push(L('3★ 발동 ','3★ triggers ','3★ 触发 ','3★ 觸發 ')+(outcome.enhancementEvents?.length||0));
+  }
   const hit=outcome.field?.hint==='attack'&&fallen?.source&&stats[fallen.source];
   const hint=run.field&&outcome.win===false?
    hit?L('첫 전사 원인 · ','Felled by ','败于','敗於')+roleName(fallen.source):StageText.cause(run.field.code,outcome.field.hint):term(run.retryHint);
   command({role:fallen?.role||ranks[0]?.role,
    title:fallen?L("첫 전사 · ","First fallen · ","首位阵亡 · ","首位陣亡 · ")+roleName(fallen.role):outcome.win===null?L("무승부","Draw","平局","平局"):L("최다 피해","Top damage","最高伤害","最高傷害"),
    sub:hint||(ranks[0]?roleName(ranks[0].role)+' · '+ranks[0].damage:L("전투 종료","Battle over","战斗结束","戰鬥結束")),retryHint:!!hint,ranks,
-   summary:[L("피해 기여도","Damage dealt","伤害贡献","傷害貢獻"),L("상위 ","Top ","前 ","前 ")+ranks.length+L("명",ranks.length===1?" unit":" units","人","人")],foot:fatalBarrage.length?[L("포격으로 전사","Fallen to barrage","炮击阵亡","砲擊陣亡"),fatalBarrage.length+L("명",fatalBarrage.length===1?" unit":" units","人","人")]:[]});
+   summary:[L("피해 기여도","Damage dealt","伤害贡献","傷害貢獻"),L("상위 ","Top ","前 ","前 ")+ranks.length+L("명",ranks.length===1?" unit":" units","人","人")],foot});
  }
  function controls(state){
   battleFeedback.clear();
@@ -8717,8 +8760,20 @@ const BattleFeedback=(()=>{
   info.scrollTop=0;
   info.textContent='';
   updateTutorial();
+  info.classList.remove('last-fall');
   if(selected){
    info.textContent=(isles()||special())&&isBoss(selected)?unitName(selected):bench.includes(selected)?roleName(selected.role)+L(" · 교체 대기"," · Reserve"," · 替补待命"," · 替補待命"):term(stats[selected.role][4]);
+   const last=previousResult();
+   if(!selected.side&&last?.role===selected.role){
+    info.classList.add('last-fall');
+    const brief={
+     검:'Faster hits on the same target',골:'Immovable for the first 3s',방:'Absorbs 40% for allies behind',창:'Pierces 2 cells ahead',
+     기:'Charge 2 cells to stun',궁:'+30% damage at range 4+',폭:'Cross-shaped blast',암:'Leaps to the enemy back line',
+     사:'Alternates attacks and heals',공:'Pulls a rear enemy forward'
+    };
+    const ability=info.textContent.split(' · ').at(-1);
+    info.textContent=L('직전 첫 전사 · ','First fallen · ','上局首亡 · ','上局首亡 · ')+last.detail+'\n'+L(ability,brief[selected.role],ability,ability);
+   }
   }
  }
  // Map recorded events onto the same clock as the simulation. A walk occupies
@@ -8958,9 +9013,9 @@ const BattleFeedback=(()=>{
   sound(win?'slot_win':'chest_crack',.2);
   const lossTip=outcome.win===false&&run.field&&!training;
   const shortBarrage=run.field&&outcome.barrage&&run.chapter<2;
-  info.textContent=lossTip?(run.owned.some(u=>run.canFuse(u))?
-   L('합성 가능 · 전후열을 바꿔 보세요','Fusions available · Try swapping rows','可合成 · 试试调换前后排','可合成 · 試試調換前後排'):
-   L('전후열을 바꿔 보세요','Try swapping the front and back rows','试试调换前后排','試試調換前後排')):
+  const ready=run.owned.filter(u=>run.canFuse(u)).length;
+  info.classList.remove('last-fall');
+  info.textContent=lossTip?tick/4+L('초','s','秒','秒')+(ready?' · '+L('미합성 '+ready+'종',ready+(ready===1?' fusion ready':' fusions ready'),ready+'种可合成',ready+'種可合成'):''):
    shortBarrage?tick/4+L('초','s','秒','秒')+' · '+attackName()+' ×'+outcome.barrage.length:
    verdict+' · '+tick/4+L("초","s","秒","秒")+
    (outcome.barrage&&!(activeTerrain&&run.chapter>=2)?' · '+attackName()+': '+outcome.barrage.length+L("명",outcome.barrage.length===1?" unit":" units","人","人"):'');
