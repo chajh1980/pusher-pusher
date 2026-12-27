@@ -1003,6 +1003,36 @@ nav button:disabled{opacity:.5}
 .trigger-counts>span{display:inline-flex;align-items:center;gap:2px;color:var(--ivory);white-space:nowrap}
 .trigger-counts canvas{width:22px;height:22px;image-rendering:pixelated}
 
+#lessonReach{position:absolute;top:3%;left:50%;transform:translateX(-50%);z-index:4;background:#14292eee;color:#ffe2a3;border:1px solid #dbaa5e;border-radius:5px;padding:4px 12px;font:600 clamp(13px,1.2vw,18px)/1.25 system-ui;white-space:nowrap;pointer-events:none}
+#lab #labGrid button[data-reach]::after{content:"";position:absolute;inset:13% 18% 0;border-radius:50%;border:2px solid #fff4b3;box-shadow:0 0 7px 2px #ffbd40,inset 0 0 6px #ebaf49;pointer-events:none}
+#lab #labGrid button[data-reach=near]::after{border:2px dashed #f5f3e1;box-shadow:none}
+#lab #labGrid button[data-reach=spear]::after{inset:0 45%;background:#ffdf93;clip-path:polygon(50% 0,100% 45%,64% 40%,64% 100%,36% 100%,36% 40%,0 45%);border:0;border-radius:0}
+
+#lab .recruit:has(#formationDrill:not([hidden])) #labInfo{visibility:hidden}
+#lab #drawLab:has(#formationDrill:not([hidden])){opacity:1;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto}
+#lab #drawLab:has(#formationDrill:not([hidden])) #drawCost{grid-column:1;grid-row:2;width:100%}
+#lab #drawLab:has(#formationDrill:not([hidden])):disabled #drawCost{color:#aeffea;background:linear-gradient(#204944,#132733);box-shadow:inset 0 0 0 1px #86cdba;text-shadow:none}
+#formationDrill{width:100%;height:100%;display:flex;flex-direction:column;gap:7%;align-items:center;justify-content:center;clip-path:var(--facet);background:radial-gradient(ellipse at center,#3e5359ea,#101d2bf5 75%);font:600 clamp(14px,1.12vw,20px)/1.3 system-ui;color:#f6e7c6;pointer-events:auto}
+#formationDrill strong{font:600 clamp(17px,1.6vw,25px)/1.1 var(--display);color:#ffda95}
+.drill-line{display:block;position:relative;width:92%;aspect-ratio:2.6;background:linear-gradient(0deg,#15273188 15%,transparent 16%),repeating-linear-gradient(90deg,#b5d2d810 0 calc(20% - 1px),#ffdc922b calc(20% - 1px) 20%);border-bottom:2px solid #f9d5966b}
+.drill-line canvas{position:absolute;bottom:6%;left:-4%;width:28%;height:auto;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #0b141a)}
+.drill-line canvas:nth-child(2){left:16%}
+.drill-line canvas:nth-child(3){left:76%;transform:scaleX(-1)}
+#formationDrill[data-role="창"] .drill-line{width:77%;aspect-ratio:1.7;background-size:166.6667% 100%}
+#formationDrill[data-role="창"] canvas{width:44%;left:-4%}
+#formationDrill[data-role="창"] canvas:nth-child(2){left:28%}
+#formationDrill[data-role="창"] canvas:nth-child(3){left:61%}
+.drill-line i{position:absolute;left:15%;top:20%;height:10%;width:71%;background:#f9dc87;clip-path:polygon(0 42%,92% 42%,90% 0,100% 50%,90% 100%,92% 58%,0 58%)}
+#formationDrill[data-role="창"] i{top:60%;width:59%;left:21%;height:13%;background:#fff2b4}
+@media(prefers-reduced-motion:no-preference){
+ .drill-line i{transform-origin:0 50%;animation:drillHit 2s ease-in-out infinite}
+ .drill-line canvas:first-child{animation:drillLunge 2s ease-in-out infinite}
+ .drill-line canvas:nth-child(3){animation:drillImpact 2s ease-in-out infinite}
+ @keyframes drillHit{0%,25%{transform:scaleX(.1);opacity:0}34%{opacity:1}51%,68%{transform:scaleX(1);opacity:1}76%,100%{opacity:0}}
+ @keyframes drillLunge{0%,28%,58%,100%{translate:0}42%{translate:9%}}
+ @keyframes drillImpact{0%,49%,75%,100%{translate:0;filter:none}54%{translate:8%;filter:brightness(2)}}
+}
+
 #lab:has(#story:not([hidden])){grid-template-rows:auto clamp(74px,10.5dvh,98px) minmax(0,1fr) auto}
 #story{display:flex;align-items:center;gap:clamp(10px,1.3vw,24px);min-width:0;padding:0 2% 0 0;position:relative;background:linear-gradient(100deg,#374045,#112f38 42%,#13252f 88%,#293334);border-block:1px solid #ccac72a1;clip-path:var(--facet);font-family:system-ui,sans-serif}
 #story img{height:100%;width:clamp(100px,11vw,175px);object-fit:cover;object-position:50% 24%;mask-image:linear-gradient(90deg,#000 70%,transparent)}
@@ -1102,6 +1132,46 @@ body:has(#layer:not([hidden])) #storyPointer,body.front-visible #storyPointer{di
  #lab .recruit:has(#clawChoices:not([hidden])) #labMachine{height:calc(100% - 90px)}
  #lab #clawChoices canvas{height:28px;width:28px}
 }
+
+#lab[data-story-placement] #labGrid .deployable{box-shadow:none;background:transparent}
+#lab[data-story-placement] #labGrid .deployable:before{background:#162c3638;box-shadow:inset 0 -1px #809e9a55}
+#lab[data-story-placement] #labGrid button[data-story-zone=front]:before{clip-path:var(--tile);background:linear-gradient(145deg,#ffde9773,#b9852b88);box-shadow:inset 0 -3px #ffd786,inset 0 2px #ffe5a6}
+#lab[data-story-placement] #labGrid button[data-story-zone=rear]:before{clip-path:var(--tile);background:repeating-linear-gradient(135deg,#5cd7d475 0 7px,#32899565 7px 10px);box-shadow:inset 0 -3px #baf6ee,inset 0 2px #90eae0}
+#lab[data-story-placement] #labGrid button:is(:hover,:focus-visible,.chosen,.drop-target):before{background:#ffe6a99c;box-shadow:inset 0 -3px #fff2c5,inset 0 2px #fff2c5}
+#labGrid .story-tile-hint{position:absolute;width:12px;height:11px;left:calc(50% - 6px);bottom:18%;pointer-events:none;background:#ffe2a1;clip-path:polygon(42% 100%,42% 40%,10% 40%,50% 0,90% 40%,58% 40%,58% 100%);opacity:.8}
+#labGrid [data-thrust-lane] .story-tile-hint{background:#fff;opacity:1;transform:scale(1.6);bottom:24%}
+#lab[data-story-placement] #labGrid [data-thrust-lane][data-story-zone]:before{background:#288c85da;box-shadow:inset 0 0 0 3px #bcfff2}
+#labGrid .story-tile-hint[data-kind=rear]{background:#c4fff4;clip-path:polygon(0 20%,50% 50%,100% 20%,100% 40%,50% 70%,0 40%,0 60%,50% 90%,100% 60%,100% 80%,50% 100%,0 80%)}
+
+#lab #clawChoices:not([hidden]){gap:6px;padding:5px;border-color:#a98655;background:linear-gradient(135deg,#3c293a,#171c2c);box-shadow:0 4px 8px #080c16aa}
+#lab #clawChoices button{position:relative;min-height:108px;padding:6px 3px 5px;grid-template-rows:36px auto 1fr auto;gap:3px;align-content:start;border:1px solid #8a7256;border-radius:5px;background:radial-gradient(ellipse at 50% 15%,#555273,#222536 72%);box-shadow:inset 0 0 0 2px #121a2680,0 2px 2px #090e18;animation:clawCardEnter .24s both;animation-delay:calc(var(--pick-order)*45ms);transition:border-color .14s,background .14s,box-shadow .14s}
+#lab #clawChoices button:is(:hover,:focus-visible,[aria-pressed=true],[data-deck-focus]){transform:none;border-color:#ffe1a1;background:radial-gradient(ellipse at 50% 15%,#416f69,#193538 75%);box-shadow:inset 0 0 0 2px #c2995b66,inset 0 -3px #e6ba73,0 2px 5px #080d16}
+#lab #clawChoices button:focus-visible{outline:2px solid #ffefd0;outline-offset:2px}
+#lab #clawChoices button:active{box-shadow:inset 0 2px 7px #060d17}
+#lab #clawChoices canvas{display:block;width:36px;height:36px;filter:drop-shadow(0 2px 2px #0c1020);image-rendering:pixelated}
+#lab #clawChoices button strong{font-size:13px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+#lab #clawChoices small{position:absolute;right:3px;top:3px;padding:1px 3px;border-radius:3px;background:#121a29df;color:#ffe4a6;font:600 10px/1.2 system-ui}
+#lab #clawChoices .claw-effect{font:500 11px/1.2 system-ui;color:#eee7d9;text-align:center;text-wrap:balance}
+#lab #clawChoices .claw-gain{align-self:end;width:100%;padding:3px 1px 0;border-top:1px solid #a98c5b55;font:600 10px/1.2 system-ui;color:#c4e7d7;text-align:center;text-wrap:balance}
+#lab #clawChoices [data-gain=fuse] .claw-gain{color:#ffe0a0}
+#lab #clawTitle{font:600 11px/1.25 system-ui;padding:3px 7px;max-width:100%;white-space:normal}
+@keyframes clawCardEnter{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@media(min-width:701px){#lab .recruit:has(#clawChoices:not([hidden])) #labMachine{height:calc(100% - 146px);align-self:start}}
+@media(min-width:701px) and (max-width:1000px),(min-width:701px) and (max-height:619px){
+ #lab #clawChoices button{min-height:94px;grid-template-rows:30px auto 1fr auto;padding:4px 2px;gap:2px}
+ #lab #clawChoices canvas{width:30px;height:30px}
+ #lab #clawChoices button strong{font-size:12px}
+ #lab #clawChoices .claw-effect{font-size:10px}
+ #lab #clawChoices .claw-gain{font-size:10px}
+ #lab .recruit:has(#clawChoices:not([hidden])) #labMachine{height:calc(100% - 141px)}
+}
+@media(min-width:701px) and (max-width:1000px),(min-width:701px) and (max-height:619px){
+ #lab:has(#story:not([hidden])) .layout .recruit:has(#clawChoices:not([hidden])){grid-template-rows:minmax(0,1fr);gap:0}
+ #lab:has(#story:not([hidden])) .recruit:has(#clawChoices:not([hidden])) #drawRest{grid-row:1;grid-column:1;align-self:end;justify-self:end;z-index:3;width:49%;font-size:12px;gap:2px;padding-inline:0}
+ #lab:has(#story:not([hidden])) .recruit:has(#clawChoices:not([hidden])) #drawLab{grid-column:1}
+ #lab:has(#story:not([hidden])) .recruit:has(#clawChoices:not([hidden])) #drawCost{width:49%;justify-self:start;gap:2px;font-size:12px;padding-inline:0}
+}
+@media(prefers-reduced-motion:reduce){#lab #clawChoices button{animation:none;transition:none}}
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
@@ -3881,7 +3951,7 @@ const Tactical=(()=>{
   }
   return {pulls,roster:formation(pulls.flat(),withCounts)};
  }
- return {simulate,stats,upgrades,upgrade,bonus,enemyCount,trials,parse,label,pool,draw,formation,scenario,capacity};
+ return {simulate,dist,stats,upgrades,upgrade,bonus,enemyCount,trials,parse,label,pool,draw,formation,scenario,capacity};
 })();
 if(typeof module!=='undefined')module.exports=Tactical;
 
@@ -7139,13 +7209,17 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   if(!visible(element))return;
   const retry=element.id==='goLab'&&lab.dataset.mode==='result'&&
    !document.getElementById('verdict').classList.contains('victory');
-  const reserve=element.closest('#bench')&&element.matches('.pick');
+  const reserve=element.closest('#bench')&&element.matches('.pick')||element.matches('#drawLab:has(#formationDrill:not([hidden]))');
   const placing=element.classList.contains('deployable');
   focus(element);element.click();
   if(reserve){
    const tiles=[...lab.querySelectorAll('#labGrid button')];
-   focus(tiles[recentFriendly]?.matches('.deployable,.swap')?tiles[recentFriendly]:
-    tiles[49]?.matches('.deployable,.swap')?tiles[49]:lab.querySelector('#labGrid .deployable,#labGrid .swap'));
+   const zone=tiles.find(t=>t.matches('[data-story-zone].deployable'));
+   const center=zone?.dataset.storyZone==='rear'?76:tiles[49]?.dataset.storyZone?49:58;
+   const lane=tiles.find(t=>t.matches('[data-thrust-lane].deployable'));
+   focus(lane||(zone?(tiles[center].matches('[data-story-zone].deployable')?tiles[center]:zone):
+    tiles[recentFriendly]?.matches('.deployable,.swap')?tiles[recentFriendly]:
+    tiles[49]?.matches('.deployable,.swap')?tiles[49]:lab.querySelector('#labGrid .deployable,#labGrid .swap')));
   }
   if(placing)focus(lab.querySelector('button.story-cue')||
    (document.getElementById('goLab').disabled?lab.querySelector('#bench .pick'):document.getElementById('goLab')));
@@ -7219,7 +7293,7 @@ function connectGamepad(press){
  function legend(){
   const kind=document.body.dataset.input;
   const aiming=!$('clawAim').hidden;
-  const items=aiming?['← →',L('조준','Aim','瞄准','瞄準'),kind==='pad'?'A':'Enter',L('잡기','Grab','抓取','抓取'),kind==='pad'?'B':'Esc',L('취소','Cancel','取消','取消')]:kind==='pad'?['A',L('선택','Select','选择','選擇'),'B',L('취소','Cancel','取消','取消'),'X',$('goLab').hidden?($('drawRest').hidden?L('1회 뽑기','Recruit once','招募一次','招募一次'):L('전부 뽑기','Recruit all','全部招募','全部招募')):$('goLab').textContent,'LB RB',L('영역','Area','区域','區域')]:
+  const items=aiming?['← →',L('조준','Aim','瞄准','瞄準'),kind==='pad'?'A':'Enter',L('잡기','Grab','抓取','抓取'),kind==='pad'?'B':'Esc',L('취소','Cancel','取消','取消')]:kind==='pad'?['A',L('선택','Select','选择','選擇'),'B',L('취소','Cancel','取消','取消'),'X',$('goLab').hidden?($('drawRest').hidden?L('1회 뽑기','Recruit once','招募一次','招募一次'):$('drawRest').firstChild.textContent.trim()):$('goLab').textContent,'LB RB',L('영역','Area','区域','區域')]:
    [L('방향키','Arrows','方向键','方向鍵'),L('이동','Move','移动','移動'),'Enter',L('선택','Select','选择','選擇'),'Esc',L('취소','Cancel','取消','取消'),'Q E',L('영역','Area','区域','區域')];
   const cue=document.querySelector('button.story-cue');
   if(kind==='pad'&&!aiming&&cue)items[5]=cue=== $('drawLab')?L('1회 뽑기','Recruit once','招募一次','招募一次'):cue.querySelector('span')?.textContent.trim()||cue.firstChild.textContent.trim();
@@ -7708,7 +7782,7 @@ const CrownStory=(()=>{
  const preference='rollbrawl-story-help';
  let skipped=false,target=null;
  try{skipped=localStorage.getItem(preference)==='off'}catch{}
- const guiding=run=>!!run?.story&&!run.chapter&&!skipped;
+ const guiding=run=>!!run?.story&&!run.chapter&&(run.practice||!skipped);
  const toolHelp=L('투시로 다음 알을 보고, 제거로 하나를 버리거나 섞기로 순서를 바꿔요.','Scan previews capsules. Remove discards one. Shuffle mixes the drum.','透视查看胶囊，移除丢掉一颗，洗牌改变顺序。','透視查看膠囊，移除丟掉一顆，洗牌改變順序。');
  const tools={
   scan:L('기력 1 · 다음 알 미리 보기','1 energy · Preview upcoming capsules','1能量 · 预览接下来的胶囊','1能量 · 預覽接下來的膠囊'),
@@ -7719,6 +7793,43 @@ const CrownStory=(()=>{
   const button=document.getElementById(id);
   button.title=description;
   button.setAttribute('aria-description',description);
+ }
+ const rearRoles=new Set(['궁','폭','사','공']);
+ // Show how a front-line ally can complete the Lancer's thrust.
+ function coverTile(run,unit){
+  if(!['검','골','방'].includes(unit?.role))return;
+  const tile=run.team.find(u=>u.role==='창')?.pos-9;
+  if(tile>=45&&!run.team.some(u=>u.pos===tile)&&!run.blocked?.includes(tile))return tile;
+ }
+ function roleTip(unit,run){
+  if(coverTile(run,unit)!=null)return L('창병 앞에 세우면 뒤에서 창을 찌를 수 있어요.','Stand in front of the Lancer so he can strike past you.','站在长枪兵前面，他就能隔着你突刺。','站在長槍兵前面，他就能隔著你突刺。');
+  if(unit.role==='창')return L('둘째 줄에서 적을 마주 보세요. 앞칸은 아군 자리예요.','Face a raider from row two. Leave a tile for an ally.','站在第二排正对敌人，前面留一格给友军。','站在第二排正對敵人，前面留一格給友軍。');
+  if(unit.role==='궁')return L('후열을 권해요. 궁수는 거리 4 이상에서 피해 +30%예요.','Try the rear rows: archers deal +30% damage at range 4+.','推荐后排：弓手在距离4格以上时伤害+30%。','推薦後排：弓手在距離4格以上時傷害+30%。');
+  if(unit.role==='사')return L('치유사는 아군 뒤에서 회복을 도와요.','Keep the healer behind allies to support them.','治疗者在友军身后提供支援。','治療者在友軍身後提供支援。');
+  return rearRoles.has(unit.role)?L('원거리 병사는 아군 뒤에서 공격해요.','Ranged guards attack from behind your front line.','远程守军在前排身后攻击。','遠程守軍在前排身後攻擊。'):L('근접 병사는 앞에서 적을 맞아 주세요.','Try a melee guard up front to meet the enemy.','近战守军适合在前方迎敌。','近戰守軍適合在前方迎敵。');
+ }
+ function paint(run,selected,cells){
+  delete lab.dataset.storyPlacement;
+  cells.forEach(button=>{
+   delete button.dataset.storyZone;
+   delete button.dataset.thrustLane;
+   button.querySelector('.story-tile-hint')?.remove();
+  });
+  if(!guiding(run)||run.level||!selected||selected.side||lab.dataset.mode!=='plan')return;
+  lab.dataset.storyPlacement='true';
+  const cover=coverTile(run,selected),rear=rearRoles.has(selected.role),occupied=new Set([...run.team,...run.enemy].map(u=>u.pos));
+  cells.forEach((button,pos)=>{
+   const row=Math.floor(pos/9);
+   const inZone=cover!=null?pos===cover:selected.role==='창'?row===6:rear?row>=8:row<=6;
+   if(pos<45||run.blocked?.includes(pos)||!inZone)return;
+   button.dataset.storyZone=rear?'rear':'front';
+   if(occupied.has(pos))return;
+   if(selected.role==='창'&&run.enemy.some(foe=>foe.pos===pos-18))button.dataset.thrustLane='true';
+   const marker=document.createElement('span');
+   marker.className='story-tile-hint';marker.setAttribute('aria-hidden','true');
+   marker.dataset.kind=rear?'rear':'front';
+   button.append(marker);
+  });
  }
  function fused(run,ready,previous){
   if(!guiding(run))return;
@@ -7766,7 +7877,7 @@ const CrownStory=(()=>{
   const aiming=!document.getElementById('clawAim').hidden;
   panel.hidden=!run.story;
   toggleButton.hidden=panel.hidden||chapter!==0||mode==='draw'||aiming;
-  toggleButton.textContent=skipped?L('안내 켜기','Show guide','显示引导','顯示引導'):L('안내 건너뛰기','Skip guide','跳过引导','跳過引導');
+  toggleButton.textContent=run.practice?L('연습 종료','Exit lesson','退出练习','退出練習'):skipped?L('안내 켜기','Show guide','显示引导','顯示引導'):L('안내 건너뛰기','Skip guide','跳过引导','跳過引導');
   // A saved scan and an open claw must always be usable, even after toggling help.
   if(guide&&!run.peek&&!aiming)lab.dataset.lesson=['recruit','fusion','tools'][level];
   else delete lab.dataset.lesson;
@@ -7788,13 +7899,28 @@ const CrownStory=(()=>{
      L('유물 선택으로 원정 내내 쓸 힘을 얻으세요.','Open Relics. Your choice lasts for this expedition.','选择遗物，效果持续到本次远征结束。','選擇遺物，效果持續到本次遠征結束。'),
      chapter===3?L('원정 결산을 확인하세요.','Open Results to see your expedition.','查看远征结算。','查看遠征結算。'):L('계승을 눌러 다음 지역에 데려갈 병종을 고르세요.','Choose Carry to take one class to the next region.','选择继承兵种，带一个兵种前往下个地区。','選擇繼承兵種，帶一個兵種前往下個地區。')
     ];
+    if(opening&&guide){
+     const archer=outcome.units.find(u=>!u.side&&u.role==='궁');
+     const lancer=outcome.units.find(u=>!u.side&&u.role==='창');
+     const result=archer&&lancer?L('성문 방어 성공! 장거리 사격 '+archer.uses+'회 · 창 찌르기 '+lancer.uses+'회','Gate held! Long shots ×'+archer.uses+'  ·  Spear thrusts ×'+lancer.uses,'城门守住了！远射 ×'+archer.uses+' · 突刺 ×'+lancer.uses,'城門守住了！遠射 ×'+archer.uses+' · 突刺 ×'+lancer.uses):L('성문을 지켰어요!','The gate holds!','城门守住了！','城門守住了！');
+     return step('victory',result,run.practice?L('원정을 그대로 이어갈 수 있어요.','Your expedition is ready to resume.','可继续原有远征。','可繼續原有遠征。'):next[level],'#goLab');
+    }
     return step('victory',reward(run),next[level],'#goLab');
    }
    if(mode==='result')return step('retry',L('불씨는 아직 살아 있어요.','We still have the ember.','火种还在。','火種還在。'),L('무료로 재배치하고 다시 도전하세요.','Reposition and retry for free.','免费调整部署，再战一次。','免費調整部署，再戰一次。'),'#goLab');
    if(mode==='play')return step('battle',opening?L('성문을 지켜요!','Hold the gate, Captain!','队长，守住城门！','隊長，守住城門！'):dialogue,opening?L('자동 전투입니다. 붉은 적을 모두 쓰러뜨리면 승리합니다.','Your troops fight automatically. Defeat every red enemy to win.','士兵会自动战斗。消灭所有红色敌人即可获胜。','士兵會自動戰鬥。消滅所有紅色敵人即可獲勝。'):'');
-   if(selected&&run.team.includes(selected))return step('move',L('어디로 갈까요, 대장?','Where do you need us, Captain?','队长，要我们去哪里？','隊長，要我們去哪裡？'),L('빈칸으로 이동하거나 아군과 교대하세요.','Pick an empty tile on your side to move, or an ally to swap.','选择己方空位移动，或选择友军交换位置。','選擇己方空位移動，或選擇友軍交換位置。'));
-   if(selected&&run.bench.includes(selected)&&run.vacancies)return step('place',L('어디를 지킬까요?','Where should I stand, Captain?','队长，我该守在哪里？','隊長，我該守在哪裡？'),L('아군 쪽 빛나는 빈칸을 고르세요.','Choose a lit tile on your half of the field.','点击己方亮起的空位。','點擊己方亮起的空位。'));
+   if(selected&&run.team.includes(selected))return step('move',L('어디로 갈까요, 대장?','Where do you need us, Captain?','队长，要我们去哪里？','隊長，要我們去哪裡？'),guide&&!level?roleTip(selected,run):L('빈칸으로 옮기거나 아군과 교대하세요.','Move to an empty tile or swap with an ally.','可移到空位或与友军交换。','可移到空位或與友軍交換。'));
+   if(selected&&run.bench.includes(selected)&&run.vacancies)return step('place',L('아군 빈칸을 골라 주세요.','Choose an empty allied tile.','请选择己方空位。','請選擇己方空位。'),guide&&!level?roleTip(selected,run):L('아군 빈칸을 골라 주세요.','Pick an empty allied tile.','请选择己方空位。','請選擇己方空位。'));
    if(selected&&run.bench.includes(selected))return step('reserve',L('제가 누구를 대신할까요?','Who should I relieve?','让我替换谁？','讓我替換誰？'),L('교대할 아군을 고르세요.','Pick a deployed ally to swap with this reserve.','选择一名上场的友军与替补交换。','選擇一名上場的友軍與替補交換。'));
+   if(guide&&opening&&coins===9&&run.team.length<2&&run.bench.length){
+    const next=['창','궁'].map(role=>run.bench.find(u=>u.role===role)).find(Boolean)||run.bench[0];
+    const misplaced=run.team.find(u=>u.role==='궁'?u.pos<72:u.role==='창'&&Math.floor(u.pos/9)!==6);
+    return step('roster',misplaced?L('괜찮아요. 놓은 병사도 눌러 옮길 수 있어요.','You can select a placed guard to move them anytime.','已部署的守军也可以选中后移动。','已部署的守軍也可以選中後移動。'):L('먼저 두 병사로 성문을 지켜요.','First, place two guards to defend the gate.','先部署两名守军保卫城门。','先部署兩名守軍保衛城門。'),roleTip(next,run),'#bench .pick[data-recruit-role="'+next.role+'"]');
+   }
+   if(guide&&opening&&!coins&&run.vacancies){
+    const cover=run.bench.find(u=>coverTile(run,u)!=null);
+    if(cover)return step('roster',L('창병 앞이 비어 있어요.','The Lancer needs cover.','长枪兵前面有个空位。','長槍兵前面有個空位。'),roleTip(cover,run),'#bench .pick[data-recruit-role="'+cover.role+'"]');
+   }
    if(!coins&&run.vacancies&&(!guide||!level||!run.owned.some(u=>run.canFuse(u))))return step('roster',L('성문을 지킬 병사가 필요해요.','We need guards on the field!','需要守军上阵！','需要守軍上陣！'),L('하단 대기 카드 한 장을 고르세요.','Select a reserve card below, then choose a lit tile.','选择下方的待命卡牌，再点击亮起的空位。','選擇下方的待命卡牌，再點擊亮起的空位。'),'#bench .pick');
    if(!guide){
     const recap=!skipped&&chapter===1&&level===0&&coins===10&&run.energy===3&&!aiming;
@@ -7805,11 +7931,13 @@ const CrownStory=(()=>{
     run.scanBalls().some(b=>b.role==='blank')?L('빈 알은 아무 효과가 없어요.','Empty capsules give us nothing.','空壳没有任何效果。','空殼沒有任何效果。'):
      L('어떤 알을 남길까요?','Which capsules shall we keep?','要留下哪些胶囊？','要留下哪些膠囊？'),
     L('기력 2로 원치 않는 알을 하나 제거하거나 바로 전부 뽑으세요.','Remove one unwanted capsule for 2 energy, or just press Recruit all.','花2点能量「移除」一颗不想要的胶囊，或直接「全部招募」。','花2點能量「移除」一顆不想要的膠囊，或直接「全部招募」。'),'#remove');
-   if(opening&&coins===10)return step('summon',L('대장, 절 깨워 주세요! 성문이 위험해요.','Captain, wake me! They’re at the gate!','队长，快唤醒我！敌人已到城门！','隊長，快喚醒我！敵人已到城門！'),L('왼쪽 기계의 1회 뽑기를 누르세요. 동전 하나로 수비대를 깨웁니다.','Press Recruit once on the left. One coin frees the trapped guards.','点击左边的「招募一次」，花一枚金币唤醒守军。','點擊左邊的「招募一次」，花一枚金幣喚醒守軍。'),'#drawLab');
+   if(opening&&coins===10)return step('summon',L('성문을 지키고, 네 봉화를 다시 밝혀 주세요!','Defend the gate. Relight all four beacons!','守住城门，重新点亮四座烽火台！','守住城門，重新點亮四座烽火臺！'),L('1회 뽑기 → 병사 배치 → 자동 전투로 붉은 적을 막아요.','Recruit once → place guards → battle the red raiders automatically.','招募一次 → 部署守军 → 自动迎战红色敌军。','招募一次 → 部署守軍 → 自動迎戰紅色敵軍。'),'#drawLab');
    if(coins===1)return step('last',L('마지막 동전이에요.','One last coin, Captain.','最后一枚金币了。','最後一枚金幣了。'),L('1회 뽑기를 눌러 전투 준비를 마치세요.','Press Recruit once to finish recruiting.','点击「招募一次」完成招募。','點擊「招募一次」完成招募。'),'#drawLab');
    if(opening&&coins&&run.clawTargets().length)return step('hook',L('집게로 한 명을 구할 수 있어요!','The claw can free one guard of your choice!','用抓钩救出一名你选的守军！','用抓鉤救出一名你選的守軍！'),L('초상을 골라 잡거나 계속 뽑으세요.','Choose a portrait to aim, or keep recruiting.','点击头像瞄准，或继续招募。','點擊頭像瞄準，或繼續招募。'),'#claw');
    if(opening&&coins)return step('company',L('동료들이 아래에서 기다려요.','Our guards are waiting below.','守军正在下方待命。','守軍正在下方待命。'),L('하나씩 뽑거나 남은 동전을 한 번에 쓰세요.','Recruit one at a time or spend the rest with Recruit all.','逐次招募，或点击「全部招募」用完金币。','逐次招募，或點擊「全部招募」用完金幣。'),'#drawRest');
-   if(level===1&&coins)return step('reinforce',L('성벽으로! 지난 전투의 병사들도 함께예요.','To the wall! Our guards are still with us.','去城墙！上一战的守军还在。','去城牆！上一戰的守軍還在。'),L('전부 뽑기를 누르세요. 같은 병종은 한 장에 모입니다.','Press Recruit all. Matching recruits stack on the same card.','点击「全部招募」，相同兵种会叠在同一张卡上。','點擊「全部招募」，相同兵種會疊在同一張卡上。'),'#drawRest');
+   if(level===1&&coins===10)return step('reinforce',L('성벽으로! 지난 전투의 병사들도 함께예요.','To the wall! Our guards are still with us.','去城墙！上一战的守军还在。','去城牆！上一戰的守軍還在。'),L('1회 뽑기로 지원군을 불러 주세요. 같은 병종은 한 장에 모여요.','Recruit once for reinforcements. Matching guards stack on one card.','招募一次呼叫援军。相同兵种叠在一张卡上。','招募一次呼叫援軍。相同兵種疊在一張卡上。'),'#drawLab');
+   if(level===1&&coins&&run.clawTargets().length)return step('hook',L('이번에는 필요한 병사를 골라 볼까요?','Choose the guard your formation needs.','这次选一名阵型需要的守军吧。','這次選一名陣型需要的守軍吧。'),L('집게로 초상을 골라 잡거나 계속 뽑으세요.','Use a claw portrait to aim, or keep recruiting.','点击抓钩头像瞄准，或继续招募。','點擊抓鉤頭像瞄準，或繼續招募。'),'#claw');
+   if(level===1&&coins)return step('company',dialogue,L('더 모집하거나 배치를 살펴보세요.','Recruit more, or review your formation.','继续招募，或查看阵型。','繼續招募，或查看陣型。'),'#drawRest');
    if(level===2&&coins){
     const last=run.log[level].at(-1);
     if(last==='shake'){
@@ -7841,6 +7969,7 @@ const CrownStory=(()=>{
   if(hint.textContent!==instruction)hint.textContent=instruction;
   if(selector&&guide){
    target=document.querySelector(selector);
+   if(!target)return;
    target.classList.add('story-cue');
    target.setAttribute('aria-describedby',hint.id);
    requestAnimationFrame(position);
@@ -7851,7 +7980,7 @@ const CrownStory=(()=>{
   run.story=true;
   return run;
  }
- return {title,reward,update,start,guiding,toggle,fused,removed};
+ return {title,reward,update,start,guiding,toggle,fused,removed,paint};
 })();
 
 function tutorialRun(){return Expedition.start(1789)}
@@ -8086,6 +8215,7 @@ function createFrontDoor(api){
  <div class="fd-subtitle">${L('잿불 왕관','EMBER CROWN','余烬王冠','餘燼王冠')}</div></header>`;
  const seals={
   fdStory:'M3 6l5 4 4-7 4 7 5-4-2 12H5z M6 21h12 M10 14h4',
+  fdFormation:'M12 3l8 3v6q0 5-8 10-8-5-8-10V6z M8 11h8m-4-4v9',
   fdTrain:'M5 3l3 1 11 12-3 3L4 7z M13 18l5-5m-1 5 4 4M14 7l4-4 3-1-1 4-4 4M9 15l-6 6m0-8 7 7',
   fdNew:'M12 22V3m-7 7 7-8 7 8-7 10z M3 15l9 5 9-5 M12 7l3 4-3 4-3-4z',
   fdContinue:'M4 19V5l10 7zm11-14 6 7-6 7',
@@ -8134,9 +8264,12 @@ function createFrontDoor(api){
    if(!api.hasSave())button('fdStory',CrownStory.title,()=>{
     if(api.locked()){storageNotice();return}
     hide();api.story();
-   },L('첫 원정 · 린과 함께 배우기','Learn to play with Lyn at the royal gate','初次远征 · 跟琳学会战斗','初次遠征 · 跟琳學會戰鬥'));
+   },L('첫 원정 · 린과 함께 배우기','Recruit guards and defend the gate with Lyn','和琳一起招募守军，守住城门','和琳一起招募守軍，守住城門'));
    button('fdNew',api.hasSave()?L('새 원정','New expedition','新远征','新遠征'):L('자유 원정','Free expedition','自由远征','自由遠征'),()=>api.hasSave()?openExternal('newRun'):game(),
     api.hasSave()?L('이야기 다시 시작 또는 새 여정','Restart the story or choose a new route','重启故事或选择新路线','重啟故事或選擇新路線'):L('대사 없이 12전','Twelve battles without dialogue','十二战 · 无剧情对话','十二戰 · 無劇情對話'));
+   if(api.hasSave())button('fdFormation',L('배치 연습','Learn formation','布阵练习','布陣練習'),()=>{
+    hide();api.formation(()=>show('title'));
+   },L('성문 전투 · 기존 원정 유지','Defend the gate without changing your save','城门守卫战 · 不影响存档','城門守衛戰 · 不影響存檔'));
    button('fdBook',L('병영 · 수첩','Barracks & journal','兵营与手册','兵營與手冊'),()=>openExternal('book'));
    button('fdSettings',L('설정','Settings','设置','設定'),()=>show('settings'));
   }else if(mode==='pause'){
@@ -8305,6 +8438,8 @@ const BattleFeedback=(()=>{
  const legacyKey=mainKey+':legacy';
  let sessionActive=false,training=false,tutorialStarted=false,tutorial,frontDoor,menuPaused=false,battleTime=0;
  const updateTutorial=()=>{if(training&&tutorialStarted)tutorial?.update()};
+ let exitLesson=null;
+ const scriptedTraining=()=>training&&!exitLesson;
  let mainRun,legacySlot,legacyDone=false,lastSave=null,storageLocked=false;
  let honors=Medals.read(),profile=Progress.read(),lastReceipt=null;
  const growth=()=>NEW_FIELDS&&NEW_DRUM||!!mainRun?.variants;
@@ -8588,6 +8723,50 @@ const BattleFeedback=(()=>{
    if(nextLabel&&button.getAttribute('aria-label')!==nextLabel)button.setAttribute('aria-label',nextLabel);
   }
  }
+ // The rings show static reach at the hovered position. Actual targets
+ // move and are picked later by the battle simulation.
+ const reachNote=document.createElement('span');
+ reachNote.id='lessonReach';reachNote.hidden=true;grid.parentElement.append(reachNote);
+ const marked=[];
+ function clearReach(){
+  for(const tile of marked)delete tile.dataset.reach;
+  marked.length=0;reachNote.hidden=true;
+ }
+ function showReach(unit,pos){
+  clearReach();
+  if(mode!=='plan'||!CrownStory.guiding(run)||run.level||!unit||unit.side||
+    !Number.isInteger(pos)||pos<45||run.blocked?.includes(pos))return;
+  const archer=unit.role==='궁',lancer=unit.role==='창';
+  if(!archer&&!lancer)return;
+  const mark=(at,type)=>{cells[at].dataset.reach=type;marked.push(cells[at])};
+  let bonus=0;
+  if(archer){
+   for(const foe of run.enemy){
+    const distance=Tactical.dist(pos,foe.pos);
+    if(distance>stats['궁'][2])continue;
+    mark(foe.pos,distance>=4?'bonus':'near');
+    if(distance>=4)bonus++;
+   }
+   reachNote.textContent=bonus?L('금빛 표식 · 장거리 피해 +30%','Gold rings · +30% at this distance','金环 · 远射伤害 +30%','金環 · 遠射傷害 +30%'):
+    marked.length?L('가까워서 장거리 보너스 없음','Too close for the +30% bonus','距离过近，无远射加成','距離過近，無遠射加成'):
+    L('사거리 밖 · 접근 후 공격','Out of range · moves before firing','超出射程 · 先移动再射击','超出射程 · 先移動再射擊');
+  }else{
+   mark(pos-9,'spear');
+   const through=run.team.some(u=>u!==unit&&u.pos===pos-9);
+   if(through||strength(unit)>=3)mark(pos-18,'spear');
+   if(strength(unit)>=3)mark(pos-27,'spear');
+   reachNote.textContent=through?L('아군 너머 찌르기','Thrust through the ally ahead','隔着友军突刺','隔著友軍突刺'):
+    cells[pos].dataset.thrustLane?L('적과 일직선 · 앞칸은 아군 자리','Enemy in line · leave space for an ally','正对敌人 · 前排留给友军','正對敵人 · 前排留給友軍'):
+    pos<54?L('앞에 아군을 놓을 공간이 없어요','No room for an ally ahead','前面没有友军的位置','前面沒有友軍的位置'):
+    L('아군을 바로 앞에 놓으면 두 칸 찌르기','Leave the arrow tile for an ally','在正前方放置友军可刺两格','在正前方放置友軍可刺兩格');
+  }
+  reachNote.hidden=false;
+ }
+ const followTile=e=>{if(!drag)showReach(selected,cells.indexOf(e.target.closest('button')))};
+ grid.addEventListener('pointerover',followTile);
+ grid.addEventListener('focusin',followTile);
+ grid.addEventListener('pointerleave',clearReach);
+ grid.addEventListener('focusout',clearReach);
  let cursorNote=null;
  function clearCursorPreview(){
   if(!cursorNote)return;
@@ -8630,6 +8809,7 @@ const BattleFeedback=(()=>{
   if(!drag)return;
   previewPlacement(null);
   const old=drag;drag=null;
+  if(old.active){CrownStory.paint(run,selected,cells);clearReach()}
   commandPlan();
   if(old.active)ignoreClick={id:old.id,until:performance.now()+500};
   old.ghost?.remove();
@@ -8654,6 +8834,7 @@ const BattleFeedback=(()=>{
   event.preventDefault();
   if(!drag.active){
    drag.active=true;
+   CrownStory.paint(run,drag.unit,cells);
    commandPlan();
    drag.button.classList.add('drag-source');
    const ghost=document.createElement('div');
@@ -8670,6 +8851,7 @@ const BattleFeedback=(()=>{
   target?.button.classList.add('drop-target');
   if(target?.swap)target.button.classList.add('drop-swap');
   drag.ghost.lastChild.textContent=target?(target.swap?L("교환","Swap","交换","交換"):L("배치","Place","部署","部署")):'';
+  showReach(drag.unit,target?.pos);
   previewPlacement(target);
  },{passive:false});
  document.addEventListener('pointerup',event=>{
@@ -8783,7 +8965,7 @@ const BattleFeedback=(()=>{
  }
  const glass=$('labMachine');
  glass.addEventListener('pointerdown',e=>{
-  if(mode!=='plan'||!run.coins||e.button!==0||!e.isPrimary||training)return;
+  if(mode!=='plan'||!run.coins||e.button!==0||!e.isPrimary||scriptedTraining())return;
   glass.setPointerCapture(e.pointerId);
   windup={id:e.pointerId,x:e.clientX,y:e.clientY,turn:0};
   const target=glassTarget(e);
@@ -8817,17 +8999,41 @@ const BattleFeedback=(()=>{
   const title=document.createElement('strong');
   title.id='clawTitle';
   title.textContent=L('집게 선택','Claw pick','抓取目标','抓取目標')+' · '+L('1코인 + 기력 ','1 coin + ','1金币 + ','1金幣 + ')+run.clawCost+L('',' energy','能量','能量');
+  const effects={
+   검:L('연속 공격 가속','Faster strikes','连续攻击加速','連續攻擊加速'),
+   골:L('전선 고정','Hold the line','稳住前线','穩住前線'),
+   방:L('뒤 아군 보호','Guard allies','保护后方友军','保護後方友軍'),
+   창:L('아군 너머 찌르기','Pierce past allies','越过友军刺击','越過友軍刺擊'),
+   기:L('돌격 · 밀치기','Charge & shove','冲锋推敌','衝鋒推敵'),
+   궁:L('멀리서 강한 한 발','Strike from afar','远射增伤','遠射增傷'),
+   폭:L('뭉친 적 폭발','Blast a group','轰炸敌群','轟炸敵群'),
+   암:L('적 후열로 도약','Leap to the rear','跃袭敌后排','躍襲敵後排'),
+   사:L('인접 아군 회복','Heal nearby allies','治疗邻近友军','治療鄰近友軍'),
+   공:L('적 후열 끌어오기','Pull the rear forward','拉出敌后排','拉出敵後排'),
+   shield:L('전원 보호막 +3%','Team ward +3%','全队护盾 +3%','全隊護盾 +3%'),
+   haste:L('전원 가속 +5%','Team haste +5%','全队加速 +5%','全隊加速 +5%')
+  };
   strip.replaceChildren(title);
   for(const [i,{role}] of options.entries()){
    const unit=run.owned.find(u=>u.role===role),boon=role in run.boosts;
    const count=boon?run.boosts[role]:unit?.count||0;
-   const change=count+' → '+(count+1);
    const choice=document.createElement('button');
-   const name=document.createElement('strong'),next=document.createElement('small');
+   const name=document.createElement('strong'),next=document.createElement('small'),effect=document.createElement('span'),gain=document.createElement('span');
+   choice.type='button';
+   choice.style.setProperty('--pick-order',i);
+   choice.dataset.gain=count&&!boon?'fuse':'new';
    name.textContent=roleName(role);
-   next.textContent=change+(!boon&&count===2?'  ★★★':'');
+   next.textContent=count+' → '+(count+1)+(!boon&&count===2?' ★★★':'');
+   effect.className='claw-effect';effect.textContent=effects[role]||'';
+   gain.className='claw-gain';
+   gain.textContent=boon?L('전원 강화','Team boost','全队强化','全隊強化'):!count?L('새 동료','New ally','新伙伴','新夥伴'):
+    count===1?L('합성 → 능력치 +15%','Fuse → stats +15%','合成 → 属性 +15%','合成 → 屬性 +15%'):
+    count===2?L('합성 → 특성 강화','Fuse → unlock trait','合成 → 特性强化','合成 → 特性強化'):
+    count<6?L('합성 → 능력치 +3%p','Fuse → stats +3pp','合成 → 属性 +3百分点','合成 → 屬性 +3百分點'):
+    L('합성 최대','Fuse maxed','合成已满','合成已滿');
    choice.append(portrait(role),name);
    if(count)choice.append(next);
+   choice.append(effect,gain);
    choice.onpointerenter=choice.onfocus=()=>{
     if(!clawAim&&mode==='plan'){hoverLane=options[i].lane;showMachine()}
    };
@@ -8837,15 +9043,45 @@ const BattleFeedback=(()=>{
    strip.append(choice);
   }
  }
+ // Use the saved roster as the lesson state. Skip guide returns to the machine.
+ const placingPair=()=>CrownStory.guiding(run)&&!run.level&&run.coins===9&&
+  run.team.length<2&&run.bench.length&&!run.peek;
+ const drill=document.createElement('span');
+ drill.id='formationDrill';drill.hidden=true;glass.after(drill);
+ function teachPair(){
+  const active=mode==='plan'&&placingPair();
+  glass.hidden=!!active;
+  drill.hidden=!active;
+  if(!active)return;
+  const unit=run.bench.includes(selected)?selected:run.bench.find(u=>u.role==='창')||run.bench[0];
+  const archer=unit.role==='궁',chosen=selected===unit;
+  const title=document.createElement('strong'),trait=document.createElement('span'),example=document.createElement('span');
+  title.textContent=roleName(unit.role)+'  ·  '+(archer?L('후열','Back line','后排','後排'):L('둘째 줄','Second row','第二排','第二排'));
+  trait.textContent=archer?L('4칸 이상에서 피해 +30%','4+ tiles away  ·  +30% damage','相距4格以上 · 伤害 +30%','相距4格以上 · 傷害 +30%'):
+   L('아군 뒤에서 찌르기','Thrust past an ally','隔着友军突刺','隔著友軍突刺');
+  drill.dataset.role=unit.role;
+  example.className='drill-line';
+  const actor=portrait(unit.role),cover=portrait('방'),enemy=portrait('검',0,0,1);
+  example.append(actor,cover,enemy,document.createElement('i'));
+  drill.replaceChildren(title,example,trait);
+  const label=chosen?L('전장에 놓으세요','Pick a tile on the field','点击战场空位','點擊戰場空位'):
+    L(roleName(unit.role)+' 선택','Select '+roleName(unit.role),'选择'+roleName(unit.role),'選擇'+roleName(unit.role));
+  $('drawLab').disabled=chosen;
+  $('drawLab').setAttribute('aria-label',label);
+  $('drawCost').textContent=label;
+ }
+ function batchSize(){
+  const canPick=!scriptedTraining()&&run.clawTargets&&run.energy>=run.clawCost;
+  return canPick&&run.coins===10?3:run.coins;
+ }
  function updateClaw(){
   hoverLane=null;
-  const button=$('claw'),off=training||!run.clawTargets||!run.coins||mode!=='plan';
+  const button=$('claw'),off=scriptedTraining()||!!placingPair()||!run.clawTargets||!run.coins||mode!=='plan';
   button.hidden=off;
   const aiming=!!clawAim;
   $('clawAim').hidden=!aiming;
   $('clawChoices').hidden=!aiming;
   $('deviceStatus').hidden=off||aiming||run.gear==='normal';
-  $('drawRest').classList.toggle('skips-claw',!off&&run.energy>=run.clawCost&&!run.log[run.level].some(e=>e.startsWith('claw:')));
   $('drawRest').dataset.skip=L('집게 생략','Skips claw','跳过抓取','跳過抓取');
   button.setAttribute('aria-pressed',String(aiming));
   if(off)return;
@@ -8905,7 +9141,7 @@ const BattleFeedback=(()=>{
  }
  $('claw').onclick=()=>{
   if(clawAim)return closeClaw();
-  if(mode==='plan'&&!training)openClaw();
+  if(mode==='plan'&&!scriptedTraining())openClaw();
  };
  $('aimLeft').onclick=()=>aimBy(-1);
  $('aimRight').onclick=()=>aimBy(1);
@@ -8920,7 +9156,7 @@ const BattleFeedback=(()=>{
   paintMachine($('labMachine').getContext('2d'),machine,t,((machine.spin||0)+(windup?.turn||0))*Math.PI*2,machine.mod,0,run.preview);
   const ctx=glass.getContext('2d');
   if(clawAim)paintClaw(ctx,clawAim.options,clawAim.index);
-  else if(mode==='plan'&&!training&&!run.peek&&run.coins&&run.clawTargets){
+  else if(mode==='plan'&&!scriptedTraining()&&!placingPair()&&!run.peek&&run.coins&&run.clawTargets){
    const targets=run.clawTargets(),index=targets.findIndex(b=>b.lane===hoverLane);
    if(index>=0)paintClaw(ctx,targets,index);
    else for(const b of targets){
@@ -9253,11 +9489,13 @@ const BattleFeedback=(()=>{
     button.querySelector('.recent-casualty-mark')?.remove();
    }
   }
+  clearReach();
   mode=state;
   if(clawAim){clawAim=null;showMachine()}
   updateClaw();refreshIdle();
   $('verdict').hidden=state!=='result';
   $('lab').dataset.mode=mode;
+  if(state!=='plan'&&$('lab').dataset.storyPlacement)CrownStory.paint(run,null,cells);
   $('lab').dataset.region=run.region||'crown';
   if(typeof setScoreRegion==='function')setScoreRegion(run.region||'crown');
   document.title=special()?'RollBrawl · '+journal.placeName():isles()?L("롤브롤 · 남방 군도","RollBrawl · Southern Isles","RollBrawl · 南方群岛","RollBrawl · 南方群島"):L("롤브롤 · 잿불 왕관","RollBrawl · Ember Crown","RollBrawl · 余烬王冠","RollBrawl · 餘燼王冠");
@@ -9285,21 +9523,27 @@ const BattleFeedback=(()=>{
   if(recruiting||state==='draw')command(null);
   $('drawCost').innerHTML=L("1회 뽑기 ","Recruit once ","招募一次 ","招募一次 ")+icon('coin')+' 1';
   $('drawLab').setAttribute('aria-label',L("1회 뽑기 1코인","Recruit once, 1 coin","招募一次，1金币","招募一次，1金幣"));
-  $('drawRest').disabled=!plan||!recruiting;
-  if(state!=='draw')$('drawRest').hidden=run.coins<2;
+  const batch=$('drawRest');
+  batch.disabled=!plan||!recruiting;
   if(state!=='draw'){
-   $('drawRest').innerHTML=L("전부 뽑기 ","Recruit all ","全部招募 ","全部招募 ")+icon('coin')+' '+run.coins;
-   $('drawRest').setAttribute('aria-label',L("전부 뽑기 ","Recruit all ","全部招募 ","全部招募 ")+run.coins+L("코인",run.coins===1?" coin":" coins","金币","金幣"));
+   batch.hidden=run.coins<2||!!placingPair();
+   const cost=batchSize(),offer=!$('clawChoices').hidden;
+   const label=cost<run.coins?L("세 번 뽑기","Draw three","招募三次","招募三次"):
+    offer?L("무작위로 마저 뽑기","Skip & draw","随机抽完","隨機抽完"):L("전부 뽑기","Recruit all","全部招募","全部招募");
+   batch.classList.toggle('skips-claw',offer);
+   batch.innerHTML=label+' '+icon('coin')+' '+cost;
+   batch.setAttribute('aria-label',label+' '+cost+L("코인",cost===1?" coin":" coins","金币","金幣")+(offer?' · '+batch.dataset.skip:''));
   }
   go.hidden=!$('drawLab').hidden;
   $('replayLab').hidden=!result;
-  $('newRun').disabled=playing||state==='draw';
+  $('newRun').disabled=training||playing||state==='draw';
   go.disabled=recruiting||state==='draw'||plan&&!!run.vacancies;
   go.textContent=playing?L("결과 보기","View result","查看结果","查看結果"):result?(outcome.win?(regionClear()?L("병종 계승","Carry","继承兵种","繼承兵種"):run.level===2?L("원정 결산","Results","远征结算","遠征結算"):run.level===1?L("유물 선택","Relics","选择遗物","選擇遺物"):L("장치 선택","Gear","选择装置","選擇裝置")):L("무료 재배치","Reposition · Free","免费重新部署","免費重新部署")):L("전투 시작","Start battle","开始战斗","開始戰鬥");
+  if(result&&exitLesson&&outcome.win)go.textContent=L('연습 마치기','Finish lesson','结束练习','結束練習');
   if(plan&&!recruiting&&run.vacancies)go.textContent=(run.bench.includes(selected)?L('빈칸 선택','Pick a tile','选择空位','選擇空位'):L('카드 선택','Select a card','选择卡牌','選擇卡牌'))+'  ·  '+run.team.length+'/'+Math.min(run.limit,run.owned.length);
   $('tempo').hidden=!playing;
   $('report').hidden=!result;
-  $('book').disabled=playing||state==='draw';
+  $('book').disabled=!!exitLesson||playing||state==='draw';
   $('labGrid').inert=!plan;
   $('kit').hidden=!recruiting&&state!=='draw';
   $('energy').textContent=L("기력 ","Energy ","能量 ","能量 ")+run.energy;
@@ -9325,6 +9569,7 @@ const BattleFeedback=(()=>{
   document.querySelector('.deck').inert=state==='draw';
   if(state!=='draw')roster();
   if(state!=='draw')updateGuide();
+  teachPair();
   CrownStory.update(run,state,selected,outcome);
   Arena.render(run.level,run.region);
   if(plan&&run.field&&!run.peek)FieldView.preview(run.field,cells,note);
@@ -9332,8 +9577,10 @@ const BattleFeedback=(()=>{
   updateTutorial();
  }
  $('storyToggle').onclick=()=>{
+  if(exitLesson)return exitLesson();
   CrownStory.toggle();
-  CrownStory.update(run,mode,selected,outcome);
+  if(mode==='plan'){plan();showMachine()}
+  else CrownStory.update(run,mode,selected,outcome);
  };
  function plan(){
   const {team,enemy,bench}=run;
@@ -9362,6 +9609,7 @@ const BattleFeedback=(()=>{
   }
   commandPlan();
   board(focus,threat);
+  CrownStory.paint(run,selected,cells);
   FieldView.opening(run.field,cells,outcome);
   battleFeedback.hint(selected,selected?strength(selected):0,run.field);
   FieldView.preview(run.field,cells,run.peek?null:$('fieldNote'));
@@ -9752,11 +10000,17 @@ const BattleFeedback=(()=>{
   else if(mode==='plan'&&!run.coins)play();
   else if(mode==='result'){
    if(!outcome.win)plan();
+   else if(exitLesson)exitLesson();
    else journal.reward();
   }
  };
  $('replayLab').onclick=play;
  $('drawLab').onclick=event=>{
+  if(placingPair()){
+   const card=$('bench').querySelector('.story-cue')||$('bench').querySelector('.pick[data-recruit-role="창"]')||$('bench').querySelector('.pick');
+   if(card)card.click();
+   return;
+  }
   if(event.detail&&event.target===glass){
    const rect=glass.getBoundingClientRect();
    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)return;
@@ -9770,7 +10024,7 @@ const BattleFeedback=(()=>{
  };
  $('skipReveal').textContent=L('열기','Reveal','揭晓','揭曉')+'  »';
  $('skipReveal').onclick=()=>cancelRecruitment?.finish();
- $('drawRest').onclick=()=>recruit(run.coins);
+ $('drawRest').onclick=()=>{if(!$('drawRest').hidden&&!clawAim)recruit(batchSize())};
  function intervene(action){
   if(mode!=='plan')return;
   const preview=CrownStory.guiding(run)&&run.level===2&&action.startsWith('discard:')?run.scanBalls():null;
@@ -9887,15 +10141,15 @@ const BattleFeedback=(()=>{
    if(mode==='play'&&menuPaused&&paused)$('pause').click();
    menuPaused=false;save();
   }
-  function trainingSession(onEnd){
+  function trainingSession(onEnd,gate=false){
    if(training||mode==='draw')return;
    pauseForMenu();
    const original={run,legacySlot,legacyDone,guideSetting,guideSpace,codex,earned,settled,honors,profile,
     selected,outcome,mode,tracks,activeTerrain,resumeBattle,battleTime,sessionActive,menuPaused};
    tutorial?.stop();$('tutorial')?.remove();
    training=true;tutorialStarted=false;codex=Inscriptions.fresh();guideSetting='off';
-   tutorial=createTutorial({getRun:()=>run,getSelected:()=>selected,getMode:()=>mode,getOutcome:()=>outcome,onExit(completed){
-    tutorialStarted=false;tutorial.stop();stopRecruitment();journal.close();cancelAnimationFrame(animation);
+   const restore=completed=>{
+    exitLesson=null;tutorialStarted=false;tutorial?.stop();stopRecruitment();journal.close();cancelAnimationFrame(animation);
     sessionActive=false;training=false;
     ({codex,earned,settled,honors,profile,guideSetting}=original);
     enter(original.run,original.legacySlot);
@@ -9905,7 +10159,13 @@ const BattleFeedback=(()=>{
      if(original.mode==='play'){paused=true;$('pause').innerHTML='▶'}
     }
     onEnd?.(completed);
-   }});
+   };
+   if(gate){
+    tutorial=null;exitLesson=restore;
+    const practice=CrownStory.start();practice.practice=true;
+    enter(practice);$('drawLab').focus({preventScroll:true});return;
+   }
+   tutorial=createTutorial({getRun:()=>run,getSelected:()=>selected,getMode:()=>mode,getOutcome:()=>outcome,onExit:restore});
    enter(tutorialRun());tutorialStarted=true;tutorial.start();
   }
   frontDoor=typeof createFrontDoor==='function'?createFrontDoor({
@@ -9917,10 +10177,10 @@ const BattleFeedback=(()=>{
     if(storageLocked||lastSave!==null||training||legacySlot)return;
     sessionActive=true;enter(CrownStory.start());$('drawLab').focus({preventScroll:true});
    },
-   book:()=>journal.book(),tutorial:trainingSession,
+   book:()=>journal.book(),tutorial:trainingSession,formation:done=>trainingSession(done,true),
    applySettings(settings){speed=settings.speed===2?2:1;fast=!!settings.fast;$('speed').textContent=speed+'×';setAudioVolume(settings.volume)}
   }):null;
-  if($('menuBtn'))$('menuBtn').onclick=()=>{if(training){tutorial?.press('back');return}if(mode!=='draw'&&$('layer').hidden){if(clawAim)closeClaw();pauseForMenu();frontDoor?.open()}};
+  if($('menuBtn'))$('menuBtn').onclick=()=>{if(exitLesson){if(mode!=='draw')exitLesson();return}if(training){tutorial?.press('back');return}if(mode!=='draw'&&$('layer').hidden){if(clawAim)closeClaw();pauseForMenu();frontDoor?.open()}};
   connectGamepad(setupDeckControls({blocked:()=>!!frontDoor?.isOpen(),intercept(action){
    if(frontDoor?.press(action))return true;
    if(mode==='draw'&&['primary','accept'].includes(action)){cancelRecruitment?.finish();return true}
