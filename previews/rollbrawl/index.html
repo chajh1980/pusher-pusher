@@ -1666,15 +1666,15 @@ const Heroes = (() => {
   function paintTideKing(p) {
     const f=p.frame&3, moving=p.row===1, attack=p.row===2;
     const bob=moving?[0,-1,0,0][f]:[0,0,-1,0][f];
-    const lean=attack?[0,-1,2,1][f]:0, tail=[0,1,2,1][f];
+    const lean=attack?[0,-1,2,1][f]:moving?[-1,0,2,1][f]:0, tail=moving?[0,2,4,2][f]:[0,1,2,1][f];
     const palette={o:'#172b3c',d:'#132e56',t:'#245882',a:'#499fc2',h:'#c4f2da',g:'#a4783c',G:'#efcc79',w:'#fff0bc',s:'#8ebfb2',e:'#edf9db'};
     const stamp=(x,y,rows)=>p.stamp(x+lean,y+bob,rows,palette);
     p.poly([10+lean,16+bob,24+lean,17+bob,26,30,30-tail,35,20,33,13-tail,36,5-tail,33,8,25],palette.d);
     p.poly([10+lean,18+bob,14+lean,19+bob,12-tail,30,7-tail,33,9,25],palette.t);
     p.line(7-tail,33,13-tail,35,palette.G);
     p.line(20,32,29-tail,34,palette.g);
-    for(const [x,shift] of [[13,moving?[0,-1,0,1][f]:0],[21,moving?[0,1,0,-1][f]:0]]){
-      p.stamp(x+shift+lean,29,['.oddo.','.gGgo.','.dtao.','.dtao.','.gGgo.','odttdo','oahhdo'],palette);
+    for(const [x,shift] of [[13,moving?[-3,0,3,0][f]:0],[21,moving?[3,0,-3,0][f]:0]]){
+      p.stamp(x+shift+lean,moving&&(x===13?f===1:f===3)?28:31,['.oddo.','.gGgo.','.dtao.','.dtao.','.gGgo.','odttdo','oahhdo'],palette);
     }
     stamp(10,18,['...gGGGGg......','..gattthaGg....','.gathhhataGg...','ogathaatttGgo..','ogGttatttGGgo..','.odGGGGGGdo...','..ottttttdo...','..ogGgGgGgo...','..odtdtdtdo...','...odtdtdo....']);
     stamp(9,8,['...gg....gg....','..gGGg..gGGg...','.gttahGGhattg..','ogtaahhhhaatgo','odtaaaaaaatdo.','.oddoeeodddo..','..odsseesdo...','...oshhsdo....','...odhhdo.....','....oddo......']);
@@ -1705,9 +1705,15 @@ const Heroes = (() => {
   function paintCitadelMage(p) {
     const f=p.frame&3,bob=p.row===1?[0,-1,0,1][f]:[0,0,-1,0][f];
     const reach=p.row===2?[0,-2,3,1][f]:[0,1,0,-1][f];
-    const sweep=p.row===1?[0,1,3,2][f]:0;
+    const sweep=p.row===1?[-2,1,4,1][f]:p.row===2?[0,-1,3,1][f]:0;
     const c={o:'#24192e',d:'#272638',v:'#a4263c',h:'#fa7851',g:'#a36b38',G:'#edbd62',w:'#ffe4a5',s:'#b4a0bc',e:'#ff7557'};
     const stamp=(x,y,rows)=>p.stamp(x,y+bob,rows,c);
+    if(p.row===1){
+      for(const side of [-1,1]){
+        const x=15+side*[9,5,2,5][f],y=35+(f===1&&side<0||f===3&&side>0?-3:0);
+        p.stamp(x,y,['gGg..','ddsso','osssso','oooooo'],c);
+      }
+    }
     p.poly([10,18+bob,26,18+bob,31-sweep,35,22-sweep,37,8-sweep,35,5-sweep,31],c.d);
     p.poly([13,20+bob,22,20+bob,26-sweep,35,15-sweep,34],c.v);
     p.line(9-sweep,33,22-sweep,36,c.g,2);p.line(22-sweep,36,30-sweep,34,c.G);
@@ -1724,14 +1730,17 @@ const Heroes = (() => {
     p.stamp(tx-3,ty-4,['g..G..g','G.gwg.G','GGeweGG','.GeeeG.','..GhG..','..gGg..','...g...'],c);
     stamp(5,13,['...Gg..','..GhGg.','.GwwhGg','Ghhhhdg','gdvvvvo','odvovvo']);
     if(p.row===2&&f===2){
-      p.line(37,9,37,32,c.G,2);p.line(34,17,34,29,c.w);p.line(31,35,37,31,c.h,2);
+      p.line(26,2,34,7,c.G,2);p.line(34,7,38,13,c.G,2);
+      p.line(29,2,36,7,c.w);p.line(38,13,38,28,c.w,2);
+      p.line(37,27,34,33,c.G,2);p.line(34,33,26,36,c.h,2);
+      p.stamp(29,11,['..G..','..w..','GwwwG','..w..','..G..'],c);
     }
   }
 
   function paintSkyEngineer(p) {
     const f=p.frame&3,bob=p.row===1?[0,-1,0,1][f]:[0,0,-1,0][f];
     const mist={o:'#191d35',d:'#34344b',m:'#576078',h:'#98b2ac',w:'#e5ffdd',g:'#cc944d',G:'#ffdc8c',e:'#8af1bf'};
-    const attack=p.row===2,shift=attack?[0,-2,2,1][f]:0;
+    const attack=p.row===2,shift=attack?[0,-2,2,1][f]:p.row===1?[-2,0,2,0][f]:0;
     const mark=(x,y,rows)=>p.stamp(x+shift,y+bob,rows,mist);
     for(const x of [5,25]){
       p.line(x+3,10+bob,18,26,mist.g,2);
@@ -1742,19 +1751,20 @@ const Heroes = (() => {
     mark(8,5,['......hhhh......','....hhmmmhg.....','...hmmdmmdhg....','..hmmddddddhg...','.hmmdodoooodhg..','.hmdowwoweoodg..','hmmdoeeogGggggg.','hmdoodogGwhhmmgg','hmmdodogGhhmmo..','hmmddoodghhm....','hmdmmddoogh.....','hdddmddddgg.....']);
     mark(7,16,['hhmmmddggggggmmmh','hmdmggGdoeodGGgmh','mdggmdogGegGoddmg','ggmdddoogggoooodd','hmddmdodogodmoddo']);
     p.line(11+shift,20+bob,7+shift,28+bob,mist.m,5);
-    const [x,y]=attack?[[25,24],[5,16],[34,13],[31,26]][f]:[31+[0,1,0,-1][f],25+bob];
+    const [x,y]=attack?[[28,24],[22,17],[34,13],[31,26]][f]:p.row===1?[[26,27],[30,26],[35,22],[31,25]][f]:[31+[0,1,0,-1][f],25+bob];
     p.line(22+shift,20+bob,26+shift,17+bob,mist.h,4);
     p.line(26+shift,17+bob,x,y,mist.g);p.line(26+shift,17+bob,24,y,mist.h);p.line(24,y,x,y,mist.h);
     p.stamp(x-4,y-3,['...ggg...','..gGhGg..','.gmhhhmg.','ggggggggg','.geweweg.','.geweweg.','.geeeweg.','..gGGGg..','...ogo...'],mist);
     for(const [a,b] of [[1,33],[12,35],[23,34]]){
-      p.stamp(a+f,b-f%2,['...hh....','..heehh..','hhewwweh.','.hhhhhh..'],mist);
+      p.stamp(a+(p.row===1?[4,2,0,-1][f]:f),b-f%2,['...hh....','..heehh..','hhewwweh.','.hhhhhh..'],mist);
     }
     if(attack&&f===2){p.line(20,4,32,5,mist.e,2);p.line(32,5,36,8,mist.w);p.box(27,2,2,2,mist.h)}
   }
 
   function paintHighPriest(p) {
     const f=p.frame&3,bob=p.row===1?[0,-1,0,1][f]:[0,0,-1,0][f];
-    const rise=p.row===2?[0,-2,-4,-1][f]:[0,1,0,-1][f];
+    const rise=p.row===2?[0,-2,-4,-1][f]:p.row===1?[2,0,-2,1][f]:[0,1,0,-1][f];
+    const hem=p.row===1?[3,0,-3,0][f]:0;
     const c={o:'#30172d',d:'#651e36',r:'#b53045',R:'#ef665a',g:'#b38337',G:'#f4cf72',w:'#fff0bb',s:'#e0bfad'};
     for(const x of [5,12,21,28])p.stamp(x,Math.abs(x-17)>9?4:0,['..G..','.gGg.','.gog.','gGoGg','gGoGg','gGoGg','gGoGg'],c);
     for(const radius of [9,12]){
@@ -1762,10 +1772,11 @@ const Heroes = (() => {
       for(let i=0;i<16;i++)p.line(...ring[i],...ring[(i+1)%16],i%2?c.G:c.g,2);
     }
     const stamp=(x,y,rows)=>p.stamp(x,y+bob,rows,c);
-    p.poly([12,17+bob,26,17+bob,31,35,19,37,7,35],c.d);
-    p.poly([14,19+bob,24,19+bob,26,34,20,35,12,33],c.r);
-    p.line(13,21+bob,11,33,c.G,2);p.line(24,21+bob,27,34,c.G,2);
-    p.line(12,34,20,36,c.g,2);p.line(20,36,28,34,c.G,2);
+    p.poly([12,17+bob,26,17+bob,31+hem,35,19+hem,37,7+hem,35],c.d);
+    p.poly([14,19+bob,24,19+bob,26+hem,34,20+hem,35,12+hem,33],c.r);
+    p.line(13,21+bob,11+hem,33,c.G,2);p.line(24,21+bob,27+hem,34,c.G,2);
+    p.line(12+hem,34,20+hem,36,c.g,2);p.line(20+hem,36,28+hem,34,c.G,2);
+    if(hem)p.stamp(16-hem*2,34,['gGgo.','dsso.','dssso','ooooo'],c);
     stamp(14,10,['.oggggo.','ogssssgo','ogsoosgo','.osssso.','..osso..','..ogggo.']);
     stamp(13,4,['...gGg...','..gGwGg..','.gGrrrGg.','gGrrGrrGg','gGGGGGGGg','.gGwwwGg.']);
     stamp(11,17,['gGGgggGGg','gGrrrrrGg','.GrrGrrG.','.GrGwGrG.','..rGGr...','..rGGr...','..rGGr...']);
@@ -2016,14 +2027,14 @@ function paintGuard(p) {
     mask(21,20,['.ogGgo.','ogshsgo','oshmmdo','.omddo.']);
     // Guard hand follows four sword poses: rest, coil, sweeping cut, recovery.
     if (attacking && f === 1) {
-      p.poly([5,7,8,5,19,22,16,24],c.d); p.poly([6,7,8,6,18,22,17,23],c.h);
-      p.line(8,8,16,21,c.w); p.line(14,23,21,19,c.G,2); p.line(18,23,21,27,c.g,2);
+      p.poly([1,13,3,10,19,22,16,24],c.d); p.poly([2,13,3,11,18,22,17,23],c.h);
+      p.line(3,12,16,21,c.w); p.line(14,23,21,19,c.G,2); p.line(18,23,21,27,c.g,2);
       p.box(18,25,4,3,c.s);
     } else if (attacking && f === 2) {
       p.poly([22,24,36,19,38,20,36,23,24,28],c.d);
       p.poly([24,24,36,20,37,20,35,22,24,26],c.h); p.line(26,24,36,20,c.w);
       p.line(24,21,26,29,c.G,2); p.box(20,25,4,3,c.m);
-      p.stamp(22,6,['.ss............','..hhs..........','....hhhs.......','......whhs.....','........whhs...','.........wwhs..','...........whs.','............wh.','.............wh','..............h'],map);
+      p.stamp(24,3,['.ss............','..hhs..........','....hhhs.......','......whhs.....','........whhs...','.........wwhs..','...........whs.','............wh.','.............wh','..............h'],map);
       if(rank>1)p.line(25,27,35,23,c.s,2);
       if(rank===3)p.line(26,25,36,21,c.G);
     } else if (attacking && f === 3) {
@@ -2065,7 +2076,8 @@ function paintGuard(p) {
     line(9,24,8,28,c.s);
     mask(5,28,['.ogGgo','ogssGo','oshmGo','.ogGgo']);
     if(attacking && f===2){
-      p.stamp(33,11,['.G...h','..w.h.','...w..','..h.G.','..h...'],map);
+      p.stamp(30,9,['....G....','....G...h','.h..w..h.','..hwwwG..','GGwwwwwGG','..GwwwG..','.h..w..h.','....G...h','....G....'],map);
+      p.line(34,21,38,19,c.w,2);p.line(35,25,39,26,c.G);
       p.line(35,32,38,35,c.G);p.line(32,34,33,37,c.h);
     }
     if(rank===3)mask(4,15,['..hhhhh.','.hBBBGGG','hBBaBGBB','gBBaBGBB','.gBBgGGG','..gGgg..']);
@@ -2158,7 +2170,7 @@ function paintGuard(p) {
     }
     boots();
     if (p.role === '사') {
-      // Radiant halo remains legible behind the ivory veil.
+      if(evil)Object.assign(c,{white:'#83344e',pale:'#c65364',hairDark:'#542339',gold:'#d99968',goldDark:'#532438',goldLight:'#ffe3ac'});
       if(rank===2){
       P([12,3,22,3,27,7,27,15,24,19,11,19,7,14,7,8],c.goldDark);
       P([12,2,22,2,26,6,27,10,26,14,23,18,12,18,8,14,7,9,9,5],c.gold);
@@ -2204,7 +2216,10 @@ function paintGuard(p) {
       const arm=casting?[24,20,14,21][f]:24;
       L(23,23,sx-1,arm,c.white,4);B(sx-1,arm-1,3,3,c.skin);
       if(casting&&f===2){
-        L(26,9,38,9,c.pale,2);L(32,2,32,24,c.goldLight,2);L(32,5,32,16,c.pale);
+        const ray=rank+2;
+        L(sx-ray,9,sx+ray,9,c.goldLight,rank===3?2:1);
+        L(sx,7-ray,sx,10+ray,c.goldLight,rank===3?2:1);
+        B(sx-1,8,3,3,evil?c.glow:c.pale);
         L(27,13,24,16,c.gold);L(36,13,38,15,c.goldLight);
       }
       if(casting && f===2) { L(5,17,5,23,c.goldLight); L(2,20,8,20,c.pale); D(3,15,c.gold); D(8,13,c.pale); }
@@ -2246,9 +2261,9 @@ function paintGuard(p) {
       if(rank===1&&!casting){
         P([32,oy-5,35,oy,32,oy+5,29,oy],c.mid);L(32,oy-3,32,oy+2,c.shine);D(31,oy-1,c.glow);
       }else{
-        const r=casting?[5,3,11,8][f]:rank===3?9:6;
+        const r=casting?[3+rank,2+rank,5+2*rank,3+rank][f]:rank===3?9:6;
         const edge=evil?'#ff6863':'#e375ff';
-        const gap=casting?[1,2,4,2][f]:rank===3?2:1;
+        const gap=casting?[1,2,1+rank,2][f]:rank===3?2:1;
         P([36,oy-r,33-gap,oy-1,35+gap,oy-2,29,oy+r,31,oy+1,30-gap,oy+2],c.dark);
         L(36,oy-r,30-gap,oy+2,edge,2);L(30-gap,oy+2,32,oy,c.glow);
         L(29,oy+r,35+gap,oy-2,c.magic);L(35+gap,oy-2,32,oy,c.glow);
@@ -2294,14 +2309,14 @@ function paintGuard(p) {
       if(rank===3){P([11,9,7,7,5,2,9,3,12,7,12,2,15,1,15,6,13,10],c.pale);L(7,3,10,7,c.gold);L(13,3,13,8,gl);}
       const drawn = casting && f===1;
       const bx = casting?[29,32,34,28][f]:30+sway;
-      if(rank===1){P([bx,15,bx+3,18,bx+3,24,bx,28,bx-1,27,bx+1,23,bx+1,19],c.goldDark);L(bx,15,bx-1,27,c.white);}
+      if(rank===1){P([bx,15,bx+3,18,bx+3,24,bx,28,bx-1,27,bx+1,23,bx+1,19],c.goldDark);L(bx,15,bx+3,20,c.goldLight);L(bx+3,20,bx,27,c.gold);}
       else{
       P([bx-1,11,bx+3,14,bx+5,21,bx+4,27,bx,32,bx-2,31,bx+1,26,bx+2,21,bx,15],c.goldDark);
       L(bx,12,bx+3,17,c.goldLight); L(bx+3,17,bx+4,22,c.gold);
       L(bx+4,22,bx+2,28,c.gold); L(bx+2,28,bx-1,31,c.goldLight);
       if(rank===3){P([bx,12,bx-3,7,bx+1,9,bx+2,13],c.goldLight);P([bx-1,31,bx+2,32,bx-3,35,bx-2,30],c.goldLight);}
       }
-      const pull = drawn ? 16 : casting&&f===0?22:bx-1;
+      const pull = drawn ? 16 : casting&&f===0?22:casting&&f===2?bx+2:bx-1;
       L(bx,rank===1?15:12,pull,22,c.white); L(pull,22,bx-1,rank===1?27:31,c.white);
       B(22,22,9,3,green); B(29,22,3,3,c.skin); B(24,22,4,1,gl);
       P([12,23,14,25,pull,24,pull+1,21,pull-2,21,15,23],green);
@@ -2311,7 +2326,9 @@ function paintGuard(p) {
         L(pull,22,tip,22,c.goldLight); P([tip,22,tip-3,20,tip-3,24],c.white);
         D(pull,21,c.white);D(pull+1,23,c.white);
       }else if(casting&&f===2){
-        L(15,22,9,19,green,3);B(8,18,3,3,c.skin);L(33,20,39,20,c.goldLight);D(36,24,c.white);
+        L(15,22,9,19,green,3);B(8,18,3,3,c.skin);L(28,20,38,20,c.goldLight,2);
+        P([39,20,35,17,36,20,35,23],c.white);
+        L(25,18,30,18,c.pale);L(24,25,29,24,c.goldLight);
       }
     }
     if (evil) {
@@ -2343,6 +2360,7 @@ function paintForge(p) {
     eye:'#42dace', glow:'#d3fff0', dark:'#34404b'
   };
   if(p.role==='골'&&!evil)Object.assign(c,{s:'#484952',m:'#817768',h:'#b6ae8d',light:'#f3dfb4',gold:'#a47b45',pale:'#e8c77d',eye:'#eead56',glow:'#fff0b0'});
+  if(p.role==='폭'&&evil)Object.assign(c,{s:'#422338',m:'#6e3344',gold:'#923347',pale:'#ff8870',copper:'#6a263c',beard:'#321e32',hair:'#b64349',shade:'#2f1d36',eye:'#ffdb8b'});
   const palette = {o:ink,s:c.s,m:c.m,h:c.h,l:c.light,g:c.gold,p:c.pale,d:c.shade,b:c.beard,c:c.copper,a:c.hair,k:c.skin,e:c.eye,w:c.glow,n:c.dark};
   const bob = walking ? [0,1,0,-1][f] : striking ? [0,-2,2,1][f] : f===2?-1:0;
   const stamp = (x,y,rows) => {
@@ -2507,9 +2525,9 @@ function paintForge(p) {
     stamp(bx-1,by+6,['gggso','gpggs','akkko','kkkbo','.bbo.']);
   }
   const bombPalette = {o:ink,s:'#202331',m:'#3b4255',h:'#92b4cb',l:'#effcfc',g:c.gold};
-  if(rank===1){p.stamp(bx+1,by+1,['..g..','.hhso','hmmso','hmsso','.ooo.'],bombPalette);}
+  if(rank===1)p.stamp(bx,by,['...gg..','..omso.','.ohhmso','ohmmmsso','olmmmsso','.ommsso','..osso.','...oo..'],bombPalette);
   else p.stamp(bx,by,['...gg...','..gggg..','.ohhmso.','ohhmmss o'.replace(' ',''),'olhmmss o'.replace(' ',''),'ohmmmss o'.replace(' ',''),'ommmssso','.osssoo.','..oooo..'],bombPalette);
-  if(rank===3){p.poly([bx+1,by+1,bx+5,by+1,bx+8,by+4,bx+8,by+8,bx+5,by+11,bx+1,by+10,bx-2,by+7,bx-2,by+4],bombPalette.s);p.line(bx-1,by+4,bx+7,by+7,c.gold,2);p.line(bx+3,by+2,bx+2,by+9,c.pale);p.line(bx,by+3,bx+1,by+2,bombPalette.l);}
+  if(rank===3){p.poly([bx+1,by+1,bx+5,by+1,bx+8,by+4,bx+8,by+8,bx+5,by+11,bx+1,by+10,bx-2,by+7,bx-2,by+4],bombPalette.s);p.stamp(bx-1,by+2,['..hhlmm..','.hlhmmms.','hhmmmsssg','hmmsssggg','mmssgggss','ssgggssss','gggsssss.','.ssssss..','..oooo...'],bombPalette);}
   p.line(bx+4,by,bx+5,by-2,c.pale);
   p.line(bx+1,by+2,bx+4,by+1,bombPalette.l);
   if(striking&&f===2){p.line(22,3,26,4,c.pale,2);p.dot(18,2,c.glow);p.dot(27,6,c.pale)}
@@ -2598,6 +2616,9 @@ function paintRider(p) {
     stamp(12,4+y,[
       '...phhhp...', '..phggghp..', '.hgglllgh..', '.hglgggghh.', '.hgggggggh.', '.hgooooogh.', '.hgoeeoogh.', '..hgggggh..', '..hghhgh...', '...hhhh....'
     ],{p:bright,h:rank===1?(evil?'#776b70':'#758594'):gold,g:rank===1?(evil?'#a49394':'#adc0c8'):light,l:shine,o:ink,e:evil?'#ff5264':'#9ab9c2'});
+    if(rank===2){
+      stamp(12,3+y,['....ggg....','...ghlhg...','...hgghh...','...hgggh...','.hhggggggg.','ggglllllggg','hoooogooooh','.goeogoeog.','.gggogoggg.','..sgogogs..','...sgggs...'],{s:ink,h:light,g:gold,l:shine,o:ink,e:evil?'#ff765c':'#b0e2ff'});
+    }
     if(rank===3)poly([15,7+y,14,3+y,18,2+y,22,4+y,23,6+y,19,5+y],bright);
     if(rank===3)line(16,3+y,20,3+y,light);
     if(rank===3)poly([14,9+y,10,7+y,10,10+y,12,13+y,15,12+y],evil?'#b7ad9e':'#eee8ed');
@@ -2673,6 +2694,8 @@ function paintRider(p) {
   line(9+scarf,23+y,11+scarf,22+y,tealHi);
   // Cross-body guard opens to two opposing crescent strikes.
   if(row===2&&f<3){
+    line(13,28+y,22,28+y,gold,2);box(16,27+y,3,3,light);dot(17,28+y,tealHi);
+    line(13,29+y,11,32+y,bright,2);
     const blade=evil?'#ffad92':'#caffff';
     if(f<2){
       const x=f===1?21:15;
@@ -6087,10 +6110,11 @@ const FieldView=(()=>{
   }
   c.restore();
  }
- function foreground(c,point,field,outcome,time){
+ function foreground(c,point,field,outcome,time,underUnits=false){
   c.save();c.lineWidth=2;c.globalAlpha=.9;
   for(const [pos,type] of marked(field,outcome,time)){
-   if(!['warning','bolt','altar','fog','cores','mirror','tide'].includes(type))continue;
+   const passive=['fog','cores','mirror'].includes(type);
+   if(passive!==underUnits||(!passive&&!['warning','bolt','altar','tide'].includes(type)))continue;
    const {x,y,size:s}=point(pos);
    c.strokeStyle=type==='tide'?'#a8efff':['fog','cores','mirror'].includes(type)?'#e3c1ff':'#ffe088';
    c.beginPath();
@@ -10232,6 +10256,7 @@ const BattleFeedback=(()=>{
    actors.push({id,role:unit.role,x,y,size,dir,lift,shot,change,hp:state.hp/unit.max,side:unit.side,
     boss:unit.boss,count:unit.count,core:unit.core,recoil:effects&&change<0&&time%1<.65?Math.sin(Math.PI*(time%1)/.65)*size*.075:0,sprite:unit.core?null:spriteFor(unit.role,phase,row,unit.side,unit.boss,unit.count)});
   }
+  if(mode==='play'&&outcome.field)FieldView.foreground(c,point,activeTerrain,outcome,time,true);
   actors.sort((a,b)=>a.y-b.y);
   for(const {x,y,size,side,dir,lift,sprite,change,core,recoil} of actors){
    c.fillStyle='#09091c99';c.strokeStyle=side?'#e76754':'#6fd5fd';
@@ -10298,11 +10323,11 @@ const BattleFeedback=(()=>{
    const badge=count>1&&size>=29,font=Math.max(innerWidth>=1100?12:8,Math.min(12,Math.round(size*.22)));
    const radius=boss?Math.max(2,Math.round(size/16)):0;
    c.font=font+'px Gal';
-   const extra=badge?Math.ceil(c.measureText(String(count)).width)+4:0;
+   const extra=badge?Math.ceil(c.measureText(String(count)).width)+5:0;
    let top=head;
    const bounds=()=>({left:left-1-radius*4.5,right:left+bar+2+extra,
-    top:Math.min(top-1,badge?top+height-font:top-1,top+height/2-radius*1.5),
-    bottom:Math.max(top+height+2,top+height/2+radius*1.5)});
+    top:Math.min(top-1,badge?top+height-font-1:top-1,top+height/2-radius*1.5),
+    bottom:Math.max(top+height+(badge?4:2),top+height/2+radius*1.5)});
    const blocked=()=>{const a=bounds();return bars.some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)};
    if(bounds().top<1)top+=1-bounds().top;
    const initialTop=top;
@@ -10352,11 +10377,13 @@ const BattleFeedback=(()=>{
    }
   }
   // Draw all decorations before all HP fills, after every combat effect.
-  for(const {left,top,bar,height,count,badge,font,radius} of hpStrips){
+  for(const {left,top,bar,height,count,badge,font,radius,side} of hpStrips){
    if(radius)gem(c,left-3*radius,top+height/2,1.5*radius,'#ff2761');
    if(badge){
-    c.font=font+'px Gal';c.lineWidth=2;c.strokeStyle='#140b1c';c.fillStyle=count>=3?'#ffdc75':'#fff2da';
-    c.strokeText(count,left+bar+2,top+height+2);c.fillText(count,left+bar+2,top+height+2);
+    c.font=font+'px Gal';
+    box(c,left+bar+1,top+height-font-1,Math.ceil(c.measureText(String(count)).width)+4,font+5,side?'#3d1726':'#0e2338');
+    c.lineWidth=2;c.strokeStyle='#140b1c';c.fillStyle=count>=3?'#ffdc75':'#fff2da';
+    c.strokeText(count,left+bar+3,top+height+2);c.fillText(count,left+bar+3,top+height+2);
    }
   }
   for(const {left,top,bar,height,hp,change,side} of hpStrips){
