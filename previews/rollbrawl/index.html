@@ -730,6 +730,14 @@ html:lang(en) :is(.pick span,.slot span){white-space:normal;line-height:1.1;text
 #labGrid button[data-extra="fog"]:before{box-shadow:inset 0 0 14px 4px #9deaff99}
 #labGrid button[data-extra="tide"]:before{box-shadow:inset 0 -6px #60d9ef99,inset 0 4px #60d9ef77}
 #labGrid button[data-extra="altar"]:before{box-shadow:inset 0 0 0 4px #ffdc80,inset 0 0 12px #ffc45e}
+#lab[data-mode=plan] #labGrid button.opening-bolt:before{
+ background:repeating-linear-gradient(132deg,#ffb55360 0 4px,#bd411b33 4px 10px);
+ box-shadow:inset 0 0 0 2px #ffb04b,inset 0 0 10px #ff862464
+}
+#lab[data-mode=plan] #labGrid button.opening-bolt:not(.drop-swap,.boss):after{
+ content:"";position:absolute;right:7%;bottom:10%;width:15%;height:38%;pointer-events:none;
+ background:#fff098;clip-path:polygon(54% 0,98% 0,64% 40%,100% 40%,18% 100%,37% 55%,0 55%)
+}
 
 #lab.tutorial-active{grid-template-rows:auto auto minmax(0,1fr) auto}
 #tutorial{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 16px;background:#281f2b;border:1px solid #99734b;border-left:4px solid #ffda74;min-width:0;text-shadow:none;z-index:10}
@@ -3077,13 +3085,13 @@ const Training=(()=>{
   function opening(u,c){
    if(u.role!=='공'||!tier(u))return false;
    if(deep(u)){
-    const ally=friends(u,c).filter(v=>v!==u).sort((a,b)=>distance(a.pos,u.pos)-distance(b.pos,u.pos)||a.id-b.id)[0];
+    const ally=friends(u,c).filter(v=>v!==u).sort((a,b)=>distance(a.pos,u.pos)-distance(b.pos,u.pos)||(a.tileOrder??a.id)-(b.tileOrder??b.id))[0];
     if(ally){shield(ally,5,c,u);emit(c.tick,u,'tier2',5,ally)}
    }
    if(seal(u,'A'))return true;
    if(seal(u,'B')){
-    const target=foes(u,c).filter(v=>!c.immune(v)).sort((a,b)=>(row(b.pos)-row(a.pos))*u.dir||a.id-b.id)[0];
-    const front=friends(u,c).sort((a,b)=>(row(a.pos)-row(b.pos))*u.dir||a.id-b.id).at(-1)||u;
+    const target=foes(u,c).filter(v=>!c.immune(v)).sort((a,b)=>(row(b.pos)-row(a.pos))*u.dir||(a.tileOrder??a.id)-(b.tileOrder??b.id))[0];
+    const front=friends(u,c).sort((a,b)=>(row(a.pos)-row(b.pos))*u.dir||(a.tileOrder??a.id)-(b.tileOrder??b.id)).at(-1)||u;
     const p=front.pos+u.dir;
     if(target&&p>=0&&p<90&&!c.slots.has(p)){
      c.move(target,p);target.rootedUntil=c.tick+5;u.uses++;emit(c.tick,u,'seal-B',5,target);
@@ -3120,10 +3128,10 @@ const Training=(()=>{
   }
   function target(u,target,c){
    if(!tier(u))return target;
-   if(u.role==='궁'&&seal(u,'A'))return foes(u,c).filter(v=>large(v)&&distance(u.pos,v.pos)<=u.range).sort((a,b)=>b.max-a.max||a.id-b.id)[0]||target;
+   if(u.role==='궁'&&seal(u,'A'))return foes(u,c).filter(v=>large(v)&&distance(u.pos,v.pos)<=u.range).sort((a,b)=>b.max-a.max||(a.tileOrder??a.id)-(b.tileOrder??b.id))[0]||target;
    if(u.role==='암'&&seal(u,'A')){
     if(u.trainingMark?.hp>0)return u.trainingMark;
-    u.trainingMark=foes(u,c).filter(v=>'궁폭사공'.includes(v.role)).sort((a,b)=>distance(u.pos,a.pos)-distance(u.pos,b.pos)||a.id-b.id)[0];
+    u.trainingMark=foes(u,c).filter(v=>'궁폭사공'.includes(v.role)).sort((a,b)=>distance(u.pos,a.pos)-distance(u.pos,b.pos)||(a.tileOrder??a.id)-(b.tileOrder??b.id))[0];
     return u.trainingMark||target;
    }
    return target;
@@ -3157,7 +3165,7 @@ const Training=(()=>{
    if(u.role==='기'&&charged){
     if(deep(u)){damage+=4;emit(c.tick,u,'tier2',4,target)}
     if(seal(u,'A')&&large(target)&&!u.trainingSiege){u.trainingSiege=true;target.trainingFracture=c.tick+8;damage*=1.55;emit(c.tick,u,'seal-A',damage*.45,target)}
-    if(seal(u,'B')){u.trainingEvade=c.tick+8;u.lock=foes(u,c).filter(v=>distance(v.pos,u.pos)<=1).sort((a,b)=>a.hp-b.hp||a.id-b.id)[0];emit(c.tick,u,'seal-B',8,target)}
+    if(seal(u,'B')){u.trainingEvade=c.tick+8;u.lock=foes(u,c).filter(v=>distance(v.pos,u.pos)<=1).sort((a,b)=>a.hp-b.hp||(a.tileOrder??a.id)-(b.tileOrder??b.id))[0];emit(c.tick,u,'seal-B',8,target)}
    }
    if(u.role==='기'&&seal(u,'A')&&large(target)&&!charged)damage*=1.35;
    if(u.role==='궁'){
@@ -3371,7 +3379,7 @@ const RelicPowers=(()=>{
     const s=state.get(u),used=(u.uses||0)>s.uses||enhancedActions.has(u.id);s.uses=u.uses||0;
     if(!used||s.resonatedAt===tick||u.side||u.hp<=0||!u.enhanced||u.training!==3||!['A','B'].includes(u.seal)||!has('seal-mirror'))continue;
     s.resonatedAt=tick;
-    const ally=friends().filter(v=>v!==u&&distance(u.pos,v.pos)===1&&v.ready>tick).sort((a,b)=>a.id-b.id)[0];
+    const ally=friends().filter(v=>v!==u&&distance(u.pos,v.pos)===1&&v.ready>tick).sort((a,b)=>(a.tileOrder??a.id)-(b.tileOrder??b.id))[0];
     if(ally){const n=(ally.ready-tick)*.2;ally.ready-=n;emit(tick,u,'seal-mirror',n,ally)}
    }
   }
@@ -3901,6 +3909,7 @@ const Campaign=((Drum,Tactical)=>class Campaign {
   this.machine.mod=this.gear;
   this.log.push([]);
   this.attempts=0;
+  this.legacyOrder=false;
   this.machine.restock();
   this.enemy=Tactical.scenario(this.level,this.level,true,this.seed).enemy;
   if(this.region==='isles'){
@@ -4108,7 +4117,8 @@ const Campaign=((Drum,Tactical)=>class Campaign {
     if(id==='forge')force+=8;
     if(id==='guild')vitality+=18;
    }
-   return {...u,count:this.strength(u),vitality,force};
+   // UI and replay frames still use the original unit indices.
+   return {...u,count:this.strength(u),vitality,force,tileOrder:this.manual&&!this.legacyOrder?u.pos:undefined};
   });
   const foes=this.enemy.map(u=>this.relic&&u.role===this.bossRole?{...u,boss:true,vitality:45+(this.bossBonus||0)}:{...u});
   const bonus=this.enemyBonus;
@@ -4128,6 +4138,7 @@ const Campaign=((Drum,Tactical)=>class Campaign {
   if(list.at(-1)?.attempt===this.attempts)return;
   const formation=this.team.map(u=>({role:u.role,pos:u.pos,count:this.strength(u)}));
   const entry={attempt:this.attempts,win:fight.win,tick:fight.tick,death:fight.death,formation};
+  if(this.manual&&!this.legacyOrder)entry.tileOrder=true;
   if(fight.win===null)entry.timeout=!!fight.timeout;
   if(this.relic)entry.barrage=fight.barrage;
   list.push(entry);
@@ -4182,6 +4193,7 @@ const Campaign=((Drum,Tactical)=>class Campaign {
     team.some(u=>u.side!==0||!Number.isInteger(u.pos)||u.pos<45||u.pos>89)||
     new Set(team.map(u=>u.pos)).size!==team.length||
     Object.entries(fused).some(([k,n])=>!Number.isInteger(n)||n<2||n>6||!run.owned.some(u=>u.role===k&&u.count>=n)))throw Error('편성 기록 오류');
+  run.legacyOrder=!!attempts&&!battles?.[level]?.at(-1)?.tileOrder;
   Object.assign(run,{team,bench,fused,relic:level===2&&relic||null,history:history||[],battles:battles||[],attempts:attempts||0});
   return run;
  }
@@ -4377,6 +4389,8 @@ const Voyage=((Campaign,Tactical)=>{
     Object.entries(fused).some(([role,n])=>!Number.isInteger(n)||n<2||n>6||!run.owned.some(u=>u.role===role&&u.count>=n)))throw Error('편성 기록 오류');
    if(!Array.isArray(history)||history.length<level||history.length>level+1||
     !Array.isArray(battles)||!Number.isInteger(attempts)||attempts<0)throw Error('전투 기록 오류');
+   // An in-progress replay or retry from an older build must keep its original targets.
+   run.legacyOrder=!!attempts&&!battles[level]?.at(-1)?.tileOrder;
    Object.assign(run,{team,bench,fused,history,battles,attempts});
    return run;
   }
@@ -4914,7 +4928,7 @@ const Coast=(()=>{
   }
   function init(actors){
    units=actors;
-   const enemies=actors.filter(u=>u.side).sort((a,b)=>a.pos-b.pos||a.id-b.id);
+   const enemies=actors.filter(u=>u.side).sort((a,b)=>a.pos-b.pos||(a.tileOrder??a.id)-(b.tileOrder??b.id));
    const melee=enemies.filter(u=>u.range<=2&&!u.boss),ranged=enemies.filter(u=>u.range>2&&!u.boss);
    if(chapter===0){
     if(level===0&&index===2)for(const u of [...melee,...ranged].slice(0,2)){u.powder=true;u.range=1;u.delay=Math.min(u.delay,2)}
@@ -4942,7 +4956,7 @@ const Coast=(()=>{
     }
     for(const u of live)if(u.side){
      if(u.raider&&tick===1){
-      const targets=live.filter(v=>!v.side).sort((a,b)=>row(b.pos)-row(a.pos)||a.id-b.id);
+      const targets=live.filter(v=>!v.side).sort((a,b)=>row(b.pos)-row(a.pos)||(a.tileOrder??a.id)-(b.tileOrder??b.id));
       const wing=col(u.pos)<4?0:8;
       const options=cells.filter(p=>!slots.has(p)&&targets.some(v=>distance(p,v.pos)===1));
       options.sort((a,b)=>level===1&&index===1?Math.abs(col(a)-wing)-Math.abs(col(b)-wing)||row(b)-row(a):row(b)-row(a)||Math.abs(col(a)-col(u.pos))-Math.abs(col(b)-col(u.pos)));
@@ -4953,7 +4967,7 @@ const Coast=(()=>{
       hits.push([u,u.hp+ (u.barrier||0),u,undefined,'sacrifice']);
      }
      if(u.gunner&&(level===2?tick%40===20:tick%16===4)){
-      const target=live.filter(v=>!v.side).sort((a,b)=>row(b.pos)-row(a.pos)||a.id-b.id)[0];
+      const target=live.filter(v=>!v.side).sort((a,b)=>row(b.pos)-row(a.pos)||(a.tileOrder??a.id)-(b.tileOrder??b.id))[0];
       if(target)warn(tick,u,cells.filter(p=>distance(p,target.pos)<=1),8,'shell',24);
      }
     }
@@ -4970,7 +4984,7 @@ const Coast=(()=>{
      }
     }
     if(level===0&&index===2&&tick%8===0)for(const u of live)if(col(u.pos)===4)push(u,Math.floor(tick/8)%2?1:-1,0,tick,'current');
-    if(level===1&&index===1&&tick%8===0)for(const u of live.filter(u=>!u.side).sort((a,b)=>Math.abs(col(a.pos)-4)-Math.abs(col(b.pos)-4)||a.id-b.id)){
+    if(level===1&&index===1&&tick%8===0)for(const u of live.filter(u=>!u.side).sort((a,b)=>Math.abs(col(a.pos)-4)-Math.abs(col(b.pos)-4)||(a.tileOrder??a.id)-(b.tileOrder??b.id))){
      if(col(u.pos)!==4)push(u,Math.sign(4-col(u.pos)),0,tick,'compress');
     }
     if(level===2&&index===1&&tick%24===0){
@@ -5085,7 +5099,7 @@ const Fields=(()=>{
     }
    }
    if(kind==='mirror'&&tick%20===0){
-    const front=side=>live.filter(u=>u.side===side).sort((a,b)=>(side?-1:1)*(row(a.pos)-row(b.pos))||a.id-b.id)[0];
+    const front=side=>live.filter(u=>u.side===side).sort((a,b)=>(side?-1:1)*(row(a.pos)-row(b.pos))||(a.tileOrder??a.id)-(b.tileOrder??b.id))[0];
     const a=front(0),b=front(1);
     if(!a||!b)return;
     [a.pos,b.pos]=[b.pos,a.pos];slots.set(a.pos,a);slots.set(b.pos,b);a.swappedAt=tick;emit(tick,'swap',0,a);
@@ -5156,7 +5170,7 @@ const Fields=(()=>{
    slots.delete(u.pos);u.pos=pos;slots.set(pos,u);emit(tick,type,0,u);return true;
   };
   const swap=(live,slots,tick)=>{
-   const front=side=>live.filter(u=>u.side===side&&!u.core).sort((a,b)=>(side?-1:1)*(row(a.pos)-row(b.pos))||a.id-b.id)[0];
+   const front=side=>live.filter(u=>u.side===side&&!u.core).sort((a,b)=>(side?-1:1)*(row(a.pos)-row(b.pos))||(a.tileOrder??a.id)-(b.tileOrder??b.id))[0];
    const a=front(0),b=front(1);
    if(a&&b){[a.pos,b.pos]=[b.pos,a.pos];slots.set(a.pos,a);slots.set(b.pos,b);emit(tick,'swap',0,a)}
   };
@@ -5185,7 +5199,7 @@ const Fields=(()=>{
      u.mistTime=mist.has(u.pos)?(u.mistTime||0)+1:0;
      if(u.mistTime&&u.mistTime%12===0&&u.hp<u.max){const n=Math.min(regen(live),u.max-u.hp);u.hp+=n;emit(tick,'fog',n,u)}
      if(code==='c212'&&u.role==='궁'&&mist.has(u.pos)&&tick%12===0){
-      const target=live.filter(v=>!v.side).sort((a,b)=>distance(u.pos,a.pos)-distance(u.pos,b.pos)||a.id-b.id)[0];
+      const target=live.filter(v=>!v.side).sort((a,b)=>distance(u.pos,a.pos)-distance(u.pos,b.pos)||(a.tileOrder??a.id)-(b.tileOrder??b.id))[0];
       if(target){hits.push([target,Math.round(u.power*.8),u,undefined,'snipe'])}
      }
     }
@@ -5199,7 +5213,7 @@ const Fields=(()=>{
    }
    if(code==='c311'&&tick%20===0)swap(live,slots,tick);
    if(code==='c312'&&tick%12===0)for(const u of live)if(u.side&&u.role==='사'){
-    const v=live.filter(v=>v.side&&v.hp<v.max).sort((a,b)=>a.hp/a.max-b.hp/b.max||a.id-b.id)[0];
+    const v=live.filter(v=>v.side&&v.hp<v.max).sort((a,b)=>a.hp/a.max-b.hp/b.max||(a.tileOrder??a.id)-(b.tileOrder??b.id))[0];
     if(v){const n=Math.min(10,v.max-v.hp);v.hp+=n;emit(tick,'statue-heal',n,v)}
    }
    const boss=live.find(u=>u.boss);
@@ -5214,12 +5228,12 @@ const Fields=(()=>{
       altars=code==='c321'?[phase===1?40:phase===2?49:58]:[40];
       if(code==='c321')emit(tick,'altar-shift',0,{pos:altars[0]});
       if(phase===3&&code==='c321'){
-       sealed=live.filter(u=>!u.side).sort((a,b)=>(b.damage||0)-(a.damage||0)||a.id-b.id)[0];
+       sealed=live.filter(u=>!u.side).sort((a,b)=>(b.damage||0)-(a.damage||0)||(a.tileOrder??a.id)-(b.tileOrder??b.id))[0];
        if(sealed){pending.push({at:tick+8,type:'seal',unit:sealed,source:boss});emit(tick,'warn-seal',0,sealed)}
       }
      }
      if(tick%16===1){
-      const target=live.filter(u=>!u.side).sort((a,b)=>a.id-b.id)[Math.floor(tick/16)%Math.max(1,live.filter(u=>!u.side).length)];
+      const target=live.filter(u=>!u.side).sort((a,b)=>(a.tileOrder??a.id)-(b.tileOrder??b.id))[Math.floor(tick/16)%Math.max(1,live.filter(u=>!u.side).length)];
       if(target){
        const tiles=cells.filter(p=>phase===1?distance(p,target.pos)<=1:phase===2?row(p)===row(target.pos)||col(p)===col(target.pos):distance(p,altars[0])<=2);
        warn(tick,phase===1?'lightning':phase===2?'crosswave':'awakening',tiles,boss,Math.round(field.context.damage*(phase===3?.32:.5)));
@@ -5293,7 +5307,7 @@ const FourthPact=(()=>{
     base.pulse(tick,live,hits,slots);
     if(kind==='powder'){
      if(tick%28===1){
-      const target=live.filter(u=>!u.side).sort((a,b)=>b.range-a.range||a.id-b.id)[0];
+      const target=live.filter(u=>!u.side).sort((a,b)=>b.range-a.range||(a.tileOrder??a.id)-(b.tileOrder??b.id))[0];
       if(!target)return;
       pending=Array.from({length:90},(_,p)=>p).filter(p=>Math.abs(col(p)-col(target.pos))+Math.abs(row(p)-row(target.pos))<=1);
       for(const pos of pending)events.push({tick,type:'warning',pos,until:tick+8,amount:0,id:target.id});
@@ -5525,15 +5539,15 @@ const StageText=(()=>{
   c210:[['안개 봉화','Mist Beacon','迷雾烽火','迷霧烽火'],['안개 속 적은 원거리 피해를 덜 받습니다.','Enemies in mist take less ranged damage.','迷雾中的敌人所受远程伤害降低。','迷霧中的敵人所受遠程傷害降低。'],['안개 속 적이 버텼습니다.','Enemies held out inside the mist.','迷雾中的敌军坚持了下来。','迷霧中的敵軍堅持了下來。'],['fog']],
   c211:[['흘러가는 안개','Drifting Mist','流动山雾','流動山霧'],['안개가 옮겨가며 적을 보호합니다.','Moving mist protects enemies inside it.','流动迷雾会保护其中的敌人。','流動迷霧會保護其中的敵人。'],['이동한 안개 속 적이 버텼습니다.','Enemies held out inside moving mist.','移动迷雾中的敌军坚持了下来。','移動迷霧中的敵軍堅持了下來。'],['fog']],
   c212:[['안개 속 화살','Arrows in Mist','雾中飞箭','霧中飛箭'],['안개 속 적 사수가 추가로 공격합니다.','Enemy archers fire again from the mist.','迷雾中的敌方射手会追加射击。','迷霧中的敵方射手會追加射擊。'],['안개 속 사수의 저격이 아군을 덮쳤습니다.','A hidden archer shot your troops.','雾中射手狙击了我军。','霧中射手狙擊了我軍。'],['snipe']],
-  c220:[['천공 동력실','Sky Engine Room','天穹动力室','天穹動力室'],['동력핵이 수장을 지키며 사선을 발사합니다.','Power cores shield the boss and fire along lanes.','动力核保护首领并沿直线发射光束。','動力核保護首領並沿直線發射光束。'],['동력핵이 수장에게 가는 피해를 줄였습니다.','Power cores reduced damage to the boss.','动力核减轻了首领所受伤害。','動力核減輕了首領所受傷害。'],['core']],
-  c221:[['되살아나는 동력실','Restoring Engine Room','再生动力室','再生動力室'],['파괴된 동력핵이 다시 켜집니다.','Destroyed power cores return to service.','被摧毁的动力核会重新启动。','被摧毀的動力核會重新啟動。'],['동력핵이 수장을 지켰습니다.','Power cores shielded the boss.','动力核保护了首领。','動力核保護了首領。'],['core']],
+  c220:[['천공 동력실','Sky Engine Room','天穹动力室','天穹動力室'],['동력핵이 수장을 지키며 사선을 발사합니다.','Each core blocks 35% of boss damage. Beams sweep the lanes.','每颗动力核为首领减伤35%，并沿直线发射光束。','每顆動力核為首領減傷35%，並沿直線發射光束。'],['동력핵이 수장에게 가는 피해를 줄였습니다.','Power cores reduced damage to the boss.','动力核减轻了首领所受伤害。','動力核減輕了首領所受傷害。'],['core']],
+  c221:[['되살아나는 동력실','Restoring Engine Room','再生动力室','再生動力室'],['파괴된 동력핵이 다시 켜집니다.','Each core blocks 35% of boss damage. Broken cores revive.','每颗动力核为首领减伤35%，被摧毁后会重启。','每顆動力核為首領減傷35%，被摧毀後會重啟。'],['동력핵이 수장을 지켰습니다.','Power cores shielded the boss.','动力核保护了首领。','動力核保護了首領。'],['core']],
   c300:[['첫 금빛 제단','First Golden Altar','初现的金色祭坛','初現的金色祭壇'],['제단 위 병사는 공격과 방어가 강해집니다.','Troops on the altar gain attack and defense.','祭坛上的士兵攻防增强。','祭壇上的士兵攻防增強。'],['제단의 힘이 피해 교환을 바꿨습니다.','Altar power changed the damage exchange.','祭坛力量改变了双方的伤害交换。','祭壇力量改變了雙方的傷害交換。'],['altar-power','altar-guard']],
   c301:[['쌍금 제단','Twin Golden Altars','双金祭坛','雙金祭壇'],['두 제단 위 병사가 강해집니다.','Troops on either altar grow stronger.','两座祭坛上的士兵都会增强。','兩座祭壇上的士兵都會增強。'],['제단의 힘이 피해 교환을 바꿨습니다.','Altar power changed the damage exchange.','祭坛力量改变了双方的伤害交换。','祭壇力量改變了雙方的傷害交換。'],['altar-power','altar-guard']],
   c302:[['저주의 제단','Cursed Altar','诅咒祭坛','詛咒祭壇'],['제단의 힘에는 체력 소모가 따릅니다.','Altar power drains its holder’s health.','祭坛力量会消耗占据者的生命。','祭壇力量會消耗佔據者的生命。'],['제단의 저주가 아군 체력을 깎았습니다.','The altar curse drained your troops.','祭坛诅咒削减了我军生命。','祭壇詛咒削減了我軍生命。'],['curse']],
   c310:[['거울 장막','Mirror Veil','镜面帷幕','鏡面帷幕'],['거울이 공격을 반사하고 전열을 바꿉니다.','The mirror reflects attacks and swaps front units.','镜面会反弹攻击并交换前排士兵。','鏡面會反彈攻擊並交換前排士兵。'],['반사된 공격이 아군에게 돌아왔습니다.','Reflected damage struck your troops.','反弹伤害击中了我军。','反彈傷害擊中了我軍。'],['reflect']],
   c311:[['뒤집힌 거울','Inverted Mirror','倒转之镜','倒轉之鏡'],['양쪽 전열의 병사가 자리를 바꿉니다.','The front units on both sides swap places.','双方前排士兵会交换位置。','雙方前排士兵會交換位置。'],['자리 바뀐 전열이 적 공격에 노출됐습니다.','The swapped front line took enemy fire.','换位后的前排暴露在敌军攻击下。','換位後的前排暴露在敵軍攻擊下。'],['swap']],
   c312:[['황금 석상실','Golden Statue Hall','黄金石像厅','黃金石像廳'],['반사 구역과 적 사제의 회복이 함께 작동합니다.','Reflective ground and enemy healing both activate.','反射地带与敌方祭司治疗同时生效。','反射地帶與敵方祭司治療同時生效。'],['적 사제의 회복이 전투를 끌었습니다.','Enemy healing prolonged the fight.','敌方祭司的治疗延长了战斗。','敵方祭司的治療延長了戰鬥。'],['statue-heal']],
-  c320:[['천륜 의식','Celestial Rite','天轮仪式','天輪儀式'],['수장의 공격은 단계마다 바뀌며 예고됩니다.','The boss marks a new attack in each phase.','首领每阶段都会预告不同攻击。','首領每階段都會預告不同攻擊。'],['예고된 낙뢰가 아군을 덮쳤습니다.','Marked lightning struck your troops.','预告的落雷击中了我军。','預告的落雷擊中了我軍。'],['lightning']],
+  c320:[['천륜 의식','Celestial Rite','天轮仪式','天輪儀式'],['수장의 공격은 단계마다 바뀌며 예고됩니다.','Lightning strikes the marked area. The pattern changes each phase.','雷击会落在标记区域。每阶段范围都会改变。','雷擊會落在標記區域。每階段範圍都會改變。'],['예고된 낙뢰가 아군을 덮쳤습니다.','Marked lightning struck your troops.','预告的落雷击中了我军。','預告的落雷擊中了我軍。'],['lightning']],
   c321:[['역전 천륜','Reversed Celestial Rite','逆转天轮','逆轉天輪'],['제단이 이동하고 마지막 단계에 봉인이 예고됩니다.','The altar moves; a seal is marked in the last phase.','祭坛会移动，最后阶段会预告封印。','祭壇會移動，最後階段會預告封印。'],['봉인이 아군의 행동을 늦췄습니다.','The seal delayed your troops.','封印延缓了我军行动。','封印延緩了我軍行動。'],['seal']]
  };
  const codeTags=new Set(['c000','c001','c002','c010','c011','c100','c101','c102']);
@@ -5592,6 +5606,11 @@ const FieldView=(()=>{
   if(field.kind.startsWith('c0'))return 'powder';
   if(field.kind.startsWith('c1'))return 'tide';
   return field.kind;
+ }
+ function opening(field,cells,outcome){
+  if(!['c320','c321'].includes(field?.code))return;
+  const marked=new Set(outcome?.field?.events.filter(e=>e.type==='warning'&&e.tick===1).map(e=>e.pos));
+  for(const [i,cell] of cells.entries())cell.classList.toggle('opening-bolt',marked.has(i));
  }
  function preview(field,cells,note){
   for(const cell of cells){delete cell.dataset.terrain;delete cell.dataset.extra}
@@ -5671,7 +5690,7 @@ const FieldView=(()=>{
   }
   c.restore();
  }
- return {preview,paint,foreground,core};
+ return {preview,opening,paint,foreground,core};
 })();
 
 // Permanent roles and the two slots for the current expedition share the campaign save.
@@ -8522,6 +8541,7 @@ const BattleFeedback=(()=>{
   }
  }
  function restorePreview(base){
+  FieldView.opening(run.field,cells,outcome);
   const note=$('fieldNote');
   clearWaveChanges();
   cells.forEach((button,pos)=>button.classList.toggle('danger',base.danger[pos]));
@@ -8535,6 +8555,7 @@ const BattleFeedback=(()=>{
   commandPlan();
  }
  function compareMove({fight,links,danger},base){
+  FieldView.opening(run.field,cells,fight);
   clearWaveChanges();
   const nextDanger=new Set(danger);
   cells.forEach((button,pos)=>{
@@ -9341,6 +9362,7 @@ const BattleFeedback=(()=>{
   }
   commandPlan();
   board(focus,threat);
+  FieldView.opening(run.field,cells,outcome);
   battleFeedback.hint(selected,selected?strength(selected):0,run.field);
   FieldView.preview(run.field,cells,run.peek?null:$('fieldNote'));
   info.scrollTop=0;
