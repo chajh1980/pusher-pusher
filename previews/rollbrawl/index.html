@@ -1316,6 +1316,10 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab:has(#story:not([hidden])) .recruit:has(#formationDrill:not([hidden])) #drawRest{display:none}
  #lab:has(#story:not([hidden])) .battleLab #labGrid{height:min(84%,calc(96% - 34px));top:max(12%,34px)}
 }
+@media(min-width:601px) and (max-height:360px){
+ #lab{--card:38px;--foot:21px;gap:2px}
+ #lab .deck,#lab[data-lesson=recruit] .deck,#lab:has(#clawChoices:not([hidden])) .deck{padding-block:4px 5px}
+}
 @media(min-width:601px) and (max-height:335px){
  #lab:has(#story:not([hidden])) #story{padding-block:0}
  #lab:has(#story:not([hidden])) .layout{grid-template-columns:max(32%,278px) minmax(0,1fr)}
@@ -8877,6 +8881,9 @@ const BattleFeedback=(()=>{
    layer.replaceChildren();
    if(!playing&&!ending)return;
    const occupied=bars.map(b=>({...b}));
+   if(w>=640&&h>=300)for(const {x,y,size,lift=0} of actors){
+    occupied.push({left:x-size*.36,right:x+size*.36,top:y-lift-size*.94,bottom:y-lift});
+   }
    const layerRect=layer.getBoundingClientRect();
    for(const el of view.closest('.battleLab').querySelectorAll('#fieldNote:not([hidden]),#boons:not([hidden]),#inscribed:not([hidden])')){
     const r=el.getBoundingClientRect();occupied.push({left:r.left-layerRect.left,right:r.right-layerRect.left,top:r.top-layerRect.top,bottom:r.bottom-layerRect.top});
@@ -10211,20 +10218,27 @@ const BattleFeedback=(()=>{
    }
   }
   const previous=outcome.frames[Math.max(0,Math.floor(time)-1)];
+  // Offset alternating rows within the same tile on short landscape displays.
+  const stagger=innerWidth>=601&&innerHeight<=360;
+  function lane(pos){
+   const pt=point(pos),t=tiles[pos];
+   if(stagger)pt.x+=(Math.floor(pos/9)%2?1:-1)*Math.min(pt.size*.46,w*t.width/108*.205);
+   return pt;
+  }
   const effects=mode==='play'&&!reduced.matches;
   for(const {unit,id,moves,attacks} of tracks){
    const state=frame[id];
    const change=state.hp-previous[id].hp;
    if(state.hp<=0){
-    if(effects&&previous[id].hp>0)bursts.push({...point(state.pos),fallen:true});
+    if(effects&&previous[id].hp>0)bursts.push({...lane(state.pos),fallen:true});
     continue;
    }
    const move=moves.find(m=>m.start<=time&&m.end>time);
    const attack=attacks.find(a=>a.time-1.24<=time&&time<a.time+.48);
-   let {x,y,size}=point(state.pos),row=0,phase=Math.floor(time*.9+id)%4;
+   let {x,y,size}=unit.core?point(state.pos):lane(state.pos),row=0,phase=Math.floor(time*.9+id)%4;
    let dir=unit.side?-1:1,lift=0,shot;
    if(move){
-    const a=point(move.from),b=point(move.pos),u=(time-move.start)/(move.end-move.start);
+    const a=lane(move.from),b=lane(move.pos),u=(time-move.start)/(move.end-move.start);
     const f=move.leap?u*u*(3-2*u):u;
     x=a.x+(b.x-a.x)*f;y=a.y+(b.y-a.y)*f;
     size=a.size+(b.size-a.size)*f;
@@ -10235,7 +10249,7 @@ const BattleFeedback=(()=>{
      if(!move.leap)x+=Math.sin(u*Math.PI)*size*.09*(id%2?1:-1);
     }
    }else if(attack){
-    const to=point(attack.aim),dx=to.x-x,dy=to.y-y,d=Math.hypot(dx,dy)||1;
+    const to=lane(attack.aim),dx=to.x-x,dy=to.y-y,d=Math.hypot(dx,dy)||1;
     const progress=(time-attack.time+1.24)/1.72;
     if(Math.abs(dx)>size*.25)dir=Math.sign(dx);
     row=2;phase=progress<.18?0:progress<.49?1:progress<.79?2:3;
@@ -10319,7 +10333,7 @@ const BattleFeedback=(()=>{
   const bars=[],hpStrips=[];
   for(const {x,y,size,side,lift,hp,change,count,boss} of actors){
    const bar=Math.round(size*.60),height=Math.max(2,Math.round(size*.065));
-   const left=Math.round(x-bar/2),head=Math.max(1,Math.round(y-lift-size*1.01));
+   const left=Math.round(x-bar/2),head=Math.max(1,Math.round(y-lift-(stagger?size*.96+height+1:size*1.01)));
    const badge=count>1&&size>=29,font=Math.max(innerWidth>=1100?12:8,Math.min(12,Math.round(size*.22)));
    const radius=boss?Math.max(2,Math.round(size/16)):0;
    c.font=font+'px Gal';
@@ -10356,7 +10370,7 @@ const BattleFeedback=(()=>{
    c.save();
    c.textAlign='center';c.lineWidth=3;c.strokeStyle='#330c20';
    for(const hit of outcome.barrage){
-    const {x,y,size}=point(hit.pos);
+    const {x,y,size}=lane(hit.pos);
     const top=y-size*(.38+(effects?(time-13)*.09:0));
     c.font=Math.max(10,Math.round(size*.34))+'px Gal';
     c.fillStyle=hit.lethal?'#ff674e':'#ffdb73';
