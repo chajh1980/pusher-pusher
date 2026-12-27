@@ -825,7 +825,8 @@ body.front-visible #lab{display:none}
 .proc-icon{display:block;width:10px;height:10px;flex:none;background:currentColor;clip-path:polygon(40% 0,70% 0,60% 40%,100% 40%,30% 100%,40% 60%,0 60%)}
 .proc-icon.protection{clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
 .enhancement-condition{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);max-width:98%;padding:4px 7px;background:#171426f5;border:1px solid #b49356;color:#ffe0a0;font:14px/20px Gal,system-ui,sans-serif;white-space:nowrap;overflow-x:auto;z-index:4;text-shadow:none}
-#labGrid button.barrage-target .figure:after{content:"";position:absolute;inset:-12% 5% 0;border:2px solid #ff755f;box-shadow:0 0 0 1px #361325;pointer-events:none;animation:barrage-focus 1s steps(3) infinite}
+/* A threat badge and a link diamond also use ::after. Neither fill may cover a target. */
+#labGrid button.barrage-target .figure:after{content:"";position:absolute;inset:-12% 5% 0;background:transparent;transform:none;width:auto;height:auto;padding:0;border:2px solid #ff755f;box-shadow:0 0 0 1px #361325;pointer-events:none;animation:barrage-focus 1s steps(3) infinite}
 .fatal-barrage-tile{position:absolute;border:3px solid #ff9470;background:#ff4e3933;box-shadow:0 0 0 2px #241020;transform:skewX(-10deg)}
 @keyframes barrage-focus{50%{border-color:#ffd6a1;box-shadow:0 0 7px #ff684d}}
 @media(prefers-reduced-motion:reduce){#labGrid button.barrage-target .figure:after{animation:none}}
