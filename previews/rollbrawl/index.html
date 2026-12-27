@@ -1318,6 +1318,9 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 @media(min-width:601px) and (max-height:360px){
  #lab{--card:38px;--foot:21px;gap:2px}
+ #lab .enhancement-chip{font-size:12px;line-height:15px;gap:3px;padding:1px 4px}
+ #lab[data-mode=play] #command[data-event=death] #cmdHero{grid-column:1/-1}
+ #lab[data-mode=play] #command[data-event=death] #cmdTitle{white-space:normal;line-height:1.1}
  #lab .deck,#lab[data-lesson=recruit] .deck,#lab:has(#clawChoices:not([hidden])) .deck{padding-block:4px 5px}
 }
 @media(min-width:601px) and (max-height:335px){
@@ -8881,9 +8884,9 @@ const BattleFeedback=(()=>{
    layer.replaceChildren();
    if(!playing&&!ending)return;
    const occupied=bars.map(b=>({...b}));
-   if(w>=640&&h>=300)for(const {x,y,size,lift=0} of actors){
-    occupied.push({left:x-size*.36,right:x+size*.36,top:y-lift-size*.94,bottom:y-lift});
-   }
+   const bodies=actors.map(({x,y,size,lift=0})=>({
+    left:x-size*.40,right:x+size*.40,top:y-lift-size*.96,bottom:y-lift
+   }));
    const layerRect=layer.getBoundingClientRect();
    for(const el of view.closest('.battleLab').querySelectorAll('#fieldNote:not([hidden]),#boons:not([hidden]),#inscribed:not([hidden])')){
     const r=el.getBoundingClientRect();occupied.push({left:r.left-layerRect.left,right:r.right-layerRect.left,top:r.top-layerRect.top,bottom:r.bottom-layerRect.top});
@@ -8911,16 +8914,31 @@ const BattleFeedback=(()=>{
     const glyph=document.createElement('i');glyph.className=skill[2]?'proc-icon protection':'proc-icon strike';
     const label=document.createElement('span');label.textContent=text(skill[0]);chip.append(glyph,label);layer.append(chip);
     const cw=chip.offsetWidth,ch=chip.offsetHeight;
-    let left=Math.max(3,Math.min(w-cw-3,x-cw/2)),top=Math.max(3,y-lift-size-29),found=false;
-    const collides=(l,t)=>occupied.some(b=>l<b.right+3&&l+cw+3>b.left&&t<b.bottom+3&&t+ch+3>b.top);
-    for(let step=0;step<Math.ceil(h/(ch+4));step++){
-     const candidate=Math.round(top-step*(ch+4));
-     if(candidate>=3&&!collides(left,candidate)){top=candidate;found=true;break}
+    // Project the desired position onto nearby free edges, preserving the
+    // caster's horizontal alignment even when space above it is occupied.
+    const targetX=x-cw/2,targetY=y-lift-size-ch-4;
+    const fitX=l=>Math.max(3,Math.min(w-cw-3,Math.round(l)));
+    const fitY=t=>Math.max(3,Math.min(h-ch-3,Math.round(t)));
+    let left=fitX(targetX),top=fitY(targetY),best=Infinity;
+    function place(rects){
+     const rows=new Set([top,3,h-ch-3]);
+     for(const b of rects){rows.add(Math.floor(b.top-ch-3));rows.add(Math.ceil(b.bottom+3))}
+     for(const t of rows){
+      const dy=(t-targetY)**2;
+      if(t<3||t+ch>h-3||dy>=best)continue;
+      const obstacles=rects.filter(b=>t<b.bottom+3&&t+ch+3>b.top);
+      const tryX=l=>{
+       const cost=dy+2*(l-targetX)**2;
+       if(l<3||l+cw>w-3||cost>=best||obstacles.some(b=>l<b.right+3&&l+cw+3>b.left))return;
+       left=l;top=t;best=cost;
+      };
+      tryX(fitX(targetX));
+      for(const b of obstacles){tryX(Math.floor(b.left-cw-3));tryX(Math.ceil(b.right+3))}
+     }
     }
-    if(!found)for(let t=3;t+ch<h&&!found;t+=ch+4)for(let l=3;l+cw<w;l+=cw+4){
-     if(!collides(l,t)){left=l;top=t;found=true;break}
-    }
-    chip.style.left=left+'px';chip.style.top=Math.max(3,Math.min(h-ch-3,top))+'px';
+    place(occupied.concat(bodies));
+    if(!Number.isFinite(best))place(occupied);
+    chip.style.left=left+'px';chip.style.top=top+'px';
     occupied.push({left,right:left+cw,top,bottom:top+ch});
    }
   }
