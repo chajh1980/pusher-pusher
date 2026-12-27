@@ -3709,6 +3709,7 @@ const Tactical=(()=>{
      if(!victim.side&&!death){
       death={role:victim.role,source:source.role,tick};
       if(impact!==undefined)death.barrage=true;
+      else if(field?.expeditionSkills)death.type=type||(source.boss?'boss':'attack');
      }
     }
    }
@@ -5405,7 +5406,21 @@ const StageText=(()=>{
   if(tag===code)return line(reportCauses[code]||(codeTags.has(code)?row[2]:fallback));
   return line(tagCauses[code]?.[tag]||(row[3].includes(tag)?row[2]:fallback));
  }
- return {name,notice,cause};
+ const fatalHits={
+  boss:['보스 일반 공격','Boss attack','首领普攻','首領普攻'],
+  powder:['화약 폭발','Powder blast','火药爆炸','火藥爆炸'],
+  shell:['포탄','Cannon shell','炮弹','砲彈'],
+  undertow:['역류','Undertow','暗流','暗流'],
+  beam:['동력핵 광선','Core beam','动力核光束','動力核光束'],
+  snipe:['저격','Snipe','狙击','狙擊'],
+  curse:['제단 저주','Altar curse','祭坛诅咒','祭壇詛咒'],
+  reflect:['반사 피해','Reflection','反弹伤害','反彈傷害'],
+  lightning:['낙뢰','Lightning','落雷','落雷'],
+  crosswave:['교차 파동','Crossing wave','交叉冲击波','交叉衝擊波'],
+  awakening:['제단 각성','Altar awakening','祭坛觉醒','祭壇覺醒']
+ };
+ function fatalHit(type){return Object.hasOwn(fatalHits,type)?line(fatalHits[type]):''}
+ return {name,notice,cause,fatalHit};
 })();
 if(typeof module!=='undefined')module.exports=StageText;
 
@@ -6603,6 +6618,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
  }
  function cause(death){
   if(death.barrage)return isles()?L("해일","Tidal wave","海啸","海嘯"):main()&&getRun().region==='mist'?L("십자포","Cross cannon","十字炮","十字炮"):main()&&getRun().region==='temple'?L("제단 낙뢰","Altar lightning","祭坛落雷","祭壇落雷"):L("성채 포격","Citadel barrage","要塞炮击","要塞炮擊");
+  if(getRun().field)return StageText.fatalHit(death.type)||roleName(death.source);
   return getRun().relic&&death.source===getRun().bossRole?L("보스 일반 공격","Boss normal attack","首领普通攻击","首領普通攻擊"):codexName(death.source);
  }
  function impactMap(outcome){
@@ -6659,12 +6675,20 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
  function report(outcome){
   const run=getRun();
   open(L("전투 기록","Battle Report","战斗记录","戰鬥紀錄"),outcome.tick/4+L("초 · ","s · ","秒 · ","秒 · ")+run.attempts+L("회 도전 · ",run.attempts===1?" attempt · ":" attempts · ","次挑战 · ","次挑戰 · ")+(run.links.map(term).join(' / ')||L("연계 없음","No links","无连携","無連攜")));
-  if(isles())line(enemySkill(run.level));
+  if(isles()&&!run.field)line(enemySkill(run.level));
   if(outcome.death){
-   line(L("첫 전사  ","First fallen: ","首位阵亡：","首位陣亡：")+outcome.death.tick/4+L("초 · ","s · ","秒 · ","秒 · ")+codexName(outcome.death.role)+' ← '+cause(outcome.death));
+   const name=run.field?roleName:codexName;
+   line(L("첫 전사  ","First fallen: ","首位阵亡：","首位陣亡：")+outcome.death.tick/4+L("초 · ","s · ","秒 · ","秒 · ")+name(outcome.death.role)+' ← '+cause(outcome.death));
+  }
+  if(run.field&&outcome.win===false&&outcome.field.hint!=='attack'){
+   const event=StageText.cause(run.field.code,outcome.field.hint);
+   if(event!==StageText.cause('','attack')){
+    line(L('전장 기록','Battlefield events','战场记录','戰場紀錄'),'h3');
+    line(event);
+   }
   }
   const previous=run.battles[run.level]?.at(-2);
-  if(run.relic||main()&&run.level===2)barrageReport(outcome,previous);
+  if((run.relic||main()&&run.level===2)&&!(run.field&&run.chapter>=2))barrageReport(outcome,previous);
   if(previous){
    const changes=[];
    for(const u of run.team){
@@ -6678,7 +6702,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
    line(L("직전 도전과 비교","Compared with last attempt","与上次挑战比较","與上次挑戰比較"),'h3');
    line(changes.join(' · ')||L("같은 편성","Same formation","相同编队","相同編隊"));
    if(previous.death)line(L("직전 첫 전사 · ","Previously first fallen · ","上次首位阵亡 · ","上次首位陣亡 · ")+codexName(previous.death.role)+' '+previous.death.tick/4+L("초","s","秒","秒")+
-    (previous.barrage!==undefined?' ← '+cause(previous.death):''));
+    (run.field||previous.barrage!==undefined?' ← '+cause(previous.death):''));
   }
   line(L("아군 피해 기여도","Allied Damage","友军伤害贡献","友軍傷害貢獻"),'h3');
   const team=outcome.units.filter(u=>!u.side).sort((a,b)=>(b.damage||0)-(a.damage||0));
@@ -8655,7 +8679,7 @@ const BattleFeedback=(()=>{
    L('시간 초과','Time limit','超时','超時'):L('동시 전멸','Mutual defeat','同时全灭','同時全滅')]};
   const death=last.death;
   if(!death||!stats[death.role])return null;
-  const cause=death.barrage?journal.cause(death):stats[death.source]?roleName(death.source):StageText.name(run.field.code);
+  const cause=journal.cause(death);
   const detail=cause+' · '+death.tick/4+L('초','s','秒','秒');
   return {role:death.role,detail,foot:[L('직전 첫 전사','First lost','上局首亡','上局首亡'),roleName(death.role)+' ← '+detail]};
  }
@@ -8680,7 +8704,7 @@ const BattleFeedback=(()=>{
  function commandBattle(index){
   const tick=Math.max(0,index-1),frame=outcome.frames[index];
   const alive=outcome.units.filter(u=>!u.side&&frame[u.id].hp>0);
-  const death=outcome.death&&outcome.death.tick<=tick?outcome.death:null;
+  const death=outcome.death&&outcome.death.tick<=tick&&(!run.field||tick-outcome.death.tick<8)?outcome.death:null;
   const hits=tick>=12&&!(run.field&&run.chapter>=2)?outcome.barrage:null;
   const waveMoment=isles()&&hits?.length>0&&tick<18;
   const shownHits=isles()?(waveMoment?hits:null):hits;
@@ -8717,9 +8741,7 @@ const BattleFeedback=(()=>{
    const total=triggers.reduce((n,t)=>n+t.n,0);
    foot.push((triggers.length>3?'3★ ×':L('3★ 발동 ','3★ triggers ','3★ 触发 ','3★ 觸發 '))+total);
   }
-  const hit=outcome.field?.hint==='attack'&&fallen?.source&&stats[fallen.source];
-  const hint=run.field&&outcome.win===false?
-   hit?L('첫 전사 원인 · ','Felled by ','败于','敗於')+roleName(fallen.source):StageText.cause(run.field.code,outcome.field.hint):term(run.retryHint);
+  const hint=run.field&&fallen?journal.cause(fallen)+' · '+fallen.tick/4+L('초','s','秒','秒'):term(run.retryHint);
   command({role:fallen?.role||ranks[0]?.role,
    title:fallen?L("첫 전사 · ","First fallen · ","首位阵亡 · ","首位陣亡 · ")+roleName(fallen.role):outcome.win===null?L("무승부","Draw","平局","平局"):L("최다 피해","Top damage","最高伤害","最高傷害"),
    sub:hint||(ranks[0]?roleName(ranks[0].role)+' · '+ranks[0].damage:L("전투 종료","Battle over","战斗结束","戰鬥結束")),retryHint:!!hint,ranks,triggers,
