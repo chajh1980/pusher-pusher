@@ -1319,8 +1319,15 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 @media(min-width:601px) and (max-height:360px){
  #lab{--card:38px;--foot:21px;gap:2px}
  #lab .enhancement-chip{font-size:12px;line-height:15px;gap:3px;padding:1px 4px}
- #lab[data-mode=play] #command[data-event=death] #cmdHero{grid-column:1/-1}
- #lab[data-mode=play] #command[data-event=death] #cmdTitle{white-space:normal;line-height:1.1}
+ #lab[data-mode=play] .recruit:has(#command:not([hidden])){row-gap:3px;padding:8px 10px;grid-template-rows:0 auto minmax(0,1fr) auto auto}
+ #lab[data-mode=play] .recruit:has(#command:not([hidden])) #phase{display:none}
+ #lab[data-mode=play] #cmdHero{min-height:56px;flex-shrink:0;padding:2px 4px}
+ #lab[data-mode=play] #cmdIcon,#lab[data-mode=play] #cmdIcon.illuminated-boss{width:34px;height:38px;flex-basis:34px}
+ #lab[data-mode=play] #cmdTitle{white-space:normal;text-wrap:balance;line-height:1.1}
+ #lab[data-mode=play] #cmdSub{margin-top:2px;line-height:1.1}
+ #lab[data-mode=play] #command #cmdHero{flex:1 0 auto}
+ /* Counts and living troops are already visible in the meters and roster. */
+ #lab[data-mode=play] #command :is(#cmdSummary,#cmdFaces,#cmdFoot){display:none}
  #lab .deck,#lab[data-lesson=recruit] .deck,#lab:has(#clawChoices:not([hidden])) .deck{padding-block:4px 5px}
 }
 @media(min-width:601px) and (max-height:335px){
