@@ -1044,12 +1044,14 @@ nav button:disabled{opacity:.5}
 #lab[data-lesson=recruit] .card:has(.fuse) .pick{grid-row:1/-1;height:100%}
 #lab[data-lesson=recruit]:has(#story[data-step=summon]) #drawRest{visibility:hidden}
 #lab[data-lesson=recruit]:has(#story[data-step=summon]) #drawCost{width:100%}
-#lab[data-lesson=recruit]:has(#story[data-step=company]) #labGrid .ally:before{background:#5fe5cd50;box-shadow:inset 0 0 0 2px #90ffeb}
-#lab[data-lesson=recruit]:has(#story[data-step=company]) #labGrid .ally canvas{filter:drop-shadow(0 0 5px #6cffe8)}
+#lab[data-lesson=recruit]:has(#story[data-step=company]) #labGrid .ally:before{background:#f3bd492b;box-shadow:inset 0 0 0 2px #eabd66aa}
+#lab[data-lesson=recruit]:has(#story[data-step=company]) #labGrid .ally canvas{filter:drop-shadow(0 0 4px #ffc96299)}
 #lab .story-cue:is(#fuseAll,#goLab,#scan,#remove,#drawRest),#lab #drawLab.story-cue #drawCost{color:#102326;text-shadow:0 1px #d0fff8;background:linear-gradient(#c0fff2,#5be2c8);box-shadow:inset 0 0 0 2px #d6fff3,inset 0 0 0 4px #1e796b;outline:none}
 #lab button.story-cue[data-deck-focus]{outline:3px solid white;outline-offset:-4px}
 #storyPointer{position:fixed;width:34px;height:25px;transform:translate(-50%,-100%);pointer-events:none;z-index:12;filter:drop-shadow(0 2px 2px #071414)}
 #storyPointer:before{content:"";position:absolute;inset:0;background:#a6ffeb;clip-path:polygon(4% 5%,50% 42%,96% 5%,96% 46%,50% 95%,4% 46%)}
+#storyPointer.inside{transform:translate(-50%,-50%) rotate(-90deg);width:17px;height:12px;filter:none}
+#storyPointer.inside:before{background:#174d42}
 body:has(#layer:not([hidden])) #storyPointer,body.front-visible #storyPointer{display:none}
 @media(prefers-reduced-motion:no-preference){
  #storyPointer:before{animation:beckon .82s ease-in-out infinite alternate}
@@ -7623,6 +7625,30 @@ const CrownStory=(()=>{
  let skipped=false,target=null;
  try{skipped=localStorage.getItem(preference)==='off'}catch{}
  const guiding=run=>!!run?.story&&!run.chapter&&!skipped;
+ const tools={
+  scan:L('기력 1 · 다음 알 미리 보기','1 energy · Preview upcoming capsules','1能量 · 预览接下来的胶囊','1能量 · 預覽接下來的膠囊'),
+  shake:L('기력 1 · 알을 섞고 투시 해제','1 energy · Mix the drum and clear the preview','1能量 · 打乱胶囊并清除预览','1能量 · 打亂膠囊並清除預覽'),
+  remove:L('기력 2 · 투시한 알 하나 버리기','2 energy · Discard one previewed capsule','2能量 · 移除一颗预览中的胶囊','2能量 · 移除一顆預覽中的膠囊')
+ };
+ for(const [id,description] of Object.entries(tools)){
+  const button=document.getElementById(id);
+  button.title=description;
+  button.setAttribute('aria-description',description);
+ }
+ function fused(run,ready,previous){
+  if(!guiding(run))return;
+  // Show one example from the full receipt. Prefer a new ability on the field.
+  const unlocked=u=>previous.get(u.role)<3&&run.strength(u)>=3;
+  const field=ready.filter(u=>run.team.includes(u));
+  const unit=field.find(unlocked)||ready.find(unlocked)||field[0]||ready[0];
+  if(!unit)return;
+  const before=previous.get(unit.role),after=run.strength(unit);
+  const name=term(Tactical.stats[unit.role][4].split(' · ')[0]);
+  const effect=unlocked(unit)?L(' · 특수 행동 해금',' · New ability',' · 解锁专属行动',' · 解鎖專屬行動'):'';
+  const oldBonus=Tactical.bonus(before),newBonus=Tactical.bonus(after);
+  const from=oldBonus&&oldBonus!==newBonus?'+'+oldBonus+'% → ':'';
+  line.textContent=name+L(' 합성 · 체력 및 공격력 ',' fused · HP & attack ','合成 · 生命和攻击 ','合成 · 生命和攻擊 ')+from+'+'+newBonus+'%'+effect;
+ }
  function toggle(){
   skipped=!skipped;
   try{localStorage.setItem(preference,skipped?'off':'on')}catch{}
@@ -7632,8 +7658,10 @@ const CrownStory=(()=>{
   const anchor=target.id==='drawLab'?document.getElementById('drawCost'):target;
   const rect=anchor.getBoundingClientRect();
   pointer.hidden=!rect.width||!rect.height;
-  pointer.style.left=rect.left+rect.width/2+'px';
-  pointer.style.top=rect.top+'px';
+  const inside=target.id==='goLab'&&rect.width>=205;
+  pointer.classList.toggle('inside',inside);
+  pointer.style.left=rect.left+(inside?20:rect.width/2)+'px';
+  pointer.style.top=rect.top+(inside?rect.height/2:0)+'px';
  }
  new ResizeObserver(position).observe(lab);
  window.addEventListener('resize',position);
@@ -7677,7 +7705,10 @@ const CrownStory=(()=>{
    if(mode==='play')return step('battle',opening?L('성문을 지켜요!','Hold the gate, Captain!','队长，守住城门！','隊長，守住城門！'):dialogue,opening?L('자동 전투입니다. 붉은 적을 모두 쓰러뜨리면 승리합니다.','Your troops fight automatically. Defeat every red enemy to win.','士兵会自动战斗。消灭所有红色敌人即可获胜。','士兵會自動戰鬥。消滅所有紅色敵人即可獲勝。'):'');
    if(selected&&run.team.includes(selected))return step('move',L('어디로 갈까요, 대장?','Where do you need us, Captain?','队长，要我们去哪里？','隊長，要我們去哪裡？'),L('빈칸으로 이동하거나 아군과 교대하세요.','Pick an empty tile on your side to move, or an ally to swap.','选择己方空位移动，或选择友军交换位置。','選擇己方空位移動，或選擇友軍交換位置。'));
    if(selected&&run.bench.includes(selected))return step('reserve',L('제가 누구를 대신할까요?','Who should I relieve?','让我替换谁？','讓我替換誰？'),L('교대할 아군을 고르세요.','Pick a deployed ally to swap with this reserve.','选择一名上场的友军与替补交换。','選擇一名上場的友軍與替補交換。'));
-   if(!guide)return step('march',dialogue);
+   if(!guide){
+    const recap=!skipped&&chapter===1&&level===0&&coins===10&&run.energy===3&&!aiming;
+    return step('march',dialogue,recap?L('투시로 다음 알을 보고, 제거로 하나를 버리거나 섞기로 순서를 바꿔요.','Scan previews capsules. Remove discards one. Shuffle mixes the drum.','透视查看胶囊，移除丢掉一颗，洗牌改变顺序。','透視查看膠囊，移除丟掉一顆，洗牌改變順序。'):'');
+   }
    if(aiming)return step('grab',dialogue,L('집게를 옮긴 뒤 잡으세요.','Aim at a capsule, then grab it.','瞄准一颗胶囊，再抓取。','瞄準一顆膠囊，再抓取。'),'#grab');
    if(run.peek&&coins&&run.energy>=2)return step('remove',L('이제 캡슐 안이 보여요.','Now we can see inside the capsules.','现在能看清胶囊里的东西了。','現在能看清膠囊裡的東西了。'),L('제거로 필요 없는 알 하나를 버리세요.','Remove lets you discard one capsule before recruiting.','用「移除」丢掉一颗不需要的胶囊，再招募。','用「移除」丟掉一顆不需要的膠囊，再招募。'),'#remove');
    if(opening&&coins===10)return step('summon',L('대장, 절 깨워 주세요! 성문이 위험해요.','Captain, wake me! They’re at the gate!','队长，快唤醒我！敌人已到城门！','隊長，快喚醒我！敵人已到城門！'),L('왼쪽 기계의 1회 뽑기를 누르세요. 동전 하나로 수비대를 깨웁니다.','Press Recruit once on the left. One coin frees the trapped guards.','点击左边的「招募一次」，花一枚金币唤醒守军。','點擊左邊的「招募一次」，花一枚金幣喚醒守軍。'),'#drawLab');
@@ -7691,7 +7722,16 @@ const CrownStory=(()=>{
     return step('company',report,full?L('전부 뽑기로 동전을 다 쓰면 전투가 열립니다.','Press Recruit all to spend the remaining coins and unlock battle.','点击「全部招募」花完金币即可开战。','點擊「全部招募」花完金幣即可開戰。'):L('전부 뽑기를 누르세요. 병사는 자동으로 배치됩니다.','Press Recruit all. New guards take their places automatically.','点击「全部招募」，守军会自动上阵。','點擊「全部招募」，守軍會自動上陣。'),'#drawRest');
    }
    if(level===1&&coins)return step('reinforce',L('성벽으로! 지난 전투의 병사들도 함께예요.','To the wall! Our guards are still with us.','去城墙！上一战的守军还在。','去城牆！上一戰的守軍還在。'),L('전부 뽑기를 누르세요. 같은 병종은 한 장에 모입니다.','Press Recruit all. Matching recruits stack on the same card.','点击「全部招募」，相同兵种会叠在同一张卡上。','點擊「全部招募」，相同兵種會疊在同一張卡上。'),'#drawRest');
-   if(level===2&&coins&&run.energy>=3&&!run.peek)return step('scan',dialogue,L('투시로 다음 캡슐을 확인하세요. 동전은 들지 않아요.','Press Scan to see the next capsules. It uses energy.','点击「透视」查看接下来的胶囊。只消耗能量。','點擊「透視」查看接下來的膠囊。'),'#scan');
+   if(level===2&&coins){
+    const last=run.log[level].at(-1);
+    if(last==='shake'){
+     const mixed=L('통을 섞어 순서가 바뀌었어요.','The drum is shuffled. Any old preview is gone.','胶囊已打乱，原来的预览已清除。','膠囊已打亂，原來的預覽已清除。');
+     if(run.energy)return step('scan',mixed,L('투시로 새 순서를 보거나 전부 뽑으세요.','Press Scan to preview the new order, or Recruit all.','点击「透视」查看新顺序，或「全部招募」。','點擊「透視」查看新順序，或「全部招募」。'),'#scan');
+     return step('citadel',mixed,L('기력을 다 썼어요. 전부 뽑기를 누르세요.','No energy left. Press Recruit all.','能量已用完，点击「全部招募」。','能量已用完，點擊「全部招募」。'),'#drawRest');
+    }
+    if(run.peek)return step('citadel',L('제거에는 기력 2가 필요해요.','Remove needs 2 energy.','移除需要2点能量。','移除需要2點能量。'),L('다음 알을 확인하고 전부 뽑기를 누르세요.','Check the preview, then press Recruit all.','查看预览后点击「全部招募」。','查看預覽後點擊「全部招募」。'),'#drawRest');
+    if(run.energy>=3)return step('scan',dialogue,L('기력 1로 투시해 다음 알을 확인하세요.','Press Scan to preview the next capsules for 1 energy.','点击「透视」，消耗1点能量预览胶囊。','點擊「透視」，消耗1點能量預覽膠囊。'),'#scan');
+   }
    if(level===2&&coins)return step('citadel',dialogue,L('전부 뽑기로 수비대를 모으세요.','Press Recruit all to gather the guard.','点击「全部招募」召集守军。','點擊「全部招募」召集守軍。'),'#drawRest');
    if(level&&run.owned.some(u=>run.canFuse(u)))return step('fuse',L('같은 병종이 모였어요.','We have matching cards!','集齐了相同的兵种！','集齊了相同的兵種！'),L('전체 합성으로 강화하세요. 세 장이면 특수 행동이 열립니다.','Press Fuse all to power up matching cards. Three unlock a special move.','点击「全部合成」强化重复卡牌。三张解锁专属行动。','點擊「全部合成」強化重複卡牌。三張解鎖專屬行動。'),'#fuseAll');
    return step('deploy',opening?L('대열이 갖춰졌어요. 성문을 지켜요!','The guard is in position. Hold the gate!','守军就位，守住城门！','守軍就位，守住城門！'):level===1?L('성벽에 적이 올랐어요!','Raiders on the wall!','敌人爬上了城墙！','敵人爬上了城牆！'):dialogue,L('전투 시작을 누르세요. 그 전에 아군을 골라 옮길 수 있습니다.','Press Start battle. To reposition first, select an ally and an empty tile.','点击「开始战斗」。也可以先选中友军，再点空位移动。','點擊「開始戰鬥」。也可以先選中友軍，再點空位移動。'),'#goLab');
@@ -7719,7 +7759,7 @@ const CrownStory=(()=>{
   run.story=true;
   return run;
  }
- return {title,reward,update,start,guiding,toggle};
+ return {title,reward,update,start,guiding,toggle,fused};
 })();
 
 function tutorialRun(){return Expedition.start(1789)}
@@ -8770,6 +8810,7 @@ const BattleFeedback=(()=>{
    document.querySelector('.pick[data-recruit-role="'+unit.role+'"]')?.classList.add('brass-fused');
   }
   if(typeof ExpeditionFeedback!=='undefined')ExpeditionFeedback.fused(run,ready,previousStrengths);
+  CrownStory.fused(run,ready,previousStrengths);
  }
  function highlight(roles){
   for(const canvas of document.querySelectorAll('.pick canvas,.ally canvas')){
