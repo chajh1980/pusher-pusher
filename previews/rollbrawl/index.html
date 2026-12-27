@@ -933,6 +933,49 @@ nav button:disabled{opacity:.5}
  #lab .deck:has(#guideHint[hidden]):not(.tutorial-active .deck){padding-top:calc(5px + 23px)}
 }
 
+/* The cabinet keeps its footprint when the aiming rail opens. */
+#lab #drawCost{background:linear-gradient(#fff0bc,#ecc479 62%,#ba7934);box-shadow:inset 0 0 0 1px #fff9c0,inset 0 0 0 3px #926133;color:#39200c;text-shadow:0 1px #fff5cc}
+#lab #drawRest{background:linear-gradient(#37485a,#1b2b39);color:#ffeac2;text-shadow:0 1px #111d28;box-shadow:inset 0 0 0 1px #ba9761,inset 0 0 0 3px #142230}
+#lab #drawRest:after{display:none}
+#clawChoices,#deviceStatus{position:absolute;z-index:2;bottom:calc(22px + clamp(45px,6.8dvh,65px));left:12px;right:12px}
+#deviceStatus{background:#101c29f5;border-block:1px solid #b28650;color:#ffe1a4;padding:4px;text-align:center;font-size:14px;pointer-events:none}
+#clawChoices{display:flex;gap:4px;background:#0a1323ed;padding:4px;border:1px solid #88643b}
+#clawChoices button{flex:1;min-width:0;padding:2px 0 5px;display:grid;justify-items:center;gap:1px;border:1px solid #4c6170;background:#1b2b39;color:#f6efe2}
+#clawChoices button[aria-pressed=true]{border-color:#ffdc78;background:linear-gradient(#3a605e,#16433f);box-shadow:inset 0 -3px #f2bc57}
+#clawChoices canvas{width:44px;height:44px;object-fit:contain}
+#clawChoices strong,#clawChoices small{font-size:14px;line-height:1.15}
+#clawChoices small{color:#ffdd96}
+#lab:has(#clawAim:not([hidden])) #guideHint{visibility:hidden}
+@media(min-width:1001px) and (min-height:620px){
+ #lab .recruit #drawRest.skips-claw{flex-wrap:wrap;align-content:center;gap:1px 4px}
+ #lab .recruit #drawRest.skips-claw:after{content:attr(data-skip);display:block;position:static;width:100%;height:auto;background:none;opacity:1;font:500 12px/1.1 system-ui;color:#c8dae4;transform:none;animation:none}
+ #lab[data-mode=result] .recruit:has(#command:not([hidden])){grid-template-columns:26% 24% 1fr;gap:8px 6px;padding:16px 13px}
+ #lab[data-mode=result] .recruit:has(#command:not([hidden])) .actions{display:grid;grid-template-columns:32% minmax(0,1fr)}
+ #lab[data-mode=result] .recruit:has(#command:not([hidden])) :is(#report,#goLab,#replayLab){padding:1px 4px;min-width:0;width:100%;font-size:14px;line-height:1.15;white-space:normal;height:42px;overflow-wrap:normal}
+ #lab[data-mode=result] #cmdHero{min-height:72px;padding:6px;gap:7px}
+ #lab[data-mode=result] #command{gap:6px}
+ #lab[data-mode=result] #cmdRanks{gap:4px}
+ #lab[data-mode=result] #cmdRanks canvas{height:28px}
+ #lab[data-mode=result] .recruit:has(#command:not([hidden])) #labInfo{font-size:14px;line-height:20px}
+ #lab[data-mode=result] #labInfo:first-line{font-size:14px}
+ .sheet.carry-sheet{width:min(840px,94vw);padding:18px 24px}
+ .carry-sheet #details p,.carry-sheet #details h3{margin:5px 0;line-height:1.3;font-size:14px}
+ .carry-sheet #details h3{font-size:16px}
+ .carry-sheet #choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+ .carry-sheet #choices button{padding:5px 12px;grid-template-columns:54px 1fr;column-gap:10px;border-color:#87663e;background:linear-gradient(105deg,#2e4553,#152531)}
+ .carry-sheet #choices canvas{height:48px}
+ .carry-sheet #choices button[data-active="3"] small{color:#ffd986}
+ .carry-sheet #choices button:hover{border-color:#ffdc78}
+}
+@media(max-height:619px),(max-width:1000px){
+ #clawChoices,#deviceStatus{bottom:58px;left:5px;right:5px}
+ #clawChoices canvas{display:none}
+ #clawChoices strong,#clawChoices small,#deviceStatus{font-size:11px}
+}
+@media(max-width:700px),(max-height:550px){
+ #clawChoices,#deviceStatus{display:none}
+}
+
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
 @media(min-width:1050px) and (min-height:670px){
@@ -970,6 +1013,8 @@ body.front-boot,body.front-visible{background-image:none}.front-boot .workshop,.
 <strong class="heading" id="phase"></strong>
 <span id="drumMeter" hidden></span><button id="drawLab" disabled><canvas id="labMachine" width="300" height="360" aria-hidden="true"></canvas><span id="drawCost">Recruit once</span></button>
 <button id="drawRest" disabled>Recruit all</button>
+<span id="deviceStatus" hidden></span>
+<div id="clawChoices" hidden></div>
 <button id="claw" hidden aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 1v6M9 7h6v4H9zM9 10l-6 5 4 7 2-4m6-8 6 5-4 7-2-4M12 11v6"/></svg><span></span></button>
 <div id="clawAim" hidden><button id="aimLeft">‹</button><button id="grab"></button><button id="aimRight">›</button></div>
 <div id="duel" hidden>
@@ -5936,7 +5981,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
  const gear={
   normal:[L("기본 장치","Standard Device","基础装置","基礎裝置"),L("10코인으로 10회 모집합니다.","Recruit 10 times with 10 coins.","用10枚金币招募10次。","用10枚金幣招募10次。"),'coin'],
   wide:[L("넓은 배출구","Wide Chute","宽口出口","寬口出口"),L("입구가 더 넓고 오래 열려 한꺼번에 여러 알이 나올 수 있습니다.","A wider chute stays open longer and may release several capsules at once.","出口更宽、开启更久，可能一次掉出多颗胶囊。","出口更寬、開啟更久，可能一次掉出多顆膠囊。"),'wide'],
-  magnet:[L("황금 자석","Golden Magnet","黄金磁铁","黃金磁鐵"),L("골렘과 기마병 캡슐을 배출구로 끌어당깁니다.","Pulls Golem and Cavalry capsules toward the chute.","将魔像与骑兵胶囊吸向出口。","將魔像與騎兵膠囊吸向出口。"),'magnet'],
+  magnet:[L("황금 자석","Golden Magnet","黄金磁铁","黃金磁鐵"),L("골렘과 기마병 캡슐을 배출구로 끌어당깁니다.","Pulls Golem and Rider capsules toward the chute.","将魔像与骑兵胶囊吸向出口。","將魔像與騎兵膠囊吸向出口。"),'magnet'],
   double:[L("태엽 기어","Clockwork Gear","发条齿轮","發條齒輪"),L("3·6·9번째 코인마다 한 번 더 돌립니다.","An extra spin on coins 3, 6 and 9.","第3、6、9枚金币各追加转动一次。","第3、6、9枚金幣各追加轉動一次。"),'gear']
  };
  const relic={
@@ -5989,7 +6034,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   if(layer.hidden)previous=document.activeElement;
   $('lab').inert=true;
   $('sheetTitle').textContent=title;
-  layer.firstElementChild.classList.remove('relic-sheet');
+  layer.firstElementChild.classList.remove('relic-sheet','carry-sheet');
   details.replaceChildren();choices.replaceChildren();
   if(body)line(body);
   layer.hidden=false;
@@ -6424,8 +6469,14 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
    pacts();
    return;
   }
+  layer.firstElementChild.classList.add('carry-sheet');
   for(const unit of run.owned){
-   option('carry-'+unit.role,codexName(unit.role)+' ×'+Math.min(3,unit.count||1),L("현재 ","Owned: ","当前 ","目前 ")+(unit.count||1)+L("장 · 다음 지역 최대 3장"," cards · next region max 3","张 · 下一区域最多3张","張 · 下一區域最多3張"),portrait(unit.role),()=>carryForward(unit.role));
+   const count=Math.min(3,unit.count||1),active=Math.min(3,run.strength(unit));
+   const copies=count+L('장',count===1?' card':' cards','张','張');
+   const desc=copies+' · '+'★'.repeat(active)+(active>=2?' +'+Tactical.bonus(active)+'%':'');
+   const button=option('carry-'+unit.role,codexName(unit.role),desc,portrait(unit.role,0,0,0,false,active),()=>carryForward(unit.role));
+   button.dataset.active=active;
+   button.dataset.copies=count;
   }
  }
  function reward(){
@@ -8200,20 +8251,54 @@ const BattleFeedback=(()=>{
   plan();
  }
  let clawAim=null;
+ function aimChoices(){
+  const {options,index}=clawAim;
+  const strip=$('clawChoices');
+  strip.replaceChildren();
+  for(const [i,{role}] of options.entries()){
+   const unit=run.owned.find(u=>u.role===role),boon=role in run.boosts;
+   const count=boon?run.boosts[role]:unit?.count||0;
+   const change=count+' → '+(count+1);
+   const choice=document.createElement('button');
+   const name=document.createElement('strong'),next=document.createElement('small');
+   name.textContent=roleName(role);
+   next.textContent=change+(!boon&&count===2?'  ★★★':'');
+   choice.append(portrait(role),name,next);
+   choice.setAttribute('aria-pressed',i===index);
+   choice.onclick=()=>{if(clawAim){aimBy(i-clawAim.index);$('grab').focus({preventScroll:true})}};
+   strip.append(choice);
+  }
+ }
  function updateClaw(){
   const button=$('claw'),off=training||!run.clawTargets||!run.coins||mode!=='plan';
   button.hidden=off;
   const aiming=!!clawAim;
   $('clawAim').hidden=!aiming;
+  $('clawChoices').hidden=!aiming;
+  $('deviceStatus').hidden=off||aiming||run.gear==='normal';
+  $('drawRest').classList.toggle('skips-claw',!off&&run.energy>=2&&!run.log[run.level].some(e=>e.startsWith('claw:')));
+  $('drawRest').dataset.skip=L('집게 생략','Skips claw','跳过抓取','跳過抓取');
   button.setAttribute('aria-pressed',String(aiming));
   if(off)return;
   const targets=run.clawTargets(),used=run.log[run.level].some(e=>e.startsWith('claw:'));
+  const spin=11-run.coins,extra=run.gear==='double'&&spin%3===0;
+  if(!$('deviceStatus').hidden){
+   const next=3*Math.ceil(spin/3);
+   $('deviceStatus').textContent=journal.gear[run.gear][0]+(run.gear!=='double'?'':extra?
+    L(' · 이번 회차 ×2',' · Double spin',' · 本次双转',' · 本次雙轉'):
+    next>9?L(' · 추가 회차 종료',' · Spins spent',' · 额外次数已用完',' · 額外次數已用完'):
+    ' · ×2 '+L((next-spin)+'회 뒤','in '+(next-spin),(next-spin)+'次后',(next-spin)+'次後'));
+  }
   button.disabled=!targets.length;
   button.querySelector('span').textContent=aiming?L('취소','Cancel','取消','取消'):
-   used?L('사용함','Used','已用','已用'):run.coins===10?L('1회 후','After 1 draw','首抽后','首抽後'):
+   used?L('사용함','Used','已用','已用'):run.energy<2?L('기력 부족','Low energy','能量不足','能量不足'):
+   run.coins===10?L('1회 후','After 1 draw','首抽后','首抽後'):
+   extra?L('추가 회차','Bonus turn','双转回合','雙轉回合'):
+   !targets.length?L('표적 없음','No target','无目标','無目標'):
    L('집게','Claw','抓取','抓取')+' · 2';
   button.title=L('집게 · 전투당 한 번, 1코인과 기력 2','Claw · Once per battle, 1 coin + 2 energy','抓取 · 每战一次，1金币和2能量','抓取 · 每戰一次，1金幣和2能量');
   if(!aiming)return;
+  aimChoices();
   const {options,index}=clawAim;
   $('grab').replaceChildren(roleName(options[index].role));
   const cost=document.createElement('small');
@@ -8379,7 +8464,10 @@ const BattleFeedback=(()=>{
     combine.setAttribute('aria-label',name+L(" 합성"," fusion","合成","合成"));
     combine.classList.toggle('done',!visibleCanFuse(unit,count)&&strength(unit)>1);
     combine.classList.toggle('first-ready',firstReadyRoles.has(unit.role)&&visibleCanFuse(unit,count));
-    combine.textContent=!visibleCanFuse(unit,count)&&strength(unit)>1?'+'+bonus(strength(unit))+'%':count>=2?L("합성","Fuse","合成","合成"):'1 / 2';
+    const active=strength(unit);
+    combine.textContent=visibleCanFuse(unit,count)?L("합성","Fuse","合成","合成")+(count>=3&&active<3?' ★★★':''):
+     active>1?(active>=3?'★★★ ':'')+'+'+bonus(active)+'%':'1 / 2';
+    if(active>=3)combine.title=term(Tactical.upgrades[unit.role]);
     combine.onclick=()=>fuse([unit]);
     card.append(combine);
    }
@@ -8457,6 +8545,7 @@ const BattleFeedback=(()=>{
   }));
   $('cmdRanks').hidden=!data.ranks?.length;
   part('cmdFoot',data.foot,()=>data.foot.map(span));
+  $('cmdFoot').hidden=!data.foot.length;
  }
  function commandPlan(predicted,links=run.links,comparison=''){
   if(run.coins||!outcome){command(null);return}
@@ -8467,7 +8556,7 @@ const BattleFeedback=(()=>{
    command({role:enemy?.role||run.enemy[0].role,side:1,boss:!!run.relic,
     title:StageText.name(code),sub:StageText.notice(code),faces:run.enemy.map(u=>u.role),faceSide:1,
     summary:[L('적군','Enemies','敌军','敵軍'),String(run.enemy.length)],links:links.map(term),
-    foot:[L('연계','Links','连携','連攜'),String(links.length)]});
+    foot:[]});
    return;
   }
   command({role:enemy?.role||run.enemy[0].role,side:1,boss:isBoss(enemy||run.enemy[0]),
@@ -8507,8 +8596,9 @@ const BattleFeedback=(()=>{
    .map(u=>({role:u.role,damage:u.damage||0}));
   const fallen=outcome.win===false&&outcome.death;
   const fatalBarrage=run.relic&&!run.chapter?BattleFeedback.fatal(outcome):[];
+  const hit=outcome.field?.hint==='attack'&&fallen?.source&&stats[fallen.source];
   const hint=run.field&&outcome.win===false?
-   StageText.cause(run.field.code,outcome.field.hint):term(run.retryHint);
+   hit?L('첫 전사 원인 · ','Felled by ','败于','敗於')+roleName(fallen.source):StageText.cause(run.field.code,outcome.field.hint):term(run.retryHint);
   command({role:fallen?.role||ranks[0]?.role,
    title:fallen?L("첫 전사 · ","First fallen · ","首位阵亡 · ","首位陣亡 · ")+roleName(fallen.role):outcome.win===null?L("무승부","Draw","平局","平局"):L("최다 피해","Top damage","最高伤害","最高傷害"),
    sub:hint||(ranks[0]?roleName(ranks[0].role)+' · '+ranks[0].damage:L("전투 종료","Battle over","战斗结束","戰鬥結束")),retryHint:!!hint,ranks,
@@ -8866,7 +8956,13 @@ const BattleFeedback=(()=>{
   $('verdict').classList.toggle('victory',!!win);
   $('verdict').innerHTML=icon(win?'star':'shield')+verdict+icon(win?'star':'shield');
   sound(win?'slot_win':'chest_crack',.2);
-  info.textContent=verdict+' · '+tick/4+L("초","s","秒","秒")+
+  const lossTip=outcome.win===false&&run.field&&!training;
+  const shortBarrage=run.field&&outcome.barrage&&run.chapter<2;
+  info.textContent=lossTip?(run.owned.some(u=>run.canFuse(u))?
+   L('합성 가능 · 전후열을 바꿔 보세요','Fusions available · Try swapping rows','可合成 · 试试调换前后排','可合成 · 試試調換前後排'):
+   L('전후열을 바꿔 보세요','Try swapping the front and back rows','试试调换前后排','試試調換前後排')):
+   shortBarrage?tick/4+L('초','s','秒','秒')+' · '+attackName()+' ×'+outcome.barrage.length:
+   verdict+' · '+tick/4+L("초","s","秒","秒")+
    (outcome.barrage&&!(activeTerrain&&run.chapter>=2)?' · '+attackName()+': '+outcome.barrage.length+L("명",outcome.barrage.length===1?" unit":" units","人","人"):'');
  }
  function play(){
