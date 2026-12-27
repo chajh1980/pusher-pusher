@@ -1195,6 +1195,125 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #story[data-callout] #storyAction{transition:left .18s ease-out,top .18s ease-out}
 }
 
+/* Keep the list controls separate from class training and seal choices. */
+.sheet:has([data-choice^="barracks-"]){
+ background:linear-gradient(125deg,#233e46,#122334 65%);
+ box-shadow:0 0 0 2px #0c1722,0 0 0 4px #bc955d,inset 0 2px #eed198,0 14px 30px #060b18aa;
+ padding:clamp(12px,3vw,22px)
+}
+.sheet:has([data-choice^="barracks-"]) h2{font:600 22px/1.25 var(--display);margin-bottom:8px}
+.sheet:has([data-choice^="barracks-"]) p{margin:6px 0;line-height:1.35;color:#e2ece5}
+.sheet:has([data-choice^="barracks-"]) #choices{margin-top:12px}
+.sheet:has([data-choice^="barracks-"]) #choices button{background:linear-gradient(110deg,#324754,#1b2b39);box-shadow:inset 0 -2px #0e1928;border-color:#57717a}
+.sheet #choices:has([data-choice^="barracks-filter-"]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.sheet #choices button[data-choice^="barracks-filter-"]{
+ grid-column:span 2;grid-template-columns:1fr;text-align:center;color:#d1e2e7;
+ font:600 13px/1.2 system-ui;background:#101f2c;min-height:39px;padding:4px 0;margin-bottom:4px
+}
+.sheet #choices button[data-choice^="barracks-filter-"][aria-current]{background:#235052;box-shadow:inset 0 -3px #ffd888;color:#ffde93;border-color:#d0ad74}
+.sheet #choices button[data-choice^="barracks-role-"]{
+ grid-column:span 3;grid-template-columns:clamp(36px,10vw,56px) minmax(0,1fr);
+ padding:6px 4px;gap:0 5px;font-size:clamp(13px,3.5vw,16px);min-height:60px;color:#ffebc7
+}
+.sheet #choices [data-choice^="barracks-role-"] canvas{height:clamp(44px,7.5dvh,64px);image-rendering:pixelated}
+.sheet #choices [data-choice^="barracks-role-"] small{font:500 clamp(11px,3vw,14px)/1.3 system-ui;color:#caccd4;display:flex;gap:2px 5px;flex-wrap:wrap;align-items:center}
+.sheet #choices button[data-ready=true] small{color:#91f0ce}
+.training-effect{display:block;font:500 11px/1.35 system-ui;color:#c2d9e0}
+.training-rank{font-size:11px;color:#e1bd74}
+.sheet:has([data-choice^="barracks-"]) #choices button:enabled:is(:hover,:focus-visible){border-color:#ffda83}
+@media(min-width:760px){
+ .sheet:has([data-choice^="barracks-filter-"]){width:min(920px,96%)}
+ .sheet #choices:has([data-choice^="barracks-filter-"]){grid-template-columns:repeat(15,minmax(0,1fr))}
+ .sheet #choices button[data-choice^="barracks-filter-"]{grid-column:span 5}
+ .sheet #choices button[data-choice^="barracks-role-"]{grid-template-columns:42px minmax(0,1fr);font-size:14px}
+}
+@media(max-height:440px){
+ .sheet:has([data-choice^="barracks-filter-"]){padding:10px 14px}
+ .sheet:has([data-choice^="barracks-filter-"]) #details p{display:inline;margin-right:12px;font-size:13px}
+ .sheet:has([data-choice^="barracks-filter-"]) #choices{margin-top:6px}
+}
+
+#lessonOverlay{height:100dvh}
+/* Size the example by the actual space left between its two captions. */
+#lab #formationDrill:not([hidden]){
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;
+ grid-template-columns:minmax(0,1fr);gap:2px;padding:4px;white-space:normal;text-align:center;min-height:0
+}
+#lab #formationDrill .drill-line{height:100%;width:auto;max-width:87%;min-height:0}
+#lab #formationDrill canvas{max-height:98%;object-fit:contain;object-position:center bottom}
+@media(max-width:700px),(max-height:550px){
+ #lab #formationDrill{font-size:12px}
+ #lab #drawLab:has(#formationDrill:not([hidden])){grid-template-rows:minmax(0,1fr);gap:0}
+ #lab #drawLab:has(#formationDrill:not([hidden])) #drawCost{display:none}
+ #lab .battleLab #boons.empty{display:none}
+ #lab .battleLab:has(#boons) #fieldNote{inset:5px auto auto 50%;transform:translateX(-50%);max-width:96%;font-size:11px;padding:2px 5px;line-height:1.2}
+ #lab .battleLab:has(#boons:not([hidden],.empty)) #fieldNote{left:auto;right:6px;max-width:calc(100% - 132px);transform:none}
+ #lab .battleLab #labGrid{top:max(14%,39px);height:min(81%,calc(96% - 39px))}
+ #lab .recruit #drawRest.skips-claw,#lab .recruit #drawCost{gap:5px}
+ #lab:has(#story:not([hidden])) .recruit:has(#clawChoices:not([hidden])) :is(#drawCost,#drawRest){gap:5px}
+ #lab #formationDrill strong{font-size:15px}
+ #lab:has(#story[data-step=grab]) #storyPointer{display:none}
+ #lab #storyPointer:not(.inside){width:25px;height:18px}
+ #lab[data-lesson=recruit] .card .fuse{display:none}
+ #lab[data-lesson=recruit] .deck:has(#guideHint[hidden]){padding-top:5px}
+ #lab[data-lesson=recruit] .deck .orders{height:20px;margin-bottom:3px}
+ #lab[data-lesson=recruit] #guideHint.guide-empty{display:none}
+ #lab .layout .recruit:has(#clawChoices:not([hidden])) #labMachine{visibility:hidden}
+ #lab .layout .recruit:has(#clawChoices:not([hidden])) :is(#labInfo,#phase,#drumMeter){visibility:hidden}
+ #lab .layout .recruit #clawChoices:not([hidden]){grid-area:auto;inset:26px 7px 44px;padding:3px;gap:3px}
+ #lab .recruit #clawChoices button{min-height:0;padding:2px 0;grid-template-rows:minmax(0,1fr) auto auto auto;gap:1px}
+ #lab .recruit #clawChoices canvas{height:100%;width:auto;max-height:42px;max-width:100%;align-self:center}
+ #lab .recruit #clawChoices button strong{font-size:11px}
+ #lab .recruit #clawChoices :is(.claw-effect,.claw-gain){font-size:10px;line-height:1.1;padding:1px 0}
+ #lab .recruit #clawTitle{font-size:11px;line-height:1.15;padding:3px 4px}
+ #lab .recruit:has(#clawChoices:not([hidden])) #claw{inset:4px 10px auto auto;padding:3px;font-size:11px}
+ #lab .recruit #clawAim{inset:auto 7px 6px;height:35px;grid-template-columns:38px 1fr 38px}
+}
+@media(max-width:700px) and (orientation:portrait),(max-width:600px){
+ #lab{grid-template-columns:minmax(0,1fr)}
+ #lab nav .chapter{min-width:0;overflow:hidden}
+ #lab nav #stage{overflow:hidden;text-overflow:ellipsis}
+ #lab nav .brand{display:none}
+ #lab[data-lesson=recruit]{--card:clamp(36px,6.4dvh,56px);--foot:22px}
+ #lab:has(#story:not([hidden])) #story small{display:none}
+ #lab:has(#story:not([hidden])) #story img{height:60px;width:55px}
+ #lab .layout:has(#clawChoices:not([hidden])){grid-template-rows:160px minmax(0,1fr)}
+ #lab:has(#story[data-step=grab]:not([hidden])) .orders,#lab:has(#story[data-step=grab]:not([hidden])) .fuse{display:none}
+ #lab:has(#story[data-step=grab]:not([hidden])) .pick{grid-row:1/-1;height:100%}
+ #lab .layout .recruit:has(#clawChoices:not([hidden])){padding:6px 8px;grid-template-rows:1fr 35px}
+ #lab .recruit:has(#clawChoices:not([hidden])) #drawLab{grid-template-rows:1fr 35px}
+ #lab .recruit:has(#clawChoices:not([hidden])) #drawCost{grid-area:2/1}
+ #lab .recruit:has(#clawChoices:not([hidden])) #drawRest{height:35px}
+}
+@media(min-width:601px) and (max-height:550px){
+ #lab:has(#story:not([hidden])){grid-template-rows:auto auto minmax(0,1fr) auto;gap:3px}
+ #lab #story{gap:8px;padding-right:6px;min-height:46px}
+ #lab #story img{height:46px;width:65px}
+ #lab #story small,#lab #story>span{display:none}
+ #lab #story strong{font-size:15px;line-height:1.2;margin:0}
+ #lab #story p{font-size:13px;line-height:1.2}
+ #lab[data-lesson=recruit]{--card:38px;--foot:21px}
+ #lab[data-lesson=recruit] .deck{padding:4px 8px 6px}
+ #lab[data-lesson=recruit] .pick canvas{max-height:38px}
+ #lab:has(#story:not([hidden])) .layout{grid-template-columns:max(32%,248px) minmax(0,1fr)}
+ #lab:has(#story:is([data-step=hook],[data-step=grab]):not([hidden])) .deck :is(.orders,#guideHint){display:none}
+ #lab:has(#clawChoices:not([hidden])) .deck{padding:5px 8px 6px}
+ #lab:has(#clawChoices:not([hidden])){--card:38px;--foot:21px}
+ #lab:has(#story[data-step=grab]:not([hidden])) .deck .fuse{display:none}
+ #lab:has(#story[data-step=grab]:not([hidden])) .deck .pick{grid-row:1/-1;height:100%}
+ #lab .layout .recruit:has(#clawChoices:not([hidden])):has(#duel[hidden]){padding:6px 8px;grid-template-rows:minmax(0,1fr);gap:0}
+ #lab .layout .recruit:has(#clawChoices:not([hidden])) #drawLab{grid-area:1/1;height:100%}
+ #lab .layout .recruit:has(#clawChoices:not([hidden])) #drawCost{width:49%;justify-self:start;font-size:12px}
+ #lab .layout .recruit:has(#clawChoices:not([hidden])) #drawRest{grid-area:1/1;align-self:end;justify-self:end;width:49%;font-size:12px;z-index:3}
+ #lab .layout .recruit #clawChoices:not([hidden]){inset:26px 3px 37px}
+ #lab:not(:has(#story:is([data-step=hook],[data-step=grab]):not([hidden]))) .recruit #clawChoices .claw-effect{display:none}
+ #lab .recruit:has(#clawChoices:not([hidden])) #claw{top:0;right:4px}
+ #lab:has(#story:not([hidden])) .layout .recruit:has(#duel[hidden]){padding:6px 8px;gap:3px}
+ #lab:has(#story:not([hidden])) .layout .recruit:has(#formationDrill:not([hidden])){grid-template-rows:minmax(0,1fr)}
+ #lab:has(#story:not([hidden])) .recruit:has(#formationDrill:not([hidden])) #drawRest{display:none}
+ #lab:has(#story:not([hidden])) .battleLab #labGrid{height:min(84%,calc(96% - 34px));top:max(12%,34px)}
+}
+
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
 @media(min-width:1050px) and (min-height:670px){
@@ -4842,22 +4961,36 @@ const Barracks=(()=>{
    begin(L('영구 병영','Permanent Barracks','永久兵营','永久兵營'),L('원정 첫 뽑기 전에 전훈으로 병종을 훈련합니다.','Train with merit before the first draw of an expedition.','远征首次招募前可消耗战功强化兵种。','遠征首次招募前可消耗戰功強化兵種。'));
    note(L('남은 전훈 ','Merit available: ','剩余战功：','剩餘戰功：')+state.balance);
    if(!state.canSpend)note(L('원정 중에는 성장을 구매할 수 없습니다.','Training purchases are available before an expedition.','远征期间无法购买强化。','遠征期間無法購買強化。'));
+   const groups={all:Merit.roles,ready:Merit.roles.filter(ready),trained:Merit.roles.filter(role=>owned(role)>0)};
    for(const [id,label] of [
-    ['all',L('전체 10종','All 10 classes','全部 10 种','全部 10 種')],
+    ['all',L('전체','All','全部','全部')],
     ['ready',L('구매 가능','Affordable','可购买','可購買')],
     ['trained',L('성장한 병종','Trained','已强化','已強化')]
    ]){
-    const button=choice('barracks-filter-'+id,(filter===id?'✓ ':'')+label,'','star',()=>{filter=id;list()});
+    const button=choice('barracks-filter-'+id,label+' ('+groups[id].length+')','',null,()=>{filter=id;list()});
     if(filter===id)button.setAttribute('aria-current','true');
    }
-   const roles=Merit.roles.filter(role=>filter==='all'||filter==='ready'&&ready(role)||filter==='trained'&&owned(role)>0);
+   const roles=groups[filter];
    if(!roles.length)note(L('이 조건에 맞는 병종이 없습니다.','No classes match this filter.','没有符合此条件的兵种。','沒有符合此條件的兵種。'));
    for(const role of roles){
     const level=owned(role),active=tier(role);
     const status=level===3?L('최대 성장','Fully trained','已达最高等级','已達最高等級'):
-     L('다음 비용 ','Next cost: ','下一阶费用：','下一階費用：')+cost(role)+
-     (ready(role)?'':!state.canSpend?L(' · 원정 중',' · in expedition',' · 远征中',' · 遠征中'):level===2&&!state.stage3Enabled?L(' · 잠김',' · locked',' · 未解锁',' · 未解鎖'):L(' · 전훈 부족',' · insufficient merit',' · 战功不足',' · 戰功不足'));
-    choice('barracks-role-'+role,state.codexName(role)+' · '+numeral[active],status,state.portrait(role),()=>detail(role));
+     level===2&&!state.stage3Enabled?L('잠김','Locked','未解锁','未解鎖'):
+     L('전훈 ','Merit ','战功 ','戰功 ')+cost(role);
+    const button=choice('barracks-role-'+role,state.roleName(role),status,state.portrait(role),()=>detail(role));
+    button.dataset.ready=String(ready(role));
+    button.setAttribute('aria-label',state.roleName(role)+' · '+L('훈련 단계 ','Training tier ','强化阶段 ','強化階段 ')+numeral[active]+' · '+status);
+    const rank=document.createElement('span');
+    rank.className='training-rank';
+    rank.setAttribute('aria-hidden','true');
+    rank.textContent='◆'.repeat(active)+'◇'.repeat(3-active);
+    button.querySelector('small').prepend(rank);
+    const effect=level===0?benefit(role,1):level===1?L('3장 특성','3-card skill','三张特性','三張特性'):
+     level===2?L('인장 선택','Seal choice','选择印记','選擇印記'):sealName(state.merit.seals[role]);
+    const preview=document.createElement('span');
+    preview.className='training-effect';preview.textContent=effect;
+    button.querySelector('strong').append(preview);
+    button.setAttribute('aria-label',button.getAttribute('aria-label')+' · '+effect);
    }
    focusChoices();
   }
@@ -6293,7 +6426,7 @@ const Arena=(()=>{
 
 // Expedition decisions and records share a modal so the board stays usable
 // on narrow phones. None of these views run a second combat simulation.
-function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,intervene,getGuide,setGuide,campaignMode=false,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,trainingOptions,pactLimit,getReceipt,getCodex,finalCandidates,inscribe,getHonors,focusRole}){
+function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,intervene,getGuide,setGuide,campaignMode=false,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,trainingOptions,pactLimit,getLastReceipt,getReceipt,getCodex,finalCandidates,inscribe,getHonors,focusRole}){
  const layer=$('layer'),choices=$('choices'),details=$('details');
  const places=[
   {name:L("왕가의 성문","Royal Gate","王城之门","王城之門"),note:L("잿불 왕관이 깨진 밤, 성문 아래 서약의 성물이 깨어났습니다. 봉인된 병사를 불러 왕도로 향하세요.","When the Ember Crown shattered, an oath relic awoke beneath the gate. Summon sealed soldiers and march to the capital.","余烬王冠破碎之夜，城门下的誓约圣物苏醒了。召唤封印的士兵，进军王都。","餘燼王冠破碎之夜，城門下的誓約聖物甦醒了。召喚封印的士兵，進軍王都。")},
@@ -6398,7 +6531,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   const button=document.createElement('button');
   button.dataset.choice=id;
   if(typeof graphic==='string')button.innerHTML=icon(graphic);
-  else button.append(graphic);
+  else if(graphic)button.append(graphic);
   const name=document.createElement('strong'),sub=document.createElement('small');
   name.textContent=title;button.append(name);
   if(desc){sub.textContent=desc;button.append(sub)}
@@ -6619,15 +6752,10 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
    L('규약','Pact','契约','契約')+' '+r.pact,L('각인','Codex','刻印','刻印')+' '+r.inscription,
    r.retroactive&&L('소급','Back pay','补发','補發')+' '+r.retroactive].filter(Boolean).join(' + ')+' = '+r.total;
  }
- function showReceipt(r){
-  open(L('원정 결산','Campaign rewards','远征结算','遠征結算'),receiptLine(r));
-  trainingEntry();
-  option('continue',L('계속','Continue','继续','繼續'),'','flag',()=>{});
- }
  function trainingEntry(){
   if(!getRun().variants)return;
   option('barracks',L('병영','Barracks','兵营','兵營'),L('전훈 ','Merit ','战功 ','戰功 ')+getMerit(),'shield',()=>{
-   Barracks.show({open,line,option,portrait,codexName,...trainingOptions()});
+   Barracks.show({open,line,option,portrait,roleName,codexName,...trainingOptions()});
   });
  }
  const ritualName=L('황금 캡슐 의례','Golden Capsule Ritual','黄金胶囊仪式','黃金膠囊儀式');
@@ -6680,6 +6808,8 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   codexSlots();
   line(regionNames[run.region]+' · '+place(run.level).note);
   line(L("보유 전훈 · ","Total merit · ","战功总计 · ","戰功總計 · ")+(getMerit?.()??0));
+  const last=getLastReceipt?.();
+  if(last?.total)line(L('지난 원정 · ','Last expedition · ','上次远征 · ','上次遠征 · ')+receiptLine(last));
   trainingEntry();
   if(run.variants)milestones();
   if(run.region==='isles'&&run.level===2)line(tideRule());
@@ -7028,7 +7158,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   open(L("캡슐 제거","Remove Capsule","移除胶囊","移除膠囊"),L("기력 2를 써서 다음 한 알을 버립니다. 코인은 차감되지 않습니다.","Spend 2 energy to discard the next capsule. No coins are spent.","消耗2点能量丢弃下一颗胶囊，不消耗金币。","消耗2點能量丟棄下一顆膠囊，不消耗金幣。"));
   option('discard',codexName(role)+L(" 제거",": remove","移除","移除"),L("버리고 다음 한 알 확인","Discard and reveal the next capsule","丢弃并查看下一颗胶囊","丟棄並查看下一顆膠囊"),portrait(role),()=>intervene('remove'));
  }
- return {close,showReceipt,book,remove,reward,report,cause,archive,tactics,confirmRun,gear,relic,placeName:()=>trialsText(getRun())};
+ return {close,book,remove,reward,report,cause,archive,tactics,confirmRun,gear,relic,placeName:()=>trialsText(getRun())};
 }
 
 function recruitmentSequence({drops,frames,grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,onOpen,onDone,reduced}){
@@ -7638,13 +7768,14 @@ function playIntro(root,done){
  function finish(){
   if(ended)return;ended=true;
   clearTimeout(timer);cancelAnimationFrame(frame);
-  overlay.removeEventListener('pointerdown',skip);overlay.removeEventListener('click',skip);
+  overlay.removeEventListener('click',skip);
   overlay.remove();landscape.width=landscape.height=1;
   for(const sprite of [ally,bow,foe,guard])sprite.width=sprite.height=1;
   done();
  }
  function skip(event){if(event){event.preventDefault();event.stopPropagation()}finish()}
- overlay.addEventListener('pointerdown',skip);overlay.addEventListener('click',skip);
+ // Removing the overlay on touch-down would send the tap's click to the menu underneath.
+ overlay.addEventListener('click',skip);
  const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
  function disk(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
  function glow(x,y,r,color){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'#0000');disk(x,y,r,g)}
@@ -7804,15 +7935,19 @@ const LessonFocus=(()=>{
   const anchor=target?.id==='drawLab'?find('#drawCost'):step==='hook'?find('#clawChoices'):target;
   const r=placing?rect('.battleLab'):box(anchor);
   if(!r?.width||!r.height){veil.hidden=true;return}
-  const scale=Math.min(2,window.devicePixelRatio);
-  const width=Math.round(innerWidth*scale),height=Math.round(innerHeight*scale);
-  if(veil.width!==width||veil.height!==height){veil.width=width;veil.height=height}
-  ctx.setTransform(scale,0,0,scale,0,0);
-  ctx.clearRect(0,0,innerWidth,innerHeight);
-  ctx.fillStyle='rgba(4,8,20,.76)';
-  ctx.fillRect(0,0,innerWidth,innerHeight);
-  veil.dataset.step=placing?'place':step;
   veil.hidden=false;
+  const bounds=box(veil);
+  if(!bounds.width||!bounds.height)return;
+  const scale=Math.min(2,window.devicePixelRatio);
+  const width=Math.round(bounds.width*scale),height=Math.round(bounds.height*scale);
+  if(veil.width!==width||veil.height!==height){veil.width=width;veil.height=height}
+  // Safari can resize the fixed overlay independently of the layout viewport.
+  const sx=width/bounds.width,sy=height/bounds.height;
+  ctx.setTransform(sx,0,0,sy,-bounds.left*sx,-bounds.top*sy);
+  ctx.clearRect(bounds.left,bounds.top,bounds.width,bounds.height);
+  ctx.fillStyle='rgba(4,8,20,.76)';
+  ctx.fillRect(bounds.left,bounds.top,bounds.width,bounds.height);
+  veil.dataset.step=placing?'place':step;
   windowAt(rect('#menuBtn'),2,.8);
   windowAt(rect('#keyGuide'),2,.8);
   windowAt(rect('#purse'),2,.8);
@@ -7854,8 +7989,10 @@ const LessonFocus=(()=>{
   refresh();
  }
  const observer=new ResizeObserver(refresh);
- for(const node of [lab,story,find('.battleLab'),find('.deck'),find('#drawCost'),find('#bench')])observer.observe(node);
+ for(const node of [veil,lab,story,find('.battleLab'),find('.deck'),find('#drawCost'),find('#bench')])observer.observe(node);
  window.addEventListener('resize',refresh);
+ window.visualViewport?.addEventListener('resize',refresh);
+ window.visualViewport?.addEventListener('scroll',refresh);
  lab.addEventListener('scroll',refresh,true);
  lab.addEventListener('focusin',refresh);
  lab.addEventListener('focusout',refresh);
@@ -8007,6 +8144,8 @@ const CrownStory=(()=>{
  }
  new ResizeObserver(position).observe(lab);
  window.addEventListener('resize',position);
+ window.visualViewport?.addEventListener('resize',position);
+ window.visualViewport?.addEventListener('scroll',position);
  function update(run,mode,selected,outcome){
   if(target){
    target.classList.remove('story-cue');
@@ -8069,14 +8208,14 @@ const CrownStory=(()=>{
     const recap=!skipped&&chapter===1&&level===0&&coins===10&&run.energy===3&&!aiming;
     return step('march',dialogue,recap?toolHelp:'');
    }
-   if(aiming)return step('grab',dialogue,L('집게를 옮긴 뒤 잡으세요.','Slide the claw, then press the guard’s name to grab.','移动抓钩，点击兵种名确认抓取。','移動抓鉤，點擊兵種名確認抓取。'),'#grab');
+   if(aiming)return step('grab',L('잡을 병사를 확인하세요.','Check your pick before spending.','确认要抓取的守军。','確認要抓取的守軍。'),L('집게를 옮긴 뒤 잡으세요.','Switch with the arrows. Press the name to recruit.','移动抓钩，点击兵种名确认抓取。','移動抓鉤，點擊兵種名確認抓取。'),'#grab');
    if(run.peek&&coins&&run.energy>=2)return step('remove',
     run.scanBalls().some(b=>b.role==='blank')?L('빈 알은 아무 효과가 없어요.','Empty capsules give us nothing.','空壳没有任何效果。','空殼沒有任何效果。'):
      L('어떤 알을 남길까요?','Which capsules shall we keep?','要留下哪些胶囊？','要留下哪些膠囊？'),
     L('기력 2로 원치 않는 알을 하나 제거하거나 바로 전부 뽑으세요.','Remove one unwanted capsule for 2 energy, or just press Recruit all.','花2点能量「移除」一颗不想要的胶囊，或直接「全部招募」。','花2點能量「移除」一顆不想要的膠囊，或直接「全部招募」。'),'#remove');
    if(opening&&coins===10)return step('summon',L('성문을 지키고, 네 봉화를 다시 밝혀 주세요!','Defend the gate. Relight all four beacons!','守住城门，重新点亮四座烽火台！','守住城門，重新點亮四座烽火臺！'),L('1회 뽑기 → 병사 배치 → 자동 전투로 붉은 적을 막아요.','Recruit once → place guards → battle the red raiders automatically.','招募一次 → 部署守军 → 自动迎战红色敌军。','招募一次 → 部署守軍 → 自動迎戰紅色敵軍。'),'#drawLab');
    if(coins===1)return step('last',L('마지막 동전이에요.','One last coin, Captain.','最后一枚金币了。','最後一枚金幣了。'),L('1회 뽑기를 눌러 전투 준비를 마치세요.','Press Recruit once to finish recruiting.','点击「招募一次」完成招募。','點擊「招募一次」完成招募。'),'#drawLab');
-   if(opening&&coins&&run.clawTargets().length)return step('hook',L('집게로 한 명을 구할 수 있어요!','The claw can free one guard of your choice!','用抓钩救出一名你选的守军！','用抓鉤救出一名你選的守軍！'),L('초상을 골라 잡거나 계속 뽑으세요.','Choose a portrait to aim, or keep recruiting.','点击头像瞄准，或继续招募。','點擊頭像瞄準，或繼續招募。'),'#claw');
+   if(opening&&coins&&run.clawTargets().length)return step('hook',L('집게로 한 명을 구할 수 있어요!','Use the claw to choose one guard.','用抓钩救出一名你选的守军！','用抓鉤救出一名你選的守軍！'),L('초상을 골라 잡거나 계속 뽑으세요.','Choose a portrait to aim, or keep recruiting.','点击头像瞄准，或继续招募。','點擊頭像瞄準，或繼續招募。'),'#claw');
    if(opening&&coins)return step('company',L('동료들이 아래에서 기다려요.','Our guards are waiting below.','守军正在下方待命。','守軍正在下方待命。'),L('하나씩 뽑거나 남은 동전을 한 번에 쓰세요.','Recruit one at a time or spend the rest with Recruit all.','逐次招募，或点击「全部招募」用完金币。','逐次招募，或點擊「全部招募」用完金幣。'),'#drawRest');
    if(level===1&&coins===10)return step('reinforce',L('성벽으로! 지난 전투의 병사들도 함께예요.','To the wall! Our guards are still with us.','去城墙！上一战的守军还在。','去城牆！上一戰的守軍還在。'),L('1회 뽑기로 지원군을 불러 주세요. 같은 병종은 한 장에 모여요.','Recruit once for reinforcements. Matching guards stack on one card.','招募一次呼叫援军。相同兵种叠在一张卡上。','招募一次呼叫援軍。相同兵種疊在一張卡上。'),'#drawLab');
    if(level===1&&coins&&run.clawTargets().length)return step('hook',L('이번에는 필요한 병사를 골라 볼까요?','Choose the guard your formation needs.','这次选一名阵型需要的守军吧。','這次選一名陣型需要的守軍吧。'),L('집게로 초상을 골라 잡거나 계속 뽑으세요.','Use a claw portrait to aim, or keep recruiting.','点击抓钩头像瞄准，或继续招募。','點擊抓鉤頭像瞄準，或繼續招募。'),'#claw');
@@ -8665,13 +8804,13 @@ const BattleFeedback=(()=>{
   return wins>=12?110:wins>=9?65:wins>=6?35:wins>=3?15:wins?3:0;
  }
  // A single write commits the current run and its settlement together.
- function storeMain(next,total,paid,book=codex,ledger=null){
+ function storeMain(next,total,paid,book=codex,ledger=null,previous=lastReceipt){
   if(training||!sessionActive)throw Error('Inactive campaign');
   if(storageLocked||localStorage.getItem(mainKey)!==lastSave)throw Error('Save unavailable or changed');
   const state=ledger||(growth()?Progress.update(profile,total,book,next,paid,settled):null);
   next.manual=true;
   const raw=JSON.stringify({...JSON.parse(next.save()),...(next.story?{story:1}:{}),earned:state?.earned??total,settled:paid,
-   ...(state?{merit:state.merit,receipt:state.receipt,honors}:{}),...(next.boosts?{codex:book}:{})});
+   ...(previous?.total?{previousReceipt:previous}:{}),...(state?{merit:state.merit,receipt:state.receipt,honors}:{}),...(next.boosts?{codex:book}:{})});
   if(raw!==lastSave)localStorage.setItem(mainKey,raw);
   lastSave=raw;codex=book;earned=state?.earned??total;settled=paid;mainRun=next;
   if(state){
@@ -9650,6 +9789,7 @@ const BattleFeedback=(()=>{
   $('codexSlots').hidden=!active;
   $('drumMeter').hidden=!active||!recruiting;
   $('boons').hidden=!active;
+  $('boons').classList.toggle('empty',!!active&&!run.boosts.shield&&!run.boosts.haste&&!run.ritualShield);
   $('inscribed').hidden=!result||!codex.carry||!active||!$('inscribed').textContent;
   if(active){
    $('codexSlots').textContent=L("계승 ","Carry ","继承 ","繼承 ")+Number(!!codex.carry)+'/1 · '+L("완주 ","Clear ","通关 ","通關 ")+Number(!!codex.final)+'/1';
@@ -9675,7 +9815,8 @@ const BattleFeedback=(()=>{
    const label=cost<run.coins?L("세 번 뽑기","Draw three","招募三次","招募三次"):
     offer?L("무작위로 마저 뽑기","Skip & draw","随机抽完","隨機抽完"):L("전부 뽑기","Recruit all","全部招募","全部招募");
    batch.classList.toggle('skips-claw',offer);
-   batch.innerHTML=label+' '+icon('coin')+' '+cost;
+   const amount=offer?L('무작위 '+cost+'회','Draw '+cost,'随机抽'+cost+'次','隨機抽'+cost+'次'):label;
+   batch.innerHTML=amount+' '+icon('coin')+' '+cost;
    batch.setAttribute('aria-label',label+' '+cost+L("코인",cost===1?" coin":" coins","金币","金幣")+(offer?' · '+batch.dataset.skip:''));
   }
   go.hidden=!$('drawLab').hidden;
@@ -10125,12 +10266,11 @@ const BattleFeedback=(()=>{
   try{
    const payment=growth()?Progress.update(profile,earned,codex,run,true,settled):null;
    storeMain(next,payment?.earned??(earned+(settled?0:payout())),false,Inscriptions.fresh(codex.roles),
-    payment&&{...payment,receipt:Progress.empty()});
+    payment&&{...payment,receipt:Progress.empty()},payment?.receipt??null);
    lastReceipt=payment?.receipt;
   }
   catch{$('saveError').hidden=false;return}
   enter(next);
-  if(lastReceipt?.total)journal.showReceipt(lastReceipt);
  }
  function carryForward(role){
   if(!run.main||mode!=='result'||!outcome?.win)return;
@@ -10219,7 +10359,7 @@ const BattleFeedback=(()=>{
   returnMain();
  }
  const journal=expeditionJournal({getRun:()=>run,portrait,roleName,startRun,intervene,
-  campaignMode:true,getHonors:()=>honors,focusRole,trainingOptions,pactLimit,getReceipt:()=>growth()?profile.receipt:null,getCodex,finalCandidates,inscribe,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,
+  campaignMode:true,getLastReceipt:()=>lastReceipt,getHonors:()=>honors,focusRole,trainingOptions,pactLimit,getReceipt:()=>growth()?profile.receipt:null,getCodex,finalCandidates,inscribe,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,
   getGuide:()=>guideSetting,setGuide,
   next:reward=>{
    if(mode==='result'&&run.chooseReward(reward)){
@@ -10266,6 +10406,10 @@ const BattleFeedback=(()=>{
     codex=Inscriptions.read(data.codex);earned=data.earned;settled=data.settled;
     honors=Medals.read(data.honors);
     profile={...Progress.read(data),initialized:!!data.merit};
+    // A damaged journal entry must never affect the spendable balance.
+    if(data.previousReceipt){
+     try{lastReceipt=Progress.read({receipt:data.previousReceipt}).receipt}catch{lastReceipt=null}
+    }
     if(mainRun.variants)mainRun.trainingLedger=profile.merit;
    }
    previous=localStorage.getItem(legacyKey);
