@@ -995,6 +995,41 @@ nav button:disabled{opacity:.5}
 .trigger-counts>span{display:inline-flex;align-items:center;gap:2px;color:var(--ivory);white-space:nowrap}
 .trigger-counts canvas{width:22px;height:22px;image-rendering:pixelated}
 
+#lab:has(#story:not([hidden])){grid-template-rows:auto clamp(74px,10.5dvh,98px) minmax(0,1fr) auto}
+#story{display:flex;align-items:center;gap:clamp(10px,1.3vw,24px);min-width:0;padding:0 2% 0 0;position:relative;background:linear-gradient(100deg,#374045,#112f38 42%,#13252f 88%,#293334);border-block:1px solid #ccac72a1;clip-path:var(--facet);font-family:system-ui,sans-serif}
+#story img{height:100%;width:clamp(100px,11vw,175px);object-fit:cover;object-position:50% 24%;mask-image:linear-gradient(90deg,#000 70%,transparent)}
+#story small{display:block;color:#f5cb81;font-size:14px;line-height:1.25;font-weight:600;white-space:pre}
+#story strong{display:block;color:#fff0d6;font:600 clamp(17px,1.58vw,24px)/1.3 var(--display);margin:2px 0}
+#story p{margin:0;color:#a2f2e6;font-size:clamp(14px,1.17vw,18px);line-height:1.3}
+#story>span{display:flex;margin-left:auto;gap:10px;align-items:center;justify-content:space-around}
+#story i{width:21px;height:32px;display:block;position:relative;color:#869297}
+#story i:before,#story i:after{content:"";position:absolute;background:currentColor;inset:0 2px 10px;clip-path:polygon(25% 85%,15% 56%,35% 65%,43% 43%,35% 0,69% 26%,88% 58%,81% 86%,52% 100%)}
+#story i:after{inset:22px 0 0;background:#c6a471;clip-path:polygon(0 0,100% 0,65% 50%,65% 80%,81% 100%,19% 100%,35% 80%,35% 50%)}
+#story i.lit{color:#ffca53;filter:drop-shadow(0 -2px 5px #ff8d32)}
+#lab .story-cue{outline:2px solid #89f8df;outline-offset:-3px}
+#lab #drawLab.story-cue{outline:none}
+#lab #drawLab.story-cue #drawCost{box-shadow:inset 0 0 0 3px #fff3be,0 0 12px #ffd175}
+@media(prefers-reduced-motion:no-preference){
+ #story i.lit:before{animation:ember 1.25s ease-in-out infinite alternate;transform-origin:bottom}
+ #story img{animation:arrival .36s ease-out}
+ @keyframes ember{to{transform:scale(.88,1.14) skew(-5deg);background:#fff099}}
+ @keyframes arrival{from{opacity:0;transform:translateX(-12px)}}
+}
+@media(max-width:1100px){#story>span{display:none}}
+@media(max-width:800px){#story img{width:78px}#story strong{font-size:16px;margin:0}#story{gap:5px}}
+@media(max-width:700px){#lab:has(#story:not([hidden])){grid-template-rows:auto auto minmax(0,1fr) auto}#story img{height:74px;width:54px}#story{padding:4px}#story small{white-space:normal}}
+@media(min-width:701px) and (max-width:1000px), (min-width:701px) and (max-height:619px){
+ #lab:has(#story:not([hidden])) .layout .recruit:has(#duel[hidden]){grid-template-rows:minmax(0,1fr) auto;gap:5px;padding:10px 12px 12px}
+ #lab:has(#story:not([hidden])) #drawLab{grid-row:1;height:100%;gap:3px}
+ #lab:has(#story:not([hidden])) #drawRest{grid-row:2}
+ #lab:has(#story:not([hidden])) .recruit:has(#duel[hidden]) :is(#drumMeter,#labInfo,#phase){position:absolute;top:7px;left:9px}
+ #lab:has(#story:not([hidden])) .recruit:has(#duel[hidden]) #labInfo{top:auto;bottom:94px;right:9px;pointer-events:none}
+}
+#story[data-step=summon] img{filter:brightness(.36) sepia(.6) hue-rotate(130deg)}
+@media(prefers-reduced-motion:no-preference){
+ #story img{transition:filter .45s}
+}
+
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
 @media(min-width:1050px) and (min-height:670px){
@@ -1026,6 +1061,11 @@ body.front-boot,body.front-visible{background-image:none}.front-boot .workshop,.
 <button id="audio" aria-label="Toggle sound"></button>
 <button id="newRun" aria-label="New expedition" title="New expedition" data-icon="reset"></button>
 </nav>
+<aside id="story" hidden>
+ <img alt="">
+ <div aria-live="polite"><small></small><strong></strong><p></p></div>
+ <span aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</aside>
 <div class="layout">
 <section class="recruit" aria-label="Expedition command">
 <i class="corners"></i><div class="workshop"></div>
@@ -6304,7 +6344,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
    [L("동방 제국","Eastern Empire","东方帝国","東方帝國"),L("검객과 도사가 별탑의 용문을 수호합니다.","Swordsmen and sages guard the tower’s Dragon Gate.","剑客与道士守护星塔龙门。","劍客與道士守護星塔龍門。")],
    [L("남방 군도","Southern Isles","南方群岛","南方群島"),L("해풍을 타는 선단에 조개 봉인의 주술사가 따릅니다.","Shell-seal shamans sail with the windborne fleet.","贝壳封印的巫师伴随海风舰队航行。","貝殼封印的巫師伴隨海風艦隊航行。")],
    [L("마족 군단","Demon Legion","魔族军团","魔族軍團"),L("타락 기사가 깨진 왕관의 힘을 노립니다.","Fallen knights covet the shattered crown’s power.","堕落骑士觊觎破碎王冠的力量。","墮落騎士覬覦破碎王冠的力量。")],
-   [L("고룡의 영역","Elder Dragon Domain","古龙领域","古龍領域"),L("흑룡이 잠든 성채에 마지막 조각이 남았습니다.","The final shard rests where the black dragon sleeps.","最后的碎片留在黑龙沉睡的要塞。","最後的碎片留在黑龍沉睡的要塞。")]
+   [L("고룡의 영역","Elder Dragon Domain","古龙领域","古龍領域"),L("흑룡이 잠든 성채에서 첫 봉화를 지킵니다.","The first beacon stands where the black dragon sleeps.","第一座烽火台立在黑龙沉睡的要塞。","第一座烽火臺立在黑龍沉睡的要塞。")]
   ]){line(name,'h3');line(story)}
   option('back',L("수첩으로","Back to Journal","返回手册","返回手冊"),L("원정 현황 보기","View expedition status","查看远征状态","查看遠征狀態"),'reset',book);
  }
@@ -6522,6 +6562,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
    }
    open(L("새 12전 원정","New Twelve-Battle Campaign","新十二战远征","新十二戰遠征"),L("현재 원정을 종료하고 네 지역의 첫 전투부터 다시 시작합니다.","End this expedition and restart at the first battle of four regions.","结束当前远征，从四个地区的第一战重新开始。","結束目前遠征，從四個地區的第一戰重新開始。"));
    option('reset',L("새 원정 시작","Start New Campaign","开始新远征","開始新遠征"),L("현재 원정의 승리 전훈을 정산합니다.","Settle merit earned from victories in this run.","结算本次远征获胜战功。","結算本次遠征獲勝戰功。"),'reset',()=>startRun());
+   if(getRun().variants)option('story',CrownStory.title,L('왕도에서 이야기 다시 시작','Restart the story at the royal gate','从王城门前重新开始故事','從王城門前重新開始故事'),'flag',()=>startRun(0,false,true));
    pacts();
    option('back',L("돌아가기","Back","返回","返回"),'','flag',book);
    return;
@@ -6564,7 +6605,8 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   open(final?L("12전 완주","Twelve Battles Cleared","十二战通关","十二戰通關"):L("지역 돌파","Region Cleared","地区突破","地區突破"),regionNames[run.region]+L(" · "," · "," · "," · ")+(final?L("원정 결산","Campaign Settlement","远征结算","遠征結算"):L("계승 병종 선택","Choose a Carryover Class","选择继承兵种","選擇繼承兵種")));
   layer.dataset.deckAutofocus='choices';
   codexSlots();
-  if(final)line(L("천륜의 대사제가 물러나고 네 지역의 봉인이 다시 이어집니다.","The High Priest retreats and the seals of all four regions reconnect.","天轮大祭司退去，四地封印重新相连。","天輪大祭司退去，四地封印重新相連。"));
+  if(run.story)line(CrownStory.reward(run),'strong');
+  else if(final)line(L("천륜의 대사제가 물러나고 네 지역의 봉인이 다시 이어집니다.","The High Priest retreats and the seals of all four regions reconnect.","天轮大祭司退去，四地封印重新相连。","天輪大祭司退去，四地封印重新相連。"));
   if(final&&getReceipt?.())line(receiptLine(getReceipt()));
   if(final)line(L("완주 전훈 +110 · 현재 보유 ","Clear merit +110 · Current total ","通关战功 +110 · 当前总计 ","通關戰功 +110 · 目前總計 ")+(getMerit?.()??0));
   else if(run.chapter===0)line(L("9인대를 이끌던 한 병종이 최대 3장을 지닌 선봉으로 새 5인대에 합류합니다. 장치는 새로 고르고, 유물은 유지됩니다.","One class from your nine-soldier company leads a new five-soldier company with up to 3 copies. Choose a new device; keep your relics.","从九人队中选择一个兵种，最多携带3张，作为新五人队的先锋。重新选择装置，保留遗物。","從九人隊中選擇一個兵種，最多攜帶3張，作為新五人隊的先鋒。重新選擇裝置，保留遺物。"));
@@ -6629,6 +6671,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   const items=run.level?relic:gear;
   open(run.level?L("유물 선택","Choose a Relic","选择遗物","選擇遺物"):L("장치 선택","Choose a Device","选择装置","選擇裝置"),run.field?place(run.level+1).name+' · '+place(run.level+1).note:run.level?place(2).name+' · '+term(run.pattern)+' · '+(isles()?tideRule():L("3초 뒤 포격 ","Barrage at 3s: ","3秒后炮击：","3秒後炮擊：")+run.barrageDamage):place(1).name+' · '+place(1).note+L(" 장치는 남은 두 전투에 적용됩니다."," The device lasts for both remaining battles.","装置在剩余两战生效。","裝置在剩餘兩戰生效。"));
   layer.dataset.deckAutofocus='choices';
+  if(run.story)line(CrownStory.reward(run),'strong');
   if(run.level)layer.firstElementChild.classList.add('relic-sheet');
   for(const key of keys){
    const [title,desc,graphic]=run.level?relicInfo(key):items[key];
@@ -7363,11 +7406,9 @@ function playIntro(root,done){
  if(typeof startTitleArt==='function')startTitleArt(landscape)();
  const still=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const lines=[
-  L('첫 캡슐이 동료를 깨웁니다.','One capsule awakens an ally.','第一颗扭蛋唤醒同伴。','第一顆扭蛋喚醒同伴。'),
-  L('병사를 배치해, 열두 전투를 돌파하세요.','Deploy your heroes. Fight through twelve battles.',
-   '布置英雄，闯过十二场战斗。','部署英雄，闖過十二場戰鬥。'),
-  L('네 지역의 봉화를 밝혀 왕관을 되찾으세요.','Light four beacons. Take back the crown.',
-   '点亮四地烽火，夺回王冠。','點亮四地烽火，奪回王冠。')
+  L('대사제가 잿불 왕관을 깨뜨렸다.','The High Priest shattered the Ember Crown.','大祭司击碎了余烬王冠。','大祭司擊碎了餘燼王冠。'),
+  L('네 봉화가 꺼지자 수비대가 봉인됐다.','Four beacons went dark. The royal guard vanished.','四座烽火台熄灭，王城守军随之消失。','四座烽火臺熄滅，王城守軍隨之消失。'),
+  L('성문 아래 작은 목소리가 들렸다. “대장, 제 말 들려요?”','A voice beneath the gate whispered, “Captain, can you hear me?”','城门下传来微弱的声音：“队长，听得到吗？”','城門下傳來微弱的聲音：「隊長，聽得到嗎？」')
  ];
  const ally=document.createElement('canvas');ally.width=ally.height=80;
  const bow=document.createElement('canvas');bow.width=bow.height=80;
@@ -7432,7 +7473,7 @@ function playIntro(root,done){
    c.save();c.beginPath();c.rect(480+shift,0,480-shift,540);c.clip();capsule(480+shift,266,106,split*.2);c.restore();
    glow(480,266,120,'#fff2b8ee');
    sparks(480,265,t,20);
-   c.save();c.globalAlpha=split;hero(ally,480,319,178);c.restore();
+   c.save();c.globalAlpha=split;hero(bow,480,289,175);c.restore();
   }
  }
  function second(t){
@@ -7441,7 +7482,8 @@ function playIntro(root,done){
   glow(448,390,228,'#f6a85166');
   box(0,456,960,84,'#121a2a');box(0,452,960,4,'#c48d68');
   for(let i=0;i<14;i++){const x=i*73+14;box(x,472+(i%3)*7,44,3,'#6d6370')}
-  hero(bow,302,387,110);hero(ally,430,382,170);
+  c.save();c.globalAlpha=Math.max(0,1-t);hero(bow,302,387,110);hero(ally,430,382,170);c.restore();
+  if(t<1.2)sparks(372,373,t,11);
   hero(guard,564,385,146,true);hero(foe,702,390,126,true);
   // The four distant standards are glimpsed before the route is revealed.
   for(let i=0;i<4;i++){
@@ -7454,7 +7496,7 @@ function playIntro(root,done){
  function third(t){
   landscapeBack('#09112490');
   glow(480,268,240,'#e6a25e55');
-  // Crown over four lit region beacons. The title screen owns the first logo.
+  // The fracture travels from the crown to the four watch fires.
   c.fillStyle='#3d2b3e';c.beginPath();c.moveTo(382,245);c.lineTo(398,172);
   c.lineTo(446,203);c.lineTo(480,148);c.lineTo(514,203);c.lineTo(562,172);
   c.lineTo(578,245);c.closePath();c.fill();
@@ -7463,27 +7505,132 @@ function playIntro(root,done){
   c.lineTo(570,240);c.closePath();c.fill();
   box(390,237,180,28,'#a86548');box(403,246,154,8,'#ffe6a2');
   for(let i=0;i<3;i++)disk(418+i*62,225,8,'#a83854');
+  if(t>.55){
+   c.save();c.beginPath();c.moveTo(473,167);c.lineTo(487,204);c.lineTo(467,228);c.lineTo(482,266);
+   c.strokeStyle=t<.78?'#fff5cb':'#161724';c.lineWidth=Math.min(13,3+(t-.55)*15);c.stroke();c.restore();
+   if(t<1.15)sparks(480,215,t,18);
+  }
   for(let i=0;i<4;i++){
-   const x=360+i*80,on=still||t>.08+i*.12;
+   const x=360+i*80,on=t<.8+i*.22;
    box(x-13,420,26,50,'#57445a');box(x-17,414,34,10,'#b88963');
    if(on){glow(x,394,54,'#ffc46b99');
     c.fillStyle='#f7b65f';c.beginPath();c.moveTo(x-12,414);c.lineTo(x-7,393);
     c.lineTo(x,378-Math.sin(t*3+i)*4);c.lineTo(x+9,396);c.lineTo(x+12,414);c.fill();
     box(x-4,399,8,15,'#fff0aa');}
   }
-  sparks(480,215,t,8);
+
  }
  function draw(now){
   if(ended)return;
   const elapsed=still?5.2:Math.min(5.99,(now-started)/1000),scene=Math.min(2,Math.floor(elapsed/2));
   if(scene!==lastScene){caption.textContent=lines[scene];lastScene=scene}
   c.clearRect(0,0,960,540);
-  if(scene===0)first(elapsed);else if(scene===1)second(elapsed-2);else third(elapsed-4);
+  if(scene===0)third(elapsed);else if(scene===1)second(elapsed-2);else first(elapsed-4);
   if(!still)frame=requestAnimationFrame(draw);
  }
  draw(started);timer=setTimeout(finish,still?1200:6000);
  return skip;
 }
+
+// Dialogue follows the saved company. No separate tutorial battle or step counter.
+const CrownStory=(()=>{
+ const title=L('꺼진 봉화','The Last Ember','最后的余烬','最後的餘燼');
+ const regions=[
+  L('왕도','Crown Lands','王都','王都'),L('남방 군도','Southern Isles','南方群岛','南方群島'),
+  L('운무 산성','Mist Citadel','云雾山城','雲霧山城'),L('황금 사원','Golden Temple','黄金神庙','黃金神廟')
+ ];
+ const chapters=[
+  [
+   L('대장! 대사제가 왕관을 깨뜨리고 우릴 가뒀어요!','Captain! The High Priest broke the Crown and sealed us inside!','队长！大祭司击碎了王冠，把我们封在了里面！','隊長！大祭司擊碎了王冠，把我們封在了裡面！'),
+   L('성벽 위에 그림자가 보여요. 지원군을 골라볼까요?','Raiders on the wall! Let’s see who we can wake before they jump.','城墙上有伏兵！趁他们还没跳下来，先看看能唤醒谁。','城牆上有伏兵！趁他們還沒跳下來，先看看能喚醒誰。'),
+   L('저 포문 뒤에 첫 봉화가 있어요. 제가 불씨를 가져갈게요.','The first beacon is behind those guns. I’ll carry the ember.','第一座烽火台就在炮门后面。火种交给我。','第一座烽火臺就在砲門後面。火種交給我。')
+  ],[
+   L('군도에서 답신이 왔어요. 바닷물에 젖은 화살 한 발이에요.','A single arrow came back from the Isles. The fletching is soaked.','群岛射来一支回信的箭，箭羽浸透了海水。','群島射來一支回信的箭，箭羽浸透了海水。'),
+   L('저 배에 봉화지기들이 묶여 있어요. 갑판을 되찾아요.','The beacon keepers are bound on that ship. Take the deck!','守烽人被绑在船上。夺回甲板！','守烽人被綁在船上。奪回甲板！'),
+   L('조수왕이 밀물을 부르고 있어요. 불씨가 꺼지기 전에!','The Tide Lord is calling the sea. Keep the ember dry!','潮王在召唤巨浪。护住火种！','潮王在召喚巨浪。護住火種！')
+  ],[
+   L('파도 위로 보이던 빛이 끊겼어요. 고갯길로 올라가요.','We lost the light above the waves. We’ll have to climb the pass.','海面上方的光灭了。我们得翻过山口。','海面上方的光滅了。我們得翻過山口。'),
+   L('안개 속 종소리 세 번. 산성의 구조 신호예요.','Three bells in the fog. The citadel is calling for help.','雾里传来三声钟响。山城在求救。','霧裡傳來三聲鐘響。山城在求救。'),
+   L('산성의 불을 빼앗아 저 동력핵을 돌리고 있었군요.','Those cores are burning the citadel’s beacon oil. Break their guard.','那些动力核在烧烽火台的灯油。击破它们的防护。','那些動力核在燒烽火臺的燈油。擊破它們的防護。')
+  ],[
+   L('세 줄기 빛이 저 제단에서 만나요. 왕관이 가까워요.','Three beams meet on the altar. The Crown is close.','三道光汇聚在祭坛上。王冠就在附近。','三道光匯聚在祭壇上。王冠就在附近。'),
+   L('거울에 비친 건 왕도가 불타던 그날 밤이에요.','The mirrors show the night our city burned. Don’t look back.','镜中是王都燃烧的那一夜。别回头。','鏡中是王都燃燒的那一夜。別回頭。'),
+   L('천륜 대사제예요. 마지막 불을 켜면 모두를 풀어줄 수 있어요.','The High Priest holds the last shard. One more flame will free them all.','天轮大祭司拿着最后一块碎片。再点一把火，大家就能自由了。','天輪大祭司拿著最後一塊碎片。再點一把火，大家就能自由了。')
+  ]
+ ];
+ const victories=[
+  [
+   L('성문을 지켰어요! 대장장이가 우리 기계에 장치를 하나 달아 준대요.','The gate holds! The smith will fit one device to our machine.','城门守住了！铁匠能给我们的机器装一件装置。','城門守住了！鐵匠能給我們的機器裝一件裝置。'),
+   L('성벽에서 유물을 찾았어요. 하나만 성채로 가져갈 수 있어요.','We found relics in the wall. We can carry one into the citadel.','城墙里藏着遗物。只能带一件进要塞。','城牆裡藏著遺物。只能帶一件進要塞。'),
+   L('첫 봉화가 타올라요. 남쪽 바다에 신호를 보낼게요.','The first fire is lit. I’ll shoot a signal arrow to the Isles.','第一座烽火台亮了。我向南方群岛射支信箭。','第一座烽火臺亮了。我向南方群島射支信箭。')
+  ],[
+   L('화살에 선착장 지도가 묶여 있었어요.','A map of the docks was rolled inside the arrow.','箭杆里藏着一张码头地图。','箭桿裡藏著一張碼頭地圖。'),
+   L('봉화지기들이 조수왕의 신전으로 가는 뱃길을 열어줬어요.','The keepers have opened a passage to the Tide Lord’s shrine.','守烽人打开了通往潮王神殿的航道。','守烽人打開了通往潮王神殿的航道。'),
+   L('두 번째 봉화 너머로 산성이 보여요.','The second flame lights a path up to the Mist Citadel.','第二道烽火照亮了通往云雾山城的路。','第二道烽火照亮了通往雲霧山城的路。')
+  ],[
+   L('무너진 다리를 건넜어요. 이제 종탑까지 가야 해요.','We’re across. The bell tower is just beyond the fog.','过桥了。钟楼就在雾的那头。','過橋了。鐘樓就在霧的那頭。'),
+   L('종지기가 동력실 열쇠를 건넸어요.','The bell keeper pressed the engine key into my hand.','敲钟人把动力室的钥匙塞进了我手里。','敲鐘人把動力室的鑰匙塞進了我手裡。'),
+   L('세 번째 봉화가 황금 사원의 숨은 문을 드러냈어요.','The third flame reveals a hidden door in the Golden Temple.','第三道烽火照出了黄金神庙的暗门。','第三道烽火照出了黃金神廟的暗門。')
+  ],[
+   L('제단 아래 왕관 조각이 있어요. 하나가 부족해요.','Crown shards lay beneath the altar. One is missing.','王冠碎片就在祭坛下。还缺一块。','王冠碎片就在祭壇下。還缺一塊。'),
+   L('거울이 깨졌어요. 저 너머에서 대사제가 의식을 시작했어요.','The glass is broken. Beyond it, the High Priest begins the rite.','镜子碎了。另一头，大祭司开始了仪式。','鏡子碎了。另一頭，大祭司開始了儀式。'),
+   L('네 봉화가 왕관을 하나로 이었어요. 들려요? 성문에서 동료들이 우릴 불러요.','Four flames mend the Ember Crown. Hear them? Our guards are singing at the gate.','四道烽火重铸了余烬王冠。听，城门口的守军在唱歌。','四道烽火重鑄了餘燼王冠。聽，城門口的守軍在唱歌。')
+  ]
+ ];
+ const reward=run=>victories[run.chapter][run.level];
+ const panel=document.getElementById('story');
+ const speaker=panel.querySelector('small'),line=panel.querySelector('strong'),hint=panel.querySelector('p');
+ const fires=[...panel.querySelectorAll('i')];
+ function update(run,mode,selected,outcome){
+  if(mode!=='draw')document.querySelectorAll('.story-cue').forEach(el=>el.classList.remove('story-cue'));
+  panel.hidden=!run.story;
+  if(panel.hidden||mode==='draw')return;
+  const {chapter,level,coins}=run;
+  const won=mode==='result'&&outcome?.win;
+  const lit=chapter+Number(!!won&&level===2);
+  const opening=!chapter&&!level;
+  const changed=run.log[level].some(s=>s.startsWith('discard:'));
+  const step=(key,text,tip='',selector='')=>({key,text,tip,selector});
+  const dialogue=chapters[chapter][level];
+  function cue(){
+   if(won)return step('victory',reward(run),level===0?L('장치를 하나 고르세요.','Choose a device for the next two battles.','为接下来的两战选择一件装置。','為接下來的兩戰選擇一件裝置。'):level===1?L('유물을 하나 고르세요.','Choose a relic to keep for this expedition.','选择一件本次远征持续生效的遗物。','選擇一件本次遠征持續生效的遺物。'):chapter===3?L('원정 기록을 확인하세요.','Open the expedition record.','查看远征记录。','查看遠征記錄。'):L('선봉을 고르세요.','Choose a class to lead the next company.','选择下个地区的先锋兵种。','選擇下個地區的先鋒兵種。'),'#goLab');
+   if(mode==='result')return step('retry',L('불씨는 아직 살아 있어요.','We still have the ember.','火种还在。','火種還在。'),L('배치를 바꿔 다시 도전하세요.','Reposition and retry for free.','免费调整部署，再战一次。','免費調整部署，再戰一次。'),'#goLab');
+   if(mode==='play')return step('battle',opening?L('전투는 우리에게 맡겨요. 성문을 지켜낼게요!','Leave the fighting to us. Hold the gate!','战斗交给我们。守住城门！','戰鬥交給我們。守住城門！'):dialogue);
+   if(selected&&run.team.includes(selected))return step('move',L('어디로 갈까요, 대장?','Where do you need us, Captain?','队长，要我们去哪里？','隊長，要我們去哪裡？'),L('빈칸으로 이동하거나 아군과 교대하세요.','Pick an empty tile to move, or an ally to swap.','选择空位移动，或选择友军交换位置。','選擇空位移動，或選擇友軍交換位置。'));
+   if(chapter)return step('march',dialogue);
+   if(opening&&coins===10)return step('summon',dialogue,L('기계에 동전 하나를 넣어 수비대를 깨우세요.','Spend a coin at the machine to wake a guard.','在机器里投入一枚金币，唤醒守军。','在機器裡投入一枚金幣，喚醒守軍。'),'#drawLab');
+   if(opening&&coins===1)return step('last',L('마지막 동전이에요.','One last coin, Captain.','最后一枚金币了。','最後一枚金幣了。'),L('한 명 더 깨우세요.','Recruit once more.','再招募一次。','再招募一次。'),'#drawLab');
+   if(opening&&coins===9&&run.clawTargets().length&&run.owned.some(u=>u.role==='궁'))return step('company',L('제 목소리를 들으셨군요! 성문까지 나머지 수비대를 데려가요.','You heard me! My bow is yours. We need the rest of the watch.','你听见了！我的弓听你号令。还得唤醒其他守军。','你聽見了！我的弓聽你號令。還得喚醒其他守軍。'),L('한 번에 깨우거나 집게로 하나를 골라보세요.','Recruit all at once, or use the claw to pick one.','可以全部招募，也能用抓爪挑选一颗。','可以全部招募，也能用抓爪挑選一顆。'),'#drawRest');
+   if(opening&&coins)return step('company',L('성문을 혼자 지킬 수는 없어요. 나머지도 깨워요!','We can’t hold the gate alone. Wake the rest of the watch!','光靠我们守不住城门。唤醒其他守军！','光靠我們守不住城門。喚醒其他守軍！'),L('남은 동전으로 전부 뽑으세요.','Recruit all spends your remaining coins.','用「全部招募」花掉剩余金币。','用「全部招募」花掉剩餘金幣。'),'#drawRest');
+   if(level===1&&coins){
+    if(run.peek&&run.energy>=2)return step('remove',L('이제 누가 잠들었는지 보여요.','I can see who’s asleep in each shell.','现在能看清每颗胶囊里的人了。','現在能看清每顆膠囊裡的人了。'),L('제거로 하나를 골라 치환하세요.','Use Remove to trade one capsule for another class.','用「移除」选中一颗胶囊，换成其他兵种。','用「移除」選中一顆膠囊，換成其他兵種。'),'#remove');
+    if(!changed&&run.energy>=3)return step('scan',dialogue,L('투시로 다음 네 알을 살펴보세요.','Scan to see which capsules come next.','用「透视」查看即将出现的胶囊。','用「透視」查看即將出現的膠囊。'),'#scan');
+    return step('reinforce',L('이제 성벽에 지원군을 보내요.','Send reinforcements to the wall.','派援军去城墙。','派援軍去城牆。'),L('같은 병종은 한 장에 모입니다.','Recruits of the same class stack on one card.','相同兵种会叠在同一张卡上。','相同兵種會疊在同一張卡上。'),'#drawRest');
+   }
+   if(level===2&&coins)return step('citadel',dialogue,L('병력을 모아 부대 조합을 확인하세요.','Recruit your company. Place linked allies together.','招齐队伍，让有连携的友军相邻。','招齊隊伍，讓有連攜的友軍相鄰。'),'#drawRest');
+   if(level===1&&run.owned.some(u=>run.canFuse(u)))return step('fuse',L('같은 깃발 아래 모인 병사들이 기다려요.','The guards are waiting for your signal.','守军在等你的号令。','守軍在等你的號令。'),L('합성하세요. 세 장이면 고유 행동이 열립니다.','Fuse matching cards. Three unlock a special action.','合成相同卡牌。三张可解锁专属行动。','合成相同卡牌。三張可解鎖專屬行動。'),'.fuse:not(:disabled)');
+   return step('deploy',opening?L('저들이 성문에 닿기 전에 대열을 갖춰요.','Form ranks before they reach the gate.','趁敌军还没抵达城门，列好阵形。','趁敵軍還沒抵達城門，列好陣形。'):dialogue,L('아군을 골라 위치를 바꾸거나 바로 전투를 시작하세요.','Select an ally to move or start battle with this formation.','选择友军调整位置，或直接开战。','選擇友軍調整位置，或直接開戰。'),'#goLab');
+  }
+  const {key,text,tip,selector}=cue();
+  if(!panel.querySelector('img').hasAttribute('src'))panel.querySelector('img').src=ILLUMINATIONS['card-archer'];
+  const sealed=opening&&coins===10&&!run.owned.length;
+  const name=sealed?L('캡슐 속 목소리','A voice inside the capsule','胶囊里的声音','膠囊裡的聲音'):L('궁수 린','Lyn · Royal Archer','王家弓手 · 琳','王家弓手 · 琳');
+  const byline=name+'   /   '+regions[chapter];
+  if(speaker.textContent!==byline)speaker.textContent=byline;
+  fires.forEach((f,i)=>f.classList.toggle('lit',i<lit));
+  panel.dataset.lit=lit;
+  panel.dataset.step=key;
+  if(line.textContent!==text)line.textContent=text;
+  hint.hidden=!tip;if(hint.textContent!==tip)hint.textContent=tip;
+  if(selector)document.querySelectorAll(selector).forEach(el=>el.classList.add('story-cue'));
+ }
+ function start(){
+  const run=Expedition.start(77);
+  run.story=true;
+  return run;
+ }
+ return {title,reward,update,start};
+})();
 
 function tutorialRun(){return Expedition.start(1789)}
 
@@ -7697,7 +7844,7 @@ const ExpeditionFeedback=(()=>{
 })();
 
 function createFrontDoor(api){
- const key='rollbrawl-front-settings', seenKey='rollbrawl-intro-seen', trainedKey='rollbrawl-tutorial-done';
+ const key='rollbrawl-front-settings', seenKey='rollbrawl-intro-seen';
  let storageOK=true,settings={speed:1,fast:false,volume:70},screen='title',visible=false,skipIntro=null,stopArt=null,external=null,controlsReturn='settings';
  const get=k=>{try{return localStorage.getItem(k)}catch{storageOK=false;return null}};
  const put=(k,v)=>{try{localStorage.setItem(k,v)}catch{storageOK=false}};
@@ -7719,6 +7866,7 @@ function createFrontDoor(api){
  <text x="270" y="75" text-anchor="middle" textLength="521" lengthAdjust="spacingAndGlyphs" fill="url(#fd-letter)" stroke="#452b1c" stroke-width="3" paint-order="stroke"><tspan font-size="97">R</tspan>OLL<tspan font-size="97">B</tspan>RAWL</text></svg>
  <div class="fd-subtitle">${L('잿불 왕관','EMBER CROWN','余烬王冠','餘燼王冠')}</div></header>`;
  const seals={
+  fdStory:'M3 6l5 4 4-7 4 7 5-4-2 12H5z M6 21h12 M10 14h4',
   fdTrain:'M5 3l3 1 11 12-3 3L4 7z M13 18l5-5m-1 5 4 4M14 7l4-4 3-1-1 4-4 4M9 15l-6 6m0-8 7 7',
   fdNew:'M12 22V3m-7 7 7-8 7 8-7 10z M3 15l9 5 9-5 M12 7l3 4-3 4-3-4z',
   fdContinue:'M4 19V5l10 7zm11-14 6 7-6 7',
@@ -7751,7 +7899,7 @@ function createFrontDoor(api){
    if(seals[id])b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="${seals[id]}"/></svg>`;
    const s=document.createElement('span');s.textContent=label;b.append(s);if(detail){const d=document.createElement('small');d.textContent=detail;b.append(d)}b.addEventListener('click',fn);page.append(b);return b}
   function game(){if(api.locked()){storageNotice();return}hide();api.continueRun()}
-  function train(){hide();api.tutorial(completed=>{if(completed)put(trainedKey,'1');if(api.locked())show('title');else api.continueRun()})}
+  function train(){hide();api.tutorial(()=>{if(api.locked())show('title');else api.continueRun()})}
   function openExternal(kind){
    if(kind==='newRun'&&api.locked()){storageNotice();return}
    const origin=screen,version=api.sessionVersion?.();hide();external={kind,origin,version};
@@ -7764,9 +7912,12 @@ function createFrontDoor(api){
   }
   if(mode==='title'){
    if(api.hasSave())button('fdContinue',L('이어하기','Continue expedition','继续远征','繼續遠征'),game,api.summary());
-   if(!get(trainedKey))button('fdTrain',L('훈련장','Training grounds','训练场','訓練場'),train,L('뽑기 · 합성 · 전투를 배우세요','Learn to recruit, fuse and fight','学习招募、合成与战斗','學習招募、合成與戰鬥'));
-   button('fdNew',L('새 원정','New expedition','新远征','新遠征'),()=>api.hasSave()?openExternal('newRun'):game(),L('4개 지역 · 12번의 전투','Four regions · 12 battles','四个地区 · 十二场战斗','四個地區 · 十二場戰鬥'));
-   if(get(trainedKey))button('fdTrain',L('훈련장','Training grounds','训练场','訓練場'),train);
+   if(!api.hasSave())button('fdStory',CrownStory.title,()=>{
+    if(api.locked()){storageNotice();return}
+    hide();api.story();
+   },L('왕도에서 시작하는 이야기','Begin the story at the royal gate','从王城门前开始故事','從王城門前開始故事'));
+   button('fdNew',api.hasSave()?L('새 원정','New expedition','新远征','新遠征'):L('자유 원정','Free expedition','自由远征','自由遠征'),()=>api.hasSave()?openExternal('newRun'):game(),
+    api.hasSave()?L('이야기 다시 시작 또는 새 여정','Restart the story or choose a new route','重启故事或选择新路线','重啟故事或選擇新路線'):L('대사 없이 12전','Twelve battles without dialogue','十二战 · 无剧情对话','十二戰 · 無劇情對話'));
    button('fdBook',L('병영 · 수첩','Barracks & journal','兵营与手册','兵營與手冊'),()=>openExternal('book'));
    button('fdSettings',L('설정','Settings','设置','設定'),()=>show('settings'));
   }else if(mode==='pause'){
@@ -7783,6 +7934,7 @@ function createFrontDoor(api){
    button('fdFast',L('빠른 연출','Fast effects','快速演出','快速演出')+'  ‹ '+(settings.fast?'ON':'OFF')+' ›',()=>{settings.fast=!settings.fast;change();show(mode);root.querySelector('#fdFast').focus()});
    button('fdVolume',L('음량','Volume','音量','音量')+'  ‹ '+settings.volume+'% ›',()=>volume(1));
    button('fdControls',L('조작 안내','Controls','操作说明','操作說明'),()=>{controlsReturn=mode;show('controls')});
+   button('fdTrain',L('연습 전투','Practice battle','练习战斗','練習戰鬥'),train);
    button('fdIntro',L('인트로 다시 보기','Replay introduction','重看开场','重看開場'),()=>intro(()=>show(mode)));
    button('fdBack',L('돌아가기','Back','返回','返回'),()=>show(mode.startsWith('pause')?'pause':'title'));
    line(location.protocol==='file:'?L('로컬 파일 · 브라우저에 따라 저장이 유지되지 않을 수 있습니다','Local file · Saves may not persist in every browser','本地文件 · 部分浏览器可能无法保留存档','本機檔案 · 部分瀏覽器可能無法保留存檔'):!storageOK||api.locked()?L('저장 공간 확인 필요 · 진행이 보존되지 않을 수 있습니다','Storage needs attention · Progress may not be preserved','请检查存储空间 · 进度可能无法保留','請檢查儲存空間 · 進度可能無法保留'):L('이 브라우저에 자동 저장','Saved automatically in this browser','自动保存于此浏览器','自動儲存於此瀏覽器'),'fd-storage');
@@ -8019,7 +8171,7 @@ const BattleFeedback=(()=>{
   if(training||!sessionActive)throw Error('Inactive campaign');
   if(storageLocked||localStorage.getItem(mainKey)!==lastSave)throw Error('Save unavailable or changed');
   const state=ledger||(growth()?Progress.update(profile,total,book,next,paid,settled):null);
-  const raw=JSON.stringify({...JSON.parse(next.save()),earned:state?.earned??total,settled:paid,
+  const raw=JSON.stringify({...JSON.parse(next.save()),...(next.story?{story:1}:{}),earned:state?.earned??total,settled:paid,
    ...(state?{merit:state.merit,receipt:state.receipt,honors}:{}),...(next.boosts?{codex:book}:{})});
   if(raw!==lastSave)localStorage.setItem(mainKey,raw);
   lastSave=raw;codex=book;earned=state?.earned??total;settled=paid;mainRun=next;
@@ -8053,7 +8205,7 @@ const BattleFeedback=(()=>{
  }
  function updateGuide(){
   const firstBattle=mode==='plan'&&run.rank===0&&!run.chapter&&run.level===0&&run.attempts===0;
-  const eligible=guideSetting==='on'&&firstBattle;
+  const eligible=!run.story&&guideSetting==='on'&&firstBattle;
   const ready=eligible&&run.owned.some(canFuse);
   const hint=$('guideHint');
   const message=!eligible?'':ready?L("합성 가능","Fusion ready","可合成","可合成"):
@@ -8874,6 +9026,7 @@ const BattleFeedback=(()=>{
   document.querySelector('.deck').inert=state==='draw';
   if(state!=='draw')roster();
   if(state!=='draw')updateGuide();
+  CrownStory.update(run,state,selected,outcome);
   Arena.render(run.level,run.region);
   if(plan&&run.field&&!run.peek)FieldView.preview(run.field,cells,note);
   if(typeof ExpeditionFeedback!=='undefined')ExpeditionFeedback.stage(run,mode);
@@ -9267,13 +9420,13 @@ const BattleFeedback=(()=>{
   legacySlot=slot;legacyDone=false;guideSpace=false;outcome=null;selected=null;
   $('inscribed').textContent='';run=next;firstReadyRoles.clear();showMachine();plan();restoreCompletion();
  }
- function startRun(pact=0,ritual=false){
+ function startRun(pact=0,ritual=false,story=false){
   if(training||storageLocked)return;
   sessionActive=true;
   if(ritual&&(codex.roles.length!==10||pact!==3))return;
   if(!run.main||!Number.isInteger(pact)||pact<0||(!ritual&&pact>pactLimit()))return;
   if(finalCandidates().length){journal.reward();return}
-  const next=newCampaign(Date.now(),pact,ritual);
+  const next=story?CrownStory.start():newCampaign(Date.now(),pact,ritual);
   try{
    const payment=growth()?Progress.update(profile,earned,codex,run,true,settled):null;
    storeMain(next,payment?.earned??(earned+(settled?0:payout())),false,Inscriptions.fresh(codex.roles),
@@ -9287,6 +9440,7 @@ const BattleFeedback=(()=>{
  function carryForward(role){
   if(!run.main||mode!=='result'||!outcome?.win)return;
   const next=run.carryForward(role);
+  if(next&&run.story)next.story=true;
   if(next&&save())enter(next);
  }
  go.onclick=()=>{
@@ -9320,7 +9474,7 @@ const BattleFeedback=(()=>{
    [{translate:'0'},{translate:'-6px'},{translate:'6px'},{translate:'0'}],{duration:130,iterations:3});
  }
  function restoreCompletion(){
-  if(run.history.length===3&&run.level===2&&!run.coins){
+  if(!run.coins&&(run.history.length===3&&run.level===2||run.story&&run.battles[run.level]?.at(-1)?.win)){
    outcome=run.fight();
    if(outcome?.win){
     activeTerrain=run.field;tracks=tracksFor(outcome);grid.classList.add('fighting');view.hidden=false;finish();
@@ -9393,6 +9547,7 @@ const BattleFeedback=(()=>{
     if(!Number.isSafeInteger(data.earned)||data.earned<0||typeof data.settled!=='boolean')throw Error('Invalid campaign balance');
     if(data.capsuleVersion!==undefined&&data.capsuleVersion!==1)throw Error('Unknown drum version');
     mainRun=data.expedition!==undefined?Expedition.restore(lastSave):data.capsuleVersion===1?CapsuleVoyage.restore(lastSave):Voyage.restore(lastSave);
+    if(data.story===1&&mainRun.variants)mainRun.story=true;
     codex=Inscriptions.read(data.codex);earned=data.earned;settled=data.settled;
     honors=Medals.read(data.honors);
     profile={...Progress.read(data),initialized:!!data.merit};
@@ -9441,6 +9596,10 @@ const BattleFeedback=(()=>{
    summary:()=>$('stage').textContent+' · '+getMerit()+L(' 전훈',' merit',' 战功',' 戰功'),
    sessionVersion:()=>entryVersion,locked:()=>storageLocked,pause:pauseForMenu,continueRun,
    newRun(){if(training||storageLocked)return;if(lastSave!==null||!run.main){journal.confirmRun();return}continueRun()},
+   story(){
+    if(storageLocked||lastSave!==null||training||legacySlot)return;
+    sessionActive=true;enter(CrownStory.start());$('drawLab').focus({preventScroll:true});
+   },
    book:()=>journal.book(),tutorial:trainingSession,
    applySettings(settings){speed=settings.speed===2?2:1;fast=!!settings.fast;$('speed').textContent=speed+'×';setAudioVolume(settings.volume)}
   }):null;
