@@ -105,7 +105,7 @@ nav button,.minor{display:grid;place-items:center;padding:8px;color:#f7deab;back
 .fuse.done{color:var(--gold)}
 #lab .fuse.first-ready{box-shadow:inset 0 0 0 2px #ffe47b,inset 0 -4px #a66926,0 0 0 1px #c58b36;background:linear-gradient(#b9f3c9,#e4cb70)}
 .slot{display:grid;justify-items:center;align-content:center;gap:4px;background:radial-gradient(ellipse at 50% 80%,#323048,#151225 85%);box-shadow:inset 0 0 0 2px #473750;clip-path:var(--cut);height:calc(var(--card) + var(--foot));color:#a397ab;font-size:13px}
-.slot canvas{height:calc(var(--card) * .9);max-width:100%;object-fit:contain;filter:grayscale(.42) brightness(.86)}
+.slot canvas{height:calc(var(--card) * .9);max-width:100%;object-fit:contain}
 [data-mode=result] #labInfo{font-size:16px;color:var(--gold)}
 [data-mode=result] #labInfo:first-line{font-size:1.4em}
 #verdict{position:absolute;top:12%;display:flex;align-items:center;gap:.55em;font-size:clamp(22px,5.4cqh,48px);color:#ffe3cc;background:linear-gradient(90deg,transparent,#591934 16% 84%,transparent);padding:.24em 2em;text-shadow:0 3px #54132d;letter-spacing:.12em;pointer-events:none}
@@ -676,7 +676,6 @@ html:lang(en) :is(.pick span,.slot span){white-space:normal;line-height:1.1;text
 }
 @media(max-width:700px){#codexSlots .route-boss{display:none}}
 
-#lab .slot canvas{opacity:.4;filter:grayscale(1)}
 #lab .pick,#lab .pick canvas{opacity:1}
 #lab .pick:disabled,#lab .pick.tutorial-unavailable{filter:none;border-color:#a28a64;cursor:default}
 
@@ -850,7 +849,7 @@ nav button:disabled{opacity:.5}
 #lab .deck{background:linear-gradient(100deg,#1d2f3b,#182531 62%,#20313c)}
 #lab .slot,.card{clip-path:var(--facet)}
 #lab .slot{background:radial-gradient(ellipse at center,#2a3d4c,#111e29 80%);box-shadow:inset 0 0 0 1px #60748266;color:#a0b5c0}
-#lab .slot canvas{opacity:.61;filter:grayscale(.93) sepia(.15)}
+#lab .slot canvas{opacity:.73;filter:saturate(.86)}
 #lab .slot small{color:#95a7af}
 #lab .pick{border:1px solid color-mix(in srgb,var(--tint) 32%,#a08c65);background:radial-gradient(ellipse at 50% 72%,color-mix(in srgb,var(--tint) 42%,#263643),#111e2b 86%);box-shadow:inset 0 0 0 3px #0f172b55}
 #lab .reserve .pick{background:linear-gradient(#3c3131,#251e23);border-color:#836b53}
@@ -866,7 +865,7 @@ nav button:disabled{opacity:.5}
 #lab .reserve .vital{color:#d8bb93}
 #lab :is(#kit button,#tactics,#tempo button,#report){border-color:#98805a;background:#13202d;box-shadow:inset 0 0 0 2px #233444;color:#f5dfb8}
 #lab #kit button:disabled{opacity:.55}
-#lab #kit .guide-target{border-color:#c9eecf;background:#235055;box-shadow:inset 0 0 0 2px #132a31}
+#lab #kit .guide-target{border-color:#c9eecf;background:#235055;box-shadow:inset 0 0 0 2px #a4dbc4}
 #lab .recruit:has(#command:not([hidden])){background:radial-gradient(ellipse at 60% 8%,#344555b8,#122231ee 88%),#122231}
 .recruit:has(#command:not([hidden])) .workshop{display:block;opacity:.15;mix-blend-mode:luminosity}
 #lab #cmdHero{background:linear-gradient(110deg,#374b56a6,#152433d6);border:1px solid #b8a16e99;justify-content:start}
@@ -1316,6 +1315,8 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab:has(#story:not([hidden])) .recruit:has(#formationDrill:not([hidden])) #drawRest{display:none}
  #lab:has(#story:not([hidden])) .battleLab #labGrid{height:min(84%,calc(96% - 34px));top:max(12%,34px)}
 }
+#lab[data-mode=play] #cmdTitle .casualty-divider{display:none}
+#lab[data-mode=play] #cmdTitle .casualty-divider + span{display:block}
 @media(min-width:601px) and (max-height:360px){
  #lab{--card:38px;--foot:21px;gap:2px}
  #lab .enhancement-chip{font-size:12px;line-height:15px;gap:3px;padding:1px 4px}
@@ -1691,8 +1692,7 @@ const Heroes = (() => {
       p.stamp(x+shift+lean,moving&&(x===13?f===1:f===3)?28:31,['.oddo.','.gGgo.','.dtao.','.dtao.','.gGgo.','odttdo','oahhdo'],palette);
     }
     stamp(10,18,['...gGGGGg......','..gattthaGg....','.gathhhataGg...','ogathaatttGgo..','ogGttatttGGgo..','.odGGGGGGdo...','..ottttttdo...','..ogGgGgGgo...','..odtdtdtdo...','...odtdtdo....']);
-    stamp(9,8,['...gg....gg....','..gGGg..gGGg...','.gttahGGhattg..','ogtaahhhhaatgo','odtaaaaaaatdo.','.oddoeeodddo..','..odsseesdo...','...oshhsdo....','...odhhdo.....','....oddo......']);
-    stamp(10,1,['g.....g.....g','gG...gGg...Gg','.gG..gag..Gg.','.gGhGhahGhGg.','..gGaaGaaGg..','..gGGGGGGGg..','...gGwhGg....']);
+    paintVisage(p,17+lean,12+bob);
     stamp(7,18,['..gGg..','.gahaG.','ogattao','odtttdo','.odddo.']);
     p.line(10+lean,23+bob,8+lean,27+bob,palette.d,4);
     stamp(6,26,['.gGg.','gahgo','oddo.']);
@@ -1732,9 +1732,7 @@ const Heroes = (() => {
     p.poly([13,20+bob,22,20+bob,26-sweep,35,15-sweep,34],c.v);
     p.line(9-sweep,33,22-sweep,36,c.g,2);p.line(22-sweep,36,30-sweep,34,c.G);
     stamp(10,16,['..gGGGGGGg..','.gGvvhhvvGg.','gGvvGGGGvvGg','oovvGwwGvvoo','..vvGGGGvv..','..ovvvvvvo..','..ogGggGgo..','...oGGGGo...']);
-    p.box(13,6+bob,10,5,c.d);p.box(15,14+bob,8,4,c.g);
-    stamp(13,9,['.ooooooo.','odsssssd.','odseosed.','odsssssdo','.odsssdo.','..odddo..']);
-    stamp(10,1,['gGg...gGg...gGg','gGg...gGg...gGg','gGGGGGGGGGGGGGg','.gGvvvGvvvGGg..','.gGGGGGGGGGGg..','..gGwwwwwwGg...']);
+    paintVisage(p,17+(p.row===2?[0,-2,2,1][f]:p.row===1?[-1,0,1,0][f]:0),12+bob);
     stamp(6,17,['.gGGg.','gGhhGg','ogvvgo','odvvdo']);
     p.line(8,21+bob,6,27+bob,c.v,4);stamp(4,27,['.gGGg.','gGssGo','.osso.']);
     p.line(26,20+bob,29+reach,15+bob,c.g,5);p.line(27,20+bob,29+reach,15+bob,c.v,3);
@@ -1762,7 +1760,11 @@ const Heroes = (() => {
       mark(x+(f%2),1,['...h..','..hh..','.he...','..weh.','...eh.']);
     }
     p.poly([11+shift,14+bob,24+shift,13+bob,30,34,23,32,18,37,13,33,4,36],mist.d);
-    mark(8,5,['......hhhh......','....hhmmmhg.....','...hmmdmmdhg....','..hmmddddddhg...','.hmmdodoooodhg..','.hmdowwoweoodg..','hmmdoeeogGggggg.','hmdoodogGwhhmmgg','hmmdodogGhhmmo..','hmmddoodghhm....','hmdmmddoogh.....','hdddmddddgg.....']);
+    paintVisage(p,16+shift,12+bob);
+    p.line(10+shift,22+bob,7-shift,32,mist.g,2);
+    p.line(7-shift,32,14-shift,30,mist.h);
+    p.line(22+shift,22+bob,18-shift,34,mist.m,3);
+    p.line(22+shift,22+bob,18-shift,34,mist.g);
     mark(7,16,['hhmmmddggggggmmmh','hmdmggGdoeodGGgmh','mdggmdogGegGoddmg','ggmdddoogggoooodd','hmddmdodogodmoddo']);
     p.line(11+shift,20+bob,7+shift,28+bob,mist.m,5);
     const [x,y]=attack?[[28,24],[22,17],[34,13],[31,26]][f]:p.row===1?[[26,27],[30,26],[35,22],[31,25]][f]:[31+[0,1,0,-1][f],25+bob];
@@ -1791,8 +1793,7 @@ const Heroes = (() => {
     p.line(13,21+bob,11+hem,33,c.G,2);p.line(24,21+bob,27+hem,34,c.G,2);
     p.line(12+hem,34,20+hem,36,c.g,2);p.line(20+hem,36,28+hem,34,c.G,2);
     if(hem)p.stamp(16-hem*2,34,['gGgo.','dsso.','dssso','ooooo'],c);
-    stamp(14,10,['.oggggo.','ogssssgo','ogsoosgo','.osssso.','..osso..','..ogggo.']);
-    stamp(13,4,['...gGg...','..gGwGg..','.gGrrrGg.','gGrrGrrGg','gGGGGGGGg','.gGwwwGg.']);
+    paintVisage(p,19+(p.row===1?[-1,0,1,0][f]:0),12+bob);
     stamp(11,17,['gGGgggGGg','gGrrrrrGg','.GrrGrrG.','.GrGwGrG.','..rGGr...','..rGGr...','..rGGr...']);
     if(p.row===2&&f<3){
       const spread=[8,13,16][f];
@@ -1960,12 +1961,218 @@ const Heroes = (() => {
   return Object.freeze({ draw });
 })();
 
+// Native 40 × 40 sprites. Coordinates below are relative to the near eye line.
+// Keep the face anchored to the neck. Plumes, ears and locks lag one beat.
+function paintVisage(p, cx, cy) {
+  const {role, rank, enemy, row, boss} = p, f=p.frame&3;
+  const strike=row===2&&f===2, aim=row===2&&f===1;
+  const wind=row===1?[1,-1,-2,0][f]:row===2?[0,1,-2,-1][f]:[0,1,0,-1][f];
+  const c={
+    o:'#24172f', k:'#552938', a:'#bb5544', t:'#f49566', s:'#ffcd88', b:'#ffe3a8',
+    r:'#ff8364', w:'#fffce7', i:'#147987', u:'#60e8c8',
+    g:'#a85825', G:'#ffb638', L:'#fff286', S:'#96cbe5', H:'#e2fcff', M:'#486793',
+    d:'#81253b', m:'#e5442c', h:'#ff8633', l:'#ffcf54',
+    v:enemy?'#641d45':'#1b4164', V:enemy?'#d33750':'#1986ac', U:enemy?'#ff8859':'#59e1dc'
+  };
+  const colors=(d,m,h,l)=>Object.assign(c,{d,m,h,l});
+  const silver=()=>colors('#414268','#828bbc','#c0d9fa','#fff9e6');
+  const honey=()=>colors('#9b4226','#e88127','#ffc84b','#fff49b');
+  const jade=()=>colors('#113449','#13625d','#25b78a','#83f9ab');
+  const ink=(x,y,...rows)=>p.stamp(cx+x,cy+y,rows,c);
+  const gem=(x,y)=>ink(x,y,'.G.','GLG','.g.');
+  function cheeks(){
+    ink(-9,-7,
+      '.....dddddddddd..','...ddmmmmmmmmmmdd','..dmmhmmmmmmmmmmd',
+      '.dmmmdttttttttttao','.dmmatsbbbbbbbbbso','.dmmasbbbbbbbbbbso',
+      'oddatsbbbbbbbbbbso','otsatsbbbbbbbbbbso','otratssbbbbbbbbbsto',
+      '.oatassssbbbsbbsso','..odatrsssssbsrrso','...odtsssssbbssso',
+      '....oatssssssssto','......oaattttaao','.........ooooo');
+  }
+  // Two highlights sit on the same side of the iris even during a wink.
+  function gaze(mood){
+    const focus=strike||aim||mood==='brave';
+    if(enemy){c.i='#962333';c.u='#ffae38'}
+    for(const x of [-2,4]){
+      const near=x<0;
+      if((mood==='wink'&&near)||(mood==='joy'&&!strike)||(strike&&role==='검')){
+        ink(x-1,0,'.ooo.','oo.oo');continue;
+      }
+      if(focus)ink(x-1,-2,...(near?['kk...','..kk.']:['...kk','.kk..']));
+      else if(role!=='공')ink(x-1,-2,near?'kk...':'...kk');
+      if(mood==='fox')ink(x-1,0,'ooooo','.wio.','..u..');
+      else if(role==='공')ink(x-1,-1,'ooooo','owwoo','owioo','.iuo.','.oo..');
+      else if(role==='창')ink(x-1,0,'oooo.','.wio.','.iuo.');
+      else ink(x-1,0,near?'ooooo':'.oooo','.wwoo','.wioo','..uo.');
+    }
+    if(strike&&mood!=='fox')ink(1,4,'kooo','orrk');
+    else if(mood==='joy'||mood==='wink')ink(1,4,'kwwk','.rr.');
+    else if(role==='공')ink(2,4,'ok','kr');
+    else if(role==='검'||role==='궁')ink(1,4,'...k','kkk.');
+    else ink(1,4,mood==='brave'?'.kk.':'.kkk');
+  }
+  if(!boss&&role==='검'){
+    // Copper cowlick, a red neckerchief and an open winged sallet.
+    ink(-13+wind,5,'......ddmmmmm','...ddmmhhmmmd','ddmmhhmmmddd.','.dmmmdddd....','..dd.........');
+    cheeks();gaze('brave');
+    ink(-11,-11,
+      '...........d....dd....','.....dd...dhd.ddhd....','.....dmdddhlhdhhhd..d.',
+      '..dd.dhhhlhhhhhhmddmd.','..dmhhllhhmmmmhhmmmd..','...dhhhmmmhhmmmmmmmhhd',
+      '..dmhmmhhllhmmmddmmmd.','.dhmmdmmhhmmmdtssdmmd.','dmmmdmmmmmmdttbsbbdmd.',
+      '.dmmddmmmdtbbbbsbbbd..','..dmdmmdttbbbb........','..dmmmd...............',
+      '...dmmd...............','....dmd...............','.....dd...............');
+    if(rank>1){
+      ink(-10,-10,'......MMMMMMM....','....MSHHHSSSSMM..','..MSHHHHSSSSSSMM.','.MSHHSSSMMSSSSSSM','MSHSSMMMMMMSSSSMM','MSMMggGGGGGGGGGgg','MMgGLLGGGGgggggg.');
+      ink(-13+wind,-12,'..ddmmhhhmmmd','.dmhhmmmdddmmd','dmhmdd.....dmmd','dmd.........dd.');
+      ink(-10,-5,'MSHM.','MSHM.','MSMg.','MSMg.','.MM..');
+    }
+    if(rank===3){
+      ink(-15,-9,'H.......','SHH.....','MSHHH...','.HSSHHM.','.MSHHSHM','..MSSSGG','....MGLL','.....gGG');
+      ink(6,-9,'.....H','...HHS','.HHHSM','HHSSM.','SHMM..','GG....');
+      gem(-9,-4);
+    }
+    ink(-6,5,'dd.......','mmmd.....','dhhmmmmmmmmm','..dmmhhhhmmd','....ddddddd');
+  }else if(!boss&&role==='방'){
+    honey();
+    ink(-13,-2,'...MMMMMMMM','..MSHHHSSMM','.MSHHSSSMMg','MSHSSMMggGG','MSMMggGLGGg','MMgGGGGggMM','MggMMMMSSMM','.MSSSSSMM..');
+    cheeks();gaze('brave');
+    ink(-10,-10,'......vvvvvvvvv....','....vvVVVVVVVVVvv..','..vvVUUVVGGVVVVVVv.','.vVUUVVVGLGGVVVVVVv',
+      '.vUUVVVVGLGGVVVVVvv','vVVVVVVVGLGGVVVVvvv','vgggGGGGGLGGGGGGggg','vgGLLGGGGGGGggggggg','vgggdddhhhdd..dhhhdd','vVgmhmd.........dd..','vVgmmmd.............','vvgmmd..............');
+    ink(-8,2,'dmmd...ttsst....d','dhhmd..aarra..dmd','dmhhhmddttddmhhmd','dmmhllhmmmmhllhmd',
+      '.dmhhmddwwwddmhd.','.dmhmmdkkkkkdmd..','..dmmhmmhhhmmd...','...dmhmhlhmmd....','....dmmhhmmd.....','.....dddddd......');
+    if(rank>1)ink(-12,-11,'..G...G...G...G...G..','.gLG.gLG.gLG.gLG.gLG.','.gGGgGGGgGGGgGGGgGGGg','..ggGGGGGGGGGGGGGggg.');
+    if(rank===3){ink(-14,-8,'H...','SHH.','MSHH','MSSG','.MGG');gem(-2,-11)}
+  }else if(!boss&&role==='창'){
+    jade();
+    ink(-15,-10+wind,'...dddddd...','..dhllhhmd..','.dhlhmmmhmdd','.dhmmd..dmmd','dhmmd....dd.','dhmd........','dmd.........','dd..........');
+    cheeks();gaze(aim?'wink':'calm');
+    ink(-10,-10,'....dd.....ddd...','...dmmdd.ddhhd...','..dhhlhmdhllhmdd.','.dhlhhhhhmmmmhhmd','dhhmmhhmmmddmmhhmd','dhmmhhmmdtbbbdmmmd','dmmlhmmdbbbbbbdmmd','dmhhmmd........dd.',
+      '.dhmmd............','.dmhmd............','..dhmd............','..dmmd............','...dmd............','....dd............');
+    ink(-10,-7,'gGG........','gLLGGgg....','.ggGLLGGGggggggggg','...ggggGGGLLGGGGgg');
+    gem(-9,-3);
+    ink(-8,5,'vVUUv.......','vVVVUUVVVVVVv','.vVVVVVUUUVv','...vvvvvvv..');
+    if(rank>1)ink(-12,-12,'H......','SHH....','MSHH...','.MSHH..','..MSHH.','...MSGG','....GGG');
+    if(rank===3)ink(-7,-12,'..L.........L','.GLG.......GL','..GLG.....GLG','...GGG...GGG.','....gGGGGGg..','.....gGLGg...');
+  }else if(!boss&&role==='기'){
+    silver();
+    ink(-13,-7+wind,'..ddd....','.dhllhdd.','dhhhlhmmdd','dhmmdddmmd','dmd....dd.','dd........');
+    ink(-8,-8,'....dddddddd...','..ddhhhhhhhmdd.','.dhhlllhhhhhmmd','dhhhlhhhhhmmhmd','dhhhhmmdsssdmmd',
+      'dhhhmdsbbbbbsmd','dhhmdssbbbbbsmd','dmhmdokkbbbkko.','dmmdsoowbbboo..','dmmtswiobbwio..',
+      '.dmdtrusstsur..','..ddatssskkso..','.....oatttao...','.......ooo.....');
+    ink(-8,-5,'gGgg...........','.gLGGgggggggggg','..gGGGLLGGGGgg.');
+    gem(-7,-2);
+    if(strike)ink(0,1,'oo...oo','.rkkk..');
+    ink(-7,4,'vVUUUUVVVV','vvVVVVVVv.','..vvvvv...');
+    if(rank>1)ink(-9,-9,'....GG..G...G..','...gLLGGLG.GLg.','..gGLGGGGGGGGg.','.gGGGGggggggg..');
+    if(rank===3)ink(-13,-7,'H.....','SHH...','MHHHH.','.SHHSg','..SSGG','...gg.');
+  }else if(!boss&&role==='궁'){
+    honey();c.i='#146842';c.u='#45c155';
+    const leaf=enemy?['#5b243e','#ba3644','#fa7149']:['#10443b','#238052','#88d951'];
+    [c.v,c.V,c.U]=leaf;
+    ink(-14,-2+wind,'.......vvvvv','.....vVUUVVv','...vVUUUVVv.','.vVUUVVVvv..','vVVVVVvv....','vvvvvv......');
+    cheeks();gaze(aim?'wink':'calm');
+    ink(-10,-11,'.......vvvvvv......','.....vvUUUUUVvv....','...vvUUUVVVVVVVvv..','..vUUVVVVVUUUVVVVv.',
+      '.vUUVVVUULLGGGUVVVv','vUVVVULGghhhlhgUVVv','vVVVUGhlhhlhhmhgUVv','vVVUghlhhhhmddmhdVv','vVVghlhmhhmdssdmdvv',
+      'vVvghhmmhmd....d...','vVvdhhmdmd.........','vVvdhmd.d..........','.vvdhmd............','..vdhmd............','..vdmhmd...........','..vdmhhd...........');
+    ink(-14,-2,'k........','kbt......','.kbbtt...','..kbssaa.','...ktsssk','....kaatk','......kG.','.......L.');
+    ink(-7,4,'dhmd.','dmhhd','.dmmd','.gGGg','.dhd.','dhlhd','dmmmd','.ddd.');
+    ink(-2,6,'vVVUUUUUVVv','vvVVVVVVvv.','..vvvGvv...','....GLG....');
+    if(rank>1)ink(-10,-11,'...U.','..ULU','.ULU.','ULVV.','UVv..');
+    if(rank===3)ink(-12,-13,'H.....H.','HH...HH.','HSH.HSH.','.HSHSH..','..HSHH..','...GLG..','....g...');
+  }else if(!boss&&role==='폭'){
+    colors('#7e2130','#d94a1c','#ff8821','#ffd351');
+    cheeks();gaze(aim?'brave':'joy');
+    ink(-11,-11,'..........d....dd....','....d..dddhd..dhd....','...dhdmhhhhlhdhhdd...',
+      '...dhlhhlhhhhhmmhhdd.','.ddhhlhmhmhhmmhhhhhmd','dhhhhmmmhmmhhmmmmmmd.','dmmmdmmmdmmmddmmhmmd.',
+      '.dmdmhmdtttttttdmmd..','.dmdhhdddk...kdddhhd.','..dmhmd..........dd..','..dmhmd..............');
+    ink(-10,-8,'...ggggg...ggggg...','..gGLLLGg.gGLLLGg..','ggGvHHUVGgGvHHUVGgg','GGGVHUVvGGGVHUVvGGG','ggGVUVvvGgGVUVvvGgg','..gGGGGGg.gGGGGGg..','...ggggg...ggggg...');
+    ink(-10,1,'ddhmdd....stt......dd','dmhhmd...tbbst...dmhd','dmhlhmdd.trrra.ddmhhd','dmmhhhlhmdaadhhlhhmmd',
+      '.dhhllhhmdddmhhllhhd.','.dmhhhmdwwwwwdmhhmmd.','..dmhmdkkkkkkkdmhmd..','..dhmmdkrrrkkdmhmd...','...dmhhmmddmmhhmd....',
+      '....dmhhhmmhhmmd.....','.....ddmhhhmmdd......','.......gGGGg.........','.......dmhmd.........','........dmd..........');
+    if(rank>1)ink(-11,-7,'gGGg','GLGg','Gggg','gg..');
+    if(rank===3)ink(-13,-11+wind,'...L..','.GLLG.','..GL..','G..g..','..g...','.g....');
+  }else if(!boss&&role==='암'){
+    colors('#211436','#333079','#6154bd','#a497f3');
+    Object.assign(c,{s:'#e99559',b:'#ffbd74',t:'#c26548',a:'#823744'});
+    cheeks();gaze('fox');
+    ink(-11,-11,'...d..........d.....','...dd...ddd..dhdd...','...dmdddhhhddhhmhd..','..dmhmhhhhlhhmmmhmd.',
+      '.dhhmhlllhhmmmdmmhmd','dhhlhlhhmmmmdtttdmhm','dhhhhhmmmmdttbbbsdmh','dmhmmmmmmdtbbbbbbsdm','dmmmmmmmd........dd.',
+      '.dmmhmmd............','.dmhmmd.............','..dmhmd.............','..dmmmd.............','...dmd..............');
+    ink(-8,2,'vvv...........vvv','vVUUUvvvvvvvvvVUV','vVVVVUUUUUUUUUVVv','.vVVVVVVVVVVVVVv.','..vvVVVVVVVvvv...','....vvvvvvv......');
+    if(strike)ink(-3,0,'UUUU....UUU');
+    ink(-10,0,'gGg','GLG','gGg','.g.','.L.');
+    if(rank>1)ink(-12,-8,'..vvv..','.vUUVVv','vUUVv..','vVv....','vv.....');
+    if(rank===3)ink(-10,-11,'...L...','..GL...','.GL....','GLG....','gLG..G.','.gGGG..');
+  }else if(!boss&&role==='사'){
+    honey();Object.assign(c,{b:'#ffbf7b',s:'#ffad62',t:'#eb724e',r:'#e45240'});
+    ink(-11,-8,'.....gggLLLLgggg....','...gLHwwwwwwwwwLg...','..gLwwwwwwwwwwwwLg..','.gLwwwwwwwwwwwwwwLg.','gLwwwwwwwwwwwwwwwwLg','gwwwwwwwwwwwwwwwwwwg');
+    cheeks();gaze(row===2?'calm':'joy');
+    ink(-11,-8,'......ggggggggg.....','....ggLwwwwwwLLgg...','...gLwwwwwwwwwwwLg..','..gwwwwggGGGgggwwLg.',
+      '.gwwwgGllhhlllhGgwg.','.gwwghllhmmmhhmhGgg.','gwwgllhhmdssdmdmhdg.','gwwghhmmd....d..dhg.',
+      'gwgdhhhmd........dg.','gwgdhhmd............','gHgdhhmd............','gHgdhhmd............','gHgdmhhd...........d',
+      'gHgdmhhhd.........dh','gHgdmhhmmd.......dmh','gHggdmmd..........dd');
+    gem(-7,-4);
+    if(rank===2)ink(-9,-10,'..G..G..G..G..G..','..GGGLGGLGGLGGG..','...gGGGGGGGGGg...');
+    if(rank===3)ink(-7,-13,'.......G.......','......GLG......','.....GLwLG.....','....GLwGwwG....','...GLwwGwwwG...','..GLwGGGGGwwG..','.GLwwwwGwwwwwG.','GLwwGGGGGGGwwwG','GGGGgggggggGGGG');
+  }else if(!boss&&role==='공'){
+    colors('#34174e','#743399','#c364df','#ffa3e6');
+    c.i='#7134b1';c.u='#db77fd';
+    cheeks();gaze('calm');
+    ink(-10,-5,'...dmmhhhmhhhmhmmdd','.dmhlhhmmhmmmhhhmmd','dmhhhmmdmmdssdmhmmd','dmhhmmdmd.....dddmd','dmhmmd.d.........dd',
+      'dmhmmd............d','dmhmmd............d','dmmhmd............d','dmhhmd............d','dhhmmd...........dm',
+      'dhhmmd...........dm','dhhmmmd.........dmm','dmhhmmd.........dmm','dmhhmmd.........dmm');
+    ink(-12+wind,6,'..dmhmd.','.dhhhmd.','dhhmmmd.','dmmmd...','dd......');
+    ink(-11,-12,'...........ddd......','..........dmmhd.....','.........dmhhmmd....','........dmhhmmmd....',
+      '.......dmhhmmmmd....','......dmhmmdmmmmd...','.....dmhmmdddmhmmd..','...ddGggggggggggGdd.','.ddmmGLLLLGGGGGGGmmd','dmmmmmdddddmmmmmdddm','dddddd.....ddddd....');
+    if(rank>1)ink(-14,-6,'......d...........d.....','...dddGGGGGGGGGGGGGdd...','.ddmhhlLLGGggggggggmmdd.','dmmmmmmmmmmmmmmmmmmmmmmd','..ddddddd......dddddd...');
+    if(rank===3){
+      ink(-14,-7,'.....GG............GG.....','...GGLLGGGGGGGGGGGGLLGG...','.GGGhhhhhmmmmmmmmmmhhmGGG.','GLLGGGGGGGGGLLGGGGGGGGGLLG','ddmmmmmddddddddddddmmmmddd');
+      ink(-3,Math.max(-cy,-14),'......ddd..','...dddhmmd.','..dhhmmmddd','.dhmmdd....','dmhmd......');gem(-5,-7);ink(-11,-9,'.L.','LLL','.L.');
+      ink(-13,-3,'G','G','g','L');ink(9,-3,'g','G','L')}
+  }else if(!boss&&role==='골'){
+    Object.assign(c,{d:'#244448',m:'#49716a',h:'#82b899',l:'#e1edab'});
+    if(enemy)colors('#532535','#974539','#d47347','#ffb75a');
+    ink(-9,-8,'....hhhhhhhhhhm...','..hhllllllhhhhhm..','.hllhhhhhhhhhmmmd.','hlhhmmhhhhhmmmmmd.',
+      'hhhmgGGGGGGGGgggmd','hhmgGLGGGLGGGGGgmd','hmmgggggggggggggmd','hmmmdoooooodoooood',
+      'hhmdoooooooooooood','hhmdooLGGoooodGGod','hhmdooLwGoooodLGod','hhmdooGGGoooodGGod',
+      'hhmddooooooddooood','.hmmmmhhhhhhhhhmd.','..hmmhmmdddddmmmd.','...dmhhhhhhhhmmd..','....ddddddddddd...');
+    ink(-6,-11+wind,'hhlh....hll','mhhhm..hlh.','.mmhm.hhm..','...mhmm....','....mm.....');
+    if(rank>1)ink(-9,-10,'...h...h....h...h.','..hLh.hLh..hLh.hLh','..mGmmmGmmmmGmmmGm','..mggggggggggggggm');
+    if(rank===3)ink(-2,-12,'..H..','.HUS.','HUSSH','.USS.','..S..');
+    if(strike)ink(-4,1,'GGGGG....GGGG','..LLL....LLL.');
+  }else if(boss&&role==='사'){
+    ink(-8,-8,'.......G.......','......GLG......','.....GLwLG.....','....GLGrGLG....','...GLGrrrGLG...',
+      '..GLGggGggGLG..','.GLGGGLwLGGGGG.','GLGggGGLGGggGLG','GLGoooGGGoooGLG','gLGGoogLgooGGLg',
+      '.gGGGggLggGGGg.','..gGLGgLgGLGg..','...gGLGGGLGg...','....gGgggGg....','.....gGLGg.....','......gGg......');
+    ink(-6,0,'rrooo...ooorr','.LLrr...rrLL.');
+    if(strike)ink(-5,0,'Lwww....wwwL');
+    else if(aim)ink(-5,0,'ooo.....ooo');
+  }else if(boss){
+    if(role==='창')jade();else silver();
+    cheeks();gaze(role==='골'?'fox':'brave');
+    ink(-10,-6,'...ddhhhhhhhhhhmmd.','..dhlllhhhlhhhhlhmd','.dhhlhmhhmmmddhhmmd','dhhhmmhmmdtbbbdhmmd','dhhmmhmd......dmhmd',
+      'dhmmhmd.........dmd','dhmmhmd..........dd','dhmmhmd..........dd','dhmmhmd..........dd','dmhhmmd..........dd','dmhhmmd..........dm','dmhhhmmd........dmm');
+    if(role==='골'){
+      ink(-12,-10,'........mmmmmm......','......mmHHHHHHmm....','....mmHHHMMMMMMMmm..','...mHHHMMMMMMMMMMMm.','..mHHMMMggGGGGggMMMm',
+        '.mHMMggGGgmmmmgGGggM','mHMMgGg..........gGG','mMMgGg.............g','MMMgG...............','MMMg................','MMg.................','MMg.................');
+      gem(-9,1);ink(1,4,'kwwk');
+    }else{
+      ink(-7,3,'dmmmmdd..ddmmmmd','dmhhllhddhhlhhmd','.dhhmmdkkdmhhmd.','..dmhmmddmmhmd..','...dmhhhhhmmd...','....dmhlhmmd....','.....dmhmmd.....','......dmmd......','.......dd.......');
+      if(role==='창'){
+        ink(-10,-11,'L........L........L','GL......GLG......LG','.GL....GLULG....LG.','.GLG..GLUUULG..GLG.','..GLGGLUUUUULGGLG..','..gGGGGLGGGLGGGGg..','...ggggggggggggg...');
+        for(const x of [-14,9])ink(x,-5,'r..r.','r.r.r','rrr.r','.rrr.','..r..');
+      }else{
+        ink(-10,-11,'GLG....GLG....GLG','GLG....GLG....GLG','GLGggggGLGggggGLG','GLGGGGGGLGGGGGGLG','gGGrrrrGLGrrrrGGg','gGLLLGGGGGGGLLLGg','.ggggggggggggggg.');
+      }
+    }
+  }
+}
+
 /* Original 40-pixel royal vanguard; all masks and animation poses are hand-authored. */
 function paintGuard(p) {
   const rank = Math.max(1,Math.min(3,p.rank||1));
   const f = p.frame & 3, moving = p.row === 1, attacking = p.row === 2;
   const lift = moving ? [0,1,0,-1][f] : attacking ? [0,2,-1,1][f] : [0,0,-1,0][f];
-  const lean = attacking ? [0,-2,2,1][f] : 0;
+  const lean = attacking ? [0,-2,2,1][f] : moving ? [-1,0,1,0][f] : 0;
   const evil = !!p.enemy;
   const c = evil ? {
     o:'#201824', d:'#332735', m:'#514453', s:'#827681', h:'#bdb2b6', w:'#eee0d0',
@@ -2003,36 +2210,29 @@ function paintGuard(p) {
     if(rank>1)mask(7-tail,20,['..otTTto....','.otTaTTto...','otTTTTttto..','otTTTttttto.','otTTtttttto.','otTTtttttto.','otTTtttttto.','otTTttttto..','.otTtttto...','..ogGggo....']);
   }
   // Heavy articulated greaves: separate heel and toe shapes make the walk readable.
-  const left = moving ? [-1,-2,1,1][f] : attacking ? [0,0,-1,-1][f] : 0;
-  const right = moving ? [1,1,-1,-2][f] : attacking ? [0,0,2,1][f] : 0;
+  const left = moving ? [-3,-1,3,0][f] : attacking ? [0,0,-1,-1][f] : 0;
+  const right = moving ? [3,0,-3,-1][f] : attacking ? [0,0,2,1][f] : 0;
   // Thighs overlap both the pelvis and knee plates through every stride.
   p.line(17+lean,27+lift,15+left+lean,31,c.d,5);
   p.line(17+lean,27+lift,15+left+lean,31,c.m,3);
   p.line(21+lean,27+lift,24+right+lean,31,c.d,5);
   p.line(21+lean,27+lift,24+right+lean,31,c.m,3);
-  p.stamp(12+left+lean,30,[ '.odmso.','.dshmo.','.dsmdo.','.dmddo.','.ogGgo.','odmmdo.','oshhmdo','ooooooo'],map);
-  p.stamp(21+right+lean,30,[ '.odmso.','.dshmo.','.dsmdo.','.dmddo.','.ogGgo.','.odmddo','.oshhsmo','oooooooo'],map);
+  p.stamp(12+left+lean,moving&&f===1?28:30,[ '.odmso.','.dshmo.','.dsmdo.','.dmddo.','.ogGgo.','odmmdo.','oshhmdo','ooooooo'],map);
+  p.stamp(21+right+lean,moving&&f===3?28:30,[ '.odmso.','.dshmo.','.dsmdo.','.dmddo.','.ogGgo.','.odmddo','.oshhsmo','oooooooo'],map);
   mask(11,21,['..ogGGGGgo....','.omshhhssmo...','omshhssmmddo..','omshssmmmddo..','.omsGGGsmdo...','..odgGgddo....','..ogGGGGgo....','..odmdmdmo....','..odmdmdmo....','...oooooo.....']);
   if(rank===1)mask(14,16,['.oddmo.','odssmdo','odsmddo','ogGGGgo','osshmmo','ommmddo']);
   if (role === '검') {
-    // Broad winged helm, raised cheek guard and a clean, dark viewing slit.
-    if(rank>1)mask(9,6,[
-      '......oggo.......','.....gGwhg.......','...oosshssmoo....',
-      '..oshwwhhssmdo...','o.oshwhhssmmdo.o.', 'hooshhhssmmmdooh.',
-      'shhoshhssmmdoohs.','.shhshhssmmddhs..','..shshhssmmddho..',
-      '...osooooooosmo..','...omdeeoeeodmo..','...omdooommodmo..',
-      '....omsshmmdmo...','.....omshmmmo....','......ogGGgo.....'
-    ]);
-    if(rank===1)mask(11,9,['..osshhmmo..','.oshhhssmdo.','oshhhssmmdo.','oshssmmmddo.','ogGGGGGGGgo.','oddeeoeeodo.','.odkkkdddo..','..oddddo....','..ogGGgo....']);
-    if(rank===3)mask(7,8,['h.................h','sh...............hs','.sh.............hs.','..shh.........hhs..','...gG.........Gg...']);
-    const plumeShift = [0,1,2,1][f];
-    if(rank>1)p.stamp(16+lean-plumeShift,(rank===3?2:5)+lift,['..oRRro..','.oRllRro.','oRllRRro.','oRlRRro..','.oRRro...','..oro....'],map);
-    mask((rank===3?9-tail:12-tail),18,['.....rRRRRRro','...rRRllllRro','..rRlRRRRRro.','rRRRRrrro....','rRlRro.......','.rRro........']);
+    paintVisage(p,17+lean,13+lift);
     mask(8,20,['.ogGgo..','ogwhsgo.','gshsmmo.','omsmdo..','.omdo...']);
     if(rank===3){
-      mask(5,7,['h......................h','sh....................hs','mhh..................hhm','.shh................hhs.','..Gsg..............gsG..','...gG..............Gg...']);
       mask(4,18,['..Gggg..','.Gwhhhs.','Ghhssmmo','gssmmddo','.gGGGgo.']);
     }
+    // A raised rear fist and trailing sash break the parallel guard pose.
+    const elbow=moving?[1,-1,-3,0][f]:attacking?[0,2,-2,0][f]:0;
+    line(11,23,9+elbow,27,c.d,4);
+    mask(7+elbow,25,['.gGGgo','gshsmo','omsmdo','.oddo.']);
+    mask(13,27,['rRRRRrgGg','rllRrrgGo','..rrrr..']);
+    if(rank>1)mask(10-tail,29,['..rRlRr','.rRllRr','rRlRRr.','rRRrr..','rr.....']);
     const hand = attacking ? [[29,26],[20,26],[22,26],[22,28]][f] : [29,26];
     line(23,22,25,25,c.d,5);
     line(25,25,hand[0]-lean,hand[1]-lift,c.d,4);
@@ -2062,16 +2262,9 @@ function paintGuard(p) {
       dot(32,rank===1?16:11,c.w);
     }
   } else if (role === '방') {
-    if(rank>1)mask(9,6,[
-      '.....ooooo.......','...oogGGGgoo.....','..ogGshhsGGgo....',
-      '.ogBshwhhsBBgo...','ogBBshhhssBBBgo..','ogBBshhssmBBBgo..',
-      'ogBBshhssmBBBgo..','ogBBBshsmBBBBgo..','ogGGGGhGGGGGGgo..',
-      'odddoeheeoooddo..','ommmohhhoommmdo..','omsmohhhoomsmdo..',
-      '.ossohhhoossmo...','..osohhhoosmo....','...ogGGGGgo......'
-    ]);
-    if(rank===1)mask(11,10,['..oBBBBo..','.oBaaBBBo.','oBaBBBBBo.','ogGGGGGgo.','odoeheodo.','omohhhomdo','omohhhomdo','.ogGGGgo..']);
-    if(rank===3)mask(12,3,['..ogGGgo..','.ogBBBgo..','ogBaBBgo..','ogBBBBgo..','ogGGGGgo..']);
+    paintVisage(p,16+lean,13+lift);
     mask(7,20,['..ogGgo..','.gGhhGGg.','gGsssmsgo','ossmmmddo','.ommmddo.','..osssdo.']);
+    mask(4,18,['...ggGGgg..','..gGwhssGg.','.gGaBBmssGo','gGBBbbBBmmo','ggGGGGggggo','gBaaBBbbbo.','.gBBbbbbo..','..ggggo....']);
     // A broad kite shield is the dominant silhouette, with a gilded sun-lion sigil.
     const shieldX = (attacking ? [21,15,24,22][f] : [23,22,23,24][f])-(rank===3?3:0);
     line(22,22,shieldX+3,25,c.d,5);
@@ -2083,6 +2276,7 @@ function paintGuard(p) {
       'gGBBBGGBBBGo','gGBBGGGGBBGo','.gBBBGGBBgo.','.gBBBGGBBgo.',
       '..gBBBBBgo..','..gBBBBgo...','...gBBgo....','....ggo.....'
     ],rank===1?.72:rank===3?1.18:1);
+    if(rank===1)mask(shieldX+2,26,['..G..','.GwG.','GwwwG','.GwG.','..G..']);
     if(rank===3)mask(shieldX+3,22,['...G...','.G.G.G.','..GwG..','GGwwwGG','..GwG..','.G.G.G.','...G...']);
     if(rank===3){mask(shieldX-3,15,['h................h','sh..............hs','.sh............hs.','..sgGGGGGGGGGGgs..']);line(shieldX-1,21,shieldX,30,c.G,2);}
     line(11,24,9,29,c.d,5);
@@ -2096,17 +2290,10 @@ function paintGuard(p) {
     }
     if(rank===3)mask(4,15,['..hhhhh.','.hBBBGGG','hBBaBGBB','gBBaBGBB','.gBBgGGG','..gGgg..']);
   } else if (role === '창') {
-    if(rank>1)mask(8,5,[
-      '..g...........g....','..gG.........Gg....','..gGh.......hGg....',
-      '...gGhooooohGg.....','....gGTTTTTGg......','...otTaTTTTTto.....',
-      '..otTaTTTTtttto....','..otTaTTTttttto....','..ogGGGGGGGGGgo....',
-      '..ogshsooooosgo....','...oskkeeeekso.....','...oskkokkkkso.....',
-      '...ogskkkkksgo.....','....gGsmmdsGg......','.....ogGGGgo.......'
-    ]);
-    if(rank===1)mask(11,10,['..otTTto..','.otTaTTto.','otTaTTtto.','ogGGGGGgo.','oskeekkso.','oskkkkkso.','.ogGGGgo..']);
-    if(rank===3)mask(10,6,['..ohhso.......','.ohshmso......','ohshmmso......','.ogGGGGGGGgo..']);
+    paintVisage(p,17+lean,13+lift);
     mask(10,20,['.ogGgo....','ogGTTGgo..','gGTaTTGgo.','ogTTttgo..','.ogGgo....']);
     mask(17,22,['gGTTTTGg','gTaTTttg','gTTTtttg','ogGGGGgo','otTTTTto','ogGGGGgo','otTTTTto']);
+    if(rank===3)mask(6,18,['...ggGGgg...','..gGwaaTTgo.','.gGaTTTTTto.','gGTTTtttto..','gGtttGGgo...','.ggGGgo.....']);
     const gripX = attacking && f===1 ? 26 : attacking && f===3 ? 30 : 29;
     line(24,22,26,26,c.d,5);
     line(26,26,gripX-lean,24,c.d,4);
@@ -2123,13 +2310,13 @@ function paintGuard(p) {
       p.stamp([23,16,26,23][f],[22,21,20,21][f],['oshso','osmdo','ogGgo'],map);
       if(f===2){p.line(28,16,37,17,c.a);p.line(33,24,38,23,c.h)}
     }else{
-      const sx=32+[0,1,0,-1][f];
-      p.line(sx-4,35,sx,rank===1?16:9,c.g,2);p.line(sx-4,34,sx,rank===1?17:10,c.G);
-      p.stamp(sx-3,rank===1?9:2,['...ho..','..ohso.','.ohsmo.','ohsmdo.','oshmdo.','.osdo..','..oggo.','...go..'],map);
-      if(rank===3)p.stamp(sx+1,5,['..ho','..so','.hso','hsmo','smo.','oo..'],map);
+      const sx=35+[0,1,0,-1][f];
+      p.line(24,36,sx,rank===1?14:9,c.g,3);p.line(24,35,sx,rank===1?15:10,c.G);
+      p.stamp(sx-3,rank===1?7:2,['...ho..','..ohso.','.ohsmo.','ohsmdo.','oshmdo.','.osdo..','..oggo.','...go..'],map);
+      if(rank===3)p.stamp(sx,5,['..ho','..so','.hso','hsmo','smo.','oo..'],map);
       if(rank>1)p.stamp(sx-8-tail,11,['.....ggGg','...TTTaTG','.TTTaaaT.','TTTTTTT..','...TT....'],map);
-      if(rank===3)p.stamp(sx-6,15+tail,['....Tg','...Ta.','..TT..','.Tg...','T.....'],map);
-      p.stamp(sx-5,23+lift,['oshso','osmdo','ogGgo'],map);
+      if(rank===3)p.stamp(sx-7,15+tail,['....Tg','...Ta.','..TT..','.Tg...','T.....'],map);
+      p.stamp(27,23+lift,['oshso','osmdo','ogGgo'],map);
     }
   }
   if(p.boss){dot(18,8,c.w);dot(17,7,c.G);dot(19,7,c.G);}
@@ -2142,11 +2329,12 @@ function paintGuard(p) {
     const rank=Math.max(1,Math.min(3,p.rank||1));
     const { box, dot, line, poly, stamp } = p;
     const f = p.frame & 3, walking = p.row === 1, casting = p.row === 2;
-    const lift = walking ? [0,1,0,-1][f] : casting ? [1,2,-1,0][f] : [0,0,-1,0][f];
+    const floating=p.role==='공'&&!casting;
+    const lift = floating ? (walking ? [-1,-3,-2,0] : [0,-1,-2,-1])[f] : walking ? [0,1,0,-1][f] : casting ? [1,2,-1,0][f] : [0,0,-1,0][f];
     const sway = [0, 1, 0, -1][f];
     const evil = p.enemy;
     const c = evil ? {
-      skin: '#b5a5b4', light: '#e9d7cf', shade: '#766779', eye: '#ff334e',
+      skin: '#eda66f', light: '#e9d7cf', shade: '#766779', eye: '#ff334e',
       hair: '#d3c2b3', hairDark: '#827381', white: '#d4c5b1', pale: '#f4e4c8',
       gold: '#a75960', goldLight: '#efb49d', goldDark: '#613545',
       robe: '#692d48', mid: '#95445c', dark: '#362439', shine: '#c96373',
@@ -2170,19 +2358,7 @@ function paintGuard(p) {
       box(12+a,37-heel,6,1,c.goldDark); box(20-a,37-toe,6,1,c.goldDark);
       box(13+a,35-heel,3,1,c.gold); box(21-a,35-toe,2,1,c.gold);
     }
-    function face() {
-      stamp(12,10+lift,[
-        '...hhhhhh...', '..hllllllsh.', '.hllllllllss',
-        '.hllllllllss', '.hllldllllss', '.hlllldlllss',
-        '..sllllllss.', '...sllllss..', '....ssss....'
-      ], {h:c.hairDark,l:c.light,s:c.skin,d:c.shade});
-      B(15,14,3,1,c.dark); B(21,14,3,1,c.dark);
-      B(16,15,2,2,c.eye); B(22,15,2,2,c.eye);
-      D(16,15,evil?c.glow:'#ffffff'); D(22,15,evil?c.glow:'#ffffff');
-      D(15,17,c.shade); D(24,17,c.shade); D(20,18,c.shade);
-      B(18,19,3,1,c.skin);
-    }
-    boots();
+    if(!floating)boots();
     if (p.role === '사') {
       if(evil)Object.assign(c,{white:'#83344e',pale:'#c65364',hairDark:'#542339',gold:'#d99968',goldDark:'#532438',goldLight:'#ffe3ac'});
       if(rank===2){
@@ -2195,16 +2371,21 @@ function paintGuard(p) {
       P([11,10,23,9,26,20,27+sway,30,21,29,11,31,8,25],c.white);
       P([10,13,13,13,12,24,10,29,8,25],c.gold);
       P([23,14,25,15,27+sway,28,24,26],c.goldDark);
-      P([13,21,23,21,27,34,22,36,11,35],c.goldDark);
+      const hem=walking?[-3,0,3,0][f]:casting?[0,2,-3,-1][f]:sway;
+      P([13,21,23,21,27+hem,34,22+hem,36,10+hem,35],c.goldDark);
       P([13,21,22,21,25,33,21,35,12,34],c.white);
       P([14,23,17,23,16,33,12,34],c.pale);
       P([20,23,22,24,24,33,20,34],c.hairDark);
-      L(18,24,18,34,c.gold); L(11,34,24,34,c.gold);
-      face();
-      P([10,10,12,7,21,6,24,9,25,12,21,11,17,10,12,12],c.pale);
-      L(11,11,17,9,c.gold); L(17,9,24,11,c.gold);
-      if(rank===3){P([10,12,11,6,17,1,23,6,25,12],c.gold);P([12,11,13,6,17,2,21,6,23,11],c.pale);L(17,4,17,10,c.gold);L(14,7,20,7,c.gold);D(17,7,evil?c.magic:'#c85e57');}
-      if(rank>1)B(17,8,3,3,c.gold); D(18,9,'#c94a62'); D(17,8,c.goldLight);
+      P([15,21,21,21,22+hem,33,18+hem,36,14+hem,33],c.robe);
+      L(16,25,15+hem,33,c.gold);L(21,25,21+hem,33,c.gold);
+      L(15+hem,33,18+hem,35,c.goldLight); L(18+hem,35,21+hem,33,c.goldLight);
+      L(18,27,18+hem,32,c.goldLight);L(17+hem,30,19+hem,30,c.goldLight);
+      if(rank===3){
+        P([13,22,6,26,3+hem,33,11,31,15,26],c.robe);
+        L(4+hem,32,10,30,c.goldLight);
+        L(13,24,9+hem,30,c.shine,2);
+      }
+      paintVisage(p,17+(casting?[0,-1,2,0][f]:walking?[-1,0,1,0][f]:0),14+lift);
       P([12,20,17,22,22,20,24,23,18,26,11,23],c.gold);
       P([13,20,18,22,22,20,21,23,18,24],c.pale);
       B(17,23,3,3,c.goldDark); D(18,24,'#dd5266');
@@ -2212,13 +2393,14 @@ function paintGuard(p) {
       L(10+sway,31,12,32,c.goldLight);
       P([21,23,24,24,26-sway,32,23,34,21,28],c.white);
       L(24-sway,31,23,33,c.gold);
-      const handY = casting ? [24,21,19,22][f] : 25;
+      const handY = casting ? [24,21,19,22][f] : 25+2*sway;
       P([12,22,9,23,8,handY+3,12,handY+3,15,24],c.white);
       B(8,handY,4,3,c.skin); D(8,handY,c.light);
-      const sx = casting ? [28,22,32,30][f] : 31+sway;
+      const sx = casting ? [28,28,32,30][f] : 31+(walking?2:1)*sway;
       const bookY=handY-4+lift;
       stamp(3,bookY,['.ggggg..','gpppppg.','gddddgg.','gdwwddg.','gwwwddg.','gdwwddg.','gddddgg.','.ggggg..'],{g:c.gold,p:c.pale,d:c.robe,w:c.goldLight});
-      L(sx,12,sx,35,c.goldDark,2); L(sx,13,sx,34,c.gold);
+      const base=walking?31-sway:sx;
+      L(sx,12,base,35,c.goldDark,2); L(sx,13,base,34,c.gold);
       if(rank>1){
       P([sx,4,sx+4,8,sx+2,12,sx,14,sx-3,11,sx-4,8],c.gold);
       P([sx,6,sx+2,8,sx,11,sx-2,8],c.goldLight);
@@ -2227,8 +2409,10 @@ function paintGuard(p) {
       B(sx-1,7,3,3,evil?c.magic:c.pale); D(sx,8,c.goldLight); D(sx-1,7,c.pale);
       L(sx-5,8,sx-3,8,c.goldLight); L(sx+3,8,sx+5,8,c.goldLight);
       }else{L(sx,7,sx,12,c.goldDark,2);P([sx-2,6,sx+2,6,sx+3,9,sx,12,sx-2,10],c.goldDark);D(sx,8,c.white);}
-      const arm=casting?[24,20,14,21][f]:24;
-      L(23,23,sx-1,arm,c.white,4);B(sx-1,arm-1,3,3,c.skin);
+      const arm=casting?[24,18,14,21][f]:24-sway;
+      const grip=Math.round(sx+(base-sx)*(arm-12)/23);
+      L(23,23,grip-1,arm,c.white,4);L(grip-3,arm-2,grip-3,arm+1,c.gold);
+      B(grip-1,arm-1,3,3,c.skin);
       if(casting&&f===2){
         const ray=rank+2;
         L(sx-ray,9,sx+ray,9,c.goldLight,rank===3?2:1);
@@ -2247,26 +2431,16 @@ function paintGuard(p) {
       P([14,21,18,24,21,21,20,25,17,27],c.mid);
       B(13,26,10,2,c.goldDark); B(14,26,8,1,c.goldLight);
       B(17,27,3,5,c.gold); B(18,28,2,3,c.pale);
-      face();
-      P([10,12,10,8,13,5,20,5,24,8,25,12,21,10,18,8,15,12],c.dark);
-      P([11,9,14,6,20,6,22,8,17,7,14,10],c.mid);
-      P([10,10,12,11,12,18,10,23,8+sway,25,9,19],c.dark);
-      P([23,10,25,11,26,23,23+sway,25,23,18],c.dark);
-      L(10,14,10,20,c.shine); L(24,13,24,21,c.mid);
-      if(rank===3)P([15,4,17,2,20,2,18,4,18,6,21,7,17,7,15,5],c.goldLight);
-      D(21,4,c.magic); B(15,10,9,1,c.gold); D(20,11,c.magic);
-      if(rank===3){
-      P([6,11,11,8,15,3,22,1,20,5,23,8,29,10,30,13,24,15,11,15,4,13],c.dark);
-      P([11,10,14,8,16,4,20,2,18,5,22,9,24,11,17,12],c.robe);
-      L(16,5,15,8,c.shine);L(6,12,27,12,c.gold);L(9,13,25,13,c.goldLight);
-      P([18,7,19,9,21,9,19,10,19,12,18,10,16,9,18,9],c.goldLight);
-      D(22,11,c.magic);
-      }else{
-        P(rank===1?[11,12,14,7,18,4,21,8,24,12]:[7,12,12,9,17,2,21,8,27,11,28,13,11,14],c.dark);
-        P(rank===1?[13,11,16,7,18,5,20,9,22,11]:[10,12,14,9,17,4,20,9,24,12],c.robe);
-        L(12,12,23,12,c.gold);D(18,10,c.magic);
+      paintVisage(p,17+(casting?[0,-1,1,0][f]:0),15+lift);
+      // The hem lifts away from two drifting motes, while the book stays aloft.
+      if(floating){
+        const trail=walking?[3,1,-2,0][f]:sway;
+        P([11,25,9,30,4+trail,31,9+trail,34,15,31],c.robe);
+        L(5+trail,31,9+trail,33,c.shine);
+        dot(14+2*trail,37,c.magic); dot(20+trail,36,c.glow);
+        if(rank>1)line(24+trail,36,26+trail,36,c.magic);
       }
-      const hy = casting ? [24,22,18,21][f] : 24;
+      const hy = casting ? [24,22,18,21][f] : 24+sway;
       P([12,22,9,22,5,hy+4,9,hy+7,14,25],c.mid);
       L(5,hy+3,9,hy+6,c.gold); B(6,hy+1,4,3,c.skin);
       P([22,22,25,22,29,hy+1,27,hy+5,22,26],c.robe);
@@ -2284,7 +2458,7 @@ function paintGuard(p) {
         if(casting&&f===2){L(32,oy-6,29,oy-7,edge);L(34,oy+4,36,oy+6,c.magic)}
         if(rank===3||casting){D(28,oy-4,c.glow);B(36,oy+5,2,2,edge);D(26,oy,c.magic)}
       }
-      const page=casting?[17,13,10,16][f]:15+sway;
+      const page=casting?[17,13,10,16][f]:17+sway;
       L(8,hy+2,7,page+6,c.mid,3);B(6,page+6,3,2,c.skin);
       stamp(1,page+lift,['.ggg..ggg.','gpppggpppg','gpmpggpmpp','gpppggpppg','gpmpggpmpg','gpppggpppg','.ggg..ggg.'],{g:c.gold,p:c.white,m:c.deepMagic});
     } else if (p.role === '궁') {
@@ -2304,23 +2478,10 @@ function paintGuard(p) {
       P([14,23,21,23,21,29,14,30],green);
       L(14,24,20,29,c.gold); B(13,29,10,2,c.dark); B(17,29,3,2,c.goldLight);
       B(13,31,4,3,c.white); B(20,31,3,3,c.white);
-      face();
-      P([10,13,9,9,12,5,18,3,24,6,26,11,24,14,21,9,15,8,12,13],gd);
-      P([10,10,12,6,18,4,23,6,25,10,20,8,15,7,12,11],green);
-      L(12,7,17,5,gl); L(17,5,21,6,gl);
-      P([12,10,15,8,22,9,24,12,20,10,18,13,17,10,14,13,13,18,11,20],c.hair);
-      L(14,10,15,9,c.pale); L(12,13,12,17,c.pale);
-      P([24,13,29,10,28,14,24,17],c.skin); L(25,14,28,12,c.light);
-      P([23,17,25,17,25,22,23,24,22,20],c.hairDark); B(23,18,1,4,c.hair);
-      P([11,21,17,23,22,20,23,23,17,26,10,23],green);
-      D(18,23,c.goldLight); D(18,24,c.magic);
-      if(rank===3){P([10,9,8,4,12,6,12,2,15,4,14,9],c.pale);L(10,6,12,8,c.gold);}
-      P([10,8,11,5,16,2,21,3,24,6,26,10,22,8,17,6,12,9],green);
-      L(12,5,16,3,gl);
+      paintVisage(p,17+(casting?[-1,-2,1,0][f]:0),14+lift);
       P([10,20,7,23,7+sway,29,10,31,13,24],green);
       L(8+sway,28,10,29,gl);
       B(11,25,3,4,c.goldDark);D(12,26,c.goldLight);
-      if(rank===3){P([11,9,7,7,5,2,9,3,12,7,12,2,15,1,15,6,13,10],c.pale);L(7,3,10,7,c.gold);L(13,3,13,8,gl);}
       const drawn = casting && f===1;
       const bx = casting?[29,32,34,28][f]:30+sway;
       if(rank===1){P([bx,15,bx+3,18,bx+3,24,bx,28,bx-1,27,bx+1,23,bx+1,19],c.goldDark);L(bx,15,bx+3,20,c.goldLight);L(bx+3,20,bx,27,c.gold);}
@@ -2332,9 +2493,14 @@ function paintGuard(p) {
       }
       const pull = drawn ? 16 : casting&&f===0?22:casting&&f===2?bx+2:bx-1;
       L(bx,rank===1?15:12,pull,22,c.white); L(pull,22,bx-1,rank===1?27:31,c.white);
-      B(22,22,9,3,green); B(29,22,3,3,c.skin); B(24,22,4,1,gl);
+      // Layered hide, buckled cuff and a second fold on the front of the cloak.
+      P([8,23,11,22,14,26,11,30,8,29],gd);
+      L(9,25,11,27,gl,2); L(11,28,14,27,c.goldLight);
+      L(15,25,20,29,c.goldDark,2); D(17,26,c.goldLight);
+      L(9,32,13,31,gl);
+      B(22,22,9,3,green); B(29,22,3,3,c.skin); B(24,22,4,1,gl);B(26,22,3,3,c.goldDark);L(26,22,26,24,c.goldLight);
       P([12,23,14,25,pull,24,pull+1,21,pull-2,21,15,23],green);
-      B(pull-1,21,3,3,c.skin); D(pull-1,21,c.light);
+      L(15,23,pull,21,gl); B(pull-1,21,3,3,c.skin); D(pull-1,21,c.light);
       if(casting&&f<2){
         const tip=drawn?34:37;
         L(pull,22,tip,22,c.goldLight); P([tip,22,tip-3,20,tip-3,24],c.white);
@@ -2349,7 +2515,6 @@ function paintGuard(p) {
       P([10,21,8,18,8,22,6,21,8,25,11,24],c.white);
       D(8,21,c.pale);
       L(16,29,18,30,c.deepMagic); L(18,30,17,32,c.magic);
-      D(13,17,c.magic); D(14,18,c.deepMagic);
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2373,7 +2538,7 @@ function paintForge(p) {
     beard:'#703825', copper:'#b76032', hair:'#f1a64e', skin:'#edb17c',
     eye:'#42dace', glow:'#d3fff0', dark:'#34404b'
   };
-  if(p.role==='골'&&!evil)Object.assign(c,{s:'#484952',m:'#817768',h:'#b6ae8d',light:'#f3dfb4',gold:'#a47b45',pale:'#e8c77d',eye:'#eead56',glow:'#fff0b0'});
+  if(p.role==='골'&&!evil)Object.assign(c,{s:'#293f4d',m:'#49716a',h:'#82b899',light:'#e1edab',gold:'#a47b45',pale:'#e8c77d',eye:'#eead56',glow:'#fff0b0'});
   if(p.role==='폭'&&evil)Object.assign(c,{s:'#422338',m:'#6e3344',gold:'#923347',pale:'#ff8870',copper:'#6a263c',beard:'#321e32',hair:'#b64349',shade:'#2f1d36',eye:'#ffdb8b'});
   const palette = {o:ink,s:c.s,m:c.m,h:c.h,l:c.light,g:c.gold,p:c.pale,d:c.shade,b:c.beard,c:c.copper,a:c.hair,k:c.skin,e:c.eye,w:c.glow,n:c.dark};
   const bob = walking ? [0,1,0,-1][f] : striking ? [0,-2,2,1][f] : f===2?-1:0;
@@ -2428,27 +2593,7 @@ function paintForge(p) {
     p.line(28+lean,16+bob,30+lean,20+bob,c.s,2);
     p.box(6+lean,15+bob,4,2,evil?c.copper:'#527957');
     p.box(26+lean,15+bob,5,2,evil?c.copper:'#527957');
-    // Monumental head with bevelled brow and inset eyes.
-    stamp(10+lean,5+bob,[
-      '....hhhhhmm.....',
-      '..hhllllhhmso...',
-      '.hhhhhmmmhmso...',
-      'hhmggggggggmso..',
-      'hmhpppppppgmso..',
-      'hmmggggggggmso..',
-      'hmsoooomooomso..',
-      'hmsweosmw eosso..'.replace(' ',''),
-      'hmmsssmhlmmso...',
-      '.hmmhmmhlmso....',
-      '.hmmsooooooso...',
-      '..hmmhmmhmsso...',
-      '...hmmssmsso....',
-      '....osssso......'
-    ]);
-    if(rank>1)p.poly([12+lean,7+bob,12+lean,4+bob,16+lean,3+bob,17+lean,6+bob],c.m);
-    p.line(13+lean,4+bob,15+lean,4+bob,c.h);
-    p.line(15+lean,8+bob,16+lean,10+bob,c.s);
-    p.dot(15+lean,11+bob,ink);
+    paintVisage(p,18+lean,14+bob);
     // Rear fist hangs lower; the near fist follows a four-pose hammer strike.
     const rearY = striking?[16,3,28,24][f]:20+bob+(walking?[0,1,0,-2][f]:[0,0,-1,1][f]);
     p.line(11+lean,19+bob,6+lean,rearY+5,c.s,4);
@@ -2464,7 +2609,6 @@ function paintForge(p) {
     p.poly([19+lean,21+bob,21+lean,23+bob,19+lean,25+bob,17+lean,23+bob],core);
     p.dot(18+lean,22+bob,c.glow);
     if(rank===3){p.poly([16+lean,20+bob,22+lean,20+bob,25+lean,23+bob,22+lean,27+bob,16+lean,27+bob,14+lean,23+bob],c.gold);p.poly([17+lean,21+bob,21+lean,21+bob,23+lean,23+bob,21+lean,26+bob,17+lean,25+bob,16+lean,23+bob],f===1?c.pale:c.eye);p.poly([18+lean,21+bob,20+lean,22+bob,21+lean,24+bob,18+lean,25+bob,17+lean,23+bob],c.glow);}
-    if (evil) { p.line(13+lean,13+bob,15+lean,16+bob,c.eye); p.dot(16+lean,17+bob,c.eye); }
     if (p.boss) { p.poly([12+lean,6+bob,12+lean,2,15+lean,5,18+lean,1,21+lean,5,24+lean,2,24+lean,6+bob],c.gold); p.dot(18+lean,4,c.eye); }
     return;
   }
@@ -2493,39 +2637,7 @@ function paintForge(p) {
     '..gggggppggggso..',
     '...hmmssmmmso....'
   ]);
-  // Rounded cap, twin brass goggles, hooked nose and oversized braided beard.
-  stamp(9,5+bob,[
-    '.....gggggg......',
-    '...gppggggggs....',
-    '..gppggggggggs...',
-    '.gppgggggggggso..',
-    'ggggggggggggggso.',
-    'gpggggggggggggso.',
-    'gppppgsgppppgsso.',
-    'gphepgsgphepgsko.',
-    'gpeesgsgpeesgkko.',
-    '.gggggkgggggkkko.',
-    '.kkkcakkkkakkko..',
-    '..bcaackkkaccbo..',
-    '.bbcaacbccaccbo..',
-    '.bcaacccbbaccbo..',
-    '.bcaaccccbaccbo..',
-    '..bcaacccbacbo...',
-    '..bcacccbacbbo...',
-    '...bcaacbcabbo...',
-    '...bcacbaccbo....',
-    '....gpgggpgo.....',
-    '....baccabbo.....',
-    '.....bcaabo......',
-    '......babo.......'
-  ]);
-  if(rank>1)p.poly([11,7+bob,12,4+bob,21,4+bob,25,7+bob],c.copper);
-  p.line(13,5+bob,20,5+bob,c.pale);
-  p.box(16,5+bob,2,4,c.gold);
-  p.line(10,11+bob,23,11+bob,c.dark);
-  p.box(10,12+bob,5,3,c.copper);p.box(17,12+bob,5,3,c.copper);
-  p.box(11,12+bob,3,2,evil?'#d35c4d':'#78bbbd');p.box(18,12+bob,3,2,evil?'#d35c4d':'#78bbbd');
-  p.dot(11,12+bob,c.glow);p.dot(18,12+bob,c.glow);
+  paintVisage(p,17+(striking?[0,-2,2,1][f]:0),14+bob);
   if(rank>1)p.poly([8,21+bob,5,22+bob,5,27+bob,9,28+bob,11,24+bob],c.copper);
   p.line(6,22+bob,8,22+bob,c.pale);
   // Gloved off hand and a metal bracer.
@@ -2549,7 +2661,6 @@ function paintForge(p) {
   p.dot(sparkX,by-2,'#fff5b0');
   if (by>3) p.dot(bx+6,by-3,f===2?'#fff5b0':'#f99c38');
   p.dot(bx+3,by-1,'#e76b35');
-  if (evil) { p.dot(12,12+bob,c.eye); p.dot(19,12+bob,c.eye); p.line(10,7+bob,12,5+bob,c.pale); }
   if (p.boss) { p.dot(16,6+bob,c.eye); p.box(15,7+bob,3,1,c.pale); }
 }
 
@@ -2562,7 +2673,7 @@ function paintRider(p) {
   const light = evil ? '#efcfaf' : '#ffe49a';
   const cloth = evil ? '#722c43' : (p.role==='암'?'#303f73':'#61478d');
   const bright = evil ? '#b94756' : (p.role==='암'?'#6575aa':'#a487c5');
-  const skin = evil ? '#8e9b96' : '#ad704c';
+  const skin = evil ? '#c47a55' : '#e99559';
   const shine = evil ? '#f8d2ae' : '#f8eecf';
   const lift = row===1?[0,1,0,-1][f]:row===2?(p.role==='암'?[1,3,0,2]:[0,-2,1,0])[f]:(f===2?-1:0);
   const attack = row === 2 ? [0,2,3,1][f] : 0;
@@ -2608,6 +2719,16 @@ function paintRider(p) {
     line(30,22+y,24,21+y,'#513540');
     if(rank>1){poly([25,16+y,28,13+y,31,15+y,32,20+y,30,23+y,26,22+y],evil?'#78636c':'#8296a6');line(26,17+y,28,15+y,shine);line(29,15+y,30,20+y,gold);dot(31,19+y,ink);}
     if(rank===3){poly([27,12+y,29,9+y,31,13+y,34,17+y,33,21+y,36,22+y,34,25+y,30,23+y,29,18+y],gold);line(29,12+y,31,16+y,light,2);line(31,21+y,34,23+y,light);dot(32,19+y,ink);}
+    // A forward-reaching muzzle and bit stay clear of the rider's boots.
+    const nod=row===1?[0,-1,1,0][f]:row===2?[0,-2,1,0][f]:0;
+    const coat={o:ink,d:evil?'#36293e':'#76688b',s:evil?'#755669':'#c2bccd',h:evil?'#bb8680':'#fff7df',g:gold,l:light};
+    stamp(25,12+y+nod,[
+      '..s....h......','..hs..sh......','..hhs.hhs.....','.dhhhhhhs.....','dshhhhhhh.....','dshhhggghs....','dshholhhghs...',
+      'dshhoohhhghh..','dshhshhhhhghhs','dshhsshhhhghos','sshsggsshhghhs','hhhg..gsssgss.','hhg....ooooo..','ssg...........'
+    ],coat);
+    line(26,21+y+nod,21,20+y,'#774540',2);
+    if(rank>1)stamp(26,14+y+nod,['g....g..','gllgglg.','.gllggg.','..ggg.g.'],coat);
+    if(rank===3)stamp(25,12+y+nod,['g...l...g','gl.glg.gl','.glglglg.','..gglgg..','...glg...','....g....'],coat);
     // Caparison: purple velvet, gilded hem, wing crest.
     if(rank>1)poly([10,22+y,22,22+y,25,29+y,22,34+y,12,33+y,9,29+y],cloth);
     if(rank>1){line(15,30+y,20,31+y,gold);line(20,31+y,23,29+y,light);}
@@ -2620,23 +2741,14 @@ function paintRider(p) {
     if(rank===3)poly([25,19+y,28,19+y,28,25+y,26,29+y,23,26+y],cloth);
     line(26,21+y,26,26+y,gold);dot(26,22+y,light);
     // Rider's stirrup, plated cuirass and gauntlets.
+    stamp(12,21+y,['..gggggg..','.glllllgg.','gdddddddg.','.ddddddg..','..ggggg...'],coat);
     box(17,20+y,5,4,'#605973'); box(19,23+y,3,4,'#b1afbe');
     line(21,25+y,23,26+y,ink,2); line(20,27+y,24,27+y,gold);
     poly([15,14+y,21,14+y,24,18+y,21,22+y,15,21+y,13,18+y],gold);
     box(16,15+y,4,6,cloth); line(16,15+y,16,19+y,bright);
     box(13,15+y,3,3,light); box(21,15+y,3,3,light);
     line(21,18+y,25,19+y,'#dad1b9',2); dot(25,19+y,light);
-    // Face is framed by a winged, gold helmet and an indigo plume.
-    stamp(12,4+y,[
-      '...phhhp...', '..phggghp..', '.hgglllgh..', '.hglgggghh.', '.hgggggggh.', '.hgooooogh.', '.hgoeeoogh.', '..hgggggh..', '..hghhgh...', '...hhhh....'
-    ],{p:bright,h:rank===1?(evil?'#776b70':'#758594'):gold,g:rank===1?(evil?'#a49394':'#adc0c8'):light,l:shine,o:ink,e:evil?'#ff5264':'#9ab9c2'});
-    if(rank===2){
-      stamp(12,3+y,['....ggg....','...ghlhg...','...hgghh...','...hgggh...','.hhggggggg.','ggglllllggg','hoooogooooh','.goeogoeog.','.gggogoggg.','..sgogogs..','...sgggs...'],{s:ink,h:light,g:gold,l:shine,o:ink,e:evil?'#ff765c':'#b0e2ff'});
-    }
-    if(rank===3)poly([15,7+y,14,3+y,18,2+y,22,4+y,23,6+y,19,5+y],bright);
-    if(rank===3)line(16,3+y,20,3+y,light);
-    if(rank===3)poly([14,9+y,10,7+y,10,10+y,12,13+y,15,12+y],evil?'#b7ad9e':'#eee8ed');
-    if(rank===3)line(11,9+y,14,11+y,shine);
+    paintVisage(p,16+(row===2?[-1,-2,2,1][f]:0),11+y);
     // Lance swings out from a high guard into a clear horizontal charge.
     if (row === 2 && f > 0) {
       const tip=[0,8,18,13][f];
@@ -2655,16 +2767,17 @@ function paintRider(p) {
     return;
   }
   if (p.role !== '암') return;
-  const y = lift, lean = attack > 1 ? 1 : 0;
-  if(rank===3)poly([13,9+y,9,6+y,13,3+y,19,2+y,24,6+y,26,10+y],cloth);
-  line(12,6+y,18,3+y,bright);
+  const y = lift, lean = attack > 1 ? 1 : row===1?[-1,0,2,0][f]:0;
   // Split scarf tails and sash suggest the warm island winds.
   const teal = evil ? '#a44259' : '#32bfc3', tealHi = evil ? '#ea7b78' : '#a1f6da';
+  const trailY=[0,-2,-1,1][f]+y;
+  poly([15,19+y,8,18+trailY,rank===1?5:1,14+trailY,4,20+trailY,12,23+y],teal);
+  line(6,18+trailY,12,20+y,tealHi);
   if(rank>1)poly([16,18+y,10,20+y,6-(f%2),27+y,10,26+y,14,23+y],teal);
   if(rank>1)line(8,25+y,12,21+y,tealHi);
   if(rank===3){poly([12,19+y,7,17+y,2,12+y+(f%2),3,19+y,8,22+y],teal);line(3,16+y+(f%2),7,20+y,tealHi);poly([13,19+y,7,21+y,3+[0,1,0,-1][f],30+y,8,27+y,12,23+y],cloth);line(4+[0,1,0,-1][f],28+y,8,24+y,bright);}
   poly([15,24+y,11,30+y,13,33+y,19,29+y,24,32+y,27,30+y,23,23+y],cloth);
-  const step = row === 1 ? [-2,0,2,0][f] : row === 2 ? [0,-1,-2,0][f] : 0;
+  const step = row === 1 ? [-4,0,3,0][f] : row === 2 ? [0,-1,-4,0][f] : -2;
   poly([14,28+y,18,29+y,16+step,35,17+step,38,11+step,38,12+step,34], '#302b49');
   poly([20,28+y,24,28+y,25-step,34,28-step,37,22-step,38,21-step,34], '#443451');
   line(12+step,36,16+step,36,gold); line(23-step,36,26-step,36,gold);
@@ -2675,29 +2788,7 @@ function paintRider(p) {
   poly([14,20+y,17,21+y,18,27+y,14,26+y],bright);
   line(22,21+y,20,26+y,gold); line(14,27+y,23,27+y,gold,2);
   box(18,26+y,3,3,light); dot(19,27+y,'#489c9c');
-  // Large hood, lit face and a turquoise mouth wrap.
-  stamp(10+lean,5+y,[
-    '......aaaa......',
-    '....aabbbbaa....',
-    '...abcccccbba...',
-    '..abcccbbbbbba..',
-    '.abccbbbbddddba.',
-    '.abccbbdddddda..',
-    'abccbbdddssdda..',
-    'abccbddssssdda..',
-    'abcbbdssesssda..',
-    'abbddsseesssda..',
-    '.abddtttttttda..',
-    '.abddttuuuuta...',
-    '..abddttttta....',
-    '...abddddda.....',
-    '....aaaaaa......'
-  ],{a:ink,b:cloth,c:bright,d:'#332643',s:skin,e:evil?'#ff786b':'#fff1c4',t:teal,u:tealHi});
-  dot(22+lean,13+y,ink); dot(24+lean,13+y,ink);
-  // Shell brooch, golden earrings and a little hood seam.
-  poly([11+lean,14+y,13+lean,13+y,14+lean,15+y,12+lean,17+y],light);
-  dot(12+lean,15+y,gold); box(24+lean,16+y,1,3,gold); dot(24+lean,18+y,light);
-  line(14+lean,9+y,16+lean,7+y,'#baa0e7');
+  paintVisage(p,18+lean+(row===2?[-1,-2,2,0][f]:0),14+y);
   if(rank>1)poly([12,19+y,9,20+y,8,24+y,12,25+y,14,22+y],cloth);
   line(9,20+y,12,20+y,gold);
   if(rank>1)poly([24,20+y,27,20+y,28,24+y,24,25+y],cloth);
@@ -2706,6 +2797,10 @@ function paintRider(p) {
   const scarf=[0,1,0,-1][f];
   poly([14,19+y,11,20+y,8+scarf,23+y,10+scarf,25+y,13,22+y],teal);
   line(9+scarf,23+y,11+scarf,22+y,tealHi);
+  const low=row===1?[1,0,-1,0][f]:0;
+  stamp(12+low,26+y,['.vttttvGgvv..','vvvvgGGLGgggg','vvv...ggg....','v............'],{v:cloth,t:teal,g:gold,G:light,L:tealHi});
+  line(15+step,32,12+step,34,bright);line(22-step,32,25-step,33,bright);
+  if(rank===3)stamp(9,20+y,['.ggg...','glllg..','gtvvvg.','.gvtvvg','..gggg.'],{g:gold,l:light,v:cloth,t:tealHi});
   // Cross-body guard opens to two opposing crescent strikes.
   if(row===2&&f<3){
     line(13,28+y,22,28+y,gold,2);box(16,27+y,3,3,light);dot(17,28+y,tealHi);
@@ -9916,7 +10011,11 @@ const BattleFeedback=(()=>{
   };
   const span=text=>{const node=document.createElement('span');node.textContent=text;return node};
   part('cmdIcon',[data.role,data.side,data.boss,data.rank],()=>data.role?[portrait(data.role,0,0,data.side,data.boss,data.rank)]:[]);
-  part('cmdTitle',data.title,()=>[data.title]);
+  part('cmdTitle',data.title,()=>{
+   if(!data.title.startsWith('First fallen · '))return [data.title];
+   const divider=span(' · ');divider.className='casualty-divider';
+   return ['First fallen',divider,span(data.title.slice('First fallen · '.length))];
+  });
   part('cmdSub',data.sub,()=>[data.sub]);
   part('cmdSummary',data.summary,()=>data.summary.map(span));
   part('cmdFaces',[data.faces,data.comparison,data.faceRanks,data.faceSide],()=>data.comparison?[span(data.comparison)]:(data.faces||[]).map((role,index)=>{
