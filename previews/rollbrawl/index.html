@@ -3456,6 +3456,13 @@ const Tactical=(()=>{
    return actor;
   });
   zone?.init(units);
+  if(field?.bossScale){
+   const boss=units.find(u=>u.side&&u.boss);
+   if(boss){
+    boss.hp=boss.max=Math.round(boss.max*field.bossScale.hp/100);
+    boss.power=Math.round(boss.power*field.bossScale.attack/100);
+   }
+  }
   const training=trainingModule?.create(units);
   training?.init();
   const powers=relicModule?.create(units,field,zone);
@@ -4899,7 +4906,7 @@ const Fields=(()=>{
   return result;
  }
  function begin(team,enemy){
-  const {blocked,danger,kind}=this;
+  const {blocked,danger,kind,bossScale}=this;
   const thisCoreHP=this.coreHP||65,firstBeam=this.firstBeam||28,firstSweep=this.firstSweep||16;
   const events=[],cores=[],fog=new Set(danger);
   const lantern=this.powers?.ids?.includes('mist-lantern');
@@ -4913,7 +4920,8 @@ const Fields=(()=>{
   function pulse(tick,live,hits,slots){
    if(tick>80&&tick%4===0)for(const u of live)if(!u.core){
     u.power+=Math.max(1,Math.ceil(u.power*.16));
-    u.ready=Math.max(tick,u.ready-1);
+    // Late bosses keep individual attack rhythms as damage escalates.
+    if(!bossScale)u.ready=Math.max(tick,u.ready-1);
    }
    if(kind==='fog')for(const u of live)if(u.side){
     u.mistTime=fog.has(u.pos)?(u.mistTime||0)+1:0;
@@ -5194,6 +5202,8 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
  const validRank=n=>Number.isInteger(n)&&n>=0&&n<=4;
  class Expedition extends CapsuleVoyage {
   static tuning={bridge:10,fog:7.25,cores:-16,mirror:20};
+  // Percent of the boss's final regional stats. The Citadel remains the learning fight.
+  static bossScale=[null,{hp:115,attack:105},{hp:150,attack:124},{hp:220,attack:160}];
   static changes={c000:-2,c001:-6,c020:-7,c021:-7,c200:-2,c220:3,c300:-10,c301:-3,c302:-4,c312:-3,c320:-2,c321:-2};
   static start(seed,previous=null,pact=0,roles=[],ritual=false){
    const focus=roles.length>=3?Array.from(Expedition.roles).find(role=>!roles.includes(role))||null:null;
@@ -5224,6 +5234,7 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    this.ritual=state?.ritual??false;
    this.retryUsed=state?.retryUsed??false;
    this.pact=state?.pact??0;
+   this.bossCurve=1;
    if([this.expanded,this.ritual,this.retryUsed].some(v=>typeof v!=='boolean')||
      this.ritual&&(!this.expanded||this.pact!==3))throw Error('Invalid milestone');
    if(!chapter&&state?.focus!=null&&!this.setFocus(state.focus))throw Error('Invalid focus');
@@ -5259,6 +5270,7 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    const chapter=this.chapter,code=this.stageCode(level),index=Number(code[3]);
    const context={rank:this.pact,damage:this.barrageDamage,danger:this.danger};
    const field={...(chapter<2?Coast.make:Fields.stage)(chapter,level,index,context),coreHP:chapter===2&&level===2?(index?72:77):undefined,firstSweep:chapter===2&&level===2&&!index?13:16,firstBeam:chapter===2&&level===2&&!index?32:28,code};
+   if(this.bossCurve&&level===2&&chapter>0)field.bossScale=Expedition.bossScale[chapter];
    if(this.pact!==4)return field;
    const pact=typeof module==='undefined'?FourthPact:require('./fourth-pact');
    return pact.add(field,chapter);
@@ -5301,13 +5313,18 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    return next&&new Expedition(this.routeSeed,next.chapter,next.past,next.carried,this);
   }
   save(){
-   const {pact,variants,expanded,focus,ritual,retryUsed}=this;
-   return JSON.stringify({...JSON.parse(super.save()),expedition:{pact,variants,expanded,focus,ritual,retryUsed}});
+   const {pact,variants,expanded,focus,ritual,retryUsed,bossCurve}=this;
+   return JSON.stringify({...JSON.parse(super.save()),expedition:{pact,variants,expanded,focus,ritual,retryUsed,bossCurve}});
   }
   static restore(raw){
    const data=JSON.parse(raw);
    if(!validRank(data.expedition?.pact)||data.capsuleVersion!==1)throw Error('Unknown campaign rules');
    const run=super.restore(raw);
+   // A saved boss win is simulated again on reload and before carrying a unit.
+   // Keep its original rules until the next region, including in-progress retries.
+   const curve=data.expedition.bossCurve;
+   if(curve!==undefined&&curve!==0&&curve!==1)throw Error('Unknown boss curve');
+   if(run.chapter>0&&run.level===2&&run.attempts>0&&curve!==1)run.bossCurve=0;
    if(run.chapter&&data.expedition.focus!=null)throw Error('Focus expired');
    const consumed=2*run.chapter+run.level;
    if(run.team.some(u=>run.blocked.includes(u.pos))||
