@@ -1313,6 +1313,14 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab:has(#story:not([hidden])) .recruit:has(#formationDrill:not([hidden])) #drawRest{display:none}
  #lab:has(#story:not([hidden])) .battleLab #labGrid{height:min(84%,calc(96% - 34px));top:max(12%,34px)}
 }
+@media(min-width:601px) and (max-height:335px){
+ #lab:has(#story:not([hidden])) #story{padding-block:0}
+ #lab:has(#story:not([hidden])) .layout{grid-template-columns:max(32%,278px) minmax(0,1fr)}
+ #lab .layout .recruit #clawChoices:not([hidden]){inset:24px 1px 35px;gap:2px}
+ #lab .recruit #clawChoices [data-gain=new] .claw-gain{display:none}
+ #lab .recruit #clawChoices [data-gain=fuse] .claw-effect{display:none}
+ #lab .recruit #clawChoices button{grid-template-rows:minmax(0,1fr) auto auto}
+}
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
