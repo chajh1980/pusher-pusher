@@ -1367,6 +1367,24 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  .honor-sheet #details{grid-template-columns:repeat(4,minmax(0,1fr))}
  .honor-sheet #details p{font-size:15px;line-height:1.35}
 }
+.damage-ranking h3{margin:0;color:#98ecde}
+.damage-ranking small{display:block;margin-bottom:8px;color:#e6c790}
+#details .damage-ranking .record{align-items:center;gap:6px;padding:4px 8px}
+#details .damage-ranking meter{flex:1;min-width:24px;width:28%;height:10px}
+.damage-ranking meter::-webkit-meter-bar{background:#0f1927;border:0}
+.damage-ranking meter::-webkit-meter-optimum-value{background:#62d4bc}
+@media(min-width:760px){
+ .sheet:has(.damage-ranking){width:min(94vw,940px)}
+ #details:has(.damage-ranking){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+ .fight-summary p{margin:4px 0 8px}
+}
+@media(min-width:760px) and (max-height:480px){
+ .sheet:has(.damage-ranking){padding:12px 18px 10px}
+ .sheet:has(.damage-ranking) #sheetTitle{font-size:18px;margin:0 0 6px}
+ #details .damage-ranking .record{line-height:18px;padding:1px 8px}
+ .damage-ranking h3{font-size:15px;line-height:18px;display:inline}
+ .damage-ranking small{display:inline;margin-left:8px}
+}
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
@@ -1590,7 +1608,7 @@ const term=(()=>{
   ['무승부','Draw','平局','平局'],
   ['시간 초과','Time Limit','时间耗尽','時間耗盡'],
   ['동시 전멸','Mutual Defeat','同归于尽','同歸於盡'],
-  ['성채 포격','Citadel Barrage','城堡炮击','城堡砲擊'],
+  ['성채 포격','Citadel Barrage','要塞炮击','要塞砲擊'],
   ['쇄도하는 해일','Surging Tidal Wave','汹涌海啸','洶湧海嘯'],
   ['십자포','Cross Cannon','十字炮','十字砲'],
   ['제단 낙뢰','Altar Lightning','祭坛落雷','祭壇落雷'],
@@ -1666,7 +1684,7 @@ const Heroes = (() => {
     stamp(6,26,['.gGg.','gahgo','oddo.']);
     stamp(23,18,['.gGg..','gahGg.','gattdo','.oddo.']);
     // Three tines retain their silhouette while the spear coils and thrusts.
-    const poses=attack?[[31,8,30,34],[27,5,31,33],[33,17,19,32],[34,11,27,34]]:[[32,7+bob,30,34],[32,7+bob,30,34],[32,7+bob,30,34],[32,7+bob,30,34]];
+    const poses=attack?[[31,8,30,34],[27,5,31,33],[33,17,19,32],[34,11,27,34]]:[[32,7+bob,30,34],[31,7+bob,30,34],[32,7+bob,30,34],[33,7+bob,30,34]];
     const [tx,ty,bx,by]=poses[f],dx=tx-bx,dy=ty-by,length=Math.hypot(dx,dy),ux=dx/length,uy=dy/length,vx=-uy,vy=ux;
     const q=(along,across)=>[tx+ux*along+vx*across,ty+uy*along+vy*across];
     p.line(bx,by,tx,ty,palette.g,3);p.line(bx,by,tx,ty,palette.G);
@@ -1687,11 +1705,12 @@ const Heroes = (() => {
   function paintCitadelMage(p) {
     const f=p.frame&3,bob=p.row===1?[0,-1,0,1][f]:[0,0,-1,0][f];
     const reach=p.row===2?[0,-2,3,1][f]:[0,1,0,-1][f];
+    const sweep=p.row===1?[0,1,3,2][f]:0;
     const c={o:'#24192e',d:'#272638',v:'#a4263c',h:'#fa7851',g:'#a36b38',G:'#edbd62',w:'#ffe4a5',s:'#b4a0bc',e:'#ff7557'};
     const stamp=(x,y,rows)=>p.stamp(x,y+bob,rows,c);
-    p.poly([10,18+bob,26,18+bob,31,35,22,37,8,35,5,31],c.d);
-    p.poly([13,20+bob,22,20+bob,26,35,15,34],c.v);
-    p.line(9,33,22,36,c.g,2);p.line(22,36,30,34,c.G);
+    p.poly([10,18+bob,26,18+bob,31-sweep,35,22-sweep,37,8-sweep,35,5-sweep,31],c.d);
+    p.poly([13,20+bob,22,20+bob,26-sweep,35,15-sweep,34],c.v);
+    p.line(9-sweep,33,22-sweep,36,c.g,2);p.line(22-sweep,36,30-sweep,34,c.G);
     stamp(10,16,['..gGGGGGGg..','.gGvvhhvvGg.','gGvvGGGGvvGg','oovvGwwGvvoo','..vvGGGGvv..','..ovvvvvvo..','..ogGggGgo..','...oGGGGo...']);
     p.box(13,6+bob,10,5,c.d);p.box(15,14+bob,8,4,c.g);
     stamp(13,9,['.ooooooo.','odsssssd.','odseosed.','odsssssdo','.odsssdo.','..odddo..']);
@@ -1700,7 +1719,7 @@ const Heroes = (() => {
     p.line(8,21+bob,6,27+bob,c.v,4);stamp(4,27,['.gGGg.','gGssGo','.osso.']);
     p.line(26,20+bob,29+reach,15+bob,c.g,5);p.line(27,20+bob,29+reach,15+bob,c.v,3);
     stamp(27+reach,13,['.gGGg.','gGssGo','.osso.']);
-    const [tx,ty]=p.row===2?[[29,9],[24,4],[36,23],[34,14]][f]:[31,8+bob];
+    const [tx,ty]=p.row===2?[[29,9],[24,4],[36,23],[34,14]][f]:[31+reach,8+bob];
     p.line(25,31,tx,ty,c.g,3);p.line(25,31,tx,ty,c.G);
     p.stamp(tx-3,ty-4,['g..G..g','G.gwg.G','GGeweGG','.GeeeG.','..GhG..','..gGg..','...g...'],c);
     stamp(5,13,['...Gg..','..GhGg.','.GwwhGg','Ghhhhdg','gdvvvvo','odvovvo']);
@@ -1959,8 +1978,8 @@ function paintGuard(p) {
     if(rank>1)mask(7-tail,20,['..otTTto....','.otTaTTto...','otTTTTttto..','otTTTttttto.','otTTtttttto.','otTTtttttto.','otTTtttttto.','otTTttttto..','.otTtttto...','..ogGggo....']);
   }
   // Heavy articulated greaves: separate heel and toe shapes make the walk readable.
-  const left = moving ? [0,-2,0,1][f] : attacking ? [0,0,-1,-1][f] : 0;
-  const right = moving ? [0,1,0,-2][f] : attacking ? [0,0,2,1][f] : 0;
+  const left = moving ? [-1,-2,1,1][f] : attacking ? [0,0,-1,-1][f] : 0;
+  const right = moving ? [1,1,-1,-2][f] : attacking ? [0,0,2,1][f] : 0;
   // Thighs overlap both the pelvis and knee plates through every stride.
   p.line(17+lean,27+lift,15+left+lean,31,c.d,5);
   p.line(17+lean,27+lift,15+left+lean,31,c.m,3);
@@ -2333,7 +2352,7 @@ function paintForge(p) {
     p.stamp(x+1,y+2,Array.from({length:Math.ceil(rows.length*scale)},(_,j)=>Array.from({length:Math.ceil(w*scale)},(_,i)=>rows[Math.floor(j/scale)][Math.floor(i/scale)]||'.').join('')),palette);
   };
   if (p.role === '골') {
-    const lean = striking ? [0,-1,1,0][f] : 0;
+    const lean = striking ? [0,-1,1,0][f] : walking ? [-1,0,1,0][f] : 0;
     // Separated slab feet: the lift travels through the knee, not the torso alone.
     const leftY = walking && f === 1 ? 32 : 34;
     const rightY = walking && f === 3 ? 32 : 34;
@@ -2399,11 +2418,11 @@ function paintForge(p) {
     p.line(15+lean,8+bob,16+lean,10+bob,c.s);
     p.dot(15+lean,11+bob,ink);
     // Rear fist hangs lower; the near fist follows a four-pose hammer strike.
-    const rearY = striking?[16,3,28,24][f]:20+bob+(walking && f===3?-2:0);
+    const rearY = striking?[16,3,28,24][f]:20+bob+(walking?[0,1,0,-2][f]:[0,0,-1,1][f]);
     p.line(11+lean,19+bob,6+lean,rearY+5,c.s,4);
     if(rank>1&&!evil)p.stamp(7+lean,12+bob,['..mmmp..','mmhmmmpm','.mh.m..m','..m.....'],{m:'#536545',h:'#9bbc57',p:c.pale});
     stamp(2+lean,rearY,['..hhhmmso.','.hhllhmmso','hhhhhmmmso','hpppppggso','hgggggggso','hhmmhmmss o'.replace(' ',''),'hmmosmmsso','hmmosmmsso','ossossmsso','.osssssso.','..oooooo..']);
-    const punch = striking ? [[26,15],[27,2],[28,28],[27,24]][f] : [26,21+bob+(walking && f===1?-1:0)];
+    const punch = striking ? [[26,15],[27,2],[28,28],[27,24]][f] : [26+lean,21+bob+[0,-1,0,1][f]];
     const [fx,fy] = punch;
     p.poly([23+lean,18+bob,29,18+bob,fx+5,fy+3,fx+2,fy+8,23+lean,26+bob],c.m);
     stamp(fx,fy,['..hhhmmso.','.hhllhmmso','hhhhhmmmso','hhppppggso','hhggggggso','hhmmhmmss o'.replace(' ',''),'hmmosmmsso','hmmosmmsso','ossossmsso','.osssssso.','..oooooo..']);
@@ -2479,7 +2498,7 @@ function paintForge(p) {
   p.line(6,22+bob,8,22+bob,c.pale);
   // Gloved off hand and a metal bracer.
   stamp(6,24+bob,['.gpgs','gppgs','ggggs','akkkb','kkkbb','.bbo.']);
-  const bombPose = striking ? [[25,16],[20,4],[30,8],[27,24]][f] : [27,20+bob];
+  const bombPose = striking ? [[25,16],[20,4],[30,8],[27,24]][f] : [27+(walking?[1,0,-1,0][f]:0),20+bob+(walking?0:[0,-1,0,1][f])];
   const [bx,by]=bombPose;
   if (striking && f===2) {
     stamp(26,20+bob,['.gpgs....','ggggskkko','akkkkkkbo','.bbbbbo..']);
@@ -2518,8 +2537,9 @@ function paintRider(p) {
   if (p.role === '기') {
     const y = lift;
     // Tail, far legs and the wind-lifted royal mantle sit behind the horse.
-    poly([9,25+y,5,25+y,2,28+y,3,33+y,5,31+y,5,28+y,10,28+y], evil ? '#3c293f' : '#a8a3c0');
-    line(3,28+y,3,31+y,evil ? '#7c4857' : '#ede4d9');
+    const flick=row===0?[0,1,0,-1][f]:0;
+    poly([9,25+y,5,25+y,2,28+y,3+flick,33+y,5+flick,31+y,5,28+y,10,28+y], evil ? '#3c293f' : '#a8a3c0');
+    line(3,28+y,3+flick,31+y,evil ? '#7c4857' : '#ede4d9');
     const stride = row === 1 ? [-2,1,2,-1][f] : row === 2 ? [0,-1,-2,0][f] : 0;
     poly([12,29+y,15,29+y,13+stride,35,11+stride,37,8+stride,37,9+stride,35], '#555165');
     poly([25,28+y,28,28+y,27-stride,34,29-stride,37,25-stride,37,23-stride,34], '#555165');
@@ -2672,7 +2692,7 @@ function paintRider(p) {
     }
     return;
   }
-  const reach = row === 2 ? [0,3,4,2][f] : (f === 2 ? 1 : 0);
+  const reach = row === 2 ? [0,3,4,2][f] : [0,1,1,-1][f];
   line(13,21+y,10-reach,25+y,skin,3);
   line(24,21+y,27+reach,23+y,skin,3);
   box(9-reach,24+y,3,2,gold); box(26+reach,22+y,3,2,gold);
@@ -5882,8 +5902,8 @@ const StageText=(()=>{
   c010:[['성벽 그림자','Wall Shadows','城墙暗影','城牆暗影'],['적 도약병이 후방으로 뛰어듭니다.','Enemy raiders leap toward the rear.','敌方突袭兵会跃向后方。','敵方突襲兵會躍向後方。'],['도약병의 후방 침투를 막지 못했습니다.','Raiders reached your rear line.','突袭兵攻入了我军后方。','突襲兵攻入了我軍後方。'],['leap']],
   c011:[['양익의 그림자','Shadows on Both Wings','双翼暗影','雙翼暗影'],['양쪽에서 도약병이 뛰어듭니다.','Raiders leap in from both wings.','突袭兵从两翼跃入。','突襲兵從兩翼躍入。'],['양익의 도약병이 아군에 닿았습니다.','Wing raiders reached your troops.','两翼突袭兵攻到了我军。','兩翼突襲兵攻到了我軍。'],['leap']],
   c012:[['화차의 엄호','Fire Cart Cover','火炮掩护','火砲掩護'],['도약병 뒤에서 포격이 예고됩니다.','Shells are marked behind the raiders.','突袭兵身后会预告炮击。','突襲兵身後會預告砲擊。'],['예고된 포격이 아군을 덮쳤습니다.','The marked shelling struck your troops.','预告的炮击击中了我军。','預告的砲擊擊中了我軍。'],['shell']],
-  c020:[['성채 포문','Citadel Guns','城塞炮门','城塞砲門'],['성채 포격 구역이 타격 전에 표시됩니다.','Citadel shelling is marked before impact.','城塞炮击区域会提前标出。','城塞砲擊區域會提前標出。'],['성채 포격이 아군을 덮쳤습니다.','Citadel shelling struck your troops.','城塞炮击击中了我军。','城塞砲擊擊中了我軍。'],['shell']],
-  c021:[['교차 포문','Crossfire Guns','交叉炮门','交叉砲門'],['성채가 두 구역을 함께 겨눕니다.','The citadel marks two zones at once.','城塞会同时瞄准两处区域。','城塞會同時瞄準兩處區域。'],['교차 포격이 아군을 덮쳤습니다.','Crossfire shelling struck your troops.','交叉炮击击中了我军。','交叉砲擊擊中了我軍。'],['shell']],
+  c020:[['성채 포문','Citadel Guns','要塞炮门','要塞砲門'],['성채 포격 구역이 타격 전에 표시됩니다.','Citadel shelling is marked before impact.','要塞炮击区域会提前标出。','要塞砲擊區域會提前標出。'],['성채 포격이 아군을 덮쳤습니다.','Citadel shelling struck your troops.','要塞炮击击中了我军。','要塞砲擊擊中了我軍。'],['shell']],
+  c021:[['교차 포문','Crossfire Guns','交叉炮门','交叉砲門'],['성채가 두 구역을 함께 겨눕니다.','The citadel marks two zones at once.','要塞会同时瞄准两处区域。','要塞會同時瞄準兩處區域。'],['교차 포격이 아군을 덮쳤습니다.','Crossfire shelling struck your troops.','交叉炮击击中了我军。','交叉砲擊擊中了我軍。'],['shell']],
   c100:[['썰물 모래톱','Ebbing Shoals','退潮沙洲','退潮沙洲'],['잠긴 물길이 번갈아 이동을 늦춥니다.','Flooded lanes take turns slowing movement.','被淹的水道会交替减缓移动。','淹水的水道會交替減緩移動。'],['침수된 물길에서 발이 묶였습니다.','Flooded lanes slowed your troops.','我军在被淹的水道中受阻。','我軍在淹水的水道中受阻。'],['tide']],
   c101:[['밀물 앞마당','Rising Tidefront','涨潮前庭','漲潮前庭'],['앞쪽 물길이 이동을 늦춥니다.','The forward flooded lanes slow movement.','前方水道会减缓移动。','前方水道會減緩移動。'],['앞쪽 물길에서 발이 묶였습니다.','The forward flood slowed your troops.','前方水道阻碍了我军。','前方水道阻礙了我軍。'],['tide']],
   c102:[['소용돌이 길','Whirling Channel','旋流航道','旋流航道'],['가운데 물살이 병사를 옆으로 밉니다.','The middle current pushes troops sideways.','中央水流会将士兵推向两侧。','中央水流會將士兵推向兩側。'],['물살이 아군의 위치를 흔들었습니다.','The current displaced your troops.','水流打乱了我军站位。','水流打亂了我軍站位。'],['current']],
@@ -5912,8 +5932,8 @@ const StageText=(()=>{
  const codeTags=new Set(['c000','c001','c002','c010','c011','c100','c101','c102']);
  const reportCauses={
   c012:['도약병과 포격수의 협공에 아군이 쓰러졌습니다.','Raiders and gunners defeated your troops.','突袭兵与炮手的夹攻击败了我军。','突襲兵與砲手的夾攻擊敗了我軍。'],
-  c020:['성채 수비대의 공격에 아군이 쓰러졌습니다.','Citadel defenders defeated your troops.','城塞守军击败了我军。','城塞守軍擊敗了我軍。'],
-  c021:['성채 수비대의 공격에 아군이 쓰러졌습니다.','Citadel defenders defeated your troops.','城塞守军击败了我军。','城塞守軍擊敗了我軍。'],
+  c020:['성채 수비대의 공격에 아군이 쓰러졌습니다.','Citadel defenders defeated your troops.','要塞守军击败了我军。','要塞守軍擊敗了我軍。'],
+  c021:['성채 수비대의 공격에 아군이 쓰러졌습니다.','Citadel defenders defeated your troops.','要塞守军击败了我军。','要塞守軍擊敗了我軍。'],
   c110:['해적 선봉의 공격에 전열이 밀렸습니다.','Pirate vanguards pushed through your front.','海盗先锋冲散了我军前线。','海盜先鋒衝散了我軍前線。'],
   c111:['해적의 압박에 아군 진형이 무너졌습니다.','Pirate pressure broke your formation.','海盗的压力击溃了我军阵形。','海盜的壓力擊潰了我軍陣形。'],
   c112:['조류 사수대의 공격에 아군이 쓰러졌습니다.','Tidal marksmen defeated your troops.','潮汐射手击败了我军。','潮汐射手擊敗了我軍。'],
@@ -6598,7 +6618,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
  const places=[
   {name:L("왕가의 성문","Royal Gate","王城之门","王城之門"),note:L("잿불 왕관이 깨진 밤, 성문 아래 서약의 성물이 깨어났습니다. 봉인된 병사를 불러 왕도로 향하세요.","When the Ember Crown shattered, an oath relic awoke beneath the gate. Summon sealed soldiers and march to the capital.","余烬王冠破碎之夜，城门下的誓约圣物苏醒了。召唤封印的士兵，进军王都。","餘燼王冠破碎之夜，城門下的誓約聖物甦醒了。召喚封印的士兵，進軍王都。")},
   {name:L("동방의 별탑","Eastern Star Tower","东方星塔","東方星塔"),note:L("왕관의 행방을 가리키는 별탑. 탑의 그늘에 후열을 노리는 암살자가 숨어 있습니다.","The tower points toward the crown. Assassins lurk in its shadow, hunting your back line.","星塔指引王冠的下落。暗影中的刺客正窥伺后排。","星塔指引王冠的下落。暗影中的刺客正窺伺後排。")},
-  {name:L("흑룡의 성채","Black Dragon Citadel","黑龙要塞","黑龍要塞"),note:L("왕관의 마지막 조각이 흑룡의 성채에 있습니다. 성채의 포격이 붉은 칸을 겨눕니다.","The final crown shard lies in the citadel. Its barrage targets red tiles.","王冠的最后一块碎片藏在黑龙要塞。要塞炮击将瞄准红色格子。","王冠的最後一塊碎片藏在黑龍要塞。要塞炮擊將瞄準紅色格子。")}
+  {name:L("흑룡의 성채","Black Dragon Citadel","黑龙要塞","黑龍要塞"),note:L("왕관의 마지막 조각이 흑룡의 성채에 있습니다. 성채의 포격이 붉은 칸을 겨눕니다.","The final crown shard lies in the citadel. Its barrage targets red tiles.","王冠的最后一块碎片藏在黑龙要塞。要塞炮击将瞄准红色格子。","王冠的最後一塊碎片藏在黑龍要塞。要塞砲擊將瞄準紅色格子。")}
  ];
  const islesPlaces=[
   {name:L("산호 부두","Coral Quay","珊瑚码头","珊瑚碼頭"),note:L("햇살 아래 산호 부두의 봉인석이 갈라졌습니다. 그 틈에서 첫 폭발이 터집니다.","Sunlight reveals a cracked seal at Coral Quay. The first blast erupts from its gap.","阳光下，珊瑚码头的封印石裂开，第一声爆炸从裂隙中响起。","陽光下，珊瑚碼頭的封印石裂開，第一聲爆炸從裂隙中響起。")},
@@ -7194,7 +7214,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   }
  }
  function cause(death){
-  if(death.barrage)return isles()?L("해일","Tidal wave","海啸","海嘯"):main()&&getRun().region==='mist'?L("십자포","Cross cannon","十字炮","十字炮"):main()&&getRun().region==='temple'?L("제단 낙뢰","Altar lightning","祭坛落雷","祭壇落雷"):L("성채 포격","Citadel barrage","要塞炮击","要塞炮擊");
+  if(death.barrage)return isles()?L("해일","Tidal wave","海啸","海嘯"):main()&&getRun().region==='mist'?L("십자포","Cross cannon","十字炮","十字炮"):main()&&getRun().region==='temple'?L("제단 낙뢰","Altar lightning","祭坛落雷","祭壇落雷"):L("성채 포격","Citadel barrage","要塞炮击","要塞砲擊");
   if(getRun().field)return StageText.fatalHit(death.type)||roleName(death.source);
   return getRun().relic&&death.source===getRun().bossRole?L("보스 일반 공격","Boss normal attack","首领普通攻击","首領普通攻擊"):codexName(death.source);
  }
@@ -7225,7 +7245,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
  }
  function barrageReport(outcome,previous){
   const hits=outcome.barrage;
-  const hazard=main()&&getRun().region==='mist'?L("십자포","Cross cannon","十字炮","十字炮"):main()&&getRun().region==='temple'?L("제단 낙뢰","Altar lightning","祭坛落雷","祭壇落雷"):isles()?L("해일","Tidal wave","海啸","海嘯"):L("성채 포격","Citadel barrage","要塞炮击","要塞炮擊");
+  const hazard=main()&&getRun().region==='mist'?L("십자포","Cross cannon","十字炮","十字炮"):main()&&getRun().region==='temple'?L("제단 낙뢰","Altar lightning","祭坛落雷","祭壇落雷"):isles()?L("해일","Tidal wave","海啸","海嘯"):L("성채 포격","Citadel barrage","要塞炮击","要塞砲擊");
   if(!hits){line(hazard+L(" 미발동"," did not strike","未触发","未觸發"));return}
   const central=outcome.win===false&&getRun().region==='crown'&&getRun().pattern==='중앙 돌파';
   if(central)impactMap(outcome);
@@ -7281,12 +7301,17 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
    if(previous.death)line(L("직전 첫 전사 · ","Previously first fallen · ","上次首位阵亡 · ","上次首位陣亡 · ")+codexName(previous.death.role)+' '+previous.death.tick/4+L("초","s","秒","秒")+
     (run.field||previous.barrage!==undefined?' ← '+cause(previous.death):''));
   }
-  line(L("아군 피해 기여도","Allied Damage · relative to top attacker","友军伤害 · 以最高伤害为基准","友軍傷害 · 以最高傷害為基準"),'h3');
+  const summary=document.createElement('section'),damage=document.createElement('section');
+  summary.className='fight-summary';damage.className='damage-ranking';
+  summary.append(...details.childNodes);details.append(summary,damage);
+  damage.append(line(L("아군 피해 기여도","Allied Damage","友军伤害","友軍傷害"),'h3'));
+  damage.append(line(L("최고 기여자 기준","Relative to top attacker","以最高伤害为基准","以最高傷害為基準"),'small'));
   const team=outcome.units.filter(u=>!u.side).sort((a,b)=>(b.damage||0)-(a.damage||0));
   for(const u of team){
    const row=document.createElement('div');row.className='record';
    const meter=document.createElement('meter');meter.max=team[0].damage||1;meter.value=u.damage||0;
-   row.append(codexName(u.role),meter,String(u.damage||0));details.append(row);
+   meter.setAttribute('aria-label',codexName(u.role));
+   row.append(codexName(u.role),meter,String(u.damage||0));damage.append(row);
   }
  }
  function discardConfirm(ball,role){
@@ -9055,7 +9080,7 @@ const BattleFeedback=(()=>{
  const leap=()=>run.region==='temple'?run.level===0:run.level===1;
  const special=()=>run.region==='mist'||run.region==='temple';
  const regionClear=()=>run.main&&run.chapter<3&&run.level===2;
- const attackName=()=>special()?term(run.pattern):isles()?L("해일","Tidal wave","海啸","海嘯"):L("성채 포격","Citadel barrage","城堡炮击","城堡砲擊");
+ const attackName=()=>special()?term(run.pattern):isles()?L("해일","Tidal wave","海啸","海嘯"):L("성채 포격","Citadel barrage","要塞炮击","要塞砲擊");
  const targetLabel=()=>special()?' · '+attackName():isles()?L(" 해일 예상"," · Wave target"," · 预计海啸"," · 預計海嘯"):L(" 포격 예상"," · Barrage target"," · 预计炮击"," · 預計砲擊");
  const unitName=unit=>!isBoss(unit)?roleName(unit.role):
   run.region==='mist'?L("천공 기관장","Sky Engineer","天空机关长","天空機關長"):
