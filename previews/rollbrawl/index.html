@@ -1038,7 +1038,7 @@ nav button:disabled{opacity:.5}
 #lab:not(:has(#kit button[data-deck-focus]:focus)) #storyAction.tool-focus{display:none}
 #storyProgress{display:flex;align-items:center;gap:12px;font:600 clamp(14px,1.2vw,19px) system-ui;color:#ffdf9f;margin-right:auto}
 #storyProgress:after{content:"";width:clamp(80px,12vw,210px);height:9px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 3px),#15232a calc(10% - 3px) 10%),linear-gradient(90deg,#ffc861 var(--spent),#546169 var(--spent))}
-#lab:is([data-lesson=recruit],[data-lesson=fusion]) :is(#kit,#claw,#drumMeter,#boons),
+#lab:is([data-lesson=recruit],[data-lesson=fusion]) :is(#kit,#drumMeter,#boons),
 #lab[data-lesson=recruit] :is(#growthInfo,#tactics,#fuseAll),
 #lab[data-lesson=recruit]:has(#drawLab:not([hidden])) #fieldNote,
 #lab:is([data-lesson=recruit],[data-lesson=fusion]) .recruit #drawRest.skips-claw:after{display:none}
@@ -1061,6 +1061,39 @@ body:has(#layer:not([hidden])) #storyPointer,body.front-visible #storyPointer{di
 }
 @media(max-width:950px){#storyToggle{font-size:13px;padding:8px}#storyProgress:after{display:none}}
 @media(max-width:700px){#storyProgress{font-size:11px}#storyToggle{padding:6px 4px;font-size:12px;white-space:normal;max-width:60px}}
+#lab:not([data-mode=draw]) #skipReveal{display:none}
+#lab #skipReveal{position:absolute;right:12px;top:12px;z-index:6;padding:9px 15px;border:1px solid #efc17b;background:#152030;color:#ffefbe;border-radius:4px;font-weight:700}
+#lab #labMachine{touch-action:none;cursor:grab;filter:brightness(calc(1 + var(--charge,0)*.32)) drop-shadow(0 0 calc(8px + var(--charge,0)*16px) #ffc24f80)}
+#lab #labMachine:active{cursor:grabbing}
+#lab #labGrid .deployable{box-shadow:inset 0 0 0 1px #9dfbe68c,inset 0 0 12px #45ffbf4d;background-color:#45ffbf26}
+#lab #labGrid .deployable:is(:hover,[data-deck-focus],.drop-target){background-color:#65e4b890;box-shadow:inset 0 0 0 3px #beffed}
+#lab #clawChoices:not([hidden]){display:flex;gap:4px;padding:4px;border:1px solid #ddad69;border-radius:6px;background:linear-gradient(#51354b,#211e34);box-shadow:0 4px 5px #120f19aa}
+#lab #clawChoices button{border-radius:4px;border-color:#a47e56;background:radial-gradient(ellipse at 50% 36%,#53557e,#202035 75%);transition:transform .13s}
+#lab #clawChoices button:is(:hover,[aria-pressed=true],[data-deck-focus]){transform:translateY(-4px);background:radial-gradient(#348678,#14313d);border-color:#ffe8a1;box-shadow:inset 0 -3px #efbc60}
+#lab #clawChoices canvas{display:block;width:clamp(30px,5.5dvh,50px);height:clamp(30px,5.5dvh,50px);image-rendering:pixelated}
+#lab #clawTitle{border-radius:5px 5px 0 0;font-size:12px}
+.recruit-drop span{display:none}
+.recruit-drop[data-phase=open] span{display:block;position:absolute;top:100%;left:50%;transform:translateX(-50%);font:bold 14px system-ui;color:#ffeda9;background:#24172e;border:1px solid #efc17b;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.recruit-drop[data-phase=open]:before{content:"";position:absolute;inset:-18%;background:repeating-conic-gradient(#ffe19899 0 7deg,transparent 9deg 22.5deg);mask-image:radial-gradient(#000 30%,transparent 70%);animation:revealSun .75s linear infinite}
+@keyframes revealSun{to{transform:rotate(45deg)}}
+@media(min-width:701px) and (max-width:1000px),(min-width:701px) and (max-height:620px){
+ #lab:has(#story:not([hidden])) #clawChoices{grid-row:1/2;bottom:46px}
+}
+#lab .enhancement-condition{pointer-events:none}
+#lab:has(#labGrid.placing) .enhancement-condition{visibility:hidden}
+#lab[data-mode=plan] #goLab:disabled{background:#152432;color:#f2ddaf;box-shadow:inset 0 0 0 1px #96764e;cursor:default;text-shadow:none}
+#lab[data-mode=plan] #goLab:disabled:before{content:none}
+@media(min-width:701px){
+ #lab .recruit:has(#clawChoices:not([hidden])) #labMachine{height:calc(100% - 100px);align-self:start}
+ #lab #clawChoices button{padding:2px 0 4px;position:relative}
+ #lab #clawChoices small{position:absolute;right:3px;top:2px;font:600 11px system-ui;text-shadow:1px 1px 2px black;background:#171a31d9;border-radius:4px;padding:0 3px}
+ #lab .recruit:has(#clawChoices:not([hidden])) #labInfo{visibility:hidden}
+ #lab #clawChoices canvas{width:36px;height:36px}
+}
+@media(min-width:701px) and (max-width:1000px),(min-width:701px) and (max-height:619px){
+ #lab .recruit:has(#clawChoices:not([hidden])) #labMachine{height:calc(100% - 90px)}
+ #lab #clawChoices canvas{height:28px;width:28px}
+}
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
@@ -1106,6 +1139,7 @@ body.front-boot,body.front-visible{background-image:none}.front-boot .workshop,.
 <span id="drumMeter" hidden></span><button id="drawLab" disabled><canvas id="labMachine" width="300" height="360" aria-hidden="true"></canvas><span id="drawCost">Recruit once</span></button>
 <button id="drawRest" disabled>Recruit all</button>
 <span id="deviceStatus" hidden></span>
+<button id="skipReveal"></button>
 <div id="clawChoices" role="group" aria-labelledby="clawTitle" hidden></div>
 <button id="claw" hidden aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 1v6M9 7h6v4H9zM9 10l-6 5 4 7 2-4m6-8 6 5-4 7-2-4M12 11v6"/></svg><span></span></button>
 <div id="clawAim" hidden><button id="aimLeft">‹</button><button id="grab"></button><button id="aimRight">›</button></div>
@@ -3904,7 +3938,16 @@ const Campaign=((Drum,Tactical)=>class Campaign {
     '방H1 창H2 사I2 궁G4 폭G3 기A1 암B5 골B2 공C1',1);
    this.enemy=raid.map(u=>({...u,pos:this.seed&1?u.pos+8-2*(u.pos%9):u.pos,count:u.role==='공'?4:3}));
   }
-  while(this.team.length<this.limit&&this.bench.length)this.deploy(this.bench.shift());
+  while(!this.manual&&this.team.length<this.limit&&this.bench.length)this.deploy(this.bench.shift());
+ }
+ get vacancies(){return Math.min(this.bench.length,this.limit-this.team.length)}
+ place(unit,pos){
+  const index=this.bench.indexOf(unit);
+  if(index<0||!this.vacancies||!Number.isInteger(pos)||pos<45||pos>=90||
+    this.blocked?.includes(pos)||this.team.some(u=>u.pos===pos))return false;
+  this.bench.splice(index,1);
+  unit.pos=pos;this.team.push(unit);
+  return true;
  }
  deploy(unit){
   const free=pos=>!this.team.some(u=>u.pos===pos);
@@ -3953,7 +3996,7 @@ const Campaign=((Drum,Tactical)=>class Campaign {
    if(existing)existing.count++;
    else{
     const [unit]=Tactical.formation([role],true);
-    if(this.team.length<this.limit)this.deploy(unit);
+    if(!this.manual&&this.team.length<this.limit)this.deploy(unit);
     else this.bench.push(unit);
    }
   }
@@ -4077,7 +4120,7 @@ const Campaign=((Drum,Tactical)=>class Campaign {
   return Tactical.simulate(allies,foes,true,this.danger,this.barrageDamage,this.field);
  }
  fight(){
-  if(this.coins||!this.team.length)return null;
+  if(this.coins||!this.team.length||this.manual&&this.vacancies)return null;
   return this.simulate();
  }
  recordBattle(fight){
@@ -4111,14 +4154,16 @@ const Campaign=((Drum,Tactical)=>class Campaign {
  save(){
   const {seed,level,coins,team,bench,fused,gear,relic,log,history,battles,attempts,rank}=this;
   return JSON.stringify({seed,level,coins,team,bench,fused,gear,relic,log,history,battles,attempts,rank,
-   formationVersion:this.formationVersion===2?2:undefined,region:this.region==='isles'?'isles':undefined});
+   manual:this.manual||undefined,formationVersion:this.formationVersion===2?2:undefined,region:this.region==='isles'?'isles':undefined});
  }
  static restore(data){
-  const {seed,level,coins,team,bench,fused,gear,relic,log,history,battles,attempts,rank,formationVersion=1,region='crown'}=JSON.parse(data);
+  const {seed,level,coins,team,bench,fused,gear,relic,log,history,battles,attempts,rank,manual=false,formationVersion=1,region='crown'}=JSON.parse(data);
   if(![1,2].includes(formationVersion))throw Error('적 배치 버전 오류');
   if(![0,1,2].includes(level)||!Number.isInteger(coins)||coins<0||coins>10)throw Error('원정 기록 오류');
   if(rank!==undefined&&![0,1,2,3].includes(rank))throw Error('원정 단계 오류');
   const run=new Campaign(seed,rank,region);
+  if(typeof manual!=='boolean')throw Error('Invalid placement mode');
+  run.manual=manual;
   run.formationVersion=formationVersion;
   if((gear&&!['normal','wide','magnet','double'].includes(gear))||
      (relic&&!Campaign.relics.includes(relic)))throw Error('보상 기록 오류');
@@ -4133,7 +4178,7 @@ const Campaign=((Drum,Tactical)=>class Campaign {
    if(run.coins!==10-paid)throw Error('잔액 오류');
   }
   const counts=units=>units.map(u=>u.role+u.count).sort().join();
-  if(counts(run.owned)!==counts([...team,...bench])||team.length!==run.team.length||
+  if(counts(run.owned)!==counts([...team,...bench])||(manual?team.length>run.limit:team.length!==run.team.length)||
     team.some(u=>u.side!==0||!Number.isInteger(u.pos)||u.pos<45||u.pos>89)||
     new Set(team.map(u=>u.pos)).size!==team.length||
     Object.entries(fused).some(([k,n])=>!Number.isInteger(n)||n<2||n>6||!run.owned.some(u=>u.role===k&&u.count>=n)))throw Error('편성 기록 오류');
@@ -4314,6 +4359,8 @@ const Voyage=((Campaign,Tactical)=>{
     !['normal','wide','magnet','double'].includes(gear)||(relic!==null&&!known.includes(relic))||
     (level<2&&relic!==null)||!Array.isArray(log)||log.length!==level+1)throw Error('원정 기록 오류');
    const run=new this(routeSeed,chapter,past,carried,data.expedition);
+   if(data.manual!==undefined&&typeof data.manual!=='boolean')throw Error('Invalid placement mode');
+   run.manual=!!data.manual;
    if(run.seed!==data.seed)throw Error('여정 시드 오류');
    for(let wave=0;wave<=level;wave++){
     if(wave){run.level=wave;run.gear=gear;if(wave===2)run.relic=relic;run.startRound()}
@@ -4324,7 +4371,7 @@ const Voyage=((Campaign,Tactical)=>{
    }
    const counts=units=>units.map(u=>u.role+u.count).sort().join();
    if(!Array.isArray(team)||!Array.isArray(bench)||!fused||
-    counts(run.owned)!==counts([...team,...bench])||team.length!==run.team.length||
+    counts(run.owned)!==counts([...team,...bench])||(run.manual?team.length>run.limit:team.length!==run.team.length)||
     [...team,...bench].some(u=>u.side!==0||!Number.isInteger(u.pos)||u.pos<45||u.pos>89)||
     new Set(team.map(u=>u.pos)).size!==team.length||
     Object.entries(fused).some(([role,n])=>!Number.isInteger(n)||n<2||n>6||!run.owned.some(u=>u.role===role&&u.count>=n)))throw Error('편성 기록 오류');
@@ -4500,7 +4547,7 @@ const CapsuleVoyage=((Voyage,Drum,Tactical)=>{
     if(existing){existing.count++;if(role===this.carried?.unit.role&&existing.count>6)this.energy++}
     else{
      const [unit]=Tactical.formation([role],true);
-     if(this.team.length<this.limit)this.deploy(unit);else this.bench.push(unit);
+     if(!this.manual&&this.team.length<this.limit)this.deploy(unit);else this.bench.push(unit);
     }
     return role;
    });
@@ -5328,6 +5375,8 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   }
   constructor(seed,chapter=0,past=[],carried=null,state){
    super(seed,chapter,past,carried);
+   this.manual=!!state?.manual;
+   if(this.manual&&carried)this.bench.push(...this.team.splice(0));
    this.machine.shakeVersion=1;
    this.trainingLedger=state?.trainingLedger;
    this.expanded=state?.expanded??false;
@@ -5394,7 +5443,10 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    if(!field)return;
    if(this.chapter>=2)this.enemy=Fields.encounter(this.enemy,field);
    this.blocked=field.blocked;
-   this.team=Fields.prepare(this.team,field);
+   if(this.manual){
+    this.bench.push(...this.team.filter(unit=>this.blocked.includes(unit.pos)));
+    this.team=this.team.filter(unit=>!this.blocked.includes(unit.pos));
+   }else this.team=Fields.prepare(this.team,field);
   }
   startRound(){
    this.blocked=[];
@@ -6868,7 +6920,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
  return {close,showReceipt,book,remove,reward,report,cause,archive,tactics,confirmRun,gear,relic,placeName:()=>trialsText(getRun())};
 }
 
-function recruitmentSequence({drops,frames,grip=null,single=false,machine,preview,portrait,artByRole,onOpen,onDone,reduced}){
+function recruitmentSequence({drops,frames,grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,onOpen,onDone,reduced}){
  const groups=[...new Set(drops)].map(role=>({role,count:drops.filter(r=>r===role).length}));
  const cabinet=$('labMachine'),ctx=cabinet.getContext('2d');
  const layer=document.createElement('div');layer.id='recruitFx';layer.setAttribute('aria-hidden','true');
@@ -6878,7 +6930,8 @@ function recruitmentSequence({drops,frames,grip=null,single=false,machine,previe
   node.dataset.role=group.role;node.dataset.count=group.count;node.dataset.phase='spin';
   const shell=document.createElement('canvas');shell.width=shell.height=160;
   const figure=portrait(group.role),badge=document.createElement('b');badge.textContent='×'+group.count;
-  node.append(shell,figure,badge);layer.append(node);
+  const label=document.createElement('span');label.textContent=roleName(group.role);
+  node.append(shell,figure,badge,label);layer.append(node);
   return {...group,node,shell,figure,badge,opened:false};
  });
  let raf,finished=false;
@@ -6898,6 +6951,7 @@ function recruitmentSequence({drops,frames,grip=null,single=false,machine,previe
   for(const entry of entries)if(!entry.opened){entry.opened=true;onOpen(entry.role,entry.count)}
   cabinet.style.transform='';paint(machine);layer.remove();onDone();
  }
+ cancel.finish=finish;
  function motion(){if(reduced.matches)finish()}
  reduced.addEventListener('change',motion);
  if(reduced.matches){finish();return cancel}
@@ -6926,7 +6980,7 @@ function recruitmentSequence({drops,frames,grip=null,single=false,machine,previe
    const t=elapsed-index*stagger;
    if(t<140||t>=740){entry.node.hidden=true;return}entry.node.hidden=false;
    const size=Math.max(48,Math.min(single?134:100,(single?114:92)*scale)),rise=Math.max(30,Math.min(90,80*scale));
-   const spread=grip?-grip.ball.x*.5*scale:entries.length>1?(index%2?1:-1)*Math.max(22,26*scale):-22*scale;
+   const spread=single&&entries.length>1?rect.x+rect.width/2-origin.x+(index-(entries.length-1)/2)*Math.min(rect.width/entries.length,size*1.12):grip?-grip.ball.x*.5*scale:entries.length>1?(index%2?1:-1)*Math.max(22,26*scale):-22*scale;
    let x=origin.x,y=origin.y,zoom=1;
    const landing=single?rect.y+rect.height*.46-origin.y:0;
    const phase=t<310?'eject':t<440?'open':'land';
@@ -6963,7 +7017,6 @@ function recruitmentSequence({drops,frames,grip=null,single=false,machine,previe
  raf=requestAnimationFrame(render);
  return cancel;
 }
-
 
 function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=()=>false,openMenu=()=>{}}={}){
  const lab=document.getElementById('lab'),layer=document.getElementById('layer');
@@ -7067,7 +7120,16 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   if(!visible(element))return;
   const retry=element.id==='goLab'&&lab.dataset.mode==='result'&&
    !document.getElementById('verdict').classList.contains('victory');
+  const reserve=element.closest('#bench')&&element.matches('.pick');
+  const placing=element.classList.contains('deployable');
   focus(element);element.click();
+  if(reserve){
+   const tiles=[...lab.querySelectorAll('#labGrid button')];
+   focus(tiles[recentFriendly]?.matches('.deployable,.swap')?tiles[recentFriendly]:
+    tiles[49]?.matches('.deployable,.swap')?tiles[49]:lab.querySelector('#labGrid .deployable,#labGrid .swap'));
+  }
+  if(placing)focus(lab.querySelector('button.story-cue')||
+   (document.getElementById('goLab').disabled?lab.querySelector('#bench .pick'):document.getElementById('goLab')));
   if(retry&&lab.dataset.mode==='plan')focus(retryCell());
   if(element.closest('#labGrid'))remember(element);
   schedule();
@@ -7091,7 +7153,8 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   }
   if(['up','down','left','right'].includes(action)){move(action);return}
   if(action==='primary'){
-   if(!modal())activate([lab.querySelector('button.story-cue'),...['goLab','drawRest','drawLab'].map(id=>document.getElementById(id))].find(visible));
+   if(!modal()&&document.activeElement?.matches('#labGrid .deployable'))activate(document.activeElement);
+   else if(!modal())activate([lab.querySelector('button.story-cue'),lab.querySelector('#lab:has(#goLab:disabled:not([hidden])) #bench .pick'),...['goLab','drawRest','drawLab'].map(id=>document.getElementById(id))].find(visible));
    return;
   }
   if(action==='book'){if(!modal())activate(document.getElementById('book'));return}
@@ -7140,7 +7203,7 @@ function connectGamepad(press){
   const items=aiming?['← →',L('조준','Aim','瞄准','瞄準'),kind==='pad'?'A':'Enter',L('잡기','Grab','抓取','抓取'),kind==='pad'?'B':'Esc',L('취소','Cancel','取消','取消')]:kind==='pad'?['A',L('선택','Select','选择','選擇'),'B',L('취소','Cancel','取消','取消'),'X',$('goLab').hidden?($('drawRest').hidden?L('1회 뽑기','Recruit once','招募一次','招募一次'):L('전부 뽑기','Recruit all','全部招募','全部招募')):$('goLab').textContent,'LB RB',L('영역','Area','区域','區域')]:
    [L('방향키','Arrows','方向键','方向鍵'),L('이동','Move','移动','移動'),'Enter',L('선택','Select','选择','選擇'),'Esc',L('취소','Cancel','取消','取消'),'Q E',L('영역','Area','区域','區域')];
   const cue=document.querySelector('button.story-cue');
-  if(kind==='pad'&&!aiming&&cue)items[5]=cue=== $('drawLab')?L('1회 뽑기','Recruit once','招募一次','招募一次'):cue.firstChild.textContent.trim();
+  if(kind==='pad'&&!aiming&&cue)items[5]=cue=== $('drawLab')?L('1회 뽑기','Recruit once','招募一次','招募一次'):cue.querySelector('span')?.textContent.trim()||cue.firstChild.textContent.trim();
   guide.replaceChildren(...items.map((item,i)=>{
    if(i%2)return item;
    const key=document.createElement('b');key.textContent=item;return key;
@@ -7690,7 +7753,7 @@ const CrownStory=(()=>{
   else delete lab.dataset.lesson;
   progress.hidden=!guide||mode!=='plan'||!coins||level===2||!!run.peek||aiming;
   if(!progress.hidden){
-   progress.textContent=L('전투까지 남은 동전 '+coins+'개',coins===1?'Spend the last coin to fight':'Spend '+coins+' coins to start battle','花完金币即可开战 · 剩余'+coins+'枚','花完金幣即可開戰 · 剩餘'+coins+'枚');
+   progress.textContent=L('남은 동전 '+coins+'개',coins===1?'1 coin left':coins+' coins left','剩余 '+coins+' 枚金币','剩餘 '+coins+' 枚金幣');
    progress.style.setProperty('--spent',(10-coins)*10+'%');
   }
   if(panel.hidden||mode==='draw')return;
@@ -7711,26 +7774,22 @@ const CrownStory=(()=>{
    if(mode==='result')return step('retry',L('불씨는 아직 살아 있어요.','We still have the ember.','火种还在。','火種還在。'),L('무료로 재배치하고 다시 도전하세요.','Reposition and retry for free.','免费调整部署，再战一次。','免費調整部署，再戰一次。'),'#goLab');
    if(mode==='play')return step('battle',opening?L('성문을 지켜요!','Hold the gate, Captain!','队长，守住城门！','隊長，守住城門！'):dialogue,opening?L('자동 전투입니다. 붉은 적을 모두 쓰러뜨리면 승리합니다.','Your troops fight automatically. Defeat every red enemy to win.','士兵会自动战斗。消灭所有红色敌人即可获胜。','士兵會自動戰鬥。消滅所有紅色敵人即可獲勝。'):'');
    if(selected&&run.team.includes(selected))return step('move',L('어디로 갈까요, 대장?','Where do you need us, Captain?','队长，要我们去哪里？','隊長，要我們去哪裡？'),L('빈칸으로 이동하거나 아군과 교대하세요.','Pick an empty tile on your side to move, or an ally to swap.','选择己方空位移动，或选择友军交换位置。','選擇己方空位移動，或選擇友軍交換位置。'));
+   if(selected&&run.bench.includes(selected)&&run.vacancies)return step('place',L('어디를 지킬까요?','Where should I stand, Captain?','队长，我该守在哪里？','隊長，我該守在哪裡？'),L('아군 쪽 빛나는 빈칸을 고르세요.','Choose a lit tile on your half of the field.','点击己方亮起的空位。','點擊己方亮起的空位。'));
    if(selected&&run.bench.includes(selected))return step('reserve',L('제가 누구를 대신할까요?','Who should I relieve?','让我替换谁？','讓我替換誰？'),L('교대할 아군을 고르세요.','Pick a deployed ally to swap with this reserve.','选择一名上场的友军与替补交换。','選擇一名上場的友軍與替補交換。'));
+   if(!coins&&run.vacancies&&(!guide||!level||!run.owned.some(u=>run.canFuse(u))))return step('roster',L('성문을 지킬 병사가 필요해요.','We need guards on the field!','需要守军上阵！','需要守軍上陣！'),L('하단 대기 카드 한 장을 고르세요.','Select a reserve card below, then choose a lit tile.','选择下方的待命卡牌，再点击亮起的空位。','選擇下方的待命卡牌，再點擊亮起的空位。'),'#bench .pick');
    if(!guide){
     const recap=!skipped&&chapter===1&&level===0&&coins===10&&run.energy===3&&!aiming;
     return step('march',dialogue,recap?toolHelp:'');
    }
-   if(aiming)return step('grab',dialogue,L('집게를 옮긴 뒤 잡으세요.','Aim at a capsule, then grab it.','瞄准一颗胶囊，再抓取。','瞄準一顆膠囊，再抓取。'),'#grab');
+   if(aiming)return step('grab',dialogue,L('집게를 옮긴 뒤 잡으세요.','Slide the claw, then press the guard’s name to grab.','移动抓钩，点击兵种名确认抓取。','移動抓鉤，點擊兵種名確認抓取。'),'#grab');
    if(run.peek&&coins&&run.energy>=2)return step('remove',
     run.scanBalls().some(b=>b.role==='blank')?L('빈 알은 아무 효과가 없어요.','Empty capsules give us nothing.','空壳没有任何效果。','空殼沒有任何效果。'):
      L('어떤 알을 남길까요?','Which capsules shall we keep?','要留下哪些胶囊？','要留下哪些膠囊？'),
     L('기력 2로 원치 않는 알을 하나 제거하거나 바로 전부 뽑으세요.','Remove one unwanted capsule for 2 energy, or just press Recruit all.','花2点能量「移除」一颗不想要的胶囊，或直接「全部招募」。','花2點能量「移除」一顆不想要的膠囊，或直接「全部招募」。'),'#remove');
    if(opening&&coins===10)return step('summon',L('대장, 절 깨워 주세요! 성문이 위험해요.','Captain, wake me! They’re at the gate!','队长，快唤醒我！敌人已到城门！','隊長，快喚醒我！敵人已到城門！'),L('왼쪽 기계의 1회 뽑기를 누르세요. 동전 하나로 수비대를 깨웁니다.','Press Recruit once on the left. One coin frees the trapped guards.','点击左边的「招募一次」，花一枚金币唤醒守军。','點擊左邊的「招募一次」，花一枚金幣喚醒守軍。'),'#drawLab');
    if(coins===1)return step('last',L('마지막 동전이에요.','One last coin, Captain.','最后一枚金币了。','最後一枚金幣了。'),L('1회 뽑기를 눌러 전투 준비를 마치세요.','Press Recruit once to finish recruiting.','点击「招募一次」完成招募。','點擊「招募一次」完成招募。'),'#drawLab');
-   if(opening&&coins){
-    const full=run.team.length===run.limit;
-    const report=coins===9&&run.team.some(u=>u.role==='궁')&&run.team.some(u=>u.role==='창')?
-     L('창병과 제가 자리를 잡았어요!','The lancer and I are on the field!','我和枪兵已经上阵了！','我和槍兵已經上陣了！'):
-     full?L('대열이 찼어요. 다음 병사는 대기합니다.','Our ranks are full. New classes go to reserve.','队伍已满，新兵种会进入替补席。','隊伍已滿，新兵種會進入替補席。'):
-     L('성문을 지킬 병력이 더 필요해요.','We need more guards at the gate.','还需要更多守军。','還需要更多守軍。');
-    return step('company',report,full?L('전부 뽑기로 동전을 다 쓰면 전투가 열립니다.','Press Recruit all to spend the remaining coins and unlock battle.','点击「全部招募」花完金币即可开战。','點擊「全部招募」花完金幣即可開戰。'):L('전부 뽑기를 누르세요. 병사는 자동으로 배치됩니다.','Press Recruit all. New guards take their places automatically.','点击「全部招募」，守军会自动上阵。','點擊「全部招募」，守軍會自動上陣。'),'#drawRest');
-   }
+   if(opening&&coins&&run.clawTargets().length)return step('hook',L('집게로 한 명을 구할 수 있어요!','The claw can free one guard of your choice!','用抓钩救出一名你选的守军！','用抓鉤救出一名你選的守軍！'),L('초상을 골라 잡거나 계속 뽑으세요.','Choose a portrait to aim, or keep recruiting.','点击头像瞄准，或继续招募。','點擊頭像瞄準，或繼續招募。'),'#claw');
+   if(opening&&coins)return step('company',L('동료들이 아래에서 기다려요.','Our guards are waiting below.','守军正在下方待命。','守軍正在下方待命。'),L('하나씩 뽑거나 남은 동전을 한 번에 쓰세요.','Recruit one at a time or spend the rest with Recruit all.','逐次招募，或点击「全部招募」用完金币。','逐次招募，或點擊「全部招募」用完金幣。'),'#drawRest');
    if(level===1&&coins)return step('reinforce',L('성벽으로! 지난 전투의 병사들도 함께예요.','To the wall! Our guards are still with us.','去城墙！上一战的守军还在。','去城牆！上一戰的守軍還在。'),L('전부 뽑기를 누르세요. 같은 병종은 한 장에 모입니다.','Press Recruit all. Matching recruits stack on the same card.','点击「全部招募」，相同兵种会叠在同一张卡上。','點擊「全部招募」，相同兵種會疊在同一張卡上。'),'#drawRest');
    if(level===2&&coins){
     const last=run.log[level].at(-1);
@@ -7780,7 +7839,7 @@ function tutorialRun(){return Expedition.start(1789)}
 
 function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
  const lab=document.getElementById('lab');
- let active=false,step='',positions=new Map(),moved=new Set(),lastText='',shownStep='',fusedRole=null;
+ let active=false,step='',lastText='',shownStep='',fusedRole=null;
  const blockedButtons=new Map();
  const panel=document.createElement('section');
  panel.id='tutorial';panel.hidden=true;panel.setAttribute('aria-label',L('첫 출정 훈련','First expedition training','首次出征训练','首次出征訓練'));
@@ -7796,15 +7855,15 @@ function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
   remove:[L('지정 제거로 원하지 않는 한 알을 버리세요.','Remove one capsule you do not want.','指定移除一颗您不想要的胶囊。','指定移除一顆您不想要的膠囊。'),L('기력 2를 씁니다. 없는 병종보다 같은 병종을 모으면 합성에 가까워집니다.','Costs 2 energy. Collecting matching soldiers brings fusion closer.','消耗2点能量。收集相同兵种，就能更快合成。','消耗2點能量。收集相同兵種，就能更快合成。')],
   recruit:[L('남은 코인으로 병력을 모으세요.','Recruit with your remaining coins.','用剩余金币招募士兵。','用剩餘金幣招募士兵。'),L('전부 뽑기를 써도 됩니다. 같은 병종은 카드에 쌓입니다.','Recruit all is available. Matching soldiers stack on one card.','可以使用全部招募。相同兵种会叠加在同一张卡上。','可以使用全部招募。相同兵種會疊加在同一張卡上。')],
   fuse:[L('3장 이상 모인 병종의 합성을 누르세요.','Fuse a class with at least 3 copies.','合成至少集齐3张的兵种。','合成至少集齊3張的兵種。'),L('모으기만 해서는 강해지지 않습니다. 직접 합성하면 고유 행동이 열립니다.','Copies alone do not upgrade a soldier. Fuse them to unlock its special action.','仅收集不会升级士兵。亲手合成，解锁专属行动。','僅收集不會升級士兵。親手合成，解鎖專屬行動。')],
-  place:[L('아군 한 기의 자리를 바꿔 보세요.','Move one ally to a position of your choice.','将一名友军移动到您选择的位置。','將一名友軍移動到您選擇的位置。'),L('병사 선택 → 빈칸 선택입니다. 적과 지형을 보고 자리를 정하세요.','Select a soldier, then an empty tile. Choose positions by watching the enemy and terrain.','先选士兵，再选空位。观察敌人和地形，决定站位。','先選士兵，再選空位。觀察敵人和地形，決定站位。')],
+  place:[L('수비대를 배치하세요.','Deploy your guards.','部署守军。','部署守軍。'),L('병사 선택 → 빈칸 선택입니다. 적과 지형을 보고 자리를 정하세요.','Select a soldier, then an empty tile. Choose positions by watching the enemy and terrain.','先选士兵，再选空位。观察敌人和地形，决定站位。','先選士兵，再選空位。觀察敵人和地形，決定站位。')],
   fight:[L('전투를 시작해 배치 결과를 확인하세요.','Start battle and see your formation in action.','开始战斗，观察部署效果。','開始戰鬥，觀察部署效果。'),L('전투는 자동입니다. X로 진행하고, 전투 중 배속을 바꿀 수 있습니다.','Combat is automatic. X advances; battle speed can be changed during combat.','战斗自动进行。X推进，战斗中可以调整速度。','戰鬥自動進行。X推進，戰鬥中可以調整速度。')],
   watch:[L('병사들이 어떻게 싸우는지 지켜보세요.','Watch how your soldiers fight.','观察士兵的战斗方式。','觀察士兵的戰鬥方式。'),L('X를 누르면 결과로 바로 갑니다.','Press X to go straight to the result.','按X直接查看结果。','按X直接查看結果。')],
   retry:[L('재배치하고 다시 도전하세요. 비용은 없습니다.','Reposition and retry for free.','免费重新部署，再试一次。','免費重新部署，再試一次。'),L('전투 기록에서 먼저 쓰러진 병사를 확인하고 자리를 바꿔 보세요.','Check the first fallen soldier in the report and try a new position.','在战报中查看最先阵亡的士兵，尝试调整位置。','在戰報中查看最先陣亡的士兵，嘗試調整位置。')],
   done:[L('훈련을 마쳤습니다. 원정으로 이동하세요.','Training complete. Continue to the expedition.','训练完成，进入远征吧。','訓練完成，進入遠征吧。'),L('승리하셨습니다! 12전 동안 뽑기·합성·배치를 이어가세요.','Victory! Recruit, fuse and adapt your formation through 12 battles.','获胜了！在12场战斗中招募、合成，并根据战场调整部署。','獲勝了！在12場戰鬥中招募、合成，並根據戰場調整部署。')]
  };
- const selectors=()=>({draw:'#drawLab',scan:'#scan',remove:'#remove',recruit:'#drawLab,#drawRest',fuse:'.fuse:not(:disabled)',place:'#labGrid button.ally',fight:'#goLab',watch:'#goLab,#tempo,#pause',retry:'#goLab,#report',done:'#tutorialContinue'})[step];
+ const selectors=()=>({draw:'#drawLab',scan:'#scan',remove:'#remove',recruit:'#drawLab,#drawRest',fuse:'.fuse:not(:disabled)',place:'#bench .pick',fight:'#goLab',watch:'#goLab,#tempo,#pause',retry:'#goLab,#report',done:'#tutorialContinue'})[step];
  const visible=e=>e&&!e.disabled&&!e.closest('[hidden],[inert]');
- function targets(){return [...document.querySelectorAll(selectors()||':not(*)')].filter(visible).filter(e=>step!=='fuse'||getRun().team.find(u=>u.role===e.closest('.card')?.querySelector('.pick')?.dataset.recruitRole)?.count>=3)}
+ function targets(){return [...document.querySelectorAll(selectors()||':not(*)')].filter(visible).filter(e=>step!=='fuse'||getRun().owned.find(u=>u.role===e.closest('.card')?.querySelector('.pick')?.dataset.recruitRole)?.count>=3)}
  function allowed(button){
   return panel.contains(button)||button.id==='menuBtn'||
    button.closest('#layer')&&['remove','retry'].includes(step)||targets().includes(button)||
@@ -7836,11 +7895,11 @@ function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
   const text=texts[step];if(!text)return;
   label.textContent=L('훈련 · ','Training · ','训练 · ','訓練 · ')+( ['draw','scan','remove','recruit','fuse'].includes(step)?'1 / 3':step==='done'?'3 / 3':'2 / 3');
   const selected=getSelected();
-  const selectedAlly=selected&&!selected.side&&getRun().team.includes(selected);
+  const selectedAlly=selected&&!selected.side&&getRun().owned.includes(selected);
   const title=step==='place'?(selectedAlly?
-   L('빈칸을 선택해 병사를 옮겨 보세요.','Choose an empty tile to move the selected soldier.','选择空位，移动已选中的士兵。','選擇空位，移動已選中的士兵。'):
-   L('옮길 아군을 먼저 선택하세요.','Select an ally you would like to move.','先选择您想移动的友军。','先選擇您想移動的友軍。')):text[0];
-  const detail=step==='place'?L('배치는 자유입니다. 지금 전투 시작(X)을 눌러도 됩니다.','Positioning is optional. You can start battle now with X.','部署可自由选择，也可按X立即开始战斗。','部署可自由選擇，也可按X立即開始戰鬥。'):text[1];
+   L('빛나는 빈칸을 선택하세요.','Choose a lit tile on your side.','选择己方亮起的空位。','選擇己方亮起的空位。'):
+   L('아래 대기 카드를 고르세요.','Choose a reserve card below.','选择下方待命的卡牌。','選擇下方待命的卡牌。')):text[0];
+  const detail=text[1];
   if(lastText!==title){
    const outcome=getOutcome();
    const arrows=(outcome?.enhancementEvents||[]).filter(event=>event.role==='궁'&&event.type==='extra-arrow'&&outcome.units?.[event.id]?.side===0).length;
@@ -7866,13 +7925,10 @@ function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
   if(step==='scan'&&r.peek)step='remove';
   if(step==='remove'&&r.log[0].some(s=>s.startsWith('discard:')))step='recruit';
   if(step==='recruit'&&!r.coins)step='fuse';
-  if(step==='fuse'&&r.team.some(u=>r.strength(u)>=3)){
-   fusedRole=r.team.find(u=>r.strength(u)>=3).role;step='place';positions=new Map(r.team.map(u=>[u.role,u.pos]));
+  if(step==='fuse'&&r.owned.some(u=>r.strength(u)>=3)){
+   fusedRole=r.owned.find(u=>r.strength(u)>=3).role;step='place';
   }
-  if(step==='place'){
-   for(const u of r.team)if(positions.has(u.role)&&positions.get(u.role)!==u.pos)moved.add(u.role);
-   if(moved.size>=1)step='fight';
-  }
+  if(step==='place'&&!r.vacancies)step='fight';
   if(step==='fight'&&mode==='play')step='watch';
   if(['fight','watch'].includes(step)&&mode==='result')step=getOutcome()?.win?'done':'retry';
   if(step==='retry'&&mode==='plan')step='fight';
@@ -7894,7 +7950,7 @@ function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
   if(step==='done'&&(action==='accept'||action==='primary')){exit(true);return true}
   if(action==='book'){nudge();return true}
   if(step==='fight'&&action==='accept'&&document.activeElement?.closest('#labGrid'))return false;
-  if(action==='primary'&&step==='place'){step='fight';show();return false}
+  if(action==='primary'&&step==='place')return false;
   if(action==='primary'&&!['fight','watch','retry'].includes(step)){nudge();return true}
   if(action==='accept'&&!document.activeElement?.closest('#layer')&&step!=='place'){
    const choices=targets(),button=choices.includes(document.activeElement)?document.activeElement:choices[0];
@@ -7903,7 +7959,7 @@ function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
   return false;
  }
  skip.onclick=()=>exit(false);next.onclick=()=>exit(true);
- return {start(){stop();active=true;step='draw';shownStep='';fusedRole=null;positions.clear();moved.clear();lastText='';panel.hidden=false;lab.classList.add('tutorial-active');document.addEventListener('click',guard,true);update();targets()[0]?.focus({preventScroll:true})},update,press,stop};
+ return {start(){stop();active=true;step='draw';shownStep='';fusedRole=null;lastText='';panel.hidden=false;lab.classList.add('tutorial-active');document.addEventListener('click',guard,true);update();targets()[0]?.focus({preventScroll:true})},update,press,stop};
 }
 
 const ExpeditionFeedback=(()=>{
@@ -8315,6 +8371,7 @@ const BattleFeedback=(()=>{
   if(training||!sessionActive)throw Error('Inactive campaign');
   if(storageLocked||localStorage.getItem(mainKey)!==lastSave)throw Error('Save unavailable or changed');
   const state=ledger||(growth()?Progress.update(profile,total,book,next,paid,settled):null);
+  next.manual=true;
   const raw=JSON.stringify({...JSON.parse(next.save()),...(next.story?{story:1}:{}),earned:state?.earned??total,settled:paid,
    ...(state?{merit:state.merit,receipt:state.receipt,honors}:{}),...(next.boosts?{codex:book}:{})});
   if(raw!==lastSave)localStorage.setItem(mainKey,raw);
@@ -8423,14 +8480,17 @@ const BattleFeedback=(()=>{
   const pos=cells.indexOf(button);
   const unit=pos>=0?run.team.find(unit=>unit.pos===pos):cardUnits.get(button);
   if(run.blocked?.includes(pos)||pos>=0&&pos<45||unit===source)return null;
-  if(run.bench.includes(source))return run.team.includes(unit)?{button,unit,pos:unit.pos,swap:true}:null;
+  if(run.bench.includes(source)&&!unit)return pos>=45&&run.vacancies?{button,pos}:null;
+  if(run.bench.includes(source)&&!run.team.includes(unit))return null;
   if(run.bench.includes(unit))return {button,unit,swap:true};
   return pos>=45||run.team.includes(unit)?{button,unit,pos:unit?.pos??pos,swap:!!unit}:null;
  }
  function previewMove(source,target){
    const virtual=Object.assign(Object.create(Object.getPrototypeOf(run)),run,{
     team:run.team.map(unit=>({...unit})),bench:run.bench.map(unit=>({...unit}))});
-   if(run.bench.includes(source)||run.bench.includes(target.unit)){
+   if(run.bench.includes(source)&&!target.unit){
+    virtual.place(virtual.bench[run.bench.indexOf(source)],target.pos);
+   }else if(run.bench.includes(source)||run.bench.includes(target.unit)){
     const incoming=run.bench.includes(source)?source:target.unit;
     const outgoing=run.bench.includes(source)?target.unit:source;
     const replacement=virtual.team[run.team.indexOf(outgoing)];
@@ -8630,6 +8690,7 @@ const BattleFeedback=(()=>{
    if(unit&&isBoss(unit))button.classList.add('boss');
    delete button.dataset.recentCasualty;
    if(!unit){
+    if(mode==='plan'&&pos>=45&&bench.includes(selected)&&run.vacancies&&!run.blocked?.includes(pos))button.classList.add('deployable');
     button.setAttribute('aria-label',title);
     button.removeAttribute('title');
     if(button.firstChild)button.replaceChildren();
@@ -8677,22 +8738,64 @@ const BattleFeedback=(()=>{
   if(!selected||selected.side||pos<45||selected===target){
    selected=selected===target?null:target;
   }else if(bench.includes(selected)){
-   if(!target)return;
-   bench[bench.indexOf(selected)]={...target};
-   target.role=selected.role;target.count=selected.count;selected=target;
+   if(!target){
+    if(!run.place(selected,pos))return;
+    selected=null;sound('slot_tick',.22,1.15);
+   }else{
+    bench[bench.indexOf(selected)]={...target};
+    target.role=selected.role;target.count=selected.count;selected=target;
+   }
   }else{
    if(target)target.pos=selected.pos;
    selected.pos=pos;selected=null;
   }
   plan();
  }
- let clawAim=null;
- function aimChoices(){
-  const {options,index}=clawAim;
+ let clawAim=null,windup=null,hoverLane=null;
+ function glassTarget(e){
+  if($('clawChoices').hidden||clawAim||mode!=='plan')return null;
+  const rect=glass.getBoundingClientRect(),scale=Math.min(rect.width/300,rect.height/360);
+  const x=(e.clientX-rect.x-rect.width/2)/scale,y=(e.clientY-rect.y-rect.height/2)/scale+45.5;
+  const distance=b=>Math.hypot(b.x*.5-x,b.y*.5-y);
+  const nearest=run.clawTargets().sort((a,b)=>distance(a)-distance(b))[0];
+  return nearest&&distance(nearest)<21?nearest:null;
+ }
+ const glass=$('labMachine');
+ glass.addEventListener('pointerdown',e=>{
+  if(mode!=='plan'||!run.coins||e.button!==0||!e.isPrimary||training)return;
+  glass.setPointerCapture(e.pointerId);
+  windup={id:e.pointerId,x:e.clientX,y:e.clientY,turn:0};
+  const target=glassTarget(e);
+  if(target)openClaw(target.lane);
+ });
+ glass.addEventListener('pointermove',e=>{
+  if(e.pointerId!==windup?.id||mode!=='plan')return;
+  const rect=glass.getBoundingClientRect();
+  if(clawAim){
+   const x=(e.clientX-rect.x-rect.width/2)*2/Math.min(rect.width/300,rect.height/360);
+   const d=clawAim.options.map(b=>Math.abs(b.x-x)),next=d.indexOf(Math.min(...d));
+   if(next!==clawAim.index)aimBy(next-clawAim.index);
+   return;
+  }
+  const turn=Math.min(1,Math.hypot(e.clientX-windup.x,e.clientY-windup.y)/Math.max(70,rect.height*.32));
+  if(Math.floor(turn*6)>Math.floor(windup.turn*6))sound('slot_tick',.15,.8+turn*.45);
+  windup.turn=turn;
+  glass.style.setProperty('--charge',turn);
+  showMachine();
+ });
+ function releaseGrip(){
+  if(!windup)return;
+  windup=null;glass.style.removeProperty('--charge');
+  if(mode==='plan')showMachine();
+ }
+ glass.addEventListener('lostpointercapture',releaseGrip);
+ glass.addEventListener('pointercancel',releaseGrip);
+ window.addEventListener('blur',releaseGrip);
+ function aimChoices({options,index}){
   const strip=$('clawChoices');
   const title=document.createElement('strong');
   title.id='clawTitle';
-  title.textContent=L('집게 선택','Claw pick','抓取目标','抓取目標');
+  title.textContent=L('집게 선택','Claw pick','抓取目标','抓取目標')+' · '+L('1코인 + 기력 ','1 coin + ','1金币 + ','1金幣 + ')+run.clawCost+L('',' energy','能量','能量');
   strip.replaceChildren(title);
   for(const [i,{role}] of options.entries()){
    const unit=run.owned.find(u=>u.role===role),boon=role in run.boosts;
@@ -8702,13 +8805,19 @@ const BattleFeedback=(()=>{
    const name=document.createElement('strong'),next=document.createElement('small');
    name.textContent=roleName(role);
    next.textContent=change+(!boon&&count===2?'  ★★★':'');
-   choice.append(portrait(role),name,next);
+   choice.append(portrait(role),name);
+   if(count)choice.append(next);
+   choice.onpointerenter=choice.onfocus=()=>{
+    if(!clawAim&&mode==='plan'){hoverLane=options[i].lane;showMachine()}
+   };
+   choice.onpointerleave=choice.onblur=()=>{hoverLane=null;if(mode==='plan')showMachine()};
    choice.setAttribute('aria-pressed',i===index);
-   choice.onclick=()=>{if(clawAim){aimBy(i-clawAim.index);$('grab').focus({preventScroll:true})}};
+   choice.onclick=()=>{if(!clawAim)return openClaw(options[i].lane);if(clawAim){aimBy(i-clawAim.index);$('grab').focus({preventScroll:true})}};
    strip.append(choice);
   }
  }
  function updateClaw(){
+  hoverLane=null;
   const button=$('claw'),off=training||!run.clawTargets||!run.coins||mode!=='plan';
   button.hidden=off;
   const aiming=!!clawAim;
@@ -8720,6 +8829,11 @@ const BattleFeedback=(()=>{
   button.setAttribute('aria-pressed',String(aiming));
   if(off)return;
   const targets=run.clawTargets(),used=run.log[run.level].some(e=>e.startsWith('claw:'));
+  if(targets.length&&!run.peek||aiming){
+   $('clawChoices').hidden=false;$('deviceStatus').hidden=true;
+   aimChoices(clawAim||{options:targets,index:-1});
+  }
+  button.hidden=!targets.length&&!used;
   const spin=11-run.coins,extra=run.gear==='double'&&spin%3===0;
   if(!$('deviceStatus').hidden){
    const next=3*Math.ceil(spin/3);
@@ -8738,7 +8852,6 @@ const BattleFeedback=(()=>{
   const price=L('1코인 + 기력 ','1 coin + ','1金币 + ','1金幣 + ')+run.clawCost+L('',' energy','能量','能量');
   button.title=L('집게 · 전투당 한 번','Claw · Once per battle','抓取 · 每战一次','抓取 · 每戰一次')+' · '+price;
   if(!aiming)return;
-  aimChoices();
   const {options,index}=clawAim;
   $('grab').replaceChildren(roleName(options[index].role));
   const cost=document.createElement('small');
@@ -8783,8 +8896,24 @@ const BattleFeedback=(()=>{
   clawAim=null;recruit(1,{options,index,ball});
  };
  function showMachine(machine=run.machine,t=0){
-  paintMachine($('labMachine').getContext('2d'),machine,t,(machine.spin||0)*Math.PI*2,machine.mod,0,run.preview);
-  if(clawAim)paintClaw($('labMachine').getContext('2d'),clawAim.options,clawAim.index);
+  paintMachine($('labMachine').getContext('2d'),machine,t,((machine.spin||0)+(windup?.turn||0))*Math.PI*2,machine.mod,0,run.preview);
+  const ctx=glass.getContext('2d');
+  if(clawAim)paintClaw(ctx,clawAim.options,clawAim.index);
+  else if(mode==='plan'&&!training&&!run.peek&&run.coins&&run.clawTargets){
+   const targets=run.clawTargets(),index=targets.findIndex(b=>b.lane===hoverLane);
+   if(index>=0)paintClaw(ctx,targets,index);
+   else for(const b of targets){
+    const x=150+b.x*.5,y=134.5+b.y*.5;
+    ctx.beginPath();ctx.arc(x,y,16,0,Math.PI*2);
+    ctx.lineWidth=4;ctx.strokeStyle='#1b182c';ctx.stroke();
+    ctx.lineWidth=2;ctx.strokeStyle='#fff2a5';ctx.stroke();
+    star(ctx,x+11,y-12,3,'#fffadc');
+   }
+  }
+  if(windup&&!clawAim){
+   ctx.beginPath();ctx.arc(121,290,39,-Math.PI/2,Math.PI*(2*windup.turn-.5));
+   ctx.strokeStyle='#fff299';ctx.lineWidth=5;ctx.stroke();
+  }
  }
  let idleTimer;
  function refreshIdle(){
@@ -8942,7 +9071,8 @@ const BattleFeedback=(()=>{
    const alive=units.filter((u,i)=>u.side===side&&(!frame||frame[i].hp>0));
    const icon=$(side?'awayIcon':'homeIcon');
    const leader=selected?.side===side?selected:alive[0]||units.find(u=>u.side===side);
-   if(icon.firstChild?.dataset.role!==leader.role||icon.firstChild?.dataset.boss!== (isBoss(leader)?'true':undefined)||icon.firstChild?.dataset.rank!==String(appearanceRank(leader)))icon.replaceChildren(portrait(leader.role,0,0,side,isBoss(leader),appearanceRank(leader)));
+   if(!leader)icon.replaceChildren();
+   else if(icon.firstChild?.dataset.role!==leader.role||icon.firstChild?.dataset.boss!== (isBoss(leader)?'true':undefined)||icon.firstChild?.dataset.rank!==String(appearanceRank(leader)))icon.replaceChildren(portrait(leader.role,0,0,side,isBoss(leader),appearanceRank(leader)));
    icon.style.opacity=alive.length?1:.3;
    const members=outcome?.units.filter(u=>u.side===side);
    const health=frame?members.reduce((sum,u)=>sum+Math.max(0,frame[u.id].hp),0)/members.reduce((sum,u)=>sum+u.max,0):1;
@@ -9143,8 +9273,9 @@ const BattleFeedback=(()=>{
   go.hidden=!$('drawLab').hidden;
   $('replayLab').hidden=!result;
   $('newRun').disabled=playing||state==='draw';
-  go.disabled=recruiting||state==='draw';
+  go.disabled=recruiting||state==='draw'||plan&&!!run.vacancies;
   go.textContent=playing?L("결과 보기","View result","查看结果","查看結果"):result?(outcome.win?(regionClear()?L("병종 계승","Carry","继承兵种","繼承兵種"):run.level===2?L("원정 결산","Results","远征结算","遠征結算"):run.level===1?L("유물 선택","Relics","选择遗物","選擇遺物"):L("장치 선택","Gear","选择装置","選擇裝置")):L("무료 재배치","Reposition · Free","免费重新部署","免費重新部署")):L("전투 시작","Start battle","开始战斗","開始戰鬥");
+  if(plan&&!recruiting&&run.vacancies)go.textContent=(run.bench.includes(selected)?L('빈칸 선택','Pick a tile','选择空位','選擇空位'):L('카드 선택','Select a card','选择卡牌','選擇卡牌'))+'  ·  '+run.team.length+'/'+Math.min(run.limit,run.owned.length);
   $('tempo').hidden=!playing;
   $('report').hidden=!result;
   $('book').disabled=playing||state==='draw';
@@ -9189,7 +9320,7 @@ const BattleFeedback=(()=>{
   controls('plan');
   const all=[...team,...enemy];
   const index=all.indexOf(selected);
-  const showThreat=(!run.field||run.relic&&run.chapter<2)&&!run.coins&&(!selected||run.relic);
+  const showThreat=team.length&&(!run.field||run.relic&&run.chapter<2)&&!run.coins&&(!selected||run.relic);
   outcome=team.length&&(index>=0||showThreat||!run.coins)?run.simulate():null;
   const actor=outcome?.units[index],target=actor?.open??actor?.plan?.target;
   const focus=actor?.open!==undefined?{aim:outcome.frames[0][target].pos,path:[]}:actor?.plan;
@@ -9542,7 +9673,7 @@ const BattleFeedback=(()=>{
   $('recruitStatus').textContent='';info.textContent='';
   sound('coin_clink_1');
   const epoch=++recruitmentEpoch;
-  cancelRecruitment=recruitmentSequence({drops,frames,grip,single:n===1,machine:run.machine,preview:run.preview,portrait,artByRole,reduced,
+  cancelRecruitment=recruitmentSequence({drops,frames,grip,single:n===1,machine:run.machine,preview:run.preview,portrait,artByRole,roleName,reduced,
    onOpen(role,count){
     if(epoch!==recruitmentEpoch)return;
     if(bonusNames[role])return;
@@ -9554,8 +9685,7 @@ const BattleFeedback=(()=>{
    onDone(){
     if(epoch!==recruitmentEpoch)return;
     cancelRecruitment=null;
-    recruitmentCounts=null;showMachine();controls('plan');
-    if(run.coins)board();else plan();
+    recruitmentCounts=null;plan();showMachine();
     highlight(drops);
     if(!reduced.matches)for(const button of document.querySelectorAll('.fuse.first-ready'))
      button.animate([{boxShadow:'inset 0 0 0 2px #fff2a0, 0 0 9px 3px #ffe47b'},{boxShadow:'inset 0 0 0 2px #ffe47b, inset 0 -4px #a66926, 0 0 0 1px #c58b36'}],{duration:420,easing:'ease-out'});
@@ -9569,7 +9699,7 @@ const BattleFeedback=(()=>{
   $('recruitStatus').textContent='';
   clearCursorPreview();clearDrag();cancelAnimationFrame(animation);resumeBattle=null;
   legacySlot=slot;legacyDone=false;guideSpace=false;outcome=null;selected=null;
-  $('inscribed').textContent='';run=next;firstReadyRoles.clear();showMachine();plan();restoreCompletion();
+  $('inscribed').textContent='';run=next;run.manual=true;firstReadyRoles.clear();showMachine();plan();restoreCompletion();
  }
  function startRun(pact=0,ritual=false,story=false){
   if(training||storageLocked)return;
@@ -9591,6 +9721,7 @@ const BattleFeedback=(()=>{
  function carryForward(role){
   if(!run.main||mode!=='result'||!outcome?.win)return;
   const next=run.carryForward(role);
+  if(next&&!next.manual)next.bench.push(...next.team.splice(0));
   if(next&&run.story)next.story=true;
   if(next&&save())enter(next);
  }
@@ -9604,12 +9735,19 @@ const BattleFeedback=(()=>{
  };
  $('replayLab').onclick=play;
  $('drawLab').onclick=event=>{
+  if(event.detail&&event.target===glass){
+   const rect=glass.getBoundingClientRect();
+   if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)return;
+  }
   if(!clawAim)return recruit(1);
+  if(!event.detail)return $('grab').focus({preventScroll:true});
   const rect=$('labMachine').getBoundingClientRect(),scale=Math.min(rect.width/300,rect.height/360);
   const x=(event.clientX-rect.x-rect.width/2)*2/scale;
   const distances=clawAim.options.map(b=>Math.abs(x-b.x));
   aimBy(distances.indexOf(Math.min(...distances))-clawAim.index);
  };
+ $('skipReveal').textContent=L('열기','Reveal','揭晓','揭曉')+'  »';
+ $('skipReveal').onclick=()=>cancelRecruitment?.finish();
  $('drawRest').onclick=()=>recruit(run.coins);
  function intervene(action){
   if(mode!=='plan')return;
@@ -9763,6 +9901,7 @@ const BattleFeedback=(()=>{
   if($('menuBtn'))$('menuBtn').onclick=()=>{if(training){tutorial?.press('back');return}if(mode!=='draw'&&$('layer').hidden){if(clawAim)closeClaw();pauseForMenu();frontDoor?.open()}};
   connectGamepad(setupDeckControls({blocked:()=>!!frontDoor?.isOpen(),intercept(action){
    if(frontDoor?.press(action))return true;
+   if(mode==='draw'&&['primary','accept'].includes(action)){cancelRecruitment?.finish();return true}
    if(clawAim&&$('layer').hidden){
     if(['left','prev','up'].includes(action))aimBy(-1);
     else if(['right','next','down'].includes(action))aimBy(1);
