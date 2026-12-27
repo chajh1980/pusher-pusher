@@ -939,6 +939,9 @@ nav button:disabled{opacity:.5}
 #clawChoices,#deviceStatus{position:absolute;z-index:2;bottom:calc(22px + clamp(45px,6.8dvh,65px));left:12px;right:12px}
 #deviceStatus{background:#101c29f5;border-block:1px solid #b28650;color:#ffe1a4;padding:4px;text-align:center;font-size:14px;pointer-events:none}
 #clawChoices{display:flex;gap:4px;background:#0a1323ed;padding:4px;border:1px solid #88643b}
+#clawTitle{position:absolute;bottom:100%;left:-1px;padding:3px 10px;background:#101c29;border:1px solid #88643b;border-bottom:0;color:#ffdb92;pointer-events:none}
+#scanTitle{display:block;color:#ffdb92;font-size:inherit;line-height:1.4}
+#lab #fieldNote:has(#scanTitle){background:#101c29f5;text-align:left;color:#faf1dd;border-color:#88643b}
 #clawChoices button{flex:1;min-width:0;padding:2px 0 5px;display:grid;justify-items:center;gap:1px;border:1px solid #4c6170;background:#1b2b39;color:#f6efe2}
 #clawChoices button[aria-pressed=true]{border-color:#ffdc78;background:linear-gradient(#3a605e,#16433f);box-shadow:inset 0 -3px #f2bc57}
 #clawChoices canvas{width:44px;height:44px;object-fit:contain}
@@ -1030,7 +1033,7 @@ body.front-boot,body.front-visible{background-image:none}.front-boot .workshop,.
 <span id="drumMeter" hidden></span><button id="drawLab" disabled><canvas id="labMachine" width="300" height="360" aria-hidden="true"></canvas><span id="drawCost">Recruit once</span></button>
 <button id="drawRest" disabled>Recruit all</button>
 <span id="deviceStatus" hidden></span>
-<div id="clawChoices" hidden></div>
+<div id="clawChoices" role="group" aria-labelledby="clawTitle" hidden></div>
 <button id="claw" hidden aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 1v6M9 7h6v4H9zM9 10l-6 5 4 7 2-4m6-8 6 5-4 7-2-4M12 11v6"/></svg><span></span></button>
 <div id="clawAim" hidden><button id="aimLeft">‹</button><button id="grab"></button><button id="aimRight">›</button></div>
 <div id="duel" hidden>
@@ -8383,7 +8386,10 @@ const BattleFeedback=(()=>{
  function aimChoices(){
   const {options,index}=clawAim;
   const strip=$('clawChoices');
-  strip.replaceChildren();
+  const title=document.createElement('strong');
+  title.id='clawTitle';
+  title.textContent=L('집게 선택','Claw pick','抓取目标','抓取目標');
+  strip.replaceChildren(title);
   for(const [i,{role}] of options.entries()){
    const unit=run.owned.find(u=>u.role===role),boon=role in run.boosts;
    const count=boon?run.boosts[role]:unit?.count||0;
@@ -8848,8 +8854,13 @@ const BattleFeedback=(()=>{
   $('loadout').textContent=equipment.map(term).join(' · ');
   const note=$('fieldNote');
   note.hidden=!plan||!(run.relic||run.peek||run.gear!=='normal'&&recruiting);
-  note.textContent=run.peek&&active?run.scanBalls().map(b=>roleName(b.role)).join(' · '):
-   run.peek?L("확정 ","Next: ","确定：","確定：")+roleName(Tactical.pool(9)[run.peek.type])+L(" · 주변 "," · Nearby: "," · 周围："," · 周圍：")+run.preview.near.map(b=>roleName(Tactical.pool(9)[b.type])).join(' / '):
+  if(run.peek&&active){
+   const balls=run.scanBalls(),n=balls.length;
+   const title=document.createElement('strong');
+   title.id='scanTitle';
+   title.textContent=L('일반 뽑기 · 다음 '+n+'알','Regular draw · Next '+n+(n===1?' capsule':' capsules'),'普通招募 · 接下来'+n+'颗','普通招募 · 接下來'+n+'顆');
+   note.replaceChildren(title,balls.map(b=>roleName(b.role)).join(' · '));
+  }else note.textContent=run.peek?L("확정 ","Next: ","确定：","確定：")+roleName(Tactical.pool(9)[run.peek.type])+L(" · 주변 "," · Nearby: "," · 周围："," · 周圍：")+run.preview.near.map(b=>roleName(Tactical.pool(9)[b.type])).join(' / '):
    run.relic?term(run.pattern)+L(" · 3초 뒤 "," · In 3s: "," · 3秒后 "," · 3秒後 ")+run.barrageDamage+L(" 피해"," damage","伤害","傷害"):term(journal.gear[run.gear][0])+' · '+run.machine.balls.length+L("알",run.machine.balls.length===1?" ball":" balls","颗","顆");
   document.querySelector('.deck').inert=state==='draw';
   if(state!=='draw')roster();
