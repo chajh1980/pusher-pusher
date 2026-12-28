@@ -1543,6 +1543,80 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 #lab[data-mode=plan] .armyLab .offered canvas{filter:drop-shadow(0 0 5px #60ffe3)}
 
+#lab #hallStrip,#lab #cabinets,#lab #hallStrip button,#cabinets small,#hallInfo span{display:flex;align-items:center;justify-content:center;gap:6px}
+#lab #hallStrip{height:100%;gap:10px;margin-right:auto}
+#lab #cabinets{height:100%;gap:3px}
+#lab #hallStrip button{
+ height:100%;min-height:26px;padding:0 clamp(6px,.95vw,18px);
+ background:linear-gradient(#294459,#132335);color:#d1e3ee;
+ box-shadow:inset 0 0 0 1px #557280;clip-path:var(--facet);white-space:nowrap;
+ font:600 clamp(13px,1.85dvh,19px)/1 system-ui
+}
+#lab #hallStrip button[data-cabinet]{min-width:clamp(98px,11.3vw,210px)}
+#lab #hallStrip [data-cabinet=relics]{--tone:#e2bbff;--shade:#60427d}
+#lab #hallStrip [data-cabinet=parts]{--tone:#ffd599;--shade:#844327}
+#lab #hallStrip [data-cabinet=troops]{--tone:#83f8db;--shade:#176459}
+#lab #hallStrip button[aria-pressed=true],#lab #hallStrip button.fit{
+ color:var(--tone,#ffe099);background:linear-gradient(var(--shade,#734627),#172231);
+ box-shadow:inset 0 0 0 2px currentColor,inset 0 -4px currentColor
+}
+#lab #hallStrip button:is(:hover,:focus-visible,[data-deck-focus]){color:white;box-shadow:inset 0 0 0 3px #fff2a0}
+#lab #hallStrip #bankCoins{color:#ffe1a0;border:1px solid #a48c5e}
+#lab #cabinets small{gap:2px;color:#ffdf8c;font-size:.95em}
+#lab .deck:has(#hallStrip:not([hidden])) :is(#guideHint,#growthInfo,#storyProgress){display:none}
+#lab #hallInfo{
+ position:absolute;z-index:2;inset:auto 14px calc(19px + var(--action,50px) + var(--reserve,0px));
+ padding:5px 8px;background:#091624ed;color:#f0e5cf;border:1px solid #90805f;clip-path:var(--facet);
+ font:500 clamp(13px,1.85dvh,19px)/1.22 system-ui;display:flex;flex-wrap:wrap;gap:3px 12px;justify-content:center;
+ pointer-events:none
+}
+#lab #hallInfo span:first-child{width:100%;color:#ffe096;font-weight:700}
+#lab #hallInfo canvas{width:1.38em;height:1.38em}
+#lab[data-cabinet=relics] .recruit .workshop{background-image:radial-gradient(ellipse at 50% 35%,#ae5efca8,#2813438a 55%,#11192b 93%),var(--workshop-image)}
+#lab[data-cabinet=parts] .recruit .workshop{background-image:radial-gradient(ellipse at 50% 35%,#fc954766,#67241080 55%,#171721 93%),var(--workshop-image)}
+#lab .recruit:has(#hallInfo:not([hidden])) #labMachine{height:calc(100% - clamp(90px,13dvh,145px));align-self:start}
+#lab .recruit:has(#hallInfo:not([hidden])) #drawLab:disabled{opacity:1}
+#lab .recruit:has(#hallInfo:not([hidden])) #drawLab:disabled #drawCost{filter:grayscale(.85)}
+@media(max-width:1100px),(max-height:639px){
+ #lab #hallStrip,#lab #hallStrip button{gap:4px}
+ #lab #hallStrip button{padding:0 5px}
+ #lab #hallStrip button[data-cabinet]{min-width:0}
+ #lab #hallStrip svg{width:16px}
+}
+@media(max-width:999px),(max-height:639px){
+ #lab .orders:has(#hallStrip:not([hidden])){gap:4px;overflow-x:auto;scrollbar-width:none}
+ #lab .orders:has(#hallStrip:not([hidden]))>*{flex-shrink:0}
+ #lab .orders:has(#hallStrip:not([hidden])) #kit{order:0;margin:0}
+ #lab #hallStrip button{font-size:12px}
+ #lab #hallStrip #hallItems span{display:none}
+ #lab #cabinets button>svg{display:none}
+ #lab #hallInfo{font-size:11px;inset:auto 10px 54px;gap:2px 6px;padding:2px 3px}
+}
+@media(max-width:700px){
+ #lab .layout .recruit:has(#hallInfo:not([hidden])) #labMachine{height:100%}
+ #lab #hallInfo{inset:8px 8px 49px 45%;align-content:center;font:500 10px/1.12 system-ui}
+ #lab #hallInfo canvas{display:none}
+ #lab .layout .recruit:has(#hallInfo:not([hidden])) #drawCost{grid-area:2/2;align-self:end;height:35px}
+ #lab .orders:has(#hallStrip:not([hidden])) #kit{order:-1}
+ #lab .deck:has(#cabinets:not([hidden])) .orders{display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr 1fr;height:60px}
+ #lab .orders #hallStrip:has(#cabinets:not([hidden])){grid-area:1/1/2/3;width:100%;gap:2px}
+ #lab #hallStrip #cabinets button{padding:0 4px;font-size:11px}
+ #lab #hallStrip #cabinets button small svg{display:none}
+ #lab #hallStrip #bankCoins{font-size:10px;padding:0 3px}
+ #lab .orders:has(#cabinets:not([hidden])) .squad{display:none}
+}
+@media(min-width:701px) and (max-height:540px){
+ #lab .layout .recruit:has(#hallInfo:not([hidden])) #labMachine{width:37%;height:100%;justify-self:start}
+ #lab #hallInfo{inset:8px 7px 46px 38%;padding:2px;gap:3px;align-content:center;font-size:10px}
+ #lab #hallInfo canvas{display:none}
+ #lab .layout .recruit:has(#hallInfo:not([hidden])) #drawCost{height:32px}
+ #lab .layout .recruit:has(#hallInfo:not([hidden])) #drumMeter{font-size:10px;top:6px}
+ #lab[data-cabinet] .orders .squad{display:none}
+}
+#hallReceipt{font:600 clamp(12px,1.8dvh,18px)/1.15 system-ui;color:#ffdf94;white-space:nowrap}
+#lab .pick span svg{vertical-align:middle;margin-right:2px}
+@media(max-width:999px){#hallReceipt{max-width:120px;white-space:normal;font-size:11px}}
+
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
 @media(min-width:1050px) and (min-height:670px){
@@ -1586,6 +1660,7 @@ body.front-boot,body.front-visible{background-image:none}.front-boot .workshop,.
 <strong class="heading" id="phase"></strong>
 <span id="drumMeter" hidden><span id="drumEnergy"></span></span><button id="drawLab" disabled><canvas id="labMachine" width="300" height="360" aria-hidden="true"></canvas><span id="drawCost">Recruit once</span></button>
 <button id="drawRest" disabled>Draw three</button>
+<div id="hallInfo" role="status" hidden></div>
 <span id="deviceStatus" hidden></span>
 <button id="skipReveal"></button>
 <div id="clawChoices" role="group" aria-labelledby="clawTitle" hidden></div>
@@ -1611,6 +1686,7 @@ body.front-boot,body.front-visible{background-image:none}.front-boot .workshop,.
 <section class="deck" aria-label="Your troops">
 <i class="corners"></i>
 <div class="orders">
+<div id="hallStrip" hidden><div id="cabinets" hidden></div><button id="bankCoins" hidden></button><button id="hallItems" hidden></button><span id="hallReceipt" role="status" hidden></span></div>
 <span id="storyProgress" hidden></span>
 <strong class="squad"><span data-icon="flag"></span>Deployed <span id="teamSize"></span></strong><span id="growthInfo"></span>
 <div id="kit"><span id="energy"></span><button id="scan">Scan<small>1</small></button><button id="shake">Shuffle<small>1</small></button><button id="remove">Remove<small>2</small></button></div>
@@ -4848,15 +4924,44 @@ const Astrolabe=(()=>{
  function paint(c,m,t,angle,mod,peek){
   housing??=layer(body);reflection??=layer(sheen);
   c.drawImage(housing,0,0);
+  if(m.cabinet){
+   const arcane=m.cabinet==='relics';
+   const tone=arcane?'#dda4ff':'#ffa458';
+   const glass=c.createRadialGradient(150,127,6,150,135,113);
+   glass.addColorStop(0,arcane?'#925bca':'#c9733d');
+   glass.addColorStop(1,arcane?'#251b49':'#492627');
+   disk(c,150,135,113,glass);
+   c.save();c.translate(150,135);c.rotate(t*.13);
+   for(let i=0;i<16;i++){
+    c.rotate(Math.PI/8);
+    if(arcane)path(c,'#e6beff30',0,-110,12,-40,0,-65,-12,-40);
+    else box(c,-6,-111,12,14,'#ffc46555');
+   }
+   c.restore();
+   for(const x of [18,282]){
+    glow(c,x,80,31,tone+'88');
+    if(arcane){
+     path(c,ink,x,43,x+15,81,x,108,x-15,81);
+     path(c,tone,x,50,x+12,81,x,100,x-12,81);
+     path(c,'#8847c2',x,50,x+12,81,x,100);
+    }else{
+     c.save();c.translate(x,81);c.rotate((x===18?1:-1)*(t*.22+angle));
+     for(let i=0;i<10;i++){box(c,-3,-17,6,7,sun);c.rotate(Math.PI/5)}
+     rings(c,0,0,[[14,rim],[12,gold],[8,ink],[4,tone]]);c.restore();
+    }
+   }
+  }
   for(const b of m.balls){
    const x=150+b.x*.5,y=134.5+b.y*.5,r=b.r*.5;
    if(y>249)continue;
+   if(b.prize){HallUI.token(c,b.prize,x,y,r);continue}
    const rare=[6,7].includes(capsulePrize(b));
    if(rare)glow(c,x,y,2*r,'#ffce6380');
    capsule(c,b,x,y,r,b.a);
    if(rare)star(c,x-r*.5,y-r*.6,2+2*Math.sin(t*3+b.id),white);
   }
   c.drawImage(reflection,0,0);
+  if(m.cabinet)HallUI.token(c,m.cabinet==='parts'?'spring':'aegis',150,24,21);
   for(const x of [18,150,282]){
    const y=x===150?24:81;
    glow(c,x,y,23+3*Math.sin(t*3), '#57ffe988');star(c,x-3,y-5,3+Math.sin(3*t+x)*2,white);
@@ -6391,7 +6496,7 @@ const Voyage=((Campaign,Tactical)=>{
     carried.unit.side!==0||!Number.isInteger(carried.unit.pos)||carried.unit.pos<45||carried.unit.pos>89||
     !Number.isInteger(carried.unit.count)||carried.unit.count<1||carried.unit.count>3||
     !Number.isInteger(carried.fused)||carried.fused<1||carried.fused>carried.unit.count)throw Error('계승 기록 오류');
-   if(![0,1,2].includes(level)||!Number.isInteger(coins)||coins<0||coins>10||
+   if(![0,1,2].includes(level)||!Number.isInteger(coins)||coins<0||coins>(data.expedition?10*(chapter*3+level+1):10)||
     !['normal','wide','magnet','double'].includes(gear)||(relic!==null&&!known.includes(relic))||
     (level<2&&relic!==null)||!Array.isArray(log)||log.length!==level+1)throw Error('원정 기록 오류');
    const run=new this(routeSeed,chapter,past,carried,data.expedition);
@@ -6495,11 +6600,12 @@ const CapsuleVoyage=((Voyage,Drum,Tactical)=>{
   replace(role){return this.intervene('replace:'+role)}
   // Each rail reaches the highest eligible capsule in its third of the glass.
   // Don't offer a face that the opening party guarantees would replace.
+  get spins(){return this.log[this.level].filter(e=>e==='pull'||e.startsWith('claw:')).length}
   get clawCost(){return 2}
   clawTargets(){
    if(!this.coins||this.energy<this.clawCost||!this.log[this.level].includes('pull')||
      this.log[this.level].some(e=>e.startsWith('claw:'))||
-     this.gear==='double'&&(11-this.coins)%3===0)return [];
+     this.gear==='double'&&(this.spins+1)%3===0)return [];
    const owned=new Set(this.owned.map(u=>u.role)),slots=[null,null,null];
    for(const b of this.machine.balls){
     const role=b.card<0?b.card===-2?'blank':b.boost:roles[b.card];
@@ -6558,10 +6664,12 @@ const CapsuleVoyage=((Voyage,Drum,Tactical)=>{
   }
   pull(snapshot){
    if(!this.coins)return [];
+   if(!this.machine.balls.length){this.machine.restock();this.labelCapsules()}
    const balls=this.machine.pull(snapshot);
    if(!balls.length)return [];
    this.coins--;this.peek=null;this.log[this.level].push('pull');
-   if(this.gear==='double'&&(10-this.coins)%3===0)balls.push(...this.machine.pull(snapshot));
+   if(this.gear==='double'&&this.spins%3===0)balls.push(...this.machine.pull(snapshot));
+   if(this.extraRolls){this.extraRolls--;balls.push(...this.machine.pull(snapshot))}
    return this.awardCapsules(balls);
   }
   awardCapsules(balls){
@@ -7400,8 +7508,113 @@ const FourthPact=(()=>{
 })();
 if(typeof module!=='undefined')module.exports=FourthPact;
 
+// Only the chapter's opening inventory is stored. Purchases and tools replay
+// against separate seeded drums, without advancing the troop supply RNG.
+const Hall=(Drum=>{
+ const names=['troops','relics','parts'],price={troops:1,relics:3,parts:2};
+ const relics=['aegis','horn','banner'];
+ // Spend ordinary energy first. Only unused mod energy can cross a battle.
+ function reserve(run){
+  return {spring:Math.min(run.extraRolls||0,1),spark:Math.min(run.energy,run.modEnergy||0,2)};
+ }
+ function credit(run,{spring=0,spark=0}={}){
+  if(![0,1].includes(spring)||![0,1,2].includes(spark))throw Error('Invalid workshop carry');
+  run.extraRolls=spring;run.modEnergy=spark;run.energy+=spark;
+ }
+ function start(run,opening){
+  const stock={bank:0,aegis:0,horn:0,banner:0,plates:0,armored:[]};
+  if(opening){
+   if(!run.chapter||Object.keys(opening).length!==Object.keys(stock).length||
+    !['bank',...relics,'plates'].every(k=>Number.isInteger(opening[k])&&opening[k]>=0&&opening[k]<=run.chapter*30)||
+    !Array.isArray(opening.armored)||new Set(opening.armored).size!==opening.armored.length||
+    opening.armored.some(r=>!run.constructor.roles.includes(r)))throw Error('Invalid workshop inventory');
+   Object.assign(stock,opening,{armored:opening.armored.slice()});
+   run.coins+=stock.bank;stock.bank=0;
+  }
+  run.stock=stock;run.counter='troops';run.cabinets={};
+  credit(run,run.past.at(-1)?.reserve);
+ }
+ function round(run,saved){
+  run.coins+=run.stock.bank;run.stock.bank=0;
+  run.counter='troops';run.cabinets={};credit(run,saved);
+ }
+ function cabinet(run,key){
+  if(!['relics','parts'].includes(key))return null;
+  if(run.cabinets[key])return run.cabinets[key];
+  const seed=run.seed^Math.imul(run.level+1,0x85ebca6b)^(key==='parts'?0x1b873593:0xc2b2ae35);
+  const drum=new Drum(seed);drum.cabinet=key;drum.shakeVersion=1;
+  const omit=((run.routeSeed%3)+run.level)%3;
+  const pool=key==='parts'?['plate','spring','spark']:relics.filter((_,i)=>i!==omit);
+  for(const b of drum.balls)b.prize=b.type===7?'empty':pool[b.type%pool.length];
+  return run.cabinets[key]={drum,pool,scan:null};
+ }
+ function scan(drum){
+  const copy=Object.assign(Object.create(Drum.prototype),drum,{balls:drum.balls.map(b=>({...b})),onDrop:()=>{}});
+  const seen=[];
+  while(seen.length<4&&copy.balls.length){
+   const drops=copy.pull();if(!drops.length)break;seen.push(...drops);
+  }
+  return seen.slice(0,4).map(({id,prize})=>({id,prize}));
+ }
+ const unlocked=run=>!!(run.chapter||run.level);
+ const ready=run=>run.owned.length>=5;
+ function transact(run,event,capture){
+  if(run.attempts||typeof event!=='string'||!unlocked(run))return false;
+  const s=run.stock,log=run.log[run.level];
+  if(event==='resume-shop'&&s.bank){
+   run.coins=s.bank;s.bank=0;log.splice(log.lastIndexOf('bank'),1);return true;
+  }
+  if(event==='bank'&&ready(run)&&run.coins&&!(run.chapter===3&&run.level===2)){
+   s.bank=run.coins;run.coins=0;log.push(event);return true;
+  }
+
+  const [key,action,arg,tail]=event.split(':');
+  if(tail!==undefined)return false;
+  if(key==='equip'&&arg===undefined&&s.plates&&run.owned.some(u=>u.role===action)&&!s.armored.includes(action)){
+   s.plates--;s.armored.push(action);log.push(event);return true;
+  }
+  if(!ready(run)||!['relics','parts'].includes(key)||run.coins<price[key])return false;
+  const rack=cabinet(run,key),m=rack.drum;
+  if(!m.balls.length||action!=='discard'&&arg!==undefined)return false;
+  if(action==='draw'){
+   const drops=m.pull(capture).map(b=>b.prize);
+   if(!drops.length)return false;
+   run.coins-=price[key];rack.scan=null;rack.last=drops;
+   for(const id of drops){
+    if(id==='spark'){run.energy+=2;run.modEnergy+=2}
+    else if(id==='spring')run.extraRolls=(run.extraRolls||0)+1;
+    else if(id==='plate')s.plates++;
+    else if(relics.includes(id))s[id]++;
+   }
+   log.push(event);return drops;
+  }
+  if(!run.energy)return false;
+  if(action==='scan'&&!rack.scan)rack.scan=scan(m);
+  else if(action==='shake'&&m.shake()){
+   while(m.shaking)m.step();rack.scan=null;
+  }else if(action==='discard'&&run.energy>=2&&m.balls.length>1&&rack.scan?.some(b=>String(b.id)===arg)){
+   const [removed]=m.balls.splice(m.balls.findIndex(b=>String(b.id)===arg),1);
+   if(removed.prize==='empty')run.discarded=true;
+   for(let i=0;i<60;i++)m.step();
+   run.energy--;rack.scan=null;
+  }else return false;
+  run.energy--;run.modEnergy=Math.min(run.modEnergy,run.energy);log.push(event);return true;
+ }
+ function apply(run,allies){
+  const s=run.stock;
+  for(const u of allies){
+   u.shield+=3*s.aegis;u.haste+=4*s.horn;
+   if(s.banner)u.force=(u.force||0)+2*s.banner;
+   if(s.armored.includes(u.role))u.vitality=(u.vitality||0)+12;
+  }
+ }
+ return {names,price,relics,reserve,start,round,cabinet,unlocked,ready,transact,apply};
+})(typeof module==='undefined'?Drum:require('./drum').Drum);
+if(typeof module!=='undefined')module.exports=Hall;
+
 // New expeditions reserve their route once. Only starting combat consumes a stage.
 const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
+ const shop=typeof module==='undefined'?Hall:require('./hall');
  const validRank=n=>Number.isInteger(n)&&n>=0&&n<=4;
  class Expedition extends CapsuleVoyage {
   static tuning={bridge:10,fog:7.25,cores:-16,mirror:20};
@@ -7437,6 +7650,7 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   }
   constructor(seed,chapter=0,past=[],carried=null,state){
    super(seed,chapter,past,carried);
+   shop.start(this,this.past.at(-1)?.stock);
    this.manual=!!state?.manual;
    if(this.manual&&carried)this.bench.push(...this.team.splice(0));
    this.machine.shakeVersion=1;
@@ -7460,6 +7674,7 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   get nextWard(){return this.wardEarned&&!(this.ritual&&this.chapter===3&&this.battles[2]?.at(-1)?.win===true)}
   applyBoosts(allies){
    super.applyBoosts(allies);
+   shop.apply(this,allies);
    if(this.ritualShield)for(const unit of allies)unit.shield+=this.ritualShield;
    if(this.trainingLedger)for(const unit of allies){
     const tier=this.trainingLedger.levels[unit.role];
@@ -7512,8 +7727,22 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   }
   startRound(){
    this.blocked=[];
+   const saved=this.stock&&shop.reserve(this);
    super.startRound();
+   if(this.stock)shop.round(this,saved);
    this.configureField();
+  }
+  intervene(action){
+   if(typeof action==='string'&&/^(bank$|resume-shop$|equip:|relics:|parts:)/.test(action))
+    return !!shop.transact(this,action);
+   const ok=super.intervene(action);
+   if(ok)this.modEnergy=Math.min(this.modEnergy,this.energy);
+   return ok;
+  }
+  grab(id,snapshot){
+   const drops=super.grab(id,snapshot);
+   if(drops.length)this.modEnergy=Math.min(this.modEnergy,this.energy);
+   return drops;
   }
   deploy(unit){
    super.deploy(unit);
@@ -7531,11 +7760,12 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   }
   carryForward(role){
    const next=super.carryForward(role);
+   if(next)Object.assign(next.past.at(-1),{stock:this.stock,reserve:shop.reserve(this)});
    return next&&new Expedition(this.routeSeed,next.chapter,next.past,next.carried,this);
   }
   save(){
    const {pact,variants,expanded,focus,ritual,retryUsed,bossCurve}=this;
-   return JSON.stringify({...JSON.parse(super.save()),expedition:{pact,variants,expanded,focus,ritual,retryUsed,bossCurve,shakeVersion:this.machine.shakeVersion,...(this.wardEarned?{wardEarned:true}:{})}});
+   return JSON.stringify({...JSON.parse(super.save()),expedition:{...(this.counter!=='troops'?{counter:this.counter}:{}),pact,variants,expanded,focus,ritual,retryUsed,bossCurve,shakeVersion:this.machine.shakeVersion,...(this.wardEarned?{wardEarned:true}:{})}});
   }
   static restore(raw){
    const data=JSON.parse(raw);
@@ -7544,6 +7774,10 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    const {shakeVersion=1}=data.expedition;
    if(shakeVersion!==1)throw Error('Unknown shake version');
    const run=super.restore(raw);
+   if(data.expedition.counter!=null){
+    if(!shop.names.includes(data.expedition.counter)||!shop.unlocked(run))throw Error('Unknown cabinet');
+    run.counter=data.expedition.counter;
+   }
    // A saved boss win is simulated again on reload and before carrying a unit.
    // Keep its original rules until the next region, including in-progress retries.
    const curve=data.expedition.bossCurve;
@@ -8535,7 +8769,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   normal:[L("기본 장치","Standard Device","基础装置","基礎裝置"),L("10코인으로 10회 모집합니다.","Recruit 10 times with 10 coins.","用10枚金币招募10次。","用10枚金幣招募10次。"),'coin'],
   wide:[L("넓은 배출구","Wide Chute","宽口出口","寬口出口"),L("입구가 더 넓고 오래 열려 한꺼번에 여러 알이 나올 수 있습니다.","A wider chute stays open longer and may release several capsules at once.","出口更宽、开启更久，可能一次掉出多颗胶囊。","出口更寬、開啟更久，可能一次掉出多顆膠囊。"),'wide'],
   magnet:[L("황금 자석","Golden Magnet","黄金磁铁","黃金磁鐵"),L("골렘과 기마병 캡슐을 배출구로 끌어당깁니다.","Pulls Golem and Rider capsules toward the chute.","将魔像与骑兵胶囊吸向出口。","將魔像與騎兵膠囊吸向出口。"),'magnet'],
-  double:[L("태엽 기어","Clockwork Gear","发条齿轮","發條齒輪"),L("3·6·9번째 코인마다 한 번 더 돌립니다.","An extra spin on coins 3, 6 and 9.","第3、6、9枚金币各追加转动一次。","第3、6、9枚金幣各追加轉動一次。"),'gear']
+  double:[L("태엽 기어","Clockwork Gear","发条齿轮","發條齒輪"),L("3·6·9번째 코인마다 한 번 더 돌립니다.","An extra spin every third troop draw.","每招募三次额外转动一次。","每招募三次額外轉動一次。"),'gear']
  };
  const relic={
   wall:[L("기사단 방패","Order Shield","骑士团盾牌","騎士團盾牌"),L("앞 두 줄에 배치한 병사의 기본 체력 +15%","Front two rows: base HP +15%","前两排士兵基础生命 +15%","前兩排士兵基礎生命 +15%"),'shield',L("왕가의 방패가 앞줄을 지킵니다.","A royal shield protects the front line.","王家之盾守护前排。","王家之盾守護前排。")],
@@ -8778,12 +9012,17 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   option('back',L("수첩으로","Back to Journal","返回手册","返回手冊"),L("원정 현황 보기","View expedition status","查看远征状态","查看遠征狀態"),'reset',book);
  }
  function guide(){
-   open(L("원정 방법","How to Play","远征指南","遠征指南"),L("매 전투 10코인으로 병사를 모집합니다. 한 번에 여러 알이 나와도 1코인입니다. 다 쓰면 전투를 시작할 수 있습니다.","Recruit with 10 coins each battle. Even multiple capsules cost only 1 coin per spin. Spend all coins to start battle.","每场战斗用10枚金币招募。一次掉出多颗胶囊也只花1枚。花完金币后即可开战。","每場戰鬥用10枚金幣招募。一次掉出多顆膠囊也只花1枚。花完金幣後即可開戰。"));
+   open(L("원정 방법","How to Play","远征指南","遠征指南"),getRun().stock?L("첫 승리 후 기계 세 대를 한 지갑으로 씁니다. 병종 1, 유물 3, 개조 2코인입니다.","After the first win, share 10 coins across three machines. Troops cost 1, relics 3 and mods 2.","首胜后，三台机器共用10枚金币。招募1枚，遗物3枚，改装2枚。","首勝後，三台機器共用10枚金幣。招募1枚，遺物3枚，改裝2枚。"):L("매 전투 10코인으로 병사를 모집합니다. 한 번에 여러 알이 나와도 1코인입니다. 다 쓰면 전투를 시작할 수 있습니다.","Recruit with 10 coins each battle. Even multiple capsules cost only 1 coin per spin. Spend all coins to start battle.","每场战斗用10枚金币招募。一次掉出多颗胶囊也只花1枚。花完金币后即可开战。","每場戰鬥用10枚金幣招募。一次掉出多顆膠囊也只花1枚。花完金幣後即可開戰。"));
+   if(getRun().stock){
+    line(L('병종 5종부터 이월하거나 유물과 개조를 뽑으세요. 전투 전에는 이월을 취소할 수 있습니다.','With 5 classes, draw relics or mods, or use Save & deploy to keep coins for the next battle. Reopen before fighting to spend them.','集齐5个兵种后可抽取遗物、改装或存钱布阵。开战前可继续抽取。','集齊5個兵種後可抽取遺物、改裝或存錢布陣。開戰前可繼續抽取。'));
+    line(L('유물과 장갑판은 원정 동안 유지됩니다. 태엽 1개와 추가 기력 2까지 이월합니다.','Relics stack. Equip plates by class in Kit. Both last this expedition. Keep up to 1 spring and 2 bonus energy for the next battle.','遗物可叠加。在库存中为兵种装备甲片，两者都持续整次远征。可保留1个发条和2点额外能量。','遺物可疊加。在庫存中為兵種裝備甲片，兩者都持續整次遠征。可保留1個發條和2點額外能量。'));
+    if(document.body.dataset.input==='pad')line(L('기계 선택 중 LB/RB 기계 · LT/RT 영역','While shopping, LB/RB switch machines and LT/RT move between areas.','抽取时 LB/RB 切换机器，LT/RT 切换区域。','抽取時 LB/RB 切換機器，LT/RT 切換區域。'));
+   }
    if(document.body.dataset.input==='pad')line(L("십자키·왼쪽 스틱 이동　A 선택　B 취소　X 진행　Y 수첩　LB·RB 영역 전환　LT·RT 스크롤","D-pad/left stick: move · A: select · B: cancel · X: advance · Y: journal · LB/RB: area · LT/RT: scroll","方向键/左摇杆：移动 · A：选择 · B：取消 · X：继续 · Y：手册 · LB/RB：切换区域 · LT/RT：滚动","方向鍵/左搖桿：移動 · A：選擇 · B：取消 · X：繼續 · Y：手冊 · LB/RB：切換區域 · LT/RT：捲動"));
    if(document.body.dataset.input==='keys')line(L("방향키 이동　Enter 선택　Esc 취소　Q·E 영역 전환　Page Up·Down 스크롤","Arrows: move · Enter: select · Esc: cancel · Q/E: area · Page Up/Down: scroll","方向键：移动 · Enter：选择 · Esc：取消 · Q/E：切换区域 · Page Up/Down：滚动","方向鍵：移動 · Enter：選擇 · Esc：取消 · Q/E：切換區域 · Page Up/Down：捲動"));
    if(getCodex?.()){
     line(L("기력 3칸","3 Energy","3点能量","3點能量"),'h3');
-    line(L("투시 1로 최대 4알을 봅니다. 섞기 1로 순서를 바꾸거나 제거 2로 한 알을 고릅니다. 지역 2전의 첫 제거는 통 안의 다른 한 알을 지정 병종으로 바꿉니다.","Scan (1) reveals up to four capsules. Shuffle (1) reorders them. Remove (2) discards one. In each region’s second battle, the first removal also changes a later capsule to a class you choose.","透视（1）预览最多四颗。洗牌（1）改变顺序。移除（2）丢弃一颗。每个地区第二战首次移除时，还会把后面一颗换成指定兵种。","透視（1）預覽最多四顆。洗牌（1）改變順序。移除（2）丟棄一顆。每個地區第二戰首次移除時，還會把後面一顆換成指定兵種。"));
+    line(L("투시 1로 최대 4알을 봅니다. 섞기 1로 순서를 바꾸거나 제거 2로 한 알을 고릅니다. 지역 2전의 첫 제거는 통 안의 다른 한 알을 지정 병종으로 바꿉니다.","Scan (1) reveals up to four capsules. Shuffle (1) reorders them. Remove (2) discards one. In each region’s second battle, the first troop removal also changes a later capsule to a class you choose.","透视（1）预览最多四颗。洗牌（1）改变顺序。移除（2）丢弃一颗。每个地区第二战在招募机首次移除时，还会把后面一颗换成指定兵种。","透視（1）預覽最多四顆。洗牌（1）改變順序。移除（2）丟棄一顆。每個地區第二戰在招募機首次移除時，還會把後面一顆換成指定兵種。"));
     line(L("이번 전투에서 보호막은 한 알당 최대 체력의 3%, 가속은 첫 5초간 5%입니다. 각각 3회까지 쌓이며 빈알은 효과가 없습니다.","Each Ward grants a shield worth 3% of max HP. Each Haste speeds actions by 5% for five seconds. Both stack three times and expire after battle. Empty shells give nothing.","每颗护盾提供生命上限3%的护盾，每颗加速使前5秒行动加快5%。各叠加至三层，战后清除。空壳无效果。","每顆護盾提供生命上限3%的護盾，每顆加速使前5秒行動加快5%。各疊加至三層，戰後清除。空殼無效果。"));
    }else{
    line(L("일반 원정","Normal Expedition","普通远征","普通遠征"),'h3');line(L("적의 기본 체력과 공격력이 ","Enemy base HP and ATK reduced by ","敌方基础生命与攻击降低","敵方基礎生命與攻擊降低")+Campaign.normalRelief+L("% 낮습니다. 패배하거나 비기면 결과의 짧은 안내를 보고 재배치하세요. 병력은 그대로 유지됩니다.","%. After a defeat or draw, use the result hints to reposition. You keep all soldiers.","%。失败或平局后可参考提示重新布阵，保留全部兵力。","%。失敗或平局後可參考提示重新布陣，保留全部兵力。"));
@@ -9241,10 +9480,10 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   open(L("캡슐 제거","Remove Capsule","移除胶囊","移除膠囊"),L("기력 2를 써서 다음 한 알을 버립니다. 코인은 차감되지 않습니다.","Spend 2 energy to discard the next capsule. No coins are spent.","消耗2点能量丢弃下一颗胶囊，不消耗金币。","消耗2點能量丟棄下一顆膠囊，不消耗金幣。"));
   option('discard',codexName(role)+L(" 제거",": remove","移除","移除"),L("버리고 다음 한 알 확인","Discard and reveal the next capsule","丢弃并查看下一颗胶囊","丟棄並查看下一顆膠囊"),portrait(role),()=>intervene('remove'));
  }
- return {close,book,remove,reward,report,cause,archive,tactics,confirmRun,gear,relic,placeName:()=>trialsText(getRun())};
+ return {open,line,option,close,book,remove,reward,report,cause,archive,tactics,confirmRun,gear,relic,placeName:()=>trialsText(getRun())};
 }
 
-function recruitmentSequence({drops,frames,grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,onOpen,onDone,reduced}){
+function recruitmentSequence({destination=null,drops,frames,grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,onOpen,onDone,reduced}){
  const groups=[...new Set(drops)].map(role=>({role,count:drops.filter(r=>r===role).length}));
  const cabinet=$('labMachine'),ctx=cabinet.getContext('2d');
  const layer=document.createElement('div');layer.id='recruitFx';layer.setAttribute('aria-hidden','true');
@@ -9315,7 +9554,7 @@ function recruitmentSequence({drops,frames,grip=null,single=false,machine,previe
     x+=spread;y+=landing;if(t<440)zoom=1+.09*Math.sin((t-310)/130*Math.PI);
     if(!entry.opened){entry.opened=true;onOpen(entry.role,entry.count);sound('slot_tick',single?.28:.12,1.14)}
     if(t>=440){
-     const target=entry.role==='shield'||entry.role==='haste'?$('boons'):document.querySelector('.pick[data-recruit-role="'+entry.role+'"]');
+     const target=destination||(entry.role==='shield'||entry.role==='haste'?$('boons'):document.querySelector('.pick[data-recruit-role="'+entry.role+'"]'));
      const to=target?.getBoundingClientRect();
      const p=Math.min(1,(t-440)/300),ease=1-Math.pow(1-p,2);
      if(to){x+=(to.x+to.width/2-x)*ease;y+=(to.y+to.height/2-y)*ease-4*p*(1-p)*Math.min(110,Math.abs(to.y-y)*.25+35)}
@@ -9327,7 +9566,7 @@ function recruitmentSequence({drops,frames,grip=null,single=false,machine,previe
    if(entry.role==='blank'&&t>=440)entry.node.style.opacity=String((740-t)/300);
    const c=entry.shell.getContext('2d');c.clearRect(0,0,160,160);
    const type=keys.indexOf(artByRole[entry.role]);
-   const ball=type>=0?{type,card:type,sealed:true}:
+   const ball=destination?{type:Hall.relics.includes(entry.role)?5:3,sealed:true}:type>=0?{type,card:type,sealed:true}:
     {type:0,card:entry.role==='blank'?-2:-1,boost:entry.role==='haste'?'haste':'shield',sealed:true};
    if(t<310){
     capsule(c,ball,80,80,37,(t-140)/100);
@@ -9354,7 +9593,7 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   element.closest('.card')?'card:'+element.closest('.card').querySelector('.pick').dataset.recruitRole+':'+(element.classList.contains('fuse')?'fuse':'pick'):
   'choice:'+element.dataset.choice+':'+Array.from(element.parentNode.children).indexOf(element));
  function groups(){
-  const definitions=modal()?['#closeSheet','#choices']:['#lab nav','#storyToggle','.recruit','#labGrid','#kit','#tactics','#fuseAll','#labTeam','#bench'];
+  const definitions=modal()?['#closeSheet','#choices']:['#lab nav','#storyToggle','.recruit','#labGrid','#kit','#hallStrip','#tactics','#fuseAll','#labTeam','#bench'];
   return definitions.map(id=>{
    const root=document.querySelector(id);
    const items=root?Array.from(root.matches('button')?[root]:root.querySelectorAll('button')).filter(visible):[];
@@ -9542,12 +9781,14 @@ function connectGamepad(press){
     items.push(kind==='pad'?'R3':'I',L('정보','Inspect','查看','查看'));
    }
   }
+  if(kind==='pad'&&!aiming&&$('lab').dataset.cabinet&&!$('lab').hasAttribute('data-inspecting'))
+   items.splice(0,items.length,...(cue?['X',items[5]]:['A',L('선택','Select','选择','選擇')]),'LB RB',L('기계','Machine','机器','機器'),'LT RT',L('영역','Area','区域','區域'),'R3',L('정보','Inspect','查看','查看'));
   guide.replaceChildren(...items.map((item,i)=>{
    if(i%2)return item;
    const key=document.createElement('b');key.textContent=item;return key;
   }));
  }
- new MutationObserver(legend).observe($('lab'),{attributes:true,attributeFilter:['data-inspecting','data-mode']});
+ new MutationObserver(legend).observe($('lab'),{attributes:true,attributeFilter:['data-inspecting','data-mode','data-cabinet']});
  new MutationObserver(legend).observe($('claw'),{attributes:true,attributeFilter:['hidden','disabled']});
  new MutationObserver(legend).observe($('clawAim'),{attributes:true,attributeFilter:['hidden']});
  new MutationObserver(legend).observe($('goLab'),{childList:true});
@@ -9610,6 +9851,8 @@ function connectGamepad(press){
    action=dir;repeatAt=now+(held===dir?105:330);
   }
   held=dir;
+  if(action&&$('lab').dataset.cabinet&&$('layer').hidden&&!$('lab').hasAttribute('data-inspecting')&&$('clawAim').hidden)
+   action=({next:'nextCabinet',prev:'prevCabinet',pageUp:'prev',pageDown:'next'})[action]||action;
   if(action){input('pad');unlock();press(action)}
  }
  function frame(now){
@@ -10054,6 +10297,7 @@ const LessonFocus=(()=>{
   windowAt(rect('#menuBtn'),2,.8);
   windowAt(rect('#keyGuide'),2,.8);
   windowAt(rect('#purse'),2,.8);
+  if(!training)windowAt(rect('#hallStrip'),1);
   if(placing){
    // Keep every legal tile and all enemy range indicators available.
    windowAt(r,1,1,true);
@@ -10264,7 +10508,8 @@ const CrownStory=(()=>{
   toggleButton.hidden=panel.hidden||chapter!==0||mode==='draw'||aiming;
   toggleButton.textContent=run.practice?L('연습 종료','Exit lesson','退出练习','退出練習'):skipped?L('안내 켜기','Show guide','显示引导','顯示引導'):L('안내 건너뛰기','Skip guide','跳过引导','跳過引導');
   // A saved scan and an open claw must always be usable, even after toggling help.
-  if(guide&&!run.peek&&!aiming)lab.dataset.lesson=['recruit','fusion','tools'][level];
+  const browsing=run.counter&&run.counter!=='troops'&&coins;
+  if(guide&&!run.peek&&!aiming&&!browsing)lab.dataset.lesson=['recruit','fusion','tools'][level];
   else delete lab.dataset.lesson;
   progress.hidden=!guide||mode!=='plan'||!coins||level===2||!!run.peek||aiming;
   if(!progress.hidden){
@@ -10294,6 +10539,7 @@ const CrownStory=(()=>{
    }
    if(mode==='result')return step('retry',L('불씨는 아직 살아 있어요.','We still have the ember.','火种还在。','火種還在。'),L('무료로 재배치하고 다시 도전하세요.','Reposition and retry for free.','免费调整部署，再战一次。','免費調整部署，再戰一次。'),'#goLab');
    if(mode==='play')return step('battle',opening?L('성문을 지켜요!','Hold the gate, Captain!','队长，守住城门！','隊長，守住城門！'):dialogue,opening?L('자동 전투입니다. 붉은 적을 모두 쓰러뜨리면 승리합니다.','Your troops fight automatically. Defeat every red enemy to win.','士兵会自动战斗。消灭所有红色敌人即可获胜。','士兵會自動戰鬥。消滅所有紅色敵人即可獲勝。'):'');
+   if(browsing)return step('workshop',L('세 기계가 지갑 하나를 공유해요.','One purse for all three machines.','三台机器共用一个钱包。','三台機器共用一個錢包。'),L('남긴 돈은 승리 후 이월됩니다.','Save coins for the next battle or spend them here.','剩余金币可带入下一战。','剩餘金幣可帶入下一戰。'));
    if(selected&&run.team.includes(selected))return step('move',L('어디로 갈까요, 대장?','Where do you need us, Captain?','队长，要我们去哪里？','隊長，要我們去哪裡？'),guide&&!level?roleTip(selected,run):L('빈칸으로 옮기거나 아군과 교대하세요.','Move to an empty tile or swap with an ally.','可移到空位或与友军交换。','可移到空位或與友軍交換。'));
    if(selected&&run.bench.includes(selected)&&run.vacancies)return step('place',L('아군 빈칸을 골라 주세요.','Choose an empty allied tile.','请选择己方空位。','請選擇己方空位。'),guide&&!level?roleTip(selected,run):L('아군 빈칸을 골라 주세요.','Pick an empty allied tile.','请选择己方空位。','請選擇己方空位。'));
    if(selected&&run.bench.includes(selected))return step('reserve',L('제가 누구를 대신할까요?','Who should I relieve?','让我替换谁？','讓我替換誰？'),L('교대할 아군을 고르세요.','Pick a deployed ally to swap with this reserve.','选择一名上场的友军与替补交换。','選擇一名上場的友軍與替補交換。'));
@@ -10320,7 +10566,7 @@ const CrownStory=(()=>{
    if(coins===1)return step('last',L('마지막 동전이에요.','One last coin, Captain.','最后一枚金币了。','最後一枚金幣了。'),L('1회 뽑기를 눌러 전투 준비를 마치세요.','Press Recruit once to finish recruiting.','点击「招募一次」完成招募。','點擊「招募一次」完成招募。'),'#drawLab');
    if(opening&&coins&&run.clawTargets().length)return step('hook',L('집게로 한 명을 구할 수 있어요!','Use the claw to choose one guard.','用抓钩救出一名你选的守军！','用抓鉤救出一名你選的守軍！'),L('초상을 골라 잡거나 계속 뽑으세요.','Choose a portrait to aim, or keep recruiting.','点击头像瞄准，或继续招募。','點擊頭像瞄準，或繼續招募。'),'#claw');
    if(opening&&coins)return step('company',L('동료들이 아래에서 기다려요.','Our guards are waiting below.','守军正在下方待命。','守軍正在下方待命。'),L('한 번에 1~3명씩 모집하세요.','Recruit one at a time or draw up to three.','单次招募或一次抽取最多三名守军。','單次招募或一次抽取最多三名守軍。'),'#drawRest');
-   if(level===1&&coins===10)return step('reinforce',L('성벽으로! 지난 전투의 병사들도 함께예요.','To the wall! Our guards are still with us.','去城墙！上一战的守军还在。','去城牆！上一戰的守軍還在。'),L('1회 뽑기로 지원군을 불러 주세요. 같은 병종은 한 장에 모여요.','Recruit once for reinforcements. Matching guards stack on one card.','招募一次呼叫援军。相同兵种叠在一张卡上。','招募一次呼叫援軍。相同兵種疊在一張卡上。'),'#drawLab');
+   if(level===1&&coins===10)return step('reinforce',L('성벽으로! 지난 전투의 병사들도 함께예요.','To the wall! Our guards are still with us.','去城墙！上一战的守军还在。','去城牆！上一戰的守軍還在。'),L('1회 뽑기로 지원군을 불러 주세요. 같은 병종은 한 장에 모여요.','Spend the same coins on troops, relics or mods. Unspent coins carry over.','招募、遗物、改装共用金币。剩余金币可保留。','招募、遺物、改裝共用金幣。剩餘金幣可保留。'),'#drawLab');
    if(level===1&&coins&&run.clawTargets().length)return step('hook',L('이번에는 필요한 병사를 골라 볼까요?','Choose the guard your formation needs.','这次选一名阵型需要的守军吧。','這次選一名陣型需要的守軍吧。'),L('집게로 초상을 골라 잡거나 계속 뽑으세요.','Use a claw portrait to aim, or keep recruiting.','点击抓钩头像瞄准，或继续招募。','點擊抓鉤頭像瞄準，或繼續招募。'),'#claw');
    if(level===1&&coins)return step('company',dialogue,L('더 모집하거나 배치를 살펴보세요.','Recruit more, or review your formation.','继续招募，或查看阵型。','繼續招募，或查看陣型。'),'#drawRest');
    if(level===2&&coins){
@@ -10829,6 +11075,137 @@ const BattleFeedback=(()=>{
   return {attach:()=>view.closest('.battleLab').append(layer),clear,hint,paint,result};
  }
  return {create,active,fatal,skills,skillFor};
+})();
+
+const HallUI=(()=>{
+ const names={troops:L('병종','Troops','兵种','兵種'),relics:L('유물','Relics','遗物','遺物'),parts:L('개조','Mods','改装','改裝')};
+ const awards={
+  aegis:[L('성배','Chalice','圣杯','聖杯'),L('전원 보호막 +3%','All · +3% shield','全队护盾 +3%','全隊護盾 +3%'),'#72e8ff','0111110/0111110/0011100/0001000/0001000/0011100'],
+  horn:[L('나팔','Horn','号角','號角'),L('전원 초반 가속 +4%','All · +4% opening haste','全队开场加速 +4%','全隊開場加速 +4%'),'#ffe681','0000011/0000111/0011111/1101111/0100011/0111000'],
+  banner:[L('군기','Banner','军旗','軍旗'),L('전원 공격 +2%','All · +2% ATK','全队攻击 +2%','全隊攻擊 +2%'),'#ffa1dc','1111000/1111111/1111111/1000111/1000000/1000000'],
+  plate:[L('장갑판','Plate','甲片','甲片'),L('장착한 병종 체력 +12%','Equip · +12% HP to one class','装备兵种生命 +12%','裝備兵種生命 +12%'),'#8af2f1','0111110/1101011/1111111/0111110/0011100/0001000'],
+  spring:[L('태엽','Spring','发条','發條'),L('다음 일반 모집 +1회','Next recruit · +1 spin','下次普通招募多转一次','下次普通招募多轉一次'),'#ffc378','0111110/1100011/1001101/1011101/1100001/0111110'],
+  spark:[L('불씨','Spark','火花','火花'),L('기력 +2','+2 energy','能量 +2','能量 +2'),'#ffed73','0001100/0011000/0111110/0001100/0011000/0010000'],
+  empty:[L('빈 알','Empty','空壳','空殼'),L('효과 없음','No effect','无效果','無效果'),'#becad1','1100011/0110110/0011100/0011100/0110110/1100011']
+ };
+ const name=id=>awards[id][0];
+ function token(c,id,x,y,r){
+  const [,,color,glyph]=awards[id];
+  const rim=Hall.relics.includes(id)?'#7242aa':id==='empty'?'#485665':'#b75b2f';
+  rings(c,x,y,[[r,'#140d21'],[r*.92,color],[r*.82,rim],[r*.69,'#211d37']]);
+  const size=r*.156;
+  glyph.split('/').forEach((row,i)=>[...row].forEach((v,j)=>{
+   if(v==='1')box(c,x+(j-3.5)*size,y+(i-3)*size,size+.23,size+.23,color);
+  }));
+  box(c,x-r*.51,y-r*.81,r*.3,r*.13,'#fff5d8');
+ }
+ function portrait(id){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=96;
+  token(canvas.getContext('2d'),id,48,48,43);return canvas;
+ }
+ function init(switchTo){
+  for(const key of Hall.names){
+   const b=document.createElement('button');b.dataset.cabinet=key;
+   b.innerHTML=icon({troops:'guild',parts:'forge',relics:'ward'}[key])+'<span>'+names[key]+'</span><small>'+icon('coin',15)+Hall.price[key]+'</small>';
+   b.onclick=()=>switchTo(key);$('cabinets').append(b);
+  }
+ }
+ function render(run,mode,training,aim){
+  const plan=mode==='plan',open=!!run.stock&&!training&&Hall.unlocked(run);
+  const buying=open&&run.coins>0&&plan&&!aim;
+  const key=run.counter,alt=key&&key!=='troops';
+  const final=run.chapter===3&&run.level===2;
+  const s=run.stock,items=$('hallItems'),bank=$('bankCoins'),strip=$('hallStrip');
+  $('cabinets').hidden=!buying;
+  $('hallInfo').hidden=true;
+  bank.hidden=!open||!plan||!!aim||!!run.attempts||!Hall.ready(run)||(!run.coins&&!s.bank)||final;
+  items.hidden=!open||!plan||!!aim;
+  strip.hidden=items.hidden&&bank.hidden&&!buying;
+  const lab=$('lab');
+  if(buying)lab.dataset.cabinet=key;else delete lab.dataset.cabinet;
+  $('hallReceipt').hidden=true;
+  if(!open)return;
+  for(const b of $('cabinets').children)b.setAttribute('aria-pressed',String(b.dataset.cabinet===key));
+  bank.innerHTML=(s.bank?L('다시 뽑기','Reopen','继续抽取','繼續抽取'):L('이월 후 배치','Save & deploy','存钱布阵','存錢布陣'))+' '+icon('coin',16)+(s.bank||run.coins);
+  const canFit=s.plates&&!run.attempts&&run.owned.some(u=>!s.armored.includes(u.role));
+  items.innerHTML=icon(canFit?'forge':'shield',18)+'<span>'+(canFit?L('장착','Equip','装备','裝備'):L('보관함','Kit','库存','庫存'))+'</span>'+(s.plates?' ×'+s.plates:'');
+  items.classList.toggle('fit',!!canFit);
+  const receipt=$('hallReceipt'),last=run.log[run.level].at(-1);
+  if(plan&&!run.coins&&alt&&last===key+':draw'&&run.cabinets[key]?.last){
+   const drops=run.cabinets[key].last;
+   receipt.textContent='✦ '+drops.map(name).join(' + ')+(!final&&drops.some(id=>id==='spring'||id==='spark')?
+    L(' · 이월',' · Saved',' · 已保留',' · 已保留'):'');
+   receipt.hidden=false;
+  }
+  if(!buying)return;
+  const panel=$('hallInfo');panel.replaceChildren();
+  const line=(text,id)=>{
+   const row=document.createElement('span');
+   if(id)row.append(portrait(id));
+   row.append(text);panel.append(row);
+  };
+  if(!alt){
+   if(run.extraRolls){
+    $('drawCost').append('  +'+L('추가','Bonus','加转','加轉'));
+    $('drawLab').setAttribute('aria-label',$('drawCost').textContent+' · '+run.extraRolls);
+   }
+   return;
+  }
+  const rack=Hall.cabinet(run,key),cost=Hall.price[key];
+  panel.hidden=false;
+  const sold=!rack.drum.balls.length,none=!Hall.ready(run),low=run.coins<cost||sold;
+  const label=sold?L('매진','Sold out','售罄','售罄'):none?L('병종 5종 필요','Recruit 5 classes first','需先招募5个兵种','需先招募5個兵種'):low?
+   L('잔액 부족','Not enough coins','金币不足','金幣不足'):key==='parts'?L('개조 뽑기','Draw mod','抽取改装','抽取改裝'):L('유물 뽑기','Draw relic','抽取遗物','抽取遺物');
+  $('drawRest').hidden=true;
+  $('drawLab').disabled=none||low;
+  $('drawLab').setAttribute('aria-label',label+' · '+cost);
+  $('drawCost').innerHTML=label+' '+icon('coin')+cost;
+  $('scan').disabled=none||low||!!rack.scan||!run.energy;
+  $('shake').disabled=none||low||!run.energy;
+  $('remove').disabled=none||low||!rack.scan||run.energy<2;
+  $('drumEnergy').textContent=L('기력 ','Energy ','能量 ','能量 ')+run.energy;
+
+  if(rack.scan)line(L('다음','Next','接下来','接下來')+'  ›  '+rack.scan.map(b=>name(b.prize)).join('  ›  '));
+  else if(final&&key==='parts'&&run.coins===2)line(L('마지막 전투 · 태엽과 기력 사용 불가','Final battle · Spring and Spark expire','最终战 · 发条与火花将失效','最終戰 · 發條與火花將失效'));
+  else if(last===key+':draw'&&rack.last)line('✦ '+rack.last.map(name).join(' + '));
+  else line(key==='relics'?L('원정 내내 · 중첩 가능','Expedition · stacks','远征全程 · 可叠加','遠征全程 · 可疊加'):final?L('최종전 · 이월 없음','Final battle · No carryover','最终战 · 无法保留','最終戰 · 無法保留'):L('이월 한도 · 태엽 1 · 기력 2','Carry up to 1 spring & 2 energy','可保留1个发条和2点能量','可保留1個發條和2點能量'));
+  for(const id of rack.pool)line(name(id)+' · '+awards[id][1],id);
+  const count=rack.drum.balls.filter(b=>b.prize==='empty').length;
+  line(name('empty')+' '+count+' / '+rack.drum.balls.length,'empty');
+ }
+ function sheet(run,journal,roleName,figure,act,remove=false){
+  const {open,line,option}=journal,s=run.stock;
+  if(remove){
+   const key=run.counter,rack=Hall.cabinet(run,key);
+   if(!rack.scan)return;
+   open(L('제거','Remove capsule','移除胶囊','移除膠囊'),L('기력 2 · 환급 없음','2 energy · No payout','2能量 · 无奖励','2能量 · 無獎勵'));
+   for(const b of rack.scan)option('discard-'+b.id,name(b.prize),awards[b.prize][1],portrait(b.prize),()=>act(key+':discard:'+b.id));
+  }else{
+   open(L('원정 보관함','Expedition kit','远征库存','遠征庫存'),L('승리 후 10코인 + 이월금 · 기력 3','Next battle · 10 coins + savings, 3 energy + saved sparks.','胜利后获得10金币及存款，3点能量加保留的火花。','勝利後獲得10金幣及存款，3點能量加保留的火花。'));
+   if(run.modEnergy)line(name('spark')+' · '+L('추가 기력 ','Bonus energy ','额外能量 ','額外能量 ')+run.modEnergy);
+   if(!(run.chapter===3&&run.level===2)){
+    const {spring,spark}=Hall.reserve(run);
+    if(spring||spark)line(L('다음 준비','Next battle','下次准备','下次準備')+' · '+name('spring')+' ×'+spring+' · '+L('기력','Energy','能量','能量')+' +'+spark);
+   }
+   if(s.bank)line(L('이월 ','Saved ','存款 ','存款 ')+s.bank);
+   for(const id of Hall.relics)if(s[id])line(name(id)+' ×'+s[id]+' · '+awards[id][1]);
+   if(run.extraRolls)line(name('spring')+' ×'+run.extraRolls+' · '+awards.spring[1]);
+   if(s.armored.length)line(awards.plate[1]+' · '+s.armored.map(roleName).join(', '));
+   if(s.plates){
+    line(name('plate')+' ×'+s.plates+' · '+awards.plate[1]);
+    if(!run.attempts){
+     line(L('원정 종료까지 고정','Choose a class for the rest of this expedition.','选择兵种，装备至远征结束。','選擇兵種，裝備至遠征結束。'));
+     for(const u of run.owned)if(!s.armored.includes(u.role))
+      option('equip-'+u.role,roleName(u.role),awards.plate[1],figure(u.role),()=>act('equip:'+u.role));
+    }
+   }
+   if(!s.plates&&!run.modEnergy&&!s.armored.length&&!Hall.relics.some(id=>s[id])&&!run.extraRolls)
+    line(L('유물과 장갑판은 원정 종료까지 유지됩니다.','Relics and armor last the entire expedition.','遗物和甲片保留至远征结束。','遺物和甲片保留至遠征結束。'));
+  }
+  $('layer').dataset.deckAutofocus='choices';
+  $('choices').firstElementChild?.focus({preventScroll:true});
+ }
+ return {render,init,sheet,token,portrait,name};
 })();
 
 ;(()=>{
@@ -11589,7 +11966,7 @@ const BattleFeedback=(()=>{
  }
  function updateClaw(){
   hoverLane=null;
-  const button=$('claw'),off=scriptedTraining()||!!placingPair()||!run.clawTargets||!run.coins||mode!=='plan';
+  const button=$('claw'),off=alternate()||scriptedTraining()||!!placingPair()||!run.clawTargets||!run.coins||mode!=='plan';
   button.hidden=off;
   const aiming=!!clawAim;
   $('clawAim').hidden=!aiming;
@@ -11606,18 +11983,18 @@ const BattleFeedback=(()=>{
    aimChoices(clawAim||{options:targets,index:-1});
   }
   button.hidden=!targets.length&&!used;
-  const spin=11-run.coins,extra=run.gear==='double'&&spin%3===0;
+  const spin=run.spins+1,extra=run.gear==='double'&&spin%3===0;
   if(!$('deviceStatus').hidden){
    const next=3*Math.ceil(spin/3);
    $('deviceStatus').textContent=journal.gear[run.gear][0]+(run.gear!=='double'?'':extra?
     L(' · 이번 회차 ×2',' · Double spin',' · 本次双转',' · 本次雙轉'):
-    next>9?L(' · 추가 회차 종료',' · Spins spent',' · 额外次数已用完',' · 額外次數已用完'):
+    
     ' · ×2 '+L((next-spin)+'회 뒤','in '+(next-spin),(next-spin)+'次后',(next-spin)+'次後'));
   }
   button.disabled=!targets.length;
   button.querySelector('span').textContent=aiming?L('취소','Cancel','取消','取消'):
    used?L('사용함','Used','已用','已用'):run.energy<run.clawCost?L('기력 부족','Low energy','能量不足','能量不足'):
-   run.coins===10?L('1회 후','After 1 draw','首抽后','首抽後'):
+   !run.spins?L('1회 후','After 1 draw','首抽后','首抽後'):
    extra?L('추가 회차','Bonus turn','双转回合','雙轉回合'):
    !targets.length?L('표적 없음','No target','无目标','無目標'):
    L('집게','Claw','抓取','抓取')+' · '+run.clawCost;
@@ -11640,9 +12017,10 @@ const BattleFeedback=(()=>{
  }
  function closeClaw(){
   clawAim=null;hoverLane=null;updateClaw();showMachine();$('claw').focus({preventScroll:true});
-  CrownStory.update(run,mode,selected,outcome);
+  CrownStory.update(run,mode,selected,outcome);HallUI.render(run,mode,training,clawAim);
  }
  function openClaw(lane=1){
+  if(alternate()||mode!=='plan'||!run.coins)return;
   const options=run.clawTargets();
   if(!options.length){
    $('drawLab').focus({preventScroll:true});
@@ -11652,7 +12030,7 @@ const BattleFeedback=(()=>{
   const index=options.reduce((best,b,i)=>Math.abs(b.lane-lane)<Math.abs(options[best].lane-lane)?i:best,0);
   clawAim={options,index};
   updateClaw();showMachine();$('grab').focus({preventScroll:true});
-  CrownStory.update(run,mode,selected,outcome);
+  CrownStory.update(run,mode,selected,outcome);HallUI.render(run,mode,training,clawAim);
  }
  $('claw').onclick=()=>{
   if(clawAim)return closeClaw();
@@ -11667,10 +12045,12 @@ const BattleFeedback=(()=>{
   if(!ball||!run.clawTargets().some(b=>b.id===target.id))return closeClaw();
   clawAim=null;recruit(1,{options,index,ball});
  };
+ function alternate(){return run.counter&&run.counter!=='troops'}
  function showMachine(machine=run.machine,t=0){
-  paintMachine($('labMachine').getContext('2d'),machine,t,((machine.spin||0)+(windup?.turn||0))*Math.PI*2,machine.mod,0,run.preview);
+  if(alternate())machine=Hall.cabinet(run,run.counter).drum;
+  paintMachine($('labMachine').getContext('2d'),machine,t,((machine.spin||0)+(windup?.turn||0))*Math.PI*2,machine.mod,0,alternate()?null:run.preview);
   const ctx=glass.getContext('2d');
-  if(mode==='plan'&&run.peek&&!clawAim&&typeof Astrolabe!=='undefined')Astrolabe.markScan(ctx,machine,scanCues);
+  if(mode==='plan'&&!alternate()&&run.peek&&!clawAim&&typeof Astrolabe!=='undefined')Astrolabe.markScan(ctx,machine,scanCues);
   if(!reduced.matches&&!clawAim)crankLight(ctx,t,windup?.turn);
   if(mode==='plan'&&!$('clawChoices').hidden){
    const targets=clawAim?.options||run.clawTargets();
@@ -11843,6 +12223,12 @@ const BattleFeedback=(()=>{
     tag.textContent=L("대기","Reserve","待命","待命");button.append(tag);
    }
    button.setAttribute('aria-label',name+' '+count+L("장 ",count===1?" copy · ":" copies · ","张 · ","張 · ")+(reserve?L("교체 대기","Reserve","替补待命","替補待命"):L("출전","Deployed","出战","出戰")));
+   if(!combat&&run.stock?.armored.includes(unit.role)){
+    const effect=L('장갑판 · 체력 +12%','Plate · +12% HP','甲片 · 生命 +12%','甲片 · 生命 +12%');
+    button.title+=' · '+effect;
+    button.setAttribute('aria-label',button.getAttribute('aria-label')+' · '+effect);
+    caption.insertAdjacentHTML('afterbegin',icon('guild',14));
+   }
    button.setAttribute('aria-pressed',String(selected===unit));
    button.classList.toggle('chosen',selected===unit);
    button.disabled=mode!=='plan';
@@ -12085,7 +12471,7 @@ const BattleFeedback=(()=>{
   $('inscribed').hidden=!result||!codex.carry||!active||!$('inscribed').textContent;
   if(active){
    $('codexSlots').textContent=L("계승 ","Carry ","继承 ","繼承 ")+Number(!!codex.carry)+'/1 · '+L("완주 ","Clear ","通关 ","通關 ")+Number(!!codex.final)+'/1';
-   $('drumEnergy').textContent=L("기력 ","Energy ","能量 ","能量 ")+run.energy+'/3'+(run.level===1?L(" · 치환 "," · Swap "," · 置换 "," · 置換 ")+Number(!run.replaced)+'/1':'');
+   $('drumEnergy').textContent=L("기력 ","Energy ","能量 ","能量 ")+run.energy+(run.energy>3?'':'/3')+(run.level===1?L(" · 치환 "," · Swap "," · 置换 "," · 置換 ")+Number(!run.replaced)+'/1':'');
    $('boons').textContent=['shield','haste'].map(k=>bonusNames[k]+' '+(run.boosts[k]===3?'MAX':run.boosts[k])).join(' · ');
    if(plan&&run.ritualShield)$('boons').textContent+=L(' · 의례 방벽',' · Ritual ward',' · 仪式护盾',' · 儀式護盾')+' +'+run.ritualShield+'%';
   }
@@ -12135,7 +12521,7 @@ const BattleFeedback=(()=>{
   const note=$('fieldNote');
   scanCues=[];
   note.hidden=!plan||!(run.relic||run.peek||run.gear!=='normal'&&recruiting);
-  if(run.peek&&active){
+  if(alternate()||run.stock?.bank){note.hidden=true;note.replaceChildren()}else if(run.peek&&active){
    const balls=run.scanBalls(),n=balls.length;
    const title=document.createElement('strong');
    title.id='scanTitle';
@@ -12148,10 +12534,11 @@ const BattleFeedback=(()=>{
   if(state!=='draw')updateGuide();
   teachPair();
   CrownStory.update(run,state,selected,outcome);
+  HallUI.render(run,mode,training,clawAim);
   Arena.render(run.level,run.region);
   const terrain=$('terrainNotice');
   terrain.textContent='';
-  if(plan&&run.field)FieldView.preview(run.field,cells,run.peek?terrain:note);
+  if(plan&&run.field)FieldView.preview(run.field,cells,run.peek&&!alternate()&&run.coins?terrain:note);
   dockScan();
   if(typeof ExpeditionFeedback!=='undefined')ExpeditionFeedback.stage(run,mode);
   updateTutorial();
@@ -12192,7 +12579,7 @@ const BattleFeedback=(()=>{
   CrownStory.paint(run,selected,cells);
   FieldView.opening(run.field,cells,outcome);
   battleFeedback.hint(selected,selected?strength(selected):0,run.field);
-  FieldView.preview(run.field,cells,run.peek?null:$('fieldNote'));
+  FieldView.preview(run.field,cells,run.peek&&!alternate()&&run.coins?null:$('fieldNote'));
   inspector.paint(0,true);
   info.scrollTop=0;
   info.textContent='';
@@ -12575,15 +12962,42 @@ const BattleFeedback=(()=>{
   }
   render(last);
  }
+ function changeCabinet(key){
+  if(mode!=='plan'||!run.coins||training||clawAim||!run.stock||!Hall.unlocked(run)||!$('layer').hidden)return;
+  run.counter=key;selected=null;plan();showMachine();sound('slot_tick',.23);
+ }
+ HallUI.init(changeCabinet);
+ function workshopAction(event){
+  if(mode!=='plan'||training||!run.stock||!run.intervene(event))return;
+  selected=null;plan();showMachine();sound('ui_upgrade',.3);
+ }
+ $('bankCoins').onclick=()=>workshopAction(run.stock?.bank?'resume-shop':'bank');
+ $('hallItems').onclick=()=>{if(mode==='plan'&&run.stock)HallUI.sheet(run,journal,roleName,portrait,workshopAction)};
+ function buyCapsule(){
+  const frames=[],rack=Hall.cabinet(run,run.counter);
+  const drops=Hall.transact(run,run.counter+':draw',m=>{
+   if(!reduced.matches)frames.push({cabinet:m.cabinet,balls:m.balls.map(b=>({...b})),spin:m.spin,open:m.open,mod:m.mod});
+  });
+  if(!drops)return;
+  selected=null;save();controls('draw');sound('coin_clink_1');
+  const epoch=++recruitmentEpoch;
+  cancelRecruitment=recruitmentSequence({drops,frames,single:true,machine:rack.drum,preview:null,portrait:HallUI.portrait,
+   artByRole:{},roleName:HallUI.name,reduced,destination:$('drumMeter'),onOpen(){},onDone(){
+    if(epoch!==recruitmentEpoch)return;
+    cancelRecruitment=null;plan();showMachine();
+    $('recruitStatus').textContent=drops.map(HallUI.name).join(' · ');sound('slot_win',.24);
+   }});
+ }
  function recruit(n,grip=null){
   if(mode!=='plan'||!run.coins)return;
+  if(alternate())return buyCapsule();
   n=Math.min(n,batchSize());
   firstReadyRoles.clear();
   recruitmentCounts=new Map(run.owned.map(unit=>[unit.role,unit.count||1]));
   roster();
   const drops=[],frames=[];
   const capture=m=>{
-   if(!reduced.matches)frames.push({balls:m.balls.map(b=>({...b})),spin:m.spin,open:m.open,mod:m.mod});
+   if(!reduced.matches)frames.push({cabinet:m.cabinet,balls:m.balls.map(b=>({...b})),spin:m.spin,open:m.open,mod:m.mod});
   };
   if(grip)drops.push(...run.grab(grip.ball.id,capture));
   else for(let i=0;i<n&&run.coins;i++)drops.push(...run.pull(capture));
@@ -12674,6 +13088,7 @@ const BattleFeedback=(()=>{
  $('drawRest').onclick=()=>{if(!$('drawRest').hidden&&!clawAim)recruit(batchSize())};
  function intervene(action){
   if(mode!=='plan'||!run.coins)return;
+  if(alternate())return workshopAction(run.counter+':'+action);
   const preview=CrownStory.guiding(run)&&run.level===2&&action.startsWith('discard:')?run.scanBalls():null;
   if(!run.intervene(action))return;
   const lane=clawAim?.options[clawAim.index].lane;
@@ -12734,7 +13149,7 @@ const BattleFeedback=(()=>{
  });
  $('scan').onclick=()=>intervene('scan');
  $('shake').onclick=()=>intervene('shake');
- $('remove').onclick=journal.remove;
+ $('remove').onclick=()=>{if(mode==='plan'&&run.coins&&!$('remove').disabled)alternate()?HallUI.sheet(run,journal,roleName,portrait,workshopAction,true):journal.remove()};
  $('book').onclick=journal.book;
  $('tactics').onclick=journal.tactics;
  $('report').onclick=()=>journal.report(outcome);
@@ -12837,6 +13252,9 @@ const BattleFeedback=(()=>{
   connectGamepad(setupDeckControls({blocked:()=>!!frontDoor?.isOpen(),intercept(action){
    if(frontDoor?.press(action))return true;
    if(!clawAim&&$('layer').hidden&&inspector.press(action))return true;
+   if(['nextCabinet','prevCabinet'].includes(action)){
+    changeCabinet(Hall.names[(Hall.names.indexOf(run.counter)+(action==='nextCabinet'?1:2))%3]);return true;
+   }
    if(action==='claw'&&!clawAim){
     if(mode==='plan'&&$('layer').hidden&&!$('claw').hidden&&!$('claw').disabled)openClaw();
     return true;
