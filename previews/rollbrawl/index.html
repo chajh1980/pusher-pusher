@@ -745,6 +745,7 @@ html:lang(en) :is(.pick span,.slot span){white-space:normal;line-height:1.1;text
 #tileInfo p{margin:.35em 0 0;border-top:1px solid #ffffff24;padding-top:.32em}
 #tileFocus{position:absolute;pointer-events:none;background:#ffd47025;box-shadow:inset 0 0 0 3px #ffde8e;z-index:4}
 .live-effects{display:flex;position:absolute;left:4px;top:4px;z-index:2;gap:2px;pointer-events:none}
+.live-effects[data-more]::after{content:attr(data-more);position:absolute;left:100%;top:0;padding:1px 2px;background:#20192b;color:#ffe4a2;border:1px solid #c79b54;border-radius:4px;font:bold 11px/1.15 system-ui}
 .live-effects [data-effect=terrain]{color:#ffe2a2;background:#402852;border-color:#eeaf60}
 .live-effects :is([data-effect=warning],[data-effect=stun],[data-effect=root]){color:#fff2bd;background:#902538;border-color:#ff9970}
 #lab .card.inspected{box-shadow:inset 0 0 0 3px #ffe496;filter:brightness(1.24)}
@@ -11509,6 +11510,8 @@ const BattleFeedback=(()=>{
    if(status.ariaLabel!==label){
     status.ariaLabel=label;
     status.replaceChildren(...effects.slice(0,3).map(([kind])=>effectIcon(kind)));
+    if(effects.length>3)status.dataset.more='+'+(effects.length-3);
+    else delete status.dataset.more;
    }
    if(bar.textContent===hp+'%')continue;
    bar.style.setProperty('--hp',hp+'%');
