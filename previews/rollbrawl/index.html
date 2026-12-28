@@ -35,7 +35,7 @@ nav button,.minor{display:grid;place-items:center;padding:8px;color:#f7deab;back
 .corners:before,.corners:after{content:"";position:absolute;inset:0;background:linear-gradient(#ffcb6b 5px,#91532b 5px 8px,transparent 8px) left top/19px 100% no-repeat,linear-gradient(#ffcb6b 5px,#91532b 5px 8px,transparent 8px) right top/19px 100% no-repeat}
 .corners:after{transform:scaleY(-1)}
 .recruit{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:var(--gap);padding:clamp(12px,1.5vw,26px);background:#201520}
-.workshop{position:absolute;inset:0;background:linear-gradient(#160c1caa 2%,#15091922 34%,#28112032 57%,#160f20 88%),url(assets/bg_workshop.png) 38% center/cover;image-rendering:pixelated;z-index:-1}
+.workshop{--workshop-image:url(assets/bg_workshop.png);position:absolute;inset:0;background:linear-gradient(#160c1caa 2%,#15091922 34%,#28112032 57%,#160f20 88%),var(--workshop-image) 38% center/cover;image-rendering:pixelated;z-index:-1}
 .heading{display:flex;align-items:center;justify-content:center;gap:.6em;text-align:center;font-size:clamp(16px,1.5vw,25px);color:var(--gold);white-space:nowrap}
 #drawLab{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;min-height:0;min-width:0}
 #labMachine{height:100%;width:100%;object-fit:contain;min-height:0;filter:drop-shadow(0 4px 0 #0b061799) drop-shadow(0 0 12px #ffa42f59)}
@@ -1462,6 +1462,87 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 }
 
+/* The two lower rows belong to this machine. The card rail only manages troops. */
+@media(min-width:1000px) and (min-height:640px){
+ #lab .layout{grid-template-columns:40% minmax(0,1fr)}
+ #lab .battleLab #labGrid{width:min(94%,84cqh);height:84%;top:11.5%}
+ #lab .battleLab #boons.empty{visibility:hidden}
+ #lab .battleLab:has(#boons.empty) #fieldNote{max-width:calc(100% - 24px)}
+ #lab:has(#duel:not([hidden])) nav #purse{display:none}
+ #lab #drumMeter #purse{padding:0 8px 0 0;margin:0 3px 0 0;gap:4px;border-right:1px solid var(--rule);font:inherit;clip-path:none}
+ #lab #drumEnergy{color:#a2ebdf}
+ #lab #book{margin-left:auto}
+ #lab .layout{
+  --tools:clamp(38px,5.4dvh,52px);
+  --reserve:calc(var(--tools) + 7px);
+  --action:clamp(45px,6.8dvh,65px);
+  grid-template-rows:minmax(0,1fr);
+ }
+ #lab .layout .recruit{grid-area:1/1}
+ #lab .layout .battleLab{grid-area:1/2}
+ #lab .recruit #fieldNote:has(#scanTitle){
+  inset:auto 14px calc(20px + var(--action) + var(--reserve));transform:none;
+  width:auto;max-width:none;text-align:center;font-size:clamp(14px,1.9dvh,18px);line-height:1.35
+ }
+ #lab .recruit:has(#scanTitle) #labMachine{height:calc(100% - 65px);align-self:start}
+ #lab .recruit:has(#scanTitle) :is(#labInfo,#deviceStatus){visibility:hidden}
+ #terrainNotice{position:absolute;top:9px;right:12px;background:#31251bdc;border:1px solid var(--rule);
+  padding:4px 10px;color:#fff0d3;max-width:calc(100% - 215px);font-size:14px;pointer-events:none}
+ #lab[data-lesson=recruit] .recruit,#lab[data-lesson=fusion] .recruit{--reserve:0px}
+ #lab .layout .recruit:has(#duel[hidden]){padding:10px 14px calc(12px + var(--reserve))}
+ #lab .recruit:has(#duel[hidden]) .workshop{
+  background-image:linear-gradient(#08162688,transparent 40%,#0c1a27 86%),radial-gradient(ellipse at 50% 45%,#35918977,transparent 68%),var(--workshop-image);
+  background-position:center;filter:none;
+ }
+ #lab .recruit #labMachine{filter:drop-shadow(0 6px 4px #060d18b0)}
+ #lab .recruit #drumMeter:not([hidden]){
+  max-width:55%;font:600 clamp(14px,1.9dvh,19px)/1.3 system-ui;
+  inset:14px auto auto 14px;display:flex;gap:5px;align-items:center;
+  font-variant-numeric:tabular-nums;padding:6px 9px;color:var(--paper);
+  background:#0d1f2ce6;border:1px solid #a58956;clip-path:var(--facet)
+ }
+ #lab .recruit #drumMeter svg{width:19px;height:19px}
+ #lab .recruit #claw{inset:14px 14px auto auto}
+ #lab .recruit :is(#deviceStatus,#clawChoices){bottom:calc(22px + var(--action) + var(--reserve));left:14px;right:14px}
+ #lab .recruit #clawAim{bottom:calc(12px + var(--reserve));left:14px;right:14px}
+ #lab .recruit:has(#duel[hidden]) #labInfo:not(:empty){bottom:calc(24px + var(--action) + var(--reserve))}
+ #lab:not([data-lesson=recruit],[data-lesson=fusion]) .layout #kit{
+  grid-area:1/1;align-self:end;margin:0 14px 12px;display:flex;gap:7px;
+  height:var(--tools);z-index:2;
+ }
+ #lab .layout #kit button{height:100%;flex:1;min-width:0;clip-path:var(--facet);
+  font:600 clamp(13px,1.8dvh,18px)/1 system-ui;padding:0 3px;
+  background:linear-gradient(#233c47,#122431);border:0;box-shadow:inset 0 0 0 1px #6a8586;color:#e3eee7}
+ #lab .layout #kit button small{color:#83efe3;font-weight:700;padding-left:6px}
+ #lab .layout #kit button:enabled:is(:hover,:focus-visible,[data-deck-focus],.story-cue){color:white;background:#205458;box-shadow:inset 0 0 0 3px #96efdf}
+ #lab .layout #kit button:disabled{color:#bac6ca;background:#172632;opacity:.74}
+ #lab .layout #kit button:disabled small{color:inherit}
+ #lab .recruit #drawCost,#lab .recruit #drawRest{font-size:clamp(16px,2.3dvh,24px)}
+ #lab .recruit #clawChoices strong{font-size:clamp(14px,1.9dvh,18px)}
+ #lab .recruit #clawChoices :is(.claw-gain,#clawTitle){font-size:clamp(12px,1.6dvh,16px)}
+ #lab .recruit:has(#clawChoices:not([hidden])) #labMachine{height:calc(100% - clamp(118px,15dvh,153px))}
+ #lab .deck #growthInfo:empty{display:none}
+ #lab .deck .squad{margin-right:auto}
+ #lab:has(#kit:not([hidden])) #guideHint{visibility:hidden}
+ #lab:has(.fuse:enabled) .deck #guideHint{visibility:visible}
+}
+/* A forecast never enables a fuse button. Its symbol follows the capsule. */
+#lab #fieldNote [data-cue]{white-space:nowrap;font-weight:700}
+#lab #fieldNote [data-cue=empty]{color:#ff9986}
+#lab #fieldNote [data-cue=empty]::before{content:'× '}
+#lab #fieldNote [data-cue=full]{color:#ffe2a0}
+#lab #fieldNote [data-cue=full]::before{content:'= '}
+#lab #fieldNote [data-cue=full]::after{content:' MAX'}
+#lab #fieldNote [data-cue=merge]{color:#6df8df}
+#lab #fieldNote [data-cue=merge]::before{content:'+ '}
+#lab[data-mode=plan] .armyLab .offered{
+ box-shadow:inset 0 0 0 2px #6df8df,inset 0 0 26px #36bdad7a;color:#e0fffa
+}
+#lab[data-mode=plan] .armyLab .offered .pick:not(.chosen){
+ border-color:#6df8df;box-shadow:inset 0 0 0 2px #6df8df,inset 0 0 22px #36bdad88
+}
+#lab[data-mode=plan] .armyLab .offered canvas{filter:drop-shadow(0 0 5px #60ffe3)}
+
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
 @media(min-width:1050px) and (min-height:670px){
@@ -1503,7 +1584,7 @@ body.front-boot,body.front-visible{background-image:none}.front-boot .workshop,.
 <section class="recruit" aria-label="Expedition command">
 <i class="corners"></i><div class="workshop"></div>
 <strong class="heading" id="phase"></strong>
-<span id="drumMeter" hidden></span><button id="drawLab" disabled><canvas id="labMachine" width="300" height="360" aria-hidden="true"></canvas><span id="drawCost">Recruit once</span></button>
+<span id="drumMeter" hidden><span id="drumEnergy"></span></span><button id="drawLab" disabled><canvas id="labMachine" width="300" height="360" aria-hidden="true"></canvas><span id="drawCost">Recruit once</span></button>
 <button id="drawRest" disabled>Draw three</button>
 <span id="deviceStatus" hidden></span>
 <button id="skipReveal"></button>
@@ -1525,7 +1606,7 @@ body.front-boot,body.front-visible{background-image:none}.front-boot .workshop,.
 <button id="report" hidden>Battle report</button>
 <div class="actions"><button id="replayLab" hidden>Replay</button><button id="goLab" disabled>Start battle</button></div>
 </section>
-<section class="battleLab" aria-label="Formation and battle"><i class="corners"></i><canvas id="scenery" aria-hidden="true"></canvas><div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="labGrid"><canvas id="battleView" hidden></canvas></div><span id="boons" hidden></span><span id="inscribed" role="status" hidden></span><span id="fieldNote" hidden></span><strong id="verdict" hidden aria-hidden="true"></strong></section>
+<section class="battleLab" aria-label="Formation and battle"><i class="corners"></i><canvas id="scenery" aria-hidden="true"></canvas><div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="labGrid"><canvas id="battleView" hidden></canvas></div><span id="boons" hidden></span><span id="inscribed" role="status" hidden></span><span id="terrainNotice" hidden></span><span id="fieldNote" hidden></span><strong id="verdict" hidden aria-hidden="true"></strong></section>
 </div>
 <section class="deck" aria-label="Your troops">
 <i class="corners"></i>
@@ -4644,30 +4725,10 @@ function paintClaw(c,targets,aim,progress=0,ball=null,t=0){
  rings(c,x,tip-21,[[9,black],[7,brass],[5,light],[3,red]]);
  c.restore();
 }
-function reliquaryWings(c,t){
- for(const side of [-1,1]){
-  c.save();c.translate(150,0);c.scale(side,1);
-  for(let j=0;j<5;j++){
-   const length=146-j*3,top=45+j*21;
-   c.beginPath();c.moveTo(80,top+26);c.lineTo(length,top);c.lineTo(length-6,top+22);c.lineTo(91,top+59);c.closePath();
-   c.fillStyle=grad(c,0,top,0,52,[ivory,gold,brass,'#55342d']);c.fill();
-   c.lineWidth=3;c.strokeStyle=black;c.stroke();
-   c.beginPath();c.moveTo(length-8,top+7);c.lineTo(95,top+32);c.strokeStyle=light;c.lineWidth=2;c.stroke();
-  }
-  plate(c,103,142,27,170,7,black);plate(c,107,143,19,166,5,brass);
-  box(c,110,150,12,150,wine);box(c,109,153,2,148,light);
-  for(const y of [162,229,290]){
-   rings(c,118,y,[[17,black],[15,brass],[13,light],[11,shade]]);
-   gem(c,118,y,8,Math.sin(t*2+y)>.8?'#ffe09a':red);
-  }
-  rail(c,66,317,74,16);
-  c.restore();
- }
-}
 function paintMachine(c,machine,t,angle,mod,shaking,preview){
  c.clearRect(0,0,300,360);c.save();
  if(shaking)c.translate(Math.sin(shaking*.43)*4,Math.sin(shaking*.8)*2);
- if(typeof Heroes!=='undefined')reliquaryWings(c,t);
+ if(typeof Astrolabe!=='undefined'){Astrolabe.paint(c,machine,t,angle,mod,preview);c.restore();return}
  c.save();c.translate(0,-11.5);
  cabinetBack(c);
  c.save();c.beginPath();c.rect(0,0,300,185);c.clip();
@@ -4685,6 +4746,152 @@ function paintMachine(c,machine,t,angle,mod,shaking,preview){
  cabinet(c,t,angle,machine.open,mod);
  c.restore();
 }
+
+// The brass orrery and the claw use the same 300 × 360 coordinate space.
+// Bake the stationary metalwork once. The capsules, preview and crank stay live.
+const Astrolabe=(()=>{
+ const ink='#0b1421',rim='#65402b',gold='#c88b48',sun='#ffe2a0',white='#fff7cd',sea='#21636b',aqua='#6df8df';
+ function path(c,color,...points){
+  c.fillStyle=color;c.beginPath();
+  for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+  c.closePath();c.fill();
+ }
+ function crystal(c,x,y,w,h){
+  c.save();c.translate(x,y);c.scale(w,h);
+  path(c,ink,0,-1.25,1.25,0,0,1.25,-1.25,0);
+  path(c,sun,0,-1.12,1.12,0,0,1.12,-1.12,0);
+  path(c,'#13566b',0,-1,1,0,0,1,-1,0);
+  path(c,'#219c9b',0,-1,1,0,0,.45,-1,0);
+  path(c,aqua,0,-1,.4,-.36,0,.45,-1,0);
+  path(c,'#ebfff4',0,-1,-.15,-.22,-1,0);
+  c.restore();
+ }
+ function casting(c,x,y,w,h,d){
+  plate(c,x-2,y-2,w+4,h+4,d+1,ink);
+  plate(c,x,y,w,h,d,grad(c,x,y,w,0,[rim,gold,sun,'#aa6832','#e5b667',rim]));
+  box(c,x+d,y,w-d*2,2,white);box(c,x+d,y+h-3,w-d*2,3,rim);
+ }
+ function layer(draw){
+  const el=document.createElement('canvas');el.width=300;el.height=360;
+  draw(el.getContext('2d'));return el;
+ }
+ function body(c){
+  c.save();c.scale(1,.13);glow(c,150,2620,150,'#050913');c.restore();
+  for(const x of [44,207])casting(c,x,324,49,23,7);
+  casting(c,21,166,258,160,24);
+  plate(c,26,169,248,152,23,grad(c,26,168,248,0,['#101622',sea,'#19363d','#265563',ink]));
+  rings(c,150,135,[[129,ink],[126,rim],[124,sun],[122,gold],[119,ink],[116,sea]]);
+  const g=c.createRadialGradient(119,68,8,150,135,117);
+  g.addColorStop(0,'#32869a');g.addColorStop(.52,'#164659');g.addColorStop(.87,'#102638');g.addColorStop(1,'#48c4c9');
+  disk(c,150,135,114,g);
+  c.save();c.translate(150,135);
+  for(let i=0;i<48;i++){
+   box(c,-1,-123,2,i%3?4:7,i%3?rim:white);
+   if(i%3===0)path(c,'#7be8de20',0,-109,13,-8,-13,-8);
+   c.rotate(Math.PI/24);
+  }
+  c.restore();
+  for(const side of [-1,1]){
+   c.save();c.translate(150,0);c.scale(side,1);
+   // Fluted buttresses with a lit crystal suspended in each spire.
+   path(c,ink,112,98,132,32,148,102,144,321,99,321,99,222,119,189);
+   path(c,gold,116,98,132,38,146,98,140,202,105,233,125,177);
+   path(c,sea,121,91,132,49,142,91,134,113);
+   crystal(c,132,81,8,21);
+   casting(c,118,101,28,10,3);
+   casting(c,121,114,22,188,5);
+   box(c,124,117,16,182,ink);box(c,126,117,10,182,sea);box(c,126,117,3,182,'#63ae9f');
+   for(const y of [133,219,302]){
+    casting(c,114,y-8,34,16,4);
+    crystal(c,131,y,8,11);
+   }
+   path(c,ink,98,211,116,190,123,231,103,254,61,254);
+   path(c,gold,102,212,116,198,119,230,102,250,74,250);
+   path(c,rim,82,247,115,212,112,231,99,247);
+   crystal(c,101,234,8,12);
+   c.restore();
+  }
+  casting(c,6,318,288,19,6);
+  box(c,18,325,264,5,ink);
+  for(let x=32;x<=268;x+=59)rivet(c,x,327);
+  casting(c,63,247,174,10,4);
+  // Escutcheon above the chamber, hour star below it.
+  for(const side of [-1,1]){
+   c.save();c.translate(150,0);c.scale(side,1);
+   path(c,ink,6,13,56,7,42,29,14,40);
+   path(c,gold,7,16,51,10,41,26,12,37);
+   path(c,white,12,17,51,10,37,18,12,22);
+   path(c,rim,13,27,38,19,31,26,10,35);
+   c.restore();
+  }
+  rings(c,150,25,[[22,ink],[20,sun],[17,gold],[15,ink]]);
+  crystal(c,150,24,12,19);
+  // Coin port, enamel crank and arched chute share their animation anchors.
+  casting(c,58,267,26,44,5);
+  plate(c,65,273,13,30,3,ink);box(c,69,277,3,23,'#9a6a45');
+  rings(c,121,290,[[39,ink],[37,gold],[35,sun],[33,ink],[28,sea],[24,ink]]);
+  casting(c,161,262,79,51,12);
+  plate(c,166,267,69,42,10,rim);plate(c,169,271,63,38,9,ink);
+  for(let i=0;i<3;i++)box(c,188+i*4,281+5*i,24-8*i,2,i===0?gold:rim);
+  casting(c,163,303,75,10,3);
+ }
+ function sheen(c){
+  c.save();c.beginPath();c.arc(150,135,113,0,Math.PI*2);c.clip();
+  path(c,'#cbffff27',10,149,126,23,147,19,18,177);
+  path(c,'#ffffff19',42,193,177,30,187,30,54,203);
+  for(const [start,end,w,col] of [[3.42,4.17,6,'#bafff1bc'],[3.23,3.36,5,'#efffffba'],[5.25,5.78,3,'#fffbd38c'],[.14,.73,3,'#6df8df8c']]){
+   c.beginPath();c.arc(150,135,106,start,end);c.strokeStyle=col;c.lineWidth=w;c.stroke();
+  }
+  c.restore();
+ }
+ let housing,reflection;
+ function paint(c,m,t,angle,mod,peek){
+  housing??=layer(body);reflection??=layer(sheen);
+  c.drawImage(housing,0,0);
+  for(const b of m.balls){
+   const x=150+b.x*.5,y=134.5+b.y*.5,r=b.r*.5;
+   if(y>249)continue;
+   const rare=[6,7].includes(capsulePrize(b));
+   if(rare)glow(c,x,y,2*r,'#ffce6380');
+   capsule(c,b,x,y,r,b.a);
+   if(rare)star(c,x-r*.5,y-r*.6,2+2*Math.sin(t*3+b.id),white);
+  }
+  c.drawImage(reflection,0,0);
+  for(const x of [18,150,282]){
+   const y=x===150?24:81;
+   glow(c,x,y,23+3*Math.sin(t*3), '#57ffe988');star(c,x-3,y-5,3+Math.sin(3*t+x)*2,white);
+  }
+  // The forecast is the actual award order in the adjacent scan strip.
+  if(peek)glow(c,200,290,27,'#60f7eb85');
+  c.save();c.translate(121,290);c.rotate(angle-.6);
+  for(let i=0;i<8;i++){box(c,-3,-26,6,8,gold);c.rotate(Math.PI/4)}
+  rings(c,0,0,[[22,rim],[20,sun],[18,gold],[15,rim]]);
+  casting(c,-26,-7,52,14,5);crystal(c,0,0,10,11);c.restore();
+  if(m.open)glow(c,200,290,34,mod==='magnet'?'#ff96a3':'#ffe493');
+ }
+ function markScan(c,m,cues){
+  c.save();
+  for(const {id,cue} of cues){
+   if(!cue)continue;
+   const b=m.balls.find(ball=>ball.id===id);
+   if(!b)continue;
+   const x=150+b.x*.5,y=134.5+b.y*.5;
+   const color=cue==='merge'?aqua:cue==='full'?sun:'#ff9986';
+   rings(c,x,y,[[11,ink],[9,color],[7,ink]]);
+   c.lineWidth=2.5;c.strokeStyle=color;c.beginPath();
+   if(cue==='empty'){
+    c.moveTo(x-3,y-3);c.lineTo(x+3,y+3);c.moveTo(x-3,y+3);c.lineTo(x+3,y-3);
+   }else if(cue==='merge'){
+    c.moveTo(x-4,y);c.lineTo(x+4,y);c.moveTo(x,y-4);c.lineTo(x,y+4);
+   }else{
+    for(const dy of [-2,2]){c.moveTo(x-4,y+dy);c.lineTo(x+4,y+dy)}
+   }
+   c.stroke();
+  }
+  c.restore();
+ }
+ return {paint,markScan};
+})();
 
 const sounds={};
 let muted=false,ac,unlocked=false,audioVolume=1;
@@ -7606,7 +7813,7 @@ function fieldInspector({grid,cells,describe,targets}){
   let pos=focus;
   if(pointer){
    const y=(pointer.y-rect.top)/rect.height;
-   const row=y/(.08+.02*y),col=4.5+9*((pointer.x-rect.left)/rect.width-.5)/(.8+.2*y);
+   const {row,col}=Arena.unproject((pointer.x-rect.left)/rect.width,y);
    if(!(row>=0&&row<10&&col>=0&&col<9))return hide();
    pos=Math.floor(row)*9+Math.floor(col);
   }
@@ -7822,8 +8029,14 @@ const Arena=(()=>{
   {top:84,bottom:500,wall:[114,110,105,99,94,88,83],light:'#7adeff'},
   {top:85,bottom:494,wall:[103,101,98,94,90,86,82],light:'#ff5185'}
  ];
+ const far=.90;
+ const widthAt=y=>far+(1-far)*y;
+ function unproject(x,y){
+  const scale=widthAt(y);
+  return {row:10*y/scale,col:4.5+9*(x-.5)/scale};
+ }
  function corner(file,rank){
-  const scale=.80/(1-.02*rank);
+  const scale=far/(1-(1-far)*rank/10);
   return [50+(file-4.5)*scale*100/9,rank*10*scale];
  }
  function renderIsles(c,w,h,grid,width,height,level){
@@ -8133,7 +8346,7 @@ const Arena=(()=>{
     bottom+Math.floor((y-gy-gh)*Math.min(2,(600-bottom)/(h-gy-gh))):Math.floor(top+(bottom-top)*f);
    const index=Math.min(5,Math.floor(f*6));
    const edge=Math.round(wall[index]+(wall[index+1]-wall[index])*(f*6-index));
-   const left=Math.round((w-gw*(.80+.20*f))/2);
+   const left=Math.round((w-gw*widthAt(f))/2);
    // Preserve side detail by cropping the outer streets on narrow displays.
    const crop=Math.max(0,edge-Math.round(left*440/gh));
    c.drawImage(image,crop,sy,edge-crop,1,0,y,left,1);
@@ -8278,12 +8491,12 @@ const Arena=(()=>{
   c.restore();
   paintVista(c,w,h,grid,width,height,vista);
  }
- return {ready,corner,render};
+ return {ready,corner,unproject,render};
 })();
 
 // Expedition decisions and records share a modal so the board stays usable
 // on narrow phones. None of these views run a second combat simulation.
-function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,intervene,getGuide,setGuide,campaignMode=false,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,trainingOptions,pactLimit,getLastReceipt,getReceipt,getCodex,finalCandidates,inscribe,getHonors,focusRole,showTitle}){
+function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,intervene,scanCue,getGuide,setGuide,campaignMode=false,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,trainingOptions,pactLimit,getLastReceipt,getReceipt,getCodex,finalCandidates,inscribe,getHonors,focusRole,showTitle}){
  const layer=$('layer'),choices=$('choices'),details=$('details');
  const places=[
   {name:L("왕가의 성문","Royal Gate","王城之门","王城之門"),note:L("잿불 왕관이 깨진 밤, 성문 아래 서약의 성물이 깨어났습니다. 봉인된 병사를 불러 왕도로 향하세요.","When the Ember Crown shattered, an oath relic awoke beneath the gate. Summon sealed soldiers and march to the capital.","余烬王冠破碎之夜，城门下的誓约圣物苏醒了。召唤封印的士兵，进军王都。","餘燼王冠破碎之夜，城門下的誓約聖物甦醒了。召喚封印的士兵，進軍王都。")},
@@ -9002,15 +9215,18 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
    layer.dataset.deckAutofocus='choices';
    for(const ball of balls){
     const targets=Object.keys(Tactical.stats).filter(role=>run.canDiscard(ball.id,role));
-    const button=option('discard-'+ball.id,codexName(ball.role),'',portrait(ball.role),()=>{
+    const cue=scanCue?.(ball.id);
+    const name=codexName(ball.role);
+    const label=cue==='merge'?'+ '+name:cue==='empty'?'× '+name:cue==='full'?'= '+name+' MAX':name;
+    const button=option('discard-'+ball.id,label,'',portrait(ball.role),()=>{
      if(targets.length){
-      open(L('치환 목표','Replacement Class','置换目标','置換目標'),L('기력 2 · ','2 energy · ','2点能量 · ','2點能量 · ')+codexName(ball.role)+L(' 제거 후 통 중층 1알을 치환합니다.',' will be removed. Choose a class for one capsule in the middle of the drum.','将被移除。选择桶中层一颗胶囊的新兵种。','將被移除。選擇桶中層一顆膠囊的新兵種。'));
+      open(L('치환 목표','Replacement Class','置换目标','置換目標'),L('기력 2 · ','2 energy · ','2点能量 · ','2點能量 · ')+label+L(' 제거 후 통 중층 1알을 치환합니다.',' will be removed. Choose a class for one capsule in the middle of the drum.','将被移除。选择桶中层一颗胶囊的新兵种。','將被移除。選擇桶中層一顆膠囊的新兵種。'));
       layer.dataset.deckAutofocus='choices';
       const preferred=run.carried?.unit.role||run.carryRole||run.focusRole;
       targets.sort((a,b)=>Number(b===preferred)-Number(a===preferred));
       for(const role of targets)discardConfirm(ball,role);
      }else{
-      open(L('제거 확정','Confirm Removal','确认移除','確認移除'),codexName(ball.role));
+      open(L('제거 확정','Confirm Removal','确认移除','確認移除'),label);
       layer.dataset.deckAutofocus='choices';discardConfirm(ball,null);
      }
      choices.firstElementChild?.focus({preventScroll:true});
@@ -10622,6 +10838,30 @@ const BattleFeedback=(()=>{
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  let fast=false;
  const reduced={get matches(){return fast||motion.matches},addEventListener:(...args)=>motion.addEventListener(...args),removeEventListener:(...args)=>motion.removeEventListener(...args)};
+ // Keep one set of controls, including their tutorial targets and pad focus.
+ const wideWorkshop=matchMedia('(min-width:1000px) and (min-height:640px)');
+ function dockScan(){
+  const note=$('fieldNote'),terrain=$('terrainNotice');
+  const show=wideWorkshop.matches&&note.querySelector('#scanTitle')&&$('clawAim').hidden&&!note.hidden;
+  if(show){
+   if(note.parentElement!==$('drawLab').parentElement)$('drawRest').after(note);
+  }else if(note.parentElement!==terrain.parentElement)terrain.after(note);
+  terrain.hidden=!show||!terrain.textContent;
+ }
+ function dockBudget(){
+  const purse=$('purse'),meter=$('drumMeter');
+  if(wideWorkshop.matches&&!meter.hidden){
+   if(purse.parentElement!==meter)meter.prepend(purse);
+  }else if(purse.parentElement===meter)$('book').before(purse);
+ }
+ function dockTools(){
+  const kit=$('kit'),focus=kit.contains(document.activeElement)?document.activeElement:null;
+  if(wideWorkshop.matches)document.querySelector('.recruit').after(kit);
+  else $('tactics').before(kit);
+  focus?.focus({preventScroll:true});
+  dockScan();dockBudget();
+ }
+ dockTools();wideWorkshop.addEventListener('change',dockTools);
  const params=new URLSearchParams(location.search);
  const saveKey='rollbrawl-3:'+location.pathname+':'+(params.get('seed')||'');
  const mainKey='rollbrawl-12:'+location.pathname+':'+(params.get('seed')||'');
@@ -11189,6 +11429,44 @@ const BattleFeedback=(()=>{
   return nearest&&distance(nearest)<21?nearest:null;
  }
  const glass=$('labMachine');
+ let scanCues=[];
+ function scanLine(balls){
+  // Use the award order, including opening replacements and multi-ball pulls.
+  const counts=new Map(run.owned.map(u=>[u.role,u.count]));
+  const boosts={...run.boosts};
+  const line=document.createElement('span');
+  scanCues=balls.map(({role,id},i)=>{
+   const count=counts.get(role)||0;
+   let cue='';
+   if(role==='blank')cue='empty';
+   else if(role in boosts){
+    if(boosts[role]++>=3)cue='full';
+   }else{
+    if(count>0&&count<6)cue='merge';
+    counts.set(role,count+1);
+   }
+   const item=document.createElement('span');
+   item.textContent=roleName(role);
+   if(cue){
+    item.dataset.cue=cue;
+    item.title=cue==='merge'?L('뽑은 뒤 수동 합성','Fuse after drawing','抽取后可合成','抽取後可合成'):
+     cue==='full'?L('강화 상한','Boost already at cap','强化已满','強化已滿'):roleName('blank');
+    item.setAttribute('aria-label',item.textContent+' · '+item.title);
+   }
+   if(i)line.append(' · ');
+   line.append(item);
+   return {role,id,cue};
+  });
+  return line;
+ }
+ function signalCards(target){
+  const roles=new Set();
+  if(target)roles.add(target.role);
+  else if(run.peek&&!clawAim)for(const b of scanCues)if(b.cue==='merge')roles.add(b.role);
+  for(const card of document.querySelectorAll('.armyLab [data-offer-role]')){
+   card.classList.toggle('offered',roles.has(card.dataset.offerRole));
+  }
+ }
  glass.addEventListener('pointerdown',e=>{
   if(mode!=='plan'||!run.coins||e.button!==0||!e.isPrimary||scriptedTraining())return;
   glass.setPointerCapture(e.pointerId);
@@ -11199,7 +11477,10 @@ const BattleFeedback=(()=>{
  function glassHover(lane){
   if(lane===hoverLane)return;
   hoverLane=lane;
-  if(mode==='plan')showMachine();
+  if(mode==='plan'){
+   signalCards(lane===null?null:run.clawTargets().find(b=>b.lane===lane));
+   showMachine();
+  }
  }
  glass.addEventListener('pointerleave',()=>{if(!windup&&!clawAim)glassHover(null)});
  glass.addEventListener('pointermove',e=>{
@@ -11312,7 +11593,9 @@ const BattleFeedback=(()=>{
   button.hidden=off;
   const aiming=!!clawAim;
   $('clawAim').hidden=!aiming;
+  dockScan();
   $('clawChoices').hidden=!aiming;
+  if(mode==='plan')signalCards(clawAim?.options[clawAim.index]);
   $('deviceStatus').hidden=off||aiming||run.gear==='normal';
   $('drawRest').dataset.skip=L('집게 생략','Random','跳过抓取','跳過抓取');
   button.setAttribute('aria-pressed',String(aiming));
@@ -11387,6 +11670,7 @@ const BattleFeedback=(()=>{
  function showMachine(machine=run.machine,t=0){
   paintMachine($('labMachine').getContext('2d'),machine,t,((machine.spin||0)+(windup?.turn||0))*Math.PI*2,machine.mod,0,run.preview);
   const ctx=glass.getContext('2d');
+  if(mode==='plan'&&run.peek&&!clawAim&&typeof Astrolabe!=='undefined')Astrolabe.markScan(ctx,machine,scanCues);
   if(!reduced.matches&&!clawAim)crankLight(ctx,t,windup?.turn);
   if(mode==='plan'&&!$('clawChoices').hidden){
    const targets=clawAim?.options||run.clawTargets();
@@ -11536,6 +11820,7 @@ const BattleFeedback=(()=>{
    const reserve=bench.includes(unit),count=visibleCount(unit),name=roleName(unit.role);
    const card=document.createElement('div');
    card.className=reserve?'card reserve':'card';
+   card.dataset.offerRole=unit.role;
    const button=document.createElement('button');
    button.className='pick';
    button.dataset.recruitRole=unit.role;
@@ -11596,12 +11881,14 @@ const BattleFeedback=(()=>{
    if(owned.some(unit=>unit.role===role))continue;
    const empty=document.createElement('div');
    empty.className='slot';
+   empty.dataset.offerRole=role;
    empty.setAttribute('aria-label',roleName(role)+L(" 미보유"," · Not owned"," · 未获得"," · 未獲得"));
    const zero=document.createElement('small');zero.textContent='×0';
    empty.append(portrait(role),roleName(role),zero);markCodex(empty,role);
    $('bench').append(empty);
   }
   if(combat)updateVitals(outcome.frames.at(mode==='result'?-1:0));
+  else signalCards(clawAim?.options[clawAim.index]);
  }
  $('fuseAll').onclick=()=>fuse(run.owned);
  function duel(frame){
@@ -11798,12 +12085,12 @@ const BattleFeedback=(()=>{
   $('inscribed').hidden=!result||!codex.carry||!active||!$('inscribed').textContent;
   if(active){
    $('codexSlots').textContent=L("계승 ","Carry ","继承 ","繼承 ")+Number(!!codex.carry)+'/1 · '+L("완주 ","Clear ","通关 ","通關 ")+Number(!!codex.final)+'/1';
-   $('drumMeter').innerHTML=icon('coin',15)+run.coins+' · '+L("기력 ","Energy ","能量 ","能量 ")+run.energy+'/3'+(run.level===1?L(" · 치환 "," · Swap "," · 置换 "," · 置換 ")+Number(!run.replaced)+'/1':'');
+   $('drumEnergy').textContent=L("기력 ","Energy ","能量 ","能量 ")+run.energy+'/3'+(run.level===1?L(" · 치환 "," · Swap "," · 置换 "," · 置換 ")+Number(!run.replaced)+'/1':'');
    $('boons').textContent=['shield','haste'].map(k=>bonusNames[k]+' '+(run.boosts[k]===3?'MAX':run.boosts[k])).join(' · ');
    if(plan&&run.ritualShield)$('boons').textContent+=L(' · 의례 방벽',' · Ritual ward',' · 仪式护盾',' · 儀式護盾')+' +'+run.ritualShield+'%';
   }
   $('stage').textContent=(run.pact?'◆ '+['','I','II','III','IV'][run.pact]+' · ':run.rank?'★'+run.rank+' ':'')+(run.main?(run.chapter*3+run.level+1)+'/12':run.level+1)+L("전 · "," · ","战 · ","戰 · ")+journal.placeName();
-  $('balance').textContent=run.coins;
+  $('balance').textContent=run.coins;dockBudget();
   $('duel').hidden=recruiting||state==='draw';
   $('drawLab').hidden=!$('duel').hidden;
   if(!$('duel').hidden)duel(result?outcome.frames.at(-1):null);
@@ -11836,9 +12123,9 @@ const BattleFeedback=(()=>{
   $('labGrid').inert=!plan;
   $('kit').hidden=!recruiting&&state!=='draw';
   $('energy').textContent=L("기력 ","Energy ","能量 ","能量 ")+run.energy;
-  $('scan').disabled=!plan||!!run.peek||!run.energy;
-  $('shake').disabled=!plan||!run.energy;
-  $('remove').disabled=!plan||!run.peek||run.energy<2;
+  $('scan').disabled=!plan||!recruiting||!!run.peek||!run.energy;
+  $('shake').disabled=!plan||!recruiting||!run.energy;
+  $('remove').disabled=!plan||!recruiting||!run.peek||run.energy<2;
   $('tactics').hidden=recruiting||!plan;
   $('tactics').textContent=L("연계 ","Links ","连携 ","連攜 ")+run.links.length;
   $('tactics').title=run.links.map(term).join(' · ');
@@ -11846,13 +12133,14 @@ const BattleFeedback=(()=>{
   $('loadout').hidden=!equipment.length||!plan||recruiting;
   $('loadout').textContent=equipment.map(term).join(' · ');
   const note=$('fieldNote');
+  scanCues=[];
   note.hidden=!plan||!(run.relic||run.peek||run.gear!=='normal'&&recruiting);
   if(run.peek&&active){
    const balls=run.scanBalls(),n=balls.length;
    const title=document.createElement('strong');
    title.id='scanTitle';
    title.textContent=L('일반 뽑기 · 다음 '+n+'알','Regular draw · Next '+n+(n===1?' capsule':' capsules'),'普通招募 · 接下来'+n+'颗','普通招募 · 接下來'+n+'顆');
-   note.replaceChildren(title,balls.map(b=>roleName(b.role)).join(' · '));
+   note.replaceChildren(title,scanLine(balls));
   }else note.textContent=run.peek?L("확정 ","Next: ","确定：","確定：")+roleName(Tactical.pool(9)[run.peek.type])+L(" · 주변 "," · Nearby: "," · 周围："," · 周圍：")+run.preview.near.map(b=>roleName(Tactical.pool(9)[b.type])).join(' / '):
    run.relic?term(run.pattern)+L(" · 3초 뒤 "," · In 3s: "," · 3秒后 "," · 3秒後 ")+run.barrageDamage+L(" 피해"," damage","伤害","傷害"):term(journal.gear[run.gear][0])+' · '+run.machine.balls.length+L("알",run.machine.balls.length===1?" ball":" balls","颗","顆");
   document.querySelector('.deck').inert=state==='draw';
@@ -11861,7 +12149,10 @@ const BattleFeedback=(()=>{
   teachPair();
   CrownStory.update(run,state,selected,outcome);
   Arena.render(run.level,run.region);
-  if(plan&&run.field&&!run.peek)FieldView.preview(run.field,cells,note);
+  const terrain=$('terrainNotice');
+  terrain.textContent='';
+  if(plan&&run.field)FieldView.preview(run.field,cells,run.peek?terrain:note);
+  dockScan();
   if(typeof ExpeditionFeedback!=='undefined')ExpeditionFeedback.stage(run,mode);
   updateTutorial();
  }
@@ -11966,7 +12257,7 @@ const BattleFeedback=(()=>{
   function point(pos){
    const t=tiles[pos];
    return {x:w*(4+t.left+t.width*.5)/108,y:h*(6+t.top+t.height*.93)/112,
-    size:Math.min(w*t.width/108*1.12,h*t.height/112*1.19)};
+    size:Math.min(w*t.width/108*1.12,h*t.height/112*1.075)};
   }
   const frame=outcome.frames[Math.floor(time)],actors=[],bursts=[];
   inspector.paint(time);
@@ -12215,7 +12506,7 @@ const BattleFeedback=(()=>{
   paintBattle(frames.length-1,true);
   battleFeedback.result(outcome,pos=>{
    const t=tiles[pos],w=view.clientWidth,h=view.clientHeight;
-   return {x:w*(4+t.left+t.width*.5)/108,y:h*(6+t.top+t.height*.93)/112,size:Math.min(w*t.width/108*1.12,h*t.height/112*1.19)};
+   return {x:w*(4+t.left+t.width*.5)/108,y:h*(6+t.top+t.height*.93)/112,size:Math.min(w*t.width/108*1.12,h*t.height/112*1.075)};
   },!!run.relic&&!run.chapter);
   const verdict=timeout?L("시간 초과","Time limit","时间耗尽","時間耗盡"):win===null?L("무승부","Draw","平局","平局"):win?(regionClear()?L("지역 돌파","Region cleared","地区突破","地區突破"):run.level===2?L("원정 승리","Expedition won","远征胜利","遠征勝利"):L("승리","Victory","胜利","勝利")):L("패배","Defeat","失败","失敗");
   $('phase').textContent=verdict;
@@ -12326,7 +12617,7 @@ const BattleFeedback=(()=>{
   $('recruitStatus').textContent='';
   clearCursorPreview();clearDrag();cancelAnimationFrame(animation);resumeBattle=null;
   legacySlot=slot;legacyDone=false;guideSpace=false;outcome=null;selected=null;
-  $('inscribed').textContent='';run=next;run.manual=true;firstReadyRoles.clear();showMachine();plan();restoreCompletion();
+  $('inscribed').textContent='';run=next;run.manual=true;firstReadyRoles.clear();plan();showMachine();restoreCompletion();
  }
  function startRun(pact=0,ritual=false,story=false){
   if(training||storageLocked)return;
@@ -12382,11 +12673,12 @@ const BattleFeedback=(()=>{
  $('skipReveal').onclick=()=>cancelRecruitment?.finish();
  $('drawRest').onclick=()=>{if(!$('drawRest').hidden&&!clawAim)recruit(batchSize())};
  function intervene(action){
-  if(mode!=='plan')return;
+  if(mode!=='plan'||!run.coins)return;
   const preview=CrownStory.guiding(run)&&run.level===2&&action.startsWith('discard:')?run.scanBalls():null;
   if(!run.intervene(action))return;
   const lane=clawAim?.options[clawAim.index].lane;
-  selected=null;showMachine();plan();
+  // Update the visible claw offers before drawing a static (reduced motion) frame.
+  selected=null;plan();showMachine();
   if(preview){
    const removed=preview.find(ball=>ball.id===Number(action.split(':')[1]));
    if(removed)CrownStory.removed(roleName(removed.role),preview.length);
@@ -12431,11 +12723,12 @@ const BattleFeedback=(()=>{
   returnMain();
  }
  const journal=expeditionJournal({showTitle:() => frontDoor?.title(),getRun:()=>run,portrait,roleName,startRun,intervene,
+  scanCue:id=>scanCues.find(b=>b.id===id)?.cue,
   campaignMode:true,getLastReceipt:()=>lastReceipt,getHonors:()=>honors,focusRole,trainingOptions,pactLimit,getReceipt:()=>growth()?profile.receipt:null,getCodex,finalCandidates,inscribe,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,
   getGuide:()=>guideSetting,setGuide,
   next:reward=>{
    if(mode==='result'&&run.chooseReward(reward)){
-    sound('ui_upgrade');showMachine();plan();
+    sound('ui_upgrade');plan();showMachine();
    }
   }
  });
