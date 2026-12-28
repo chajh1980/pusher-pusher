@@ -1542,6 +1542,9 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 #lab[data-mode=plan] .armyLab .offered canvas{filter:drop-shadow(0 0 5px #60ffe3)}
 
+/* Keep the saved forecast off the enemy line while aiming a different draw. */
+#lab:has(#clawAim:not([hidden])) #fieldNote:has(#scanTitle){display:none}
+
 #lab #hallStrip,#lab #cabinets,#lab :is(#hallStrip,#cabinets) button,#cabinets small,#hallInfo span{display:flex;align-items:center;justify-content:center;gap:6px}
 #lab #hallStrip{height:100%;gap:10px;margin-right:auto}
 #lab #cabinets{height:100%;gap:3px}
