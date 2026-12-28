@@ -1632,7 +1632,8 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  box-shadow:inset 0 0 0 2px #f2ae4d
 }
 #lab .recruit #pressRail #voucher{color:#b3fff0;border-color:#84e5cf;background:linear-gradient(#215656,#0e2831)}
-#lab #voucher b{display:none}
+#lab #pressRail #voucher b{display:none}
+#lab #voucher span{display:inline-flex;align-items:center;gap:2px;vertical-align:middle}
 #lab #claw span,#lab #claw strong{display:inline-flex;align-items:center;gap:3px}
 #lab #claw strong{font:inherit}
 #lab #drumEnergy small{display:block;text-align:center;font:inherit}
@@ -1763,9 +1764,12 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab:has(#drumMeter:not([hidden])) #energy{display:none}
  #lab .recruit #drawLab:has(#labMachine:not([hidden])):is([data-deck-focus],:focus-visible){outline:none;box-shadow:none!important;z-index:auto}
  #lab .recruit:has(#clawChoices:not([hidden])) #labMachine{height:calc(100% - clamp(129px,16dvh,156px))}
- #lab .recruit #clawChoices strong{font-size:clamp(13px,1.1vw,18px)}
- #lab .recruit #clawChoices :is(.claw-gain,#clawTitle){font-size:clamp(12px,1vw,16px)}
- #lab .recruit #rollStatus:has(#claw:not([hidden])):has(#voucher:not([hidden])) #jackpot b{display:none}
+ #lab .recruit #clawChoices strong{font-size:clamp(13px,min(1.1vw,1.9dvh),18px)}
+ #lab .recruit #clawChoices :is(.claw-gain,#clawTitle){font-size:clamp(12px,min(1vw,1.7dvh),16px)}
+ #lab .recruit #rollStatus:has(#voucher:not([hidden])) #pressRail #jackpot{
+  flex-direction:column;gap:3px;padding-block:0;font-size:min(1em,calc(var(--status) * .41))
+ }
+ #lab .recruit #rollStatus:has(#voucher:not([hidden])) #jackpot b{display:block;line-height:1}
  #lab .recruit #drawLab{height:100%;grid-area:1/1;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--action);gap:5px}
  #lab .recruit #drawRest,#lab .recruit #drawCost{
   width:calc(50% - 3px);height:var(--action);clip-path:none;border-radius:5px;
@@ -1783,8 +1787,9 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 
 @media(min-width:1000px) and (max-width:1199px) and (min-height:640px){
- #lab .recruit #rollStatus:has(#claw:not([hidden])) #drumEnergy span,
- #lab .recruit #rollStatus:has(#voucher:not([hidden])) #jackpot b{display:none}
+ #lab .recruit #rollStatus:has(#claw:not([hidden])) #drumEnergy span{display:none}
+}
+@media(min-width:1000px) and (max-width:1349px) and (min-height:640px){
  #lab .recruit #rollStatus,#lab .recruit #rollStatus #pressRail{gap:3px}
  #lab .recruit #rollStatus #pressRail button,#lab .recruit #rollStatus #claw{padding-inline:4px;gap:3px}
  #lab .recruit #rollStatus #drumMeter:not([hidden]){padding-left:3px}
@@ -4646,6 +4651,7 @@ const palettes=[
 palettes.push(['#ffffff','#98faff','#22d1e5','#227a99','#1f6679','#123450'],['#ffeefe','#ffabef','#e358a4','#983563','#72245a','#431937']);
 const icons={
  energy:'<path fill="#8ef8dc" d="M8 0h6l-4 6h4L4 16l2-7H2z"/>',
+ troopTicket:'<path fill="#74f5d6" d="M0 2h16v4l-2 1v2l2 1v4H0v-4l2-1V7L0 6z"/><path fill="#114543" d="M4 5h5v4l-2.5 2L4 9zm7-2h1v2h-1zm0 4h1v2h-1zm0 4h1v2h-1z"/>',
  ticket:'<path fill="#633617" d="M0 2h16v5h-2v2h2v5H0V9h2V7H0z"/><path fill="#ffdb76" d="M1 3h14v3h-2v4h2v3H1v-3h2V6H1z"/><path fill="#944723" d="M5 6h3v4H5zM10 3h1v2h-1zm0 4h1v2h-1zm0 4h1v2h-1z"/>',
  forge:'<path fill="#f46b36" d="M7 0h2v2h2v3h-1v2H5V5H4V3h2v1h1z"/><path fill="#ffe788" d="M7 3h2v3H7z"/><path fill="#9eb5cb" d="M0 7h16v2h-2v1h-4v2H6v-2H3V9H1z"/><path fill="#58718b" d="M6 11h4v2h2v2H4v-2h2z"/><path fill="#e5f1ed" d="M1 7h14v1H1z"/>',
  guild:'<path fill="#3caa9b" d="M2 1h12v9h-2v2h-2v2H6v-2H4v-2H2z"/><path fill="#182f48" d="M4 3h8v6h-2v2H6V9H4z"/><path fill="#93ffe1" d="M7 3h2v2h2v2H9v3H7V7H5V5h2z"/><path fill="#ffe3a5" d="M1 0h14v2H1zM7 13h2v3H7z"/>',
@@ -11439,9 +11445,9 @@ const HallUI=(()=>{
   jack.setAttribute('aria-label',jackpotLabel+' '+charge+'/5 · '+jack.title);
   voucher.hidden=!f.troops;
   voucher.innerHTML='<b>'+L('병종권 사용','Use troop ticket','使用招募券','使用招募券')+'</b><span>'+
-   L('병종권','Troop','招募券','招募券')+'</span> ×'+f.troops;
-  voucher.title=ticketName('troops')+' ×'+f.troops;
-  voucher.setAttribute('aria-label',ticketName('troops')+' ×'+f.troops);
+   icon('troopTicket',15)+L('병종권','Free','招募券','招募券')+'</span> ×'+f.troops;
+  voucher.title=voucher.querySelector('b').textContent+' ×'+f.troops;
+  voucher.setAttribute('aria-label',voucher.title);
   mix.hidden=dock||run.counter!=='troops';
   if(!mix.hidden){
    const balls=run.machine.balls,amount=balls.filter(b=>b.card>=0).length;
