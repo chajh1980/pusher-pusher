@@ -1848,7 +1848,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab .recruit #drawTray{left:6px;right:6px;bottom:96px;font-size:11px}
  #lab .recruit #drawTray:is([data-size="3"],[data-size="4"]) b,#lab .recruit #drawTray small{display:none}
  #lab .recruit #drawTray .ready:after{content:'▲';color:#89ffc5;font-size:10px;grid-row:1/3}
- #lab .recruit #drawTray.dense strong.single{display:none}
+ #lab .recruit #drawTray:is(.dense,[data-size="4"]) strong.single{display:none}
  #lab .recruit #drawTray .ready{column-gap:0}
  #lab .recruit #drawTray .ready canvas{max-width:50%;width:auto;object-fit:contain}
  #lab .recruit #drawTray:is([data-size="3"],[data-size="4"]) strong{grid-row:1/3}
@@ -1875,7 +1875,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab .recruit #drawTray :is(b,small){display:none}
  #lab .recruit #drawTray>span{display:flex;gap:0;padding:0}
  #lab .recruit #drawTray canvas{max-width:60%;object-fit:contain}
- #lab .recruit #drawTray.dense>span:has(strong:not(.single)){flex:1.6}
+ #lab .recruit #drawTray:is(.dense,[data-size="4"])>span:has(strong:not(.single)){flex:1.6}
 }
 
 @media(min-width:1000px) and (min-height:640px){
