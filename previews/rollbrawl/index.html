@@ -76,7 +76,7 @@ nav button,.minor{display:grid;place-items:center;padding:8px;color:#f7deab;back
 #labGrid .figure{position:absolute;inset:0;pointer-events:none}
 #labGrid .figure:before{content:"";position:absolute;left:50%;transform:translateX(-50%);width:min(72%,8cqh);height:23%;bottom:3%;background:#080619c4;border-radius:50%;box-shadow:0 1px 0 var(--team),0 0 7px var(--aura)}
 #labGrid .figure canvas{position:absolute;bottom:3%;left:-6%;width:112%;height:120%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 1px 0 #110a22) drop-shadow(0 0 1px var(--team))}
-#labGrid .foe canvas{transform:scaleX(-1)}
+#labGrid .foe canvas:not([data-facing]){transform:scaleX(-1)}
 #labGrid i{position:absolute;left:50%;transform:translateX(-50%);bottom:124%;height:clamp(2px,8%,5px);width:min(68%,6.6cqh);background:var(--team);box-shadow:0 0 0 1px #0c0e20;z-index:3}
 #labGrid b,.armyLab b{position:absolute;top:2px;right:4%;padding:1px 3px;background:#0d1023dd;color:white;line-height:1.1;font-size:clamp(10px,1.5vmin,15px)}
 #labGrid b{left:calc(50% + min(32%,3.3cqh));right:auto;top:-14%;z-index:1;font-size:clamp(8px,1.24cqw,13px);padding:1px 2px}
@@ -1401,6 +1401,24 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  .damage-ranking small{display:inline;margin-left:8px}
 }
 
+/* Keep deployment and playback on the same floor. Limit stretch by field
+   height so widening the window never pulls the flanks apart. */
+@media(min-width:1000px) and (min-height:640px){
+ #lab{width:min(100%,max(1560px,162dvh));--gap:clamp(6px,1dvh,10px)}
+ #lab .battleLab #labGrid{width:min(84%,122cqh);height:81%;top:13.5%}
+ #lab nav{height:clamp(48px,6.9dvh,74px)}
+ #lab{--card:clamp(66px,9.8dvh,110px)}
+ #labGrid .figure canvas{height:114%;bottom:6%}
+ #labGrid .figure:before{bottom:6%}
+ #labGrid i{bottom:119%;width:min(61%,5.9cqh)}
+ #labGrid b{left:calc(50% + min(32%,3.3cqh));top:-13%}
+}
+@supports (zoom:calc(100vw / 1560px)){
+@media(min-width:1700px) and (min-height:1100px){
+ #lab{--screen:min(calc(100vw / 1560px),calc(100dvh / 1080px));zoom:var(--screen);width:min(100%,1740px);height:1080px}
+}
+}
+
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
 @media(min-width:1050px) and (min-height:670px){
@@ -1639,6 +1657,809 @@ const term=(()=>{
   const entry=words.get(ko);
   return entry?L(...entry):ko;
  };
+})();
+
+// Eclipse / native pixel shapes. Local coordinates: sole (0,0), y goes up.
+// A frame is drawn from its pose. Neither textures nor resampled parts are used.
+const Eclipse=(()=>{
+const W=224,H=148,X=112,Y=122;
+const timing=[
+ [170,140,150,160,170,140,140,150],
+ [90,65,80,95,90,65,80,95],
+ [90,120,75,45,55,90,65,95,105,130],
+ [85,85,110,40,45,100,65,80,90,140],
+ [130,150,140,95,45,110,75,95,135,160],
+ [135,150,135,95,65,100,110,110,150,180]
+];
+const names=['Cinder','Vesper','Briar','The Hierophant'];
+const roles=['Swordsman','Lancer','Golem','High Priest'];
+const colors={
+ o:'19162b',z:'2a2037',d:'352e4b',m:'514863',a:'746d88',s:'a3a2b7',b:'d7d9dd',w:'fff7dc',
+ n:'1c2540',N:'2b3f60',B:'456188',S:'7298b1',I:'a9d6db',W:'edfff1',
+ f:'843839',t:'ce6946',h:'fa9a60',p:'ffcf8f',u:'ffe9bb',
+ k:'532538',r:'942c3f',R:'db3836',v:'ff6433',V:'ffac48',
+ j:'693644',g:'ac5933',G:'ec9435',y:'ffd569',Y:'fff6a3',
+ l:'392350',q:'433788',Q:'5554b9',A:'7e83ee',L:'c7bcff',
+ c:'115064',C:'108997',T:'24cfc7',E:'90fff1',
+ e:'243847',F:'42505b',M:'6a7977',D:'a49f83',U:'e8d49b',
+ i:'194044',J:'226041',K:'5a962d',P:'a8d635',Z:'eaff8c',
+ x:'511936',X:'902139',H:'c43343',O:'ff6245',U2:'eaa46a'
+};
+const rgb=Object.fromEntries(Object.entries(colors).map(([k,v])=>[k,parseInt(v,16)]));
+function raster(id,rank=3,mode=0,f=0,dir=0){
+ const profile=dir%2===0,back=dir===3,left=dir===2;
+ const pixels=new Uint32Array(W*H);let overflow=0;
+ const put=(x,y,c)=>{x=X+(left?-1:1)*Math.round(x);y=Y-Math.round(y);
+  if(x<=1||x>=W-2||y<=1||y>=H-2){overflow++;return}
+  pixels[y*W+x]=rgb[c]||0;
+ };
+ function line(c,x,y,u,v,t=1){
+  const n=Math.max(1,Math.abs(u-x),Math.abs(v-y)),r=t>>1;
+  for(let i=0;i<=n;i++)for(let j=-r;j<t-r;j++)for(let k=-r;k<t-r;k++)
+   put(x+(u-x)*i/n+k,y+(v-y)*i/n+j,c);
+ }
+ function poly(c,...ps){
+  const xy=ps.map(Math.round),ys=xy.filter((_,i)=>i%2);
+  for(let y=Math.min(...ys);y<=Math.max(...ys);y++){
+   const xs=[];
+   for(let i=0,j=xy.length-2;i<xy.length;j=i,i+=2){
+    if((xy[i+1]>y)!==(xy[j+1]>y))xs.push(xy[i]+(y-xy[i+1])*(xy[j]-xy[i])/(xy[j+1]-xy[i+1]));
+   }
+   xs.sort((a,b)=>a-b);
+   for(let i=1;i<xs.length;i+=2)for(let x=Math.ceil(xs[i-1]);x<=xs[i];x++)put(x,y,c);
+  }
+  for(let i=0,j=xy.length-2;i<xy.length;j=i,i+=2)line(c,xy[i],xy[i+1],xy[j],xy[j+1]);
+ }
+ function oval(c,x,y,rx,ry=rx){
+  for(let j=-ry;j<=ry;j++){const a=Math.round(rx*Math.sqrt(1-j*j/(ry*ry||1)));line(c,x-a,y+j,x+a,y+j)}
+ }
+ const ring=(c,x,y,r,t=1)=>{for(let i=0;i<8*r;i++){const a=Math.PI*i/(4*r);line(c,x+Math.round(r*Math.cos(a)),y+Math.round(r*Math.sin(a)),x+Math.round(r*Math.cos(a)),y+Math.round(r*Math.sin(a)),t)}};
+ const star=(x,y,n=2,c='Y')=>{line(c,x-n+1,y,x+n-1,y);line(c,x,y-n,x,y+n);put(x,y,'w')};
+ const local=(ox,oy,dx=1,dy=0,mirror=1)=>{
+  const len=Math.hypot(dx,dy)||1,co=dx/len,si=dy/len;
+  const map=(x,y)=>[Math.round(ox+mirror*(x*co-y*si)),Math.round(oy+y*co+x*si)];
+  const P=(c,...a)=>{const points=[];for(let i=0;i<a.length;i+=2)points.push(...map(a[i],a[i+1]));poly(c,...points)};
+  const L=(c,x,y,u,v,t=1)=>line(c,...map(x,y),...map(u,v),t);
+  const D=(c,x,y,r=0,h=r)=>oval(c,...map(x,y),r,h);
+  const stamp=(x,y,...rows)=>rows.forEach((r,j)=>[...r].forEach((color,i)=>{if(color!=='.')put(...map(x+i,y-j),color)}));
+  return {P,L,D,map,stamp};
+ };
+ const run=mode===1,act=mode===2,a=act?f:0,step=run?f:0;
+ const high=rank===3,mid=rank>=2;
+ const breath=run?[0,-2,-1,1,0,-2,-1,1][f]:act?0:[0,0,1,1,1,0,0,-1][f];
+ const wave=[0,1,2,1,0,-1,-2,-1,0,1][f];
+ const blink=!act&&!run&&f===6;
+ const hit=act&&(f===4||f===5);
+ function boot(x,y,kx,ky,fx,fy,near,slim){
+  const pant=near?'m':'d',plate=near?(slim?'Q':'B'):'B',shine=near?(slim?'E':'I'):'S';
+  line('o',x,y,kx,ky,slim?7:9);line(pant,x,y,kx,ky,slim?5:7);
+  line('o',kx,ky,fx,fy+3,slim?6:8);line(plate,kx,ky,fx,fy+3,slim?4:6);
+  line(shine,kx+2,ky,fx+1,fy+4);
+  poly('o',fx-3,fy+5,fx+1,fy+5,fx+3,fy+3,fx+6,fy+2,fx+6,fy,fx-3,fy);
+  poly(near?'m':'d',fx-2,fy+4,fx,fy+4,fx+4,fy+2,fx-2,fy+2);
+  line(near?'b':'S',fx+2,fy+2,fx+5,fy+2);
+  line(near?'G':'j',fx-2,fy+5,fx+2,fy+5);
+  oval('o',kx,ky,slim?3:4,3);poly(plate,kx-3,ky,kx+1,ky+3,kx+3,ky+2,kx+1,ky-2);
+  line(shine,kx-1,ky+2,kx+2,ky+2);put(kx+2,ky+1,near?'y':'B');
+ }
+ function legs(x,y,stance,slim){
+  for(const back of [true,false]){
+   const j=(step+(back?0:4))%8;
+   const fx=run?[11,6,0,-7,-12,-10,-3,6][j]:back?stance:-stance;
+   const fy=run?[0,0,0,0,2,7,8,5][j]:0;
+   const kx=run?[9,7,4,0,-3,0,6,10][j]:Math.round((x+fx)*.5)+(back?5:1);
+   boot(x+(back?2:-2),y,kx,Math.round((y+fy)*.5)+2,fx,fy,!back,slim);
+  }
+ }
+ function fist(x,y,light=true){
+  oval('o',x,y,4,3);oval(light?'B':'d',x,y,3,2);line(light?'I':'a',x-2,y+2,x+1,y+2);
+  line('n',x-2,y-1,x+2,y-1);line('G',x-3,y+1,x-3,y-1);
+ }
+ function face(x,y,female){
+  const {stamp,L,D,P}=local(x,y);
+  // Eye line below brow, cheek catches warm bounce light. Near eye faces right.
+  stamp(-7,6,
+  '....kkkkkkkk..','..kkttthhhhtk.','.kfttppppppphk','.kftphpppppppk',
+  '.kthpppppppuuk','kkthpppppupupk','hhtthppppppppk',
+  'tptthppppppppk','fttthhppppppph','kkffthpppppphk',
+  '..kffthpppuupk','...kftthppppk.','....kfthhppk..','......kkttk...');
+  if(blink){L('z',-1,-1,2,-1);L('z',5,-1,6,-1)}
+  else{
+   stamp(-2,1,...(female?['.zzzzz..zz','..wCi...wi','..wET...wT','...ff....f']:['zz....k..','..zzzk.zz','..wTo..wo','..wCo..wo']));
+   if(!female){D('w',0,0);D('w',5,0)}
+  }
+  L('t',-2,-3,0,-3);
+  if(hit&&!female)stamp(1,-3,'kkkk','kRRk');else L('f',2,-4,4,-4);
+  if(female){
+   stamp(-10,11,
+    '.......ddddd.......','.....dssbbbwdd.....','...dsbwwwwwwbbd....','..dsbwwwbbbbbwwd...',
+    '.dsbbwbssbbwbbbwd..','dsabbssbbbbwwbbbsd.','dssabbbbbssbwwbbbsd','dasabbbssassbwws..d',
+    'damabbsaassasbws...','daamsbssbaas.asb...','.dmasbbsa.as...s...',
+    '.dmasbs.a..a.......','..dmass............','...das.............','...da..............');
+   L('G',-8,5,-5,8,2);L('y',-8,6,-6,8);D('T',-7,5,1);D('Y',-6,4);
+   L('y',-6,-2,-6,-5);D('E',-6,-5,1);
+  }else{
+   stamp(-12,12,
+   '..........r....R.....','......R..rvr..rv..v..','...v..vrRvvrrRvvRvR..','...RvRvvvVVvvvVVvR.r.',
+   '.r..RvvVyyvVvVVvvRvr.','.rRRvvvVVvVvvvvVRvR..','..RvvVvvvvvvVRvvRvvR.',
+   'rRRvVvvvRRvvVRvRrRvvr','.rRvvvRRvvvRRrvr..rRv','..rRvRrRvvRRrrr....r.',
+   '.rRrRrrrvRrr..r......','rRRrrkrrr.r..........','..rrkrr.r............','...krkr..............',
+   '....k.r..............');
+   if(mid){L('k',-8,5,-3,6,3);L('y',-9,6,-4,7);D('V',-3,7)}
+  }
+ }
+
+ function greatsword(hx,hy,angle){
+  const {P,L,D,map}=local(hx,hy,Math.cos(angle),Math.sin(angle));
+  const len=[0,31,40,46][rank],t=high?6:mid?5:4;
+  L('o',-9,0,10,0,5);L('j',-8,0,9,0,3);
+  for(let i=-7;i<6;i+=3)L('G',i,1,i+1,-1);
+  D('g',-9,0,2);D('Y',-9,1,1);
+  P('n',5,-t+1,12,-t,len-7,-t,len,-1,len-4,1,len-7,1,len-9,t-1,9,t,5,t-2);
+  P('S',8,0,12,-t+1,len-8,-t+1,len-1,-1,len-7,0,13,1);
+  P('b',8,2,17,0,len-6,0,len-8,2,len-10,t-1,12,t);
+  P('W',10,t,23,t-2,len-10,t-1,len-9,t,15,t+1);L('E',14,-t,len-8,-t);
+  L('W',len-9,-t,len-1,-1);
+  P('B',10,0,15,2,22,1,len-8,0,20,-1);
+  if(mid){
+   L('r',12,0,len-11,0,3);L('v',12,0,len-11,0);L('V',16,0,21,0);
+   L('R',len-13,0,len-15,-3);L('v',len-15,-3,len-14,-t);
+  }
+  if(high){
+   P('R',len-9,t,len-7,1,len+3,0,len+8,4,len-1,3,len,6,len-4,5,len-2,10);
+   P('V',len-7,2,len-4,6,len-4,4,len+4,2,len-4,2);
+   L('Y',len-8,1,len,2);
+   P('R',18,t,24,t+4,22,t+1,33,t+3,31,t);L('V',23,t,27,t+1);
+   const [dx,dy]=map(len-7+wave,9);star(dx,dy,2,'V');
+  }
+  P('g',4,-t-3,7,-t-1,10,-1,12,0,8,3,6,t+3,3,t+4,5,1);
+  L('y',5,-t-3,8,-2);L('Y',4,t+3,6,3);D('z',7,0,3);D('G',7,0,2);D('Y',7,1,1);
+ }
+ function sword(){
+  const lean=act?[3,0,-4,-1,10,12,10,7,5,4][a]:run?8:high?4:mid?1:0;
+  const drop=act?[0,2,4,2,4,6,5,3,1,0][a]:run?2:high?2:0;
+  const h=20-drop+breath,x=Math.round(lean*.45),y=h+15;
+  const hx=act?(mid?[-8,-12,-15,-6,20,22,20,15,3,-7]:[9,3,-6,-4,20,22,20,15,9,9])[a]:run?-10:mid?-8:9;
+  const hy=act?(mid?[28,25,24,43,25,17,15,16,23,27]:[24,26,30,39,23,17,16,17,21,24])[a]:mid?y-5:h+4;
+  const angle=(act?(mid?[high?128:120,151,154,96,22,-10,-12,26,69,116]:[64,89,123,97,22,-10,-12,18,54,64])[a]:run?165:high?126:mid?118:64)*Math.PI/180;
+  const tail=wave+(hit?5:0);
+  const {P,L,D}=local(lean,y);
+  if(mid){
+   P('k',-5,-2,-13,-3,-23,-11,-32,-14+tail,-25,-15+tail,-32,-21+tail,-18,-18,-18,-21,-7,-16,0,-7);
+   P('r',-5,-3,-15,-6,-21,-12,-30,-14+tail,-17,-14,-24,-18+tail,-10,-15);
+   P('R',-6,-3,-15,-7,-19,-10,-25,-12+tail,-14,-11);
+   if(high){
+    P('r',-6,-4,-13,-6,-19,-17,-31,-24+tail,-19,-23+tail,-23,-28+tail,-7,-20,0,-9);
+    P('R',-11,-10,-15,-17,-23,-21+tail,-13,-20,-6,-14);
+    L('G',-23,-26+tail,-11,-20);L('v',-13,-14,-20,-19+tail);
+   }
+  }
+  legs(x,h,(hit?16:run?10:high?11:8),false);
+  line('o',lean+3,y-4,lean+8,y-12,8);line('N',lean+3,y-4,lean+8,y-12,6);
+  const offX=hit?hx-6:(!mid&&!act?5:lean+9),offY=hit?hy+1:(!mid&&!act?h-1:y-12);
+  line('B',lean+8,y-12,offX,offY,5);fist(offX,offY,false);
+  poly('o',x-8,h-4,x-7,h+7,lean-9,y-2,lean+3,y+1,lean+7,y-6,x+6,h,x+8,h-4);
+  P('N',-8,-3,-1,0,6,-4,4,-12,-6,-12);
+  P('B',-6,-4,4,-1,5,-6,0,-11,-4,-8);
+  P('S',-2,-3,4,-2,5,-5,0,-7,-4,-5);L('W',-2,-4,4,-3);L('I',5,-6,1,-9);
+  P('n',-11,-8,-7,-11,-10,-21,-14,-22,-12,-15);
+  L('g',-12,-17,-9,-19);L('G',-10,-20,-8,-16);
+  line('k',x-7,h+3,x+5,h+1,4);line('g',x-7,h+4,x+4,h+2);
+  oval('G',x+2,h+2,2);put(x+2,h+3,'Y');
+  if((!act&&mid)||(act&&(a<4||a>7)))greatsword(hx,hy,angle);
+  const reach=high?44:mid?34:26;
+  P('r',-4,0,-14,3,-20,1+tail,-29,1+tail,-reach,5+tail,-reach+4,0+tail,-reach-2,-3+tail,-23,-5+tail,-13,-2,-5,-5);
+  P('R',-4,0,-14,4,-22,2+tail,-30,3+tail,-reach,6+tail,-reach+6,0+tail,-28,-1+tail,-21,-2+tail,-14,0);
+  L('v',-15,4,-23,2+tail);L('V',-reach+1,5+tail,-reach+6,3+tail);
+  face(lean+1,y+5,false);
+  P('k',-7,4,0,0,6,1,4,-4,-2,-6,-9,-3);
+  P('R',-9,3,-3,2,6,0,3,-3,-5,-2);L('v',-6,2,3,0);L('V',2,0,5,0);
+  if(mid){
+   P('n',-13,-3,-10,1,-4,1,-1,-5,-8,-10,-14,-8);
+   P('B',-13,-4,-10,0,-5,0,-3,-4,-8,-7,-13,-6);
+   P('S',-12,-3,-10,0,-6,0,-4,-3,-9,-2);
+   L('W',-11,0,-6,0);L('G',-13,-6,-8,-8);L('y',-8,-8,-3,-5);
+   if(high){P('G',-12,-4,-16,3,-10,0,-8,-5);L('Y',-15,2,-11,0);D('Y',-7,-4,1)}
+  }
+  const ex=act&&a>=3&&a<=7?Math.round((lean+hx)*.5):lean-10;
+  const ey=act&&a===3?y+2:y-10;
+  line('o',lean-6,y-6,ex,ey,7);line('N',lean-6,y-6,ex,ey,5);
+  line('o',ex,ey,hx,hy,7);line('B',ex,ey,hx,hy,5);line('S',ex-1,ey+2,hx-1,hy+2,2);
+  if((!act&&!mid)||(act&&a>=4&&a<=7))greatsword(hx,hy,angle);
+  fist(hx,hy);
+  if(mid&&(!act||a<3||a>7)){
+   P('B',-15,-4,-10,1,-6,1,-3,-3,-7,-6,-14,-6);
+   P('S',-14,-3,-10,0,-6,0,-4,-2,-9,-2);
+   L('I',-12,0,-7,0);L('G',-14,-5,-8,-6);L('y',-8,-6,-4,-4);
+   if(high&&!left){L('Y',-14,2,-11,-2,2);D('Y',-8,-3,1)}
+   if(left){L('R',-13,-3,-6,-4,2);L('v',-12,-3,-8,-3)}
+  }
+  if(mid&&(!act||a<3||a===9)){
+   line('j',hx-4,hy+4,hx+4,hy-5,4);line('G',hx-4,hy+4,hx+4,hy-5);
+   fist(hx,hy);line('I',hx-2,hy+2,hx+2,hy+2);
+  }
+  if(hit){
+   const {P,L}=local(lean,y);
+   P('R',-12,40,14,39,38,32,55,16,62,0,52,13,33,29,14,36);
+   P('V',10,38,33,32,52,19,61,5,55,12,48,20,31,30);
+   L('V',32,31,53,18,3);L('V',52,18,62,2,3);L('Y',33,31,52,18);
+   L('Y',55,15,63,-1,2);if(a===5){P('V',61,4,65,-2,62,-13,57,-19,60,-9);L('Y',63,0,60,-15)}star(58+lean,y+4,3);
+  }
+ }
+ function spear(){
+  const reach=act?[0,-4,-9,-6,12,13,12,7,2,0][a]:run?5:high?2:0;
+  const y=39+breath-(act?[0,2,4,5,6,7,6,4,2,0][a]:run?3:0),x=reach;
+  const {P,L,D}=local(x,y);
+  const flag=act?[0,-3,-8,-5,5,9,6,1,-4,-2][a]:run?wave*2+3:wave;
+  const len=high?42:mid?30:18;
+  P('d',-5,9,-11,11,-18,7,-len,flag,-len+4,flag-1,-len-2,flag-6,-15,-2,-7,3);
+  P('a',-8,10,-15,9,-22,4,-len-1,flag,-len+6,flag-1,-len,flag-5,-18,-2,-10,3);
+  P('s',-8,10,-17,8,-23,4,-len,flag,-len+6,flag,-len+3,flag-3,-20,0,-11,5);
+  L('W',-11,9,-17,7);L('b',-16,7,-len+2,flag+1,2);
+  if(mid){P('b',-12,6,-18,1,-26,-1+flag,-31,-5+flag,-23,-2+flag,-16,-2);L('s',-24,-3+flag,-34,-8+flag)}
+  if(high){
+   P('l',-3,-3,-15,-7,-30,-19+flag,-41,-21+flag,-28,-24+flag,-35,-30+flag,-17,-24,-3,-11);
+   P('q',-4,-5,-16,-10,-26,-18+flag,-36,-21+flag,-24,-21+flag,-32,-27+flag,-15,-22);
+   L('A',-28,-22+flag,-16,-19);L('G',-32,-29+flag,-20,-24);L('y',-21,-24,-18,-23);
+  }
+  legs(Math.round(x*.42),y-16,hit?17:mid?10:6,true);
+  const rearX=x-11-(act&&a<=3?5:0),rearY=y-13;
+  L('n',-4,-4,-12,-8,6);L('B',-4,-4,-12,-8,4);
+  P('n',-7,-3,3,-1,6,-8,2,-13,5,-19,0,-22,-9,-19,-6,-10);
+  P('q',-5,-3,3,-3,5,-8,0,-12,1,-18,-6,-17,-4,-9);
+  P('Q',-3,-6,3,-3,4,-8,-1,-11);L('A',0,-6,4,-6);
+  P('N',-4,-13,-10,-14,-17,-26,-5,-23,-2,-18);
+  P('S',-6,-13,-11,-15,-14,-23,-9,-21,-6,-17);L('I',-13,-22,-8,-19);
+  L('G',-6,-15,2,-13,2);D('E',0,-14,1);
+  P('q',-4,-14,1,-14,2,-23,-3,-29,-7,-26);
+  L('A',-3,-27,0,-21);L('G',-6,-26,-3,-28);
+  face(x+1,y+5,true);
+  P('c',-9,2,-1,0,5,0,3,-3,-3,-5,-9,-2);
+  P('T',-8,2,-2,0,5,0,1,-2,-4,-1);L('E',-6,2,-1,0);
+  if(mid){
+   P('q',-9,7,-14,14,-8,11,-5,8,-7,5);
+   L('I',-13,14,-7,9,2);D('y',-8,6,1);
+   if(high){P('A',-9,9,-9,17,-5,12,-6,8);L('W',-9,16,-6,11);L('G',-9,7,-4,9,2)}
+  }
+  P('N',-9,-4,-6,0,-1,-1,0,-5,-6,-8,-11,-7);
+  P('S',-9,-4,-6,-1,-2,-1,-1,-4,-7,-6);
+  L('W',-7,-2,-2,-1);L('y',-9,-6,-4,-7);
+  const angle=(act?[40,32,19,8,1,0,0,9,24,39][a]:run?15:high?39:mid?48:60)*Math.PI/180;
+  const hx=x+(act?[4,-3,-12,-6,16,18,16,10,6,4][a]:run?6:4);
+  const hy=y-(hit?11:10);
+  const {P:B,L:C,D:F,map}=local(hx,hy,Math.cos(angle),Math.sin(angle));
+  const l=high?61:mid?53:43;
+  const grip=map(-18,0);
+  line('o',rearX,rearY,...grip,6);line('N',rearX,rearY,...grip,4);
+  L('o',-5,-6,1,-12,6);L('Q',-5,-6,1,-12,4);
+  line('o',x+1,y-12,hx,hy,6);line('S',x+1,y-12,hx,hy,4);line('W',x,y-10,hx,hy+1);
+  C('o',-33,0,l-10,0,4);C('N',-33,0,l-11,0,2);C('S',-32,1,l-12,1);
+  C('G',-31,0,-29,0,3);C('y',-31,1,-29,1);
+  C('g',l-19,0,l-10,0,4);C('y',l-18,1,l-11,1);
+  B('S',l-15,0,l-10,4,l,0,l-10,-4);
+  B('W',l-13,0,l-9,3,l,0);
+  B('C',l-14,0,l-9,-3,l,0);C('E',l-12,0,l-2,0);
+  if(mid){B('S',l-14,0,l-18,6,l-13,4,l-11,1);C('I',l-18,6,l-13,4)}
+  const [tx,ty]=map(l-18,0);
+  const flagLen=high?29:mid?21:13;
+  const {P:banner,L:hem}=local(tx,ty,1,act?[.23,.2,.1,.05,0,0,0,0,.1,.2][a]:run?0:.24);
+  const flap=act?[flag-3,flag-3,flag,3,6,8,7,5,2,flag-2][a]:run?flag+4:flag-4;
+  banner('q',0,0,-6,-1,-flagLen+4,flap-7,-flagLen,flap-12,-flagLen+10,flap-10,-flagLen+4,flap-17,-9,-16,0,-6);
+  banner('Q',0,0,-5,-1,-flagLen+5,flap-6,-flagLen,flap-11,-flagLen+11,flap-8,-11,-16,0,-5);
+  hem('A',-3,-1,-flagLen+5,flap-6);hem('T',-3,-5,-flagLen+3,flap-10);
+  if(high){hem('y',0,0,-3,-6,2);hem('G',-3,-6,-14,-12);banner('E',-5,-3,-10,-5,-7,-6,-4,-5)}
+  F('G',l-18,0,2);F('Y',l-18,1,1);
+  fist(...grip,false);fist(hx,hy);
+  L('E',-7,-5,-3,-7);D('y',-4,-5,1);L('I',-8,-5,-6,-9);if(left){L('G',-10,-4,-6,-6,2);D('Y',-9,-4)}
+  if(high){
+   hem('G',-6,-10,-14,flap-12);
+   hem('E',-8,-9,-13,flap-7);
+   hem('T',-14,flap-7,-flagLen+4,flap-10);
+  }
+  if(hit){
+   B('T',l-24,8,l-5,5,l+3,0,l-7,3,l-18,4);
+   B('T',l-26,-8,l-5,-4,l+3,0,l-9,-2,l-24,-5);
+   C('E',15,3,l-1,3);C('W',27,-4,l+5,-3);C('W',l-20,6,l-6,4);
+   star(...map(l,0),6,'E')
+  }
+ }
+ function golem(){
+  const lift=act?[0,-3,-5,2,0,-6,-4,0,2,0][a]:breath*(high?2:1);
+  const h=(high?37:mid?34:30)+lift;
+  const reach=act?[0,-1,-3,2,8,8,5,4,1,0][a]:0;
+  const {P,L,D}=local(reach,h);
+  // Broken stones have a lit upper plane, a blue occlusion face and a moss seam.
+  function block(x,y,w,t,side,green=true){
+   const {P,L,D}=local(x,y,1,0,side);
+   P('o',-w+3,t,-w,t-4,-w,-t+3,-w+4,-t,w-3,-t,w,-t+4,w,t-3,w-4,t);
+   P('F',-w+3,t-1,-w+1,t-4,-w+1,-t+4,-w+4,-t+1,w-4,-t+1,w-1,-t+4,w-1,t-4,w-4,t-1);
+   P('M',-w+2,t-4,-w+3,-t+5,w-6,-t+3,w-4,-t+6,w-4,t-2,-w+5,t-1);
+   P('D',-w+2,t-4,-w+4,t-1,w-4,t-1,w-2,t-3,0,t-5,-w+3,t-4);
+   L('U',-w+4,t-1,1,t-1);L('e',w-3,t-5,w-4,-t+4);
+   L('F',-3,t-4,-1,t-6);L('D',-4,t-5,-2,t-7);
+   if(green){
+    P('J',-w,t-2,-w+4,t+1,0,t,3,t-3,-2,t-3,-4,t-6,-6,t-3,-w,t-4);
+    P('K',-w+1,t-1,-w+4,t+2,0,t+1,2,t,-2,t,-5,t-3,-6,t-1);
+    L('P',-w+4,t+2,-w+7,t+2);D('Z',-w+3,t+1);
+   }
+  }
+  function blossom(x,y,tier){
+   const {P,D,L}=local(x,y);
+   L('J',0,0,-1,6,2);P('K',0,3,-6,7,-3,7,0,5);
+   L('P',-5,7,-1,5);P('P',0,5,3,9,6,9,4,6);L('Z',4,9,6,9);
+   if(tier>1){
+    if(tier===3){
+     for(const [u,v] of [[-4,0],[-3,3],[1,4],[4,1],[3,-2],[-2,-3]]){
+      D('R',u-1,v+10,2);D('v',u-1,v+11,2);D('V',u-1,v+12,1);
+     }
+     D('y',-1,11,3);D('Y',0,12,1);
+    }else{D('R',-1,9,2,3);D('v',0,10,1,2);D('y',0,12)}
+   }
+  }
+  for(const side of [1,-1]){
+   const j=run?(step+(side>0?0:4))%8:0;
+   const x=side*(mid?10:8)+(run?[7,4,0,-4,-7,-5,-2,4][j]:0),y=run?[0,0,0,0,1,5,6,4][j]:0;
+   if(!high||hit)line('e',side*6,h-10,x,y+8,9);
+   block(x,y+6,mid?8:7,5,side,false);block(x-1,y+12,6,4,side,false);
+   line('D',x-4,y+3,x+4,y+3);line('e',x,y+2,x,y+4);
+   if(high){line('G',x-3,y+12,x+1,y+10);line('y',x+2,y+11,x+4,y+13)}
+  }
+  if(high){
+   if(profile){
+    for(let i=0;i<156;i++){
+     const t=i*Math.PI/78,u=-13+Math.round(Math.cos(t)*9),v=5+Math.round(Math.sin(t)*24);
+     D('g',u,v,1);D('y',u,v);if(i%13===0)D('Y',u,v,2);
+    }
+   }else{
+   ring('g',reach,h+5,24);ring('y',reach,h+5,23);
+   for(let i=0;i<12;i++){
+    const theta=i*Math.PI/6+wave*.02;
+    const {P,D}=local(reach,h+5,Math.cos(theta),Math.sin(theta));
+    P('g',21,0,25,2,28,0,25,-2);D('Y',25,0,1);
+   }
+   }
+  }
+  if(profile)block(reach+17,h+6,mid?10:8,mid?8:7,1);
+  P('e',-17,8,-14,-7,-7,-17,5,-18,15,-10,18,8);
+  P('F',-14,9,-15,-5,-9,-12,2,-16,13,-10,16,9);
+  P('M',-12,6,10,6,12,-5,2,-12,-11,-6);
+  for(const side of [-1,1]){
+   const {P,L}=local(reach,h,1,0,side);
+   P('D',7,6,17,10,18,4,11,-5,9,-4);
+   L('U',9,6,16,9,2);L('e',10,-7,16,-2,2);
+   if(mid){L('G',7,-10,12,-6,2);L('Y',9,-9,12,-6)}
+  }
+  const beat=act?[0,-1,-2,-1,2,2,1,0,0,0][a]:f===2?1:0;
+  const core=(high?8:mid?6:5)+beat;
+  if(back){
+   block(reach,h-4,14,11,-1,true);
+   P('e',-9,-1,0,3,9,-1,8,-8,0,-14,-8,-8);
+   for(const s of [-1,1]){L('G',s*7,-2,s*6,-7,2);L('y',s*6,-7,0,-11)}
+   L('G',0,0,0,-7,3);L('Y',0,-1,0,-5);
+   block(reach,h+11,11,9,-1);L('F',-7,12,6,12,2);L('D',-6,10,5,10);
+   L('J',5,18,0,7,2);L('K',4,16,3,11);L('P',4,14,7,15);
+  }else{
+   const cx=profile?12:0;
+   D('o',cx,-4,core+2);D('g',cx,-4,core+1);D('r',cx,-4,core);
+   D('v',cx,-4,core-1);D('V',cx+1,-3,core-2);
+   P('Y',cx,core-5,cx+core-2,-4,cx,-core-3,cx+2-core,-4);D('w',cx,-3,1);
+   block(reach+(profile?3:0),h+11,11,9,1);
+   const eyes=blink?0:hit?3:2;
+   if(profile){
+    P('o',5,14,14,14,14,8,9,7,5,9);
+    D('G',11,10,1,eyes);D('Y',11,11,1,Math.max(0,eyes-1));
+    L('D',7,5,13,6);D('e',0,10,5);D('D',0,10,3);D('F',0,10,2);D('G',1,10,1);
+    L('J',-6,18,-5,10,2);L('K',-6,16,-2,15,2);
+   }else{
+    P('e',-9,14,0,15,9,14,9,8,6,5,-6,5,-9,8);
+    P('o',-8,13,0,14,8,13,7,9,5,7,-5,7,-7,9);
+    for(const s of [-1,1]){D('G',s*4,10,1,eyes);D('Y',s*4,11,1,Math.max(0,eyes-1))}
+    L('D',-5,5,5,5);L('U',0,5,4,5);
+   }
+  }
+  blossom(reach-3+Math.round(wave/2),h+19,rank);
+  for(const side of [1,-1]){
+   const far=side===1,heavy=far===(left||back);
+   const liftHand=act?[0,10,32,44,14,-11,-9,5,6,0][a]:run?[0,3,4,2,0,-2,-4,-2][(step+(far?0:4))%8]:wave*side;
+   const ax=reach+side*(profile?(far?17:12):high?25:mid?22:19)+(hit&&profile?9:0);
+   const ay=h+(high?9:5)-(far?3:0);
+   if(!profile||!far){
+    const shoulder=profile?ax-2:ax-side*5;
+    block(shoulder,ay,mid?10:8,mid?8:7,side);
+    if(high||(heavy&&mid))blossom(shoulder,ay+7,high&&heavy?2:1);
+   }
+   const scale=(heavy?2:0)+rank;
+   const fx=ax+side*(profile?(far?15:1):high?10:mid?7:2)+(act&&profile&&a>2&&a<=6?(far?0:5):0);
+   const fy=Math.max(8+scale,h-(mid?15:10)+liftHand-(far?1:0));
+   if(!mid&&far)line('e',ax,ay,fx,fy,9);
+   block(fx,fy,8+scale,7+scale,side,heavy);
+   const {P,L,D}=local(fx,fy,1,0,side);
+   if(mid){
+    P('e',-5,3,-1,7,5,5,7,0,1,-4,-5,-2);
+    L('G',-4,2,0,5,2);L('V',1,5,5,2,2);L('y',5,2,1,-2,2);
+    L('G',1,-2,-2,0);if(high)D('Y',1,2,1);
+   }
+   for(let j=-1;j<=1;j++){
+    const x=j*(scale+2);
+    P('e',x-3,-4,x+2,-4,x+2,-6-scale,x,-7-scale,x-3,-6-scale);
+    L('M',x-2,-5,x+1,-5,2);L('F',x,-6,x,-5-scale,3);D('D',x-2,-5);
+   }
+   if(act&&a===5){
+    for(let j=0;j<4;j++){const u=(j%2?-1:1)*(12+j*3);P('G',u,-fy+2,u+3,-fy+2,u+(j%2?-2:4),-fy+5+j);D('y',u,-fy+5+j*2)}
+    L('Y',-15,1-fy,15,1-fy,2);L('W',-12,1-fy,9,1-fy);
+   }
+  }
+ }
+ function priest(){
+  const lift=act?[0,2,6,8,6,3,1,1,0,0][a]:[0,1,2,3,3,2,1,0][f];
+  const fan=act?[0,-3,-9,-10,10,14,12,9,6,0][a]:run?6+wave:wave;
+  const y=61+lift,corona=act?[0,-2,-4,-5,1,5,4,2,-2,0][a]:0;
+  const sun=21+corona;
+  oval('x',0,y+4,sun+2);oval('o',0,y+4,sun);
+  ring('G',0,y+4,sun+1);ring('y',0,y+4,sun);
+  ring('g',0,y+4,sun-3);
+  if(hit){ring('Y',0,y+4,sun+4);ring('v',0,y+4,sun+6)}
+  for(let i=0;i<24;i++){
+   const t=i*Math.PI/12;
+   const {P,L,D}=local(0,y+4,Math.cos(t),Math.sin(t));
+   const h=sun+(i%3===0?10:i%2?4:7)+(hit&&i%2===0?4:0);
+   P('g',sun+1,2,h,0,sun+1,-2);L('y',sun+1,1,h,0);
+   D('Y',sun,0,1);if(i%3===0)D('Y',h+2,0,1);
+  }
+  // Split, hovering vestments and mirrored chasuble wings.
+  const {P,L,D}=local(0,y);
+  P('o',-10,-9,9,-9,16,-33,26,-50,15,-48,8,-53,1,-52,-8,-54,-17,-48,-29,-50,-19,-33);
+  P('x',-9,-9,9,-9,14,-37,23,-49,12,-46,0,-53,-17,-46,-26,-49,-16,-35);
+  for(const side of [-1,1]){
+   const {P,L,D}=local(0,y,1,0,side);
+   const tip=wave*side;
+   P('X',5,-9,10,-10,15,-34,25+tip,-48,17,-46,11,-43,6,-30);
+   P('H',7,-13,10,-15,12,-30,20+tip,-45,14,-41,9,-30);
+   L('G',10,-33,16,-44,2);L('y',16,-45,24+tip,-48);
+   P('n',2,-20,5,-17,11,-47,5,-50,3,-47);
+   L('g',6,-27,10,-46);L('G',10,-46,6,-49);
+   P('n',8,-12,14,-10,22,-16,29+fan,-30,39+fan,-47+tip,29,-44,23,-33,15,-30);
+   P('N',13,-14,22,-19,28+fan,-32,36+fan,-45+tip,26+fan,-38,17,-26);
+   P('H',17,-20,22,-21,32+fan,-38+tip,25+fan,-32);
+   L('G',26+fan,-39,37+fan,-46+tip);
+   const up=act?[0,3,7,12,17,18,16,10,5,0][a]:wave;
+   const ex=27+fan,ey=-18+up;
+   P('x',9,-7,17,-11,ex,ey+3,ex+6,ey-2,ex+9,ey-20,ex+5,ey-31,ex-4,ey-21,14,-24,10,-17);
+   P('X',11,-9,ex-2,ey+1,ex+4,ey-1,ex+7,ey-18,ex+5,ey-27,ex-4,ey-19,14,-21);
+   P('H',13,-11,ex+2,ey+2,ex+5,ey-14,ex-2,ey-8,18,-17);
+   P('k',ex,ey+2,ex+4,ey+2,ex+6,ey-10,ex+4,ey-18,ex,ey-13,ex-2,ey-4);
+   L('G',ex-2,ey+2,ex,ey-13,2);L('y',ex,ey-13,ex+4,ey-19);L('g',ex+4,ey-19,ex+5,ey-9);
+   L('G',ex+4,ey-25,ex+5,ey-29);D('Y',ex+5,ey-30,1);
+   P('g',ex-1,ey+1,ex+3,ey+5,ex+7,ey+6,ex+5,ey+2,ex+1,ey-2);
+   L('Y',ex+1,ey+4,ex+8,ey+6);L('y',ex+1,ey+3,ex+1,ey+7);
+   const orb=act?[2,3,4,5,6,5,4,3,2,2][a]:2;
+   D('R',ex+5,ey+12,orb+1);D('V',ex+5,ey+12,orb);D('Y',ex+5,ey+13,orb-1);
+   L('y',ex+5,ey+14,ex+5+side,ey+17+tip);
+   P('g',3,-7,10,-4,23+fan,2+fan,19,-12,13,-16,6,-12);
+   P('G',4,-7,12,-6,22+fan,1+fan,17,-10,9,-12);
+   L('Y',10,-6,22+fan,2+fan,2);
+   P('j',14,-9,23+fan,-4+fan,20,-11,13,-14);
+   L('y',15,-11,22+fan,-5+fan);
+   L('G',9,-15,17,-20);D('Y',18,-21,1);
+   if(hit)star(side*(ex+4),y+ey+13,orb+3,'Y');
+  }
+  P('g',-8,-11,8,-11,5,-18,4,-39,0,-52,-5,-39,-5,-19);
+  P('w',-4,-13,4,-13,3,-38,0,-48,-3,-39);
+  P('G',0,-22,3,-29,0,-39,-3,-29);L('j',0,-27,0,-34);
+  P('x',-12,-8,0,-5,12,-8,7,-17,0,-21,-8,-17);
+  L('y',-9,-14,0,-20,2);L('G',0,-20,9,-14,2);
+  D('g',0,-15,4);D('o',0,-15,3);D('v',0,-14,2);D('Y',0,-13,1);
+  P('n',-9,6,-4,12,4,12,9,6,11,-11,5,-7,0,-10,-7,-8,-12,-10);
+  P('t',-6,2,6,2,4,-6,1,-9,-4,-6);
+  P('p',0,-4,4,-3,3,-7,0,-8,-2,-6);L('f',0,-6,2,-6);
+  for(const side of [-1,1]){
+   const {P,L,D}=local(0,y,1,0,side);
+   P('g',0,9,7,14,5,7,14,12,9,2,6,-4,2,-5,0,-2);
+   P(side===1?'y':'G',0,6,6,12,4,5,13,10,7,2,6,-2,3,-4,0,-2);
+   P('z',1,1,8,4,5,-1,2,-2);
+   L('Y',3,0,6,2);L('w',3,0,4,1);
+   L('Y',2,5,6,10);L('Y',6,6,13,11);
+   L('G',7,-2,8,-8);D('Y',8,-9,1);
+  }
+  P('G',-3,7,0,18,3,7,0,-5);L('Y',0,14,0,3);D('r',0,6,2);D('V',0,7,1);
+  if(hit)star(0,y+7,4);
+  if(back){
+   P('n',-14,-9,-14,12,-9,10,-6,15,0,18,6,15,9,10,14,12,14,-9,7,-13,-7,-13);
+   for(const s of [-1,1]){
+    L('G',s*13,11,s*9,4,2);L('y',s*13,11,s*13,7);D('Y',s*9,3,1);
+   }
+   P('d',-8,-5,-9,7,-1,15,6,10,7,3,1,-4,-5,-10);
+   P('x',-13,-6,-6,-11,0,-9,6,-11,13,-6,9,-30,10,-44,0,-53,-10,-44,-9,-30);
+   P('X',-11,-9,0,-13,11,-9,8,-35,0,-49,-8,-35);
+   P('n',-5,-13,0,-15,5,-13,5,-38,0,-49,-5,-38);
+   L('G',-6,-15,-6,-39);L('G',6,-15,6,-39);L('y',-6,-39,0,-49);L('y',6,-39,0,-49);
+   L('G',0,14,0,-6);D('y',0,1,2);D('x',0,1,1);
+   ring('G',0,y-25,9,2);D('o',0,-25,7);D('y',-2,-24,5);D('o',0,-22,5);
+   L('Y',0,-33,0,-40);D('G',0,-40,1);
+  }
+ }
+ // The near/far order of the weapon, legs and cape changes when facing away.
+ function axialHuman(slim){
+  const side=back?-1:1,hand=slim?side:-side;
+  const squash=act?[0,-2,-4,-2,-3,-5,-4,-2,-1,0][a]:0;
+  const y=(slim?39:36)+squash+breath,x=run?[0,1,2,1,0,-1,-2,-1][step]:act?[0,1,2,1,-1,-2,-1,0,0,0][a]*side:0;
+  const {P,L,D,stamp}=local(x,y);
+  const kick=act?[0,-1,-3,-1,2,5,4,2,0,0][a]:wave;
+  function cloak(){
+   const length=high?31:mid?23:14,end=-length;
+   const deep=slim?'l':'k',shade=slim?'q':'r',main=slim?'Q':'R',lit=slim?'A':'v';
+   if(!mid&&slim)return;
+   P(deep,-7,-2,6,-2,11,-9,14+kick,end+6,17+kick,end,6+kick,end+2,kick,end-2,-5+kick,end+2,-17+kick,end,-13+kick,end+8);
+   P(shade,-6,-3,5,-2,10,-11,14+kick,end+2,6+kick,end+4,kick,end,-6+kick,end+4,-14+kick,end+2,-10,-10);
+   P(main,-7,-3,4,-3,-4+kick,end+6,-9+kick,end+4,-7,-10);
+   P(main,6,-3,9,-7,11+kick,end+6,5+kick,end+8);
+   L(lit,-6,-5,-8+kick,end+7);
+   if(high){
+    L('G',-14+kick,end+3,-5+kick,end+5);L('G',-5+kick,end+5,kick,end+2);L('G',kick,end+2,11+kick,end+5);
+    if(slim){P('I',0,-17,7,-13,1,-19,0,-23,-1,-19,-7,-13);L('E',-2,-16,2,-16)}
+    else{P('G',-5,-10,0,-13,5,-10,0,-20);P('r',-2,-13,2,-13,0,-16);D('y',0,-10,1)}
+   }
+  }
+  const hy=y+(act?(slim?[0,2,5,3,-3,-4,-3,-2,-1,0]:[0,3,8,13,0,-7,-6,-5,-1,0])[a]:0)-9;
+  const hx=x+hand*(act?(back?[11,12,13,14,16,17,16,13,11,11]:[11,12,13,9,6,5,6,8,10,11])[a]:11);
+  function armament(){
+   const origin=back?-1:1;
+   const foreshort=act?[0,.08,.14,.22,.76,1,.83,.48,.18,0][a]:0;
+   if(!slim){
+    const angle=act?[111,123,119,96,65,24,6,36,81,105][a]:mid?111:103;
+    const theta=(origin>0?angle:180-angle)*Math.PI/180;
+    if(!hit&&!(act&&a===6))greatsword(hx,hy,theta);
+    else{
+     const v=back?1:-1;
+     if(back){
+      poly('V',hx+9,hy+10,hx+12,hy+26,hx+8,hy+38,hx-9,hy+49,hx-2,hy+42,hx+7,hy+28);
+      line('Y',hx+8,hy+36,hx-9,hy+49,2);star(hx-9,hy+49,3);
+     }
+     poly('B',hx-5,hy,hx+6,hy,hx+8,hy+v*13,hx,hy+v*19,hx-8,hy+v*13);
+     poly('I',hx-5,hy+v*3,hx,hy+v*3,hx,hy+v*18,hx-7,hy+v*13);
+     line('W',hx-5,hy,hx-8,hy+v*13,2);line('W',hx-8,hy+v*13,hx,hy+v*19,2);
+     line('G',hx-8,hy,hx+8,hy,3);
+     if(mid){line('v',hx,hy,hx,hy+v*14,3);line('Y',hx,hy,hx,hy+v*12)}
+     const {P,L}=local(hx,hy,1,0,origin);
+     P('V',-16,30,-21,19,-18,6,-9,-7,6,-13,23,-13,6,-16,-10,-10,-21,6,-23,20);
+     L('Y',-21,3,-10,-10,2);
+    }
+   }else{
+    const height=(high?53:mid?46:39),v=back?1:-1;
+    const up=height-(back?height-35:height+15)*foreshort;
+    const {P:tip,L:shaft,D:gem}=local(hx,hy,.14+.12*foreshort,1,origin);
+    const base=Math.min(hy-1,28)*(1-foreshort);
+    shaft('n',-base,0,up,0,4);shaft('S',-base,0,up,0,2);shaft('b',-base,1,up,1);
+    const end=up-12*(1-foreshort);
+    shaft('G',end-3,0,end+1,0,4);
+    const flag=Math.round((high?25:mid?17:11)*(1-.44*foreshort));
+    tip('q',end,0,end-3,-8,end-8+kick,-flag,end-11,-flag+8,end-19+kick,-flag+1,end-14,-10,end-8,0);
+    tip('Q',end-1,-1,end-6,-9,end-10+kick,-flag+2,end-10,-flag+9,end-16+kick,-flag+3,end-12,-10,end-7,-2);
+    shaft('A',end-6,-2,end-12,-flag+8);
+    shaft('T',end,0,end-9+kick,-flag);
+    if(high)shaft('G',end-5,0,end-14,-flag+2);
+    if(hit||a===6&&act){
+     if(back){
+      tip('E',up-11,-4,up+9,0,up-11,4);
+      shaft('W',up-10,0,up+10,0,2);star(hx-9,hy+38,5,'E');
+     }
+     oval('C',hx,hy+v*15,6);oval('I',hx,hy+v*15,4);star(hx,hy+v*15,4,'W');
+     for(const s of [-1,1])line('E',hx+s*6,hy+v*12,hx+s*10,hy+v*21);
+    }else{
+     tip('I',end,0,up-9,4,up,0,up-9,-4);
+     tip('C',end,0,up-9,-3,up,0);shaft('W',up-9,3,up,0);gem('Y',end,0,1)
+    }
+   }
+   fist(hx,hy);
+  }
+  if(back)armament();else cloak();
+  if(slim&&!back){
+   P('a',1,15,-5,20,-11,19,-16+kick,9,-20+kick,4,-11+kick,6,-9,4,-6,11);
+   P('b',0,15,-6,19,-10,18,-16+kick,6,-11+kick,9,-6,14);
+   L('W',-4,18,-9,17);L('T',-5,16,-5,12,2);
+  }
+  for(const s of [-1,1]){
+   const j=(step+(s>0?4:0))%8, stride=run?[0,0,2,4,6,5,3,1][j]:0;
+   const u=s*(run?5:slim?7:9),k=y-17;
+   line('o',x+s*3,k,u,5+stride,8);line(s<0?'d':'n',x+s*3,k,u,6+stride,6);
+   const {P,L}=local(u,stride,1,0,s);
+   P('o',-4,0,5,0,4,4,3,10,-3,11);
+   P('B',-2,3,2,4,2,10,-2,9);L('I',2,5,2,9);
+   L('m',-2,2,4,2,2);L('s',0,3,3,3);
+   L('G',-2,5,2,5);L(slim?'A':'S',-2,11,2,11,2);
+  }
+  P('n',-8,-2,8,-2,6,-12,9,-18,0,-22,-10,-18,-6,-12);
+  P(slim?'q':'B',-6,-3,6,-4,5,-12,0,-15,-6,-10);
+  P(slim?'A':'S',-6,-4,-1,-4,0,-11,-5,-8);
+  L('I',-5,-5,0,-7);L('I',0,-7,5,-5);L('g',-6,-14,6,-14,3);D('y',0,-14,2);
+  if(slim){P('Q',-4,-16,4,-16,0,-26);L('A',-3,-17,0,-24)}
+  for(const s of [-1,1]){
+   const arm=s===hand;const ax=arm?hx:x+s*10,ay=arm?hy:y-14+(run?(step<4?3:-2)*s:0);
+   line('o',x+s*8,y-4,ax,ay,7);line('B',x+s*8,y-5,ax,ay,5);fist(ax,ay);
+   const {P,L,D}=local(x,y,1,0,s);
+   P('N',4,-2,7,0,11,-2,13,-8,8,-9,5,-6);
+   P('S',5,-3,8,0,11,-2,12,-6,8,-6);L('W',7,0,10,-1);
+   L('G',8,-7,12,-6);
+   if(arm&&high){P('G',7,-3,14,3,12,-4,9,-6);L('Y',9,-2,14,3)}
+  }
+  if(back)cloak();
+  if(slim){
+   P('m',-8,6,-8,13,-4,17,4,17,8,13,9,1,5,-3,-6,-3);
+   P('s',-8,8,-6,14,0,17,6,14,8,7,5,2,-6,2);
+  }
+  if(!back){
+   stamp(-7,11,
+   '..fftttttttff..','.ftthhppppphtf.','ftthpppppppphtf','tthppppupppupph',
+   'tthpppppppppuuh','fthppppppppppht','ftthpppppppppht','.ftthpppppppht.',
+   '..ftthhppppht..','...ftthpppht...','.....fttht.....');
+   if(!blink)stamp(-6,8,...(slim?['.zzzz...zzzz.','..wCi...iCw..','..wET...TEw..']:['.zz......zz..','..wzk...kzw..','..wCo...oCw..','..wTo...oTw..']));
+   else{L('z',-4,6,-2,6);L('z',2,6,4,6)}
+   L('f',-1,3,1,3);D('t',-5,4);D('t',5,4);
+  }
+  if(slim){
+   P('b',-8,9,-8,13,-3,17,3,17,8,12,8,8,4,11,1,8,-1,12,-5,9,-4,12);
+   L('W',-5,15,1,16,2);L('W',1,16,6,13);
+   P('a',-8,12,-5,11,-7,3,-10,-1);
+   if(mid){P('Q',5,11,12,19,10,11,6,8);L('E',6,13,11,18);D('y',7,11,1)}
+  }else{
+   stamp(-11,18,
+   '.........R....r.......','.....r..Rv...Rv..v....','...r.RvRVvrrRvVvvR.r..','...vrvVVvVvvvVyyvRvr..',
+   '.r.RvvVyyvVVvvVvvvRr..','.RrvvVVvvvvVvvRvRRvr..','..RvvvRvvVvvvRRvvRRvr.',
+   '.rvRvrvvvRRvRRvRrrRr..','rrRrrvRrrrvrr.r.r..r..','..rr.r...rrr..........','...r.....r............');
+   if(back){
+    P('r',-9,11,8,11,7,4,4,1,4,3,0,1,-4,3,-4,1,-8,5);
+    P('R',-8,11,7,12,6,7,2,4,3,8,-2,5,-1,8,-6,5);
+    if(mid){L('k',-8,9,7,9,2);L('G',-7,10,6,10)}
+   }
+  }
+  P(slim?'c':'r',-8,3,0,1,7,3,8,-1,-1,-4,-9,-1);
+  L(slim?'T':'v',-7,2,3,0,2);
+  if(!slim){
+   P('R',-7,2,-12,3,-17,1+kick,-26,-3+kick,-20,-3+kick,-22,-7+kick,-10,-2);
+   L('v',-10,2,-18,kick);
+   if(back){P('r',-6,2,2,-1,10,-9,9,-19+kick,6,-15+kick,3,-19+kick,2,-8);L('R',-3,0,6,-10,3)}
+  }else if(back){
+   const len=high?32:mid?25:19,end=11-len,u=kick+(high?14:9);
+   P('a',-5,13,2,15,9,11,11,3,u+4,end+2,u,end+4,u-1,end-1,u-7,end+6,2,1,-4,4);
+   P('s',-4,13,3,14,8,10,9,3,u+2,end+4,u-2,end+7,u-2,end+2,u-6,end+8,-1,4);
+   P('b',-3,13,4,13,7,9,8,2,u-1,end+5,u-4,end+9,3,1);
+   L('W',3,10,6,1,2);L('G',-4,13,4,11,2);D('T',0,12,2);
+   L('y',-7,6,-5,0);L('T',-7,1,-5,-3);
+   if(high){P('Q',-2,9,-6,5,-9,-12,-12+kick,-17,-11,-5,-9,9);L('E',-4,8,-10,-7)}
+  }
+  if(!back)armament();
+ }
+ function profilePriest(){
+  const lift=act?[0,3,7,8,5,3,2,1,0,0][a]:[0,1,2,3,3,2,1,0][f];
+  const spread=act?[0,-3,-9,-10,11,16,13,9,4,0][a]:run?5+wave:wave;
+  const y=61+lift;
+  const {P,L,D}=local(0,y);
+  const r=act?[22,20,18,17,24,28,27,25,23,22][a]:22;
+  D('o',-9,5,9,r);
+  for(let i=0;i<94;i++){
+   const t=i*Math.PI/47;
+   const x=-9+Math.round(Math.cos(t)*9),v=5+Math.round(Math.sin(t)*r);
+   D('g',x,v,1);D('y',x,v);
+   if(i%6===0){L('G',x,v,x+Math.round(Math.cos(t)*5),v+Math.round(Math.sin(t)*9));D('Y',x,v,1)}
+  }
+  P('x',-9,1,0,-4,8,-21,15,-49,7,-47,1,-53,-16,-48,-34+wave,-50,-25,-40,-38+wave,-42,-18,-15);
+  P('X',-10,-5,-2,-16,-4,-40,-30+wave,-48,-16,-32,-30,-39,-15,-13);
+  P('H',-8,-3,-5,-14,-9,-31,-24,-43,-13,-24);
+  L('G',-28+wave,-48,-6,-43,2);
+  L('O',-36+wave,-41,-19,-18,2);L('V',-29+wave,-35,-22,-23);
+  L('G',-8,-47,1,-51,2);L('y',1,-51,5,-47);
+  L('S',-11,1,-8,9,2);L('G',-29,-39,-16,-32);
+  P('n',-5,-13,5,-13,9,-36,4,-49,-4,-51,-10,-46);
+  P('G',3,-19,6,-19,14,-48,10,-47);
+  L('w',6,-25,10,-44);
+  const ex=21+spread,ey=(act?[0,4,8,13,10,8,5,4,1,0][a]:wave)-15;
+  P('x',-9,-5,0,-6,ex,ey+3,ex+5,ey-5,ex-2,ey-29,ex-10,ey-22,-7,-21);
+  P('X',-6,-8,ex,ey+2,ex,ey-14,ex-3,ey-26,ex-8,ey-18,-9,-16);
+  P('H',-6,-8,ex-1,ey+1,ex-5,ey-14,ex-9,ey-8,-6,-14);
+  L('G',-6,-16,ex-3,ey-25,2);L('y',ex-4,ey-22,ex-9,ey-16);L('G',ex-3,ey-25,ex+4,ey-3,2);L('Y',ex+3,ey-3,ex,ey-13);
+  L('G',ex-1,ey+2,ex+6,ey+4,3);L('Y',ex+3,ey+5,ex+9,ey+7);
+  const rr=hit?7:act?4:3;
+  D('R',ex+6,ey+15,rr+1);D('V',ex+6,ey+15,rr);D('Y',ex+7,ey+16,rr-1);
+  if(hit)star(ex+6,y+ey+15,11);
+  P('g',-17,2,-4,-3,5,-7,1,-16,-10,-12);
+  P('G',-17,2,-5,-4,2,-7,-1,-10,-10,-8);L('Y',-17,2,0,-6,2);
+  L('y',-9,-11,-1,-14);D('O',-3,-9,2);
+  P('n',-11,-4,-9,8,-1,14,7,11,11,-4,0,-11);
+  P('d',-10,1,-8,8,0,13,5,12,-2,6,-2,-3);
+  P('t',3,0,12,-1,10,-7,7,-8,2,-5);P('p',5,-4,10,-4,9,-7,6,-7);
+  P('g',-4,12,6,8,10,17,10,6,16,-2,10,0,6,-5,1,-4);
+  P('G',-4,12,6,7,10,16,9,6,15,-1,6,2,2,-2);
+  P('z',4,3,11,2,7,-1,5,-1);L('Y',6,1,10,2);L('w',7,1,8,1);
+  L('Y',-3,12,5,6);L('y',10,15,8,6);D('R',4,6,2);D('Y',4,7);
+  L('I',-10,0,-8,8);L('I',-8,8,-4,11);L('G',1,1,0,-8);D('Y',0,-9,1);
+  if(left){P('X',-13,-2,-6,-3,-4,-9,-11,-7);L('Y',-13,-3,-7,-7)}
+ }
+ if(id===3&&run){
+  for(let s=0;s<5;s++){
+   const age=(step+s*3)%8,dx=profile?-10-age*5:s*10-20;
+   const dy=profile?10+s*5+age:4+age*2;
+   line(age<4?'G':'j',dx,dy,dx+(profile?5:0),dy-2);
+   if(age<3)star(dx,dy,2);
+  }
+ }
+ if(id<2&&!profile)axialHuman(id===1);
+ else if(id===3&&profile)profilePriest();
+ else [sword,spear,golem,priest][id]();
+ const out=pixels.slice();
+ for(let i=0;i<pixels.length;i++)if(pixels[i])for(const j of [-W,1,W,-1])if(!pixels[i+j])out[i+j]=rgb.o;
+ return {pixels:out,W,H,X,Y,overflow};
+}
+const durations=(id,mode)=>timing[mode===2?id+2:mode].map(t=>mode===1&&id===2?Math.round(t*1.48):t);
+return {raster,durations,names,roles};
+})();
+
+// Native pixel poses are shared by collection, deployment and combat.
+const EclipseGame=(()=>{
+ const troops={검:0,창:1,골:2},bosses={사:3};
+ const frames=[[0,2,5,6],[0,2,4,6],[0,3,5,7]];
+ const cache=new Map();
+ function image(id,rank,row,pose,facing,side){
+  const key=[id,rank,row,pose,facing,side].join('/');
+  if(cache.has(key))return cache.get(key);
+  const {W,H,X,Y,pixels}=Eclipse.raster(id,rank,row,pose,facing);
+  let x0=W,y0=H,x1=0,y1=0;
+  for(let i=0;i<pixels.length;i++)if(pixels[i]){
+   const x=i%W,y=Math.floor(i/W);
+   x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+  }
+  const canvas=document.createElement('canvas'),w=canvas.width=x1-x0+1,h=canvas.height=y1-y0+1;
+  const c=canvas.getContext('2d'),rgba=c.createImageData(w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const col=pixels[(y+y0)*W+x+x0];if(!col)continue;
+   const i=(y*w+x)*4,r=col>>16,g=col>>8&255,b=col&255;
+   rgba.data[i]=side?r*.92+g*.29:r;
+   rgba.data[i+1]=side?g*.74:g;
+   rgba.data[i+2]=side?b*.82+r*.08:b;
+   rgba.data[i+3]=255;
+  }
+  c.putImageData(rgba,0,0);
+  canvas.anchor={x:X-x0,y:Y-y0,body:[73,79,80,103][id]};
+  canvas.dataset.facing=facing;canvas.dataset.pose=pose;
+  if(cache.size>=512)cache.delete(cache.keys().next().value);
+  cache.set(key,canvas);
+  return canvas;
+ }
+ function portrait(canvas,role,frame,row,side,boss,rank){
+  const id=(boss?bosses:troops)[role];if(id==null)return false;
+  const facing=id<2?(side?2:0):1;
+  const sprite=image(id,boss?3:rank,row,frames[row][frame],facing,+!!side);
+  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  const scale=Math.min((w-6)/sprite.width,(h-6)/sprite.height);
+  const dw=Math.round(sprite.width*scale),dh=Math.round(sprite.height*scale);
+  c.clearRect(0,0,w,h);c.imageSmoothingEnabled=false;
+  c.drawImage(sprite,Math.round((w-dw)/2),h-3-dh,dw,dh);
+  canvas.dataset.facing=facing;
+  return true;
+ }
+ function heading(from,to,previous){
+  const dx=to%9-from%9,dy=Math.floor(to/9)-Math.floor(from/9);
+  if(!dx&&!dy)return previous;
+  return Math.abs(dy)>Math.abs(dx)?(dy>0?1:3):(dx>0?0:2);
+ }
+ function battle(unit,frame,row,rank,time,facing,progress){
+  const {role,boss,side}=unit,id=(boss?bosses:troops)[role];
+  if(id==null)return null;
+  // Attack pose 5 spans the recorded impact. The idle and stride cycles
+  // follow their own clocks so a series of steps never resets the feet.
+  const pose=row===2?[.1,.24,.41,.59,.69,.78,.83,.89,.95].filter(v=>progress>=v).length:
+   Math.floor(time*(row===1?(id===2?3.8:5.6):1.8)+unit.id*2)%8;
+  const sprite=image(id,boss?3:rank,row,pose,facing,+!!side);
+  Object.assign(sprite.dataset,{role,side,frame,row,rank});
+  if(boss)sprite.dataset.boss='true';
+  return sprite;
+ }
+ function paint(c,sprite,size){
+  const {x,y,body}=sprite.anchor;
+  const scale=size/body;
+  c.drawImage(sprite,-Math.round(x*scale),-Math.round(y*scale),
+   Math.round(sprite.width*scale),Math.round(sprite.height*scale));
+ }
+ return {portrait,heading,battle,paint};
 })();
 
 const Heroes = (() => {
@@ -1940,6 +2761,7 @@ const Heroes = (() => {
   }
 
   function draw(canvas, role, frame = 0, row = 0, side = 0, boss = false, rank = 1) {
+    if(typeof EclipseGame!=='undefined'&&EclipseGame.portrait(canvas,role,frame,row,side,boss,rank))return;
     frame = integer(frame); row = integer(row);
     const enemy = Boolean(side);
     boss = Boolean(boss);
@@ -8242,7 +9064,8 @@ const LessonFocus=(()=>{
   // Keep the tip in Lyn's dialogue on narrow screens and when inspecting tiles.
   if(innerWidth<800||innerHeight<540||hint.hidden)return;
   story.dataset.callout=card?'above':'beside';
-  const margin=14,w=hint.offsetWidth,h=hint.offsetHeight;
+  const zoom=Number(getComputedStyle(lab).zoom)||1;
+  const {width:w,height:h}=box(hint),margin=14*zoom;
   const x=card?Math.max(margin,Math.min(innerWidth-w-margin,r.left+r.width/2-w/2)):r.right+24;
   const y=card?r.top-h-15:r.top+(r.height-h)/2;
   const obstructed=card&&['#drawCost','#goLab'].some(selector=>{
@@ -8252,8 +9075,8 @@ const LessonFocus=(()=>{
   if(obstructed||x+w>innerWidth-margin||y<box(story).bottom+8||y+h>innerHeight-margin){
    delete story.dataset.callout;return;
   }
-  hint.style.left=x+'px';hint.style.top=y+'px';
-  hint.style.setProperty('--tail',r.left+r.width/2-x+'px');
+  hint.style.left=x/zoom+'px';hint.style.top=y/zoom+'px';
+  hint.style.setProperty('--tail',(r.left+r.width/2-x)/zoom+'px');
  }
  function paint(){
   frame=0;
@@ -8979,10 +9802,12 @@ const BattleFeedback=(()=>{
   }
   function align(){
    const rect=view.getBoundingClientRect(),host=view.closest('.battleLab'),base=host.getBoundingClientRect();
-   Object.assign(layer.style,{inset:'auto',left:rect.left-base.left-host.clientLeft+'px',top:rect.top-base.top-host.clientTop+'px',width:rect.width+'px',height:rect.height+'px'});
+   const zoom=Number(getComputedStyle(host.closest('#lab')).zoom)||1;
+   Object.assign(layer.style,{inset:'auto',left:(rect.left-base.left)/zoom-host.clientLeft+'px',top:(rect.top-base.top)/zoom-host.clientTop+'px',width:rect.width/zoom+'px',height:rect.height/zoom+'px'});
+   return zoom;
   }
   function paint(c,{outcome,time,actors,bars,w,h,point,reduced,firstBoss,playing,ending}){
-   align();
+   const zoom=align();
    layer.replaceChildren();
    if(!playing&&!ending)return;
    const occupied=bars.map(b=>({...b}));
@@ -8991,7 +9816,7 @@ const BattleFeedback=(()=>{
    }));
    const layerRect=layer.getBoundingClientRect();
    for(const el of view.closest('.battleLab').querySelectorAll('#fieldNote:not([hidden]),#boons:not([hidden]),#inscribed:not([hidden])')){
-    const r=el.getBoundingClientRect();occupied.push({left:r.left-layerRect.left,right:r.right-layerRect.left,top:r.top-layerRect.top,bottom:r.bottom-layerRect.top});
+    const r=el.getBoundingClientRect();occupied.push({left:(r.left-layerRect.left)/zoom,right:(r.right-layerRect.left)/zoom,top:(r.top-layerRect.top)/zoom,bottom:(r.bottom-layerRect.top)/zoom});
    }
    if(playing&&firstBoss&&time<13){
     for(const hit of outcome.barrage||[]){
@@ -10299,17 +11124,19 @@ const BattleFeedback=(()=>{
  function tracksFor({frames,units}){
   return units.map((unit,id)=>{
    const moves=[],attacks=[];
-   let available=0;
+   let available=0,facing=unit.side?1:3;
    for(let i=1;i<frames.length;i++){
     const {pos,action}=frames[i][id],from=frames[i-1][id].pos;
     if(pos!==from){
      const leap=i===1||Math.abs(from%9-pos%9)>1||Math.abs(Math.floor(from/9)-Math.floor(pos/9))>1;
      const start=Math.max(available,i-(leap?1:unit.delay));
-     moves.push({from,pos,start,end:i,leap});
+     facing=EclipseGame.heading(from,pos,facing);
+     moves.push({from,pos,start,end:i,leap,facing});
      available=i;
     }
     if(action){
-     attacks.push({...action,time:i});
+     facing=EclipseGame.heading(pos,action.aim,facing);
+     attacks.push({...action,time:i,facing});
      available=i;
     }
    }
@@ -10360,7 +11187,10 @@ const BattleFeedback=(()=>{
    const move=moves.find(m=>m.start<=time&&m.end>time);
    const attack=attacks.find(a=>a.time-1.24<=time&&time<a.time+.48);
    let {x,y,size}=unit.core?point(state.pos):lane(state.pos),row=0,phase=Math.floor(time*.9+id)%4;
-   let dir=unit.side?-1:1,lift=0,shot;
+   let dir=unit.side?-1:1,lift=0,shot,progress;
+   const lastMove=moves.findLast(m=>m.end<=time),lastAttack=attacks.findLast(a=>a.time<=time);
+   const last=(lastMove?.end??-1)>(lastAttack?.time??-1)?lastMove:lastAttack;
+   const facing=(move||attack||last)?.facing??(unit.side?1:3);
    if(move){
     const a=lane(move.from),b=lane(move.pos),u=(time-move.start)/(move.end-move.start);
     const f=move.leap?u*u*(3-2*u):u;
@@ -10374,7 +11204,7 @@ const BattleFeedback=(()=>{
     }
    }else if(attack){
     const to=lane(attack.aim),dx=to.x-x,dy=to.y-y,d=Math.hypot(dx,dy)||1;
-    const progress=(time-attack.time+1.24)/1.72;
+    progress=(time-attack.time+1.24)/1.72;
     if(Math.abs(dx)>size*.25)dir=Math.sign(dx);
     row=2;phase=progress<.18?0:progress<.49?1:progress<.79?2:3;
     if(!reduced.matches){
@@ -10390,18 +11220,18 @@ const BattleFeedback=(()=>{
     }
    }
    if(change&&effects)bursts.push({x,y,size,heal:change>0});
-   if(!unit.core)size*=unit.boss?1.27:1.10;
+   if(!unit.core)size*=unit.boss?1.22:1.03;
    actors.push({id,role:unit.role,x,y,size,dir,lift,shot,change,hp:state.hp/unit.max,side:unit.side,
-    boss:unit.boss,count:unit.count,core:unit.core,recoil:effects&&change<0&&time%1<.65?Math.sin(Math.PI*(time%1)/.65)*size*.075:0,sprite:unit.core?null:spriteFor(unit.role,phase,row,unit.side,unit.boss,unit.count)});
+    boss:unit.boss,count:unit.count,core:unit.core,recoil:effects&&change<0&&time%1<.65?Math.sin(Math.PI*(time%1)/.65)*size*.075:0,sprite:unit.core?null:EclipseGame.battle(unit,phase,row,Math.min(3,unit.count||1),time,facing,progress)||spriteFor(unit.role,phase,row,unit.side,unit.boss,unit.count)});
   }
   if(mode==='play'&&outcome.field)FieldView.foreground(c,point,activeTerrain,outcome,time,true);
   actors.sort((a,b)=>a.y-b.y);
   for(const {x,y,size,side,dir,lift,sprite,change,core,recoil} of actors){
    c.fillStyle='#09091c99';c.strokeStyle=side?'#e76754':'#6fd5fd';
    c.beginPath();c.ellipse(x,y-size*.06,size*.34,size*.10,0,0,Math.PI*2);c.fill();c.stroke();
-   c.save();c.translate(Math.round((x-dir*recoil)*ratio)/ratio,Math.round((y-lift)*ratio)/ratio);c.scale(dir,1);
+   c.save();c.translate(Math.round((x-dir*recoil)*ratio)/ratio,Math.round((y-lift)*ratio)/ratio);if(!sprite?.anchor)c.scale(dir,1);
    if(change&&time%1<.38&&effects)c.filter='brightness(1.65)';
-   if(core)FieldView.core(c,size);else c.drawImage(sprite,-size*.5,-size,size,size);
+   if(core)FieldView.core(c,size);else if(sprite.anchor)EclipseGame.paint(c,sprite,size);else c.drawImage(sprite,-size*.5,-size,size,size);
    c.restore();
   }
   // Use the simulation clock, including for the last frame before a death.
@@ -10456,7 +11286,7 @@ const BattleFeedback=(()=>{
   // Reserve HP, count and boss-marker bounds before placing feedback chips.
   const bars=[],hpStrips=[];
   for(const {x,y,size,side,lift,hp,change,count,boss} of actors){
-   const bar=Math.round(size*.60),height=Math.max(2,Math.round(size*.065));
+   const bar=Math.round(size*.55),height=Math.max(2,Math.round(size*.065));
    const left=Math.round(x-bar/2),head=Math.max(1,Math.round(y-lift-(stagger?size*.96+height+1:size*1.01)));
    const badge=count>1&&size>=29,font=Math.max(innerWidth>=1100?12:8,Math.min(12,Math.round(size*.22)));
    const radius=boss?Math.max(2,Math.round(size/16)):0;
