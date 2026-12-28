@@ -1483,7 +1483,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
   inset:auto 14px calc(20px + var(--action) + var(--reserve));transform:none;
   width:auto;max-width:none;text-align:center;font-size:clamp(14px,1.9dvh,18px);line-height:1.35
  }
- #lab .recruit:has(#scanTitle) #labMachine{height:calc(100% - 65px);align-self:start}
+ #lab .recruit:has(#scanTitle) #labMachine{height:calc(100% - var(--scan-height,55px) - 10px);align-self:start}
  #lab .recruit:has(#scanTitle) :is(#labInfo,#deviceStatus){visibility:hidden}
  #terrainNotice{position:absolute;top:9px;right:12px;background:#31251bdc;border:1px solid var(--rule);
   padding:4px 10px;color:#fff0d3;max-width:calc(100% - 215px);font-size:14px;pointer-events:none}
@@ -1698,7 +1698,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 #lab .recruit #cabinets [aria-pressed=true] small{color:#483a2d}
 #lab .recruit #cabinets button:is(:hover,:focus-visible,[data-deck-focus]){box-shadow:inset 0 0 0 2px #7affdc}
 @media(min-width:1000px) and (min-height:640px){
- #lab .recruit:has(#deviceStatus:not([hidden])):has(#hallInfo[hidden]):has(#clawChoices[hidden]) #labMachine{height:calc(100% - 32px);align-self:start}
+ #lab .recruit:has(#deviceStatus:not([hidden])):has(#hallInfo[hidden]):has(#clawChoices[hidden]):not(:has(#scanTitle)) #labMachine{height:calc(100% - 32px);align-self:start}
 }
 @media(min-width:740px){
  .sheet:has([data-choice="kit-back"]){width:min(720px,96%)}
@@ -1787,7 +1787,8 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 
 @media(min-width:1000px) and (max-width:1199px) and (min-height:640px){
- #lab .recruit #rollStatus:has(#claw:not([hidden])) #drumEnergy span{display:none}
+ #lab .recruit #rollStatus:has(#claw:not([hidden])) #drumEnergy span,
+ #lab .recruit #rollStatus:has(#voucher:not([hidden])) #claw:has(strong)>svg{display:none}
 }
 @media(min-width:1000px) and (max-width:1349px) and (min-height:640px){
  #lab .recruit #rollStatus,#lab .recruit #rollStatus #pressRail{gap:3px}
@@ -13646,6 +13647,12 @@ const HallUI=(()=>{
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&mode==='play'&&!paused)$('pause').click();
  });
+ // A four-capsule forecast can wrap. Keep its full height clear of the chute.
+ new ResizeObserver(([entry])=>{
+  if(entry.target.closest('.recruit')&&entry.target.querySelector('#scanTitle')){
+   glass.style.setProperty('--scan-height',entry.target.offsetHeight+'px');
+  }
+ }).observe($('fieldNote'));
  new ResizeObserver(()=>{
   if(run&&mode==='plan'&&!$('drawLab').hidden)showMachine();
  }).observe(glass);
