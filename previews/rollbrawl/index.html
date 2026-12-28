@@ -1543,24 +1543,24 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 #lab[data-mode=plan] .armyLab .offered canvas{filter:drop-shadow(0 0 5px #60ffe3)}
 
-#lab #hallStrip,#lab #cabinets,#lab #hallStrip button,#cabinets small,#hallInfo span{display:flex;align-items:center;justify-content:center;gap:6px}
+#lab #hallStrip,#lab #cabinets,#lab :is(#hallStrip,#cabinets) button,#cabinets small,#hallInfo span{display:flex;align-items:center;justify-content:center;gap:6px}
 #lab #hallStrip{height:100%;gap:10px;margin-right:auto}
 #lab #cabinets{height:100%;gap:3px}
-#lab #hallStrip button{
+#lab :is(#hallStrip,#cabinets) button{
  height:100%;min-height:26px;padding:0 clamp(6px,.95vw,18px);
  background:linear-gradient(#294459,#132335);color:#d1e3ee;
  box-shadow:inset 0 0 0 1px #557280;clip-path:var(--facet);white-space:nowrap;
  font:600 clamp(13px,1.85dvh,19px)/1 system-ui
 }
-#lab #hallStrip button[data-cabinet]{min-width:clamp(98px,11.3vw,210px)}
-#lab #hallStrip [data-cabinet=relics]{--tone:#e2bbff;--shade:#60427d}
-#lab #hallStrip [data-cabinet=parts]{--tone:#ffd599;--shade:#844327}
-#lab #hallStrip [data-cabinet=troops]{--tone:#83f8db;--shade:#176459}
-#lab #hallStrip button[aria-pressed=true],#lab #hallStrip button.fit{
+#lab :is(#hallStrip,#cabinets) button[data-cabinet]{min-width:clamp(98px,11.3vw,210px)}
+#lab :is(#hallStrip,#cabinets) [data-cabinet=relics]{--tone:#e2bbff;--shade:#60427d}
+#lab :is(#hallStrip,#cabinets) [data-cabinet=parts]{--tone:#ffd599;--shade:#844327}
+#lab :is(#hallStrip,#cabinets) [data-cabinet=troops]{--tone:#83f8db;--shade:#176459}
+#lab :is(#hallStrip,#cabinets) button[aria-pressed=true],#lab :is(#hallStrip,#cabinets) button.fit{
  color:var(--tone,#ffe099);background:linear-gradient(var(--shade,#734627),#172231);
  box-shadow:inset 0 0 0 2px currentColor,inset 0 -4px currentColor
 }
-#lab #hallStrip button:is(:hover,:focus-visible,[data-deck-focus]){color:white;box-shadow:inset 0 0 0 3px #fff2a0}
+#lab :is(#hallStrip,#cabinets) button:is(:hover,:focus-visible,[data-deck-focus]){color:white;box-shadow:inset 0 0 0 3px #fff2a0}
 #lab #hallStrip #bankCoins{color:#ffe1a0;border:1px solid #a48c5e}
 #lab #cabinets small{gap:2px;color:#ffdf8c;font-size:.95em}
 #lab .deck:has(#hallStrip:not([hidden])) :is(#guideHint,#growthInfo,#storyProgress){display:none}
@@ -1572,22 +1572,20 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 #lab #hallInfo span:first-child{width:100%;color:#ffe096;font-weight:700}
 #lab #hallInfo canvas{width:1.38em;height:1.38em}
-#lab[data-cabinet=relics] .recruit .workshop{background-image:radial-gradient(ellipse at 50% 35%,#ae5efca8,#2813438a 55%,#11192b 93%),var(--workshop-image)}
-#lab[data-cabinet=parts] .recruit .workshop{background-image:radial-gradient(ellipse at 50% 35%,#fc954766,#67241080 55%,#171721 93%),var(--workshop-image)}
 #lab .recruit:has(#hallInfo:not([hidden])) #labMachine{height:calc(100% - clamp(90px,13dvh,145px));align-self:start}
 #lab .recruit:has(#hallInfo:not([hidden])) #drawLab:disabled{opacity:1}
 #lab .recruit:has(#hallInfo:not([hidden])) #drawLab:disabled #drawCost{filter:grayscale(.85)}
 @media(max-width:1100px),(max-height:639px){
- #lab #hallStrip,#lab #hallStrip button{gap:4px}
- #lab #hallStrip button{padding:0 5px}
- #lab #hallStrip button[data-cabinet]{min-width:0}
+ #lab #hallStrip,#lab :is(#hallStrip,#cabinets) button{gap:4px}
+ #lab :is(#hallStrip,#cabinets) button{padding:0 5px}
+ #lab :is(#hallStrip,#cabinets) button[data-cabinet]{min-width:0}
  #lab #hallStrip svg{width:16px}
 }
 @media(max-width:999px),(max-height:639px){
  #lab .orders:has(#hallStrip:not([hidden])){gap:4px;overflow-x:auto;scrollbar-width:none}
  #lab .orders:has(#hallStrip:not([hidden]))>*{flex-shrink:0}
  #lab .orders:has(#hallStrip:not([hidden])) #kit{order:0;margin:0}
- #lab #hallStrip button{font-size:12px}
+ #lab :is(#hallStrip,#cabinets) button{font-size:12px}
  #lab #hallStrip #hallItems span{display:none}
  #lab #cabinets button>svg{display:none}
  #lab #hallInfo{font-size:11px;inset:auto 10px 54px;gap:2px 6px;padding:2px 3px}
@@ -1616,6 +1614,97 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 #hallReceipt{font:600 clamp(12px,1.8dvh,18px)/1.15 system-ui;color:#ffdf94;white-space:nowrap}
 #lab .pick span svg{vertical-align:middle;margin-right:2px}
 @media(max-width:999px){#hallReceipt{max-width:120px;white-space:normal;font-size:11px}}
+
+/* Jackpot gauge and the visible drum inventory. */
+#lab .recruit #pressRail{
+ position:absolute;left:14px;top:56px;z-index:3;width:clamp(76px,7.1vw,118px);
+ display:grid;gap:7px;text-align:center;font:600 clamp(12px,1.7dvh,18px)/1.25 system-ui
+}
+#lab .recruit #pressRail>*{
+ padding:6px 3px;color:#f5dca1;background:linear-gradient(#322a31f5,#101827f5);
+ border:1px solid #96754a;clip-path:var(--facet);font:inherit;opacity:1
+}
+#lab #pressRail b{display:block}
+#lab #jackpot span{display:flex;justify-content:center;gap:4px;margin:6px auto 3px}
+#lab #jackpot i{display:block;width:.58em;height:.58em;transform:rotate(45deg);background:#463731;box-shadow:0 0 0 1px #856a48}
+#lab #jackpot i.hot{background:#ffdf72;box-shadow:0 0 0 1px #fff4ca,0 0 6px #ffac36}
+#lab #pressRail #jackpot[data-ready=true]{
+ color:#fff7c7;background:linear-gradient(#c56123,#751f29);border-color:#ffd677;
+ box-shadow:inset 0 0 0 2px #f2ae4d
+}
+#lab .recruit #pressRail #voucher{color:#b3fff0;border-color:#84e5cf;background:linear-gradient(#215656,#0e2831)}
+#lab #voucher svg{vertical-align:middle}
+#lab #pressRail #poolMix{color:#caf9f7;border-color:#4f7b81;background:#0c1827ed;font-variant-numeric:tabular-nums;pointer-events:auto}
+#lab #poolMix i{display:block;margin:4px 4px 1px;height:4px;background:linear-gradient(to right,#79e6c4 var(--fill),#3c4551 var(--fill))}
+#lab #hallStrip #pressRail{display:flex;gap:4px;height:100%}
+#lab #hallStrip #pressRail :is(b,span){display:inline}
+#lab #hallStrip #pressRail #jackpot span{display:none}
+#lab #pressRail button:enabled:is(:hover,:focus-visible,[data-deck-focus]){outline:3px solid #fff2a0;outline-offset:-3px;filter:brightness(1.3)}
+#lab .pick span .worn-item{position:static;width:1.24em;height:1.24em;vertical-align:middle;margin-right:1px;transform:none}
+@media(prefers-reduced-motion:no-preference){
+ #lab #jackpot[data-ready=true]{animation:pressPulse 1.35s ease-in-out infinite alternate}
+ #lab #jackpot[data-ready=true] i{animation:pressLight .85s ease-out both}
+ #lab #jackpot[data-ready=true] i:nth-child(2){animation-delay:.08s}
+ #lab #jackpot[data-ready=true] i:nth-child(3){animation-delay:.16s}
+ #lab #jackpot[data-ready=true] i:nth-child(4){animation-delay:.24s}
+ #lab #jackpot[data-ready=true] i:nth-child(5){animation-delay:.32s}
+}
+@keyframes pressLight{30%{transform:rotate(135deg) scale(1.5);background:white}}
+@keyframes pressPulse{to{filter:brightness(1.23) drop-shadow(0 0 5px #ffc955)}}
+@media(max-width:999px),(max-height:639px){
+ #lab .recruit #pressRail{left:8px;top:36px;width:67px;gap:4px;font-size:11px}
+ #lab .recruit #pressRail>*{padding:4px 2px}
+ #lab #pressRail #poolMix{display:none}
+}
+@media(max-width:700px),(max-height:540px){
+ #lab .recruit #pressRail{width:62px;top:26px;gap:2px;font-size:10px}
+ #lab .recruit #pressRail>*{padding:3px 1px}
+ #lab .recruit #pressRail #voucher b{display:none}
+ #lab #pressRail #jackpot span{gap:3px}
+ #lab #hallStrip #pressRail #voucher b{display:none}
+}
+#lab #poolMix small{display:block;font-size:.9em;color:#bbcad7}
+@media(min-width:1000px) and (min-height:640px){
+ #lab .recruit>#cabinets{position:absolute;z-index:4;top:10px;left:14px;right:14px;height:clamp(32px,4.6dvh,48px)}
+ #lab .recruit>#cabinets button{flex:1;min-width:0;padding:0 3px;gap:4px}
+ #lab .recruit>#cabinets button>svg{width:18px}
+ #lab .layout .recruit:has(>#cabinets:not([hidden])){--lift:clamp(39px,5.5dvh,57px);padding-top:calc(var(--lift) + 10px)}
+ #lab .recruit:has(>#cabinets:not([hidden])) :is(#drumMeter:not([hidden]),#claw){top:calc(12px + var(--lift))}
+ #lab .recruit:has(>#cabinets:not([hidden])) #pressRail{top:calc(54px + var(--lift))}
+ #lab[data-cabinet=parts] .recruit:has(#hallInfo:not([hidden])) #labMachine{height:calc(100% - clamp(60px,8dvh,86px))}
+ #lab .recruit:has(#clawChoices:not([hidden])) #poolMix small{display:none}
+}
+@media(max-height:730px){#lab .recruit #poolMix small{display:none}}
+
+/* Keep the glass and the moving capsules in front of a quiet backdrop. */
+#lab .layout .recruit:has(#duel[hidden]) .workshop{
+ background:radial-gradient(ellipse at 50% 40%,#77999b 0%,#476b78 45%,#243e51 76%,#172d40);
+ filter:none
+}
+#lab .recruit:has(#duel[hidden]) .corners{display:none}
+#lab .recruit:has(#duel[hidden]):after{box-shadow:inset 0 0 0 1px #90afba}
+#lab .recruit #labMachine{filter:drop-shadow(0 4px 3px #0617294d)}
+#lab .recruit #pressRail>*,#lab .recruit #drumMeter:not([hidden]),#lab .recruit #hallInfo{
+ background:#112c40da;border:0;clip-path:none;border-radius:6px
+}
+#lab .recruit #pressRail #poolMix{background:#112c40c9}
+#lab .recruit #cabinets{background:#173146ce;border-radius:7px;gap:0}
+#lab .recruit #cabinets button{background:none;clip-path:none;border-radius:6px;box-shadow:none}
+#lab .recruit #cabinets button[aria-pressed=true]{background:#fdf0d4;color:#20384a;box-shadow:inset 0 -3px #deb883}
+#lab .recruit #cabinets [aria-pressed=true] small{color:#483a2d}
+#lab .recruit #cabinets button:is(:hover,:focus-visible,[data-deck-focus]){box-shadow:inset 0 0 0 2px #7affdc}
+@media(min-width:1000px) and (min-height:640px){
+ #lab .recruit:has(#deviceStatus:not([hidden])):has(#hallInfo[hidden]):has(#clawChoices[hidden]) #labMachine{height:calc(100% - 32px);align-self:start}
+}
+@media(min-width:740px){
+ .sheet:has([data-choice="kit-back"]){width:min(720px,96%)}
+ #choices:has([data-choice="kit-back"]){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #choices:has([data-choice="kit-back"]) button{padding:5px 10px;min-height:46px;grid-template-columns:36px minmax(0,1fr)}
+ #choices:has([data-choice="kit-back"]) button:not([data-choice^="wear-"]){grid-column:1/-1}
+ #choices:has([data-choice="kit-back"]) button strong:only-of-type:last-child{grid-row:1/3}
+ #choices:has([data-choice="kit-back"]) canvas{height:34px}
+ #choices:has([data-choice="kit-back"]):has([data-deck-focus]) button:not([data-deck-focus]):hover{border-color:#856344}
+}
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
@@ -1663,6 +1752,7 @@ body.front-boot,body.front-visible{background-image:none}.front-boot .workshop,.
 <div id="hallInfo" role="status" hidden></div>
 <span id="deviceStatus" hidden></span>
 <button id="skipReveal"></button>
+<div id="pressRail" hidden><button id="jackpot" hidden></button><button id="voucher" hidden></button><div id="poolMix"></div></div>
 <div id="clawChoices" role="group" aria-labelledby="clawTitle" hidden></div>
 <button id="claw" hidden aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 1v6M9 7h6v4H9zM9 10l-6 5 4 7 2-4m6-8 6 5-4 7-2-4M12 11v6"/></svg><span></span></button>
 <div id="clawAim" hidden><button id="aimLeft">‹</button><button id="grab"></button><button id="aimRight">›</button></div>
@@ -4328,7 +4418,7 @@ class Drum {
   turn(){
     if(this.rolling||!this.balls.length||this.shaking)return false;
     this.rolling=true; this.age=0; this.success=0; this.retries=0;
-    this.gap=this.mod==='wide'?49:44;
+    this.gap=this.singleGate?64:this.mod==='wide'?49:44;
     return true;
   }
   preview(){
@@ -4438,6 +4528,7 @@ class Drum {
         if(!this.success)this.closeAt=this.age+(this.mod==='wide'?13:11);
         this.success++;
         this.onDrop(b);
+        if(this.singleGate){this.closeAt=this.age;break}
       }
       if(this.success&&(this.age>=this.closeAt||this.success>=4||!balls.length)){
         this.open=false;
@@ -4466,6 +4557,7 @@ const palettes=[
  ['#fffad9','#fff595','#ffd041','#ff9820','#b64e1b','#602026']];
 palettes.push(['#ffffff','#98faff','#22d1e5','#227a99','#1f6679','#123450'],['#ffeefe','#ffabef','#e358a4','#983563','#72245a','#431937']);
 const icons={
+ ticket:'<path fill="#633617" d="M0 2h16v5h-2v2h2v5H0V9h2V7H0z"/><path fill="#ffdb76" d="M1 3h14v3h-2v4h2v3H1v-3h2V6H1z"/><path fill="#944723" d="M5 6h3v4H5zM10 3h1v2h-1zm0 4h1v2h-1zm0 4h1v2h-1z"/>',
  forge:'<path fill="#f46b36" d="M7 0h2v2h2v3h-1v2H5V5H4V3h2v1h1z"/><path fill="#ffe788" d="M7 3h2v3H7z"/><path fill="#9eb5cb" d="M0 7h16v2h-2v1h-4v2H6v-2H3V9H1z"/><path fill="#58718b" d="M6 11h4v2h2v2H4v-2h2z"/><path fill="#e5f1ed" d="M1 7h14v1H1z"/>',
  guild:'<path fill="#3caa9b" d="M2 1h12v9h-2v2h-2v2H6v-2H4v-2H2z"/><path fill="#182f48" d="M4 3h8v6h-2v2H6V9H4z"/><path fill="#93ffe1" d="M7 3h2v2h2v2H9v3H7V7H5V5h2z"/><path fill="#ffe3a5" d="M1 0h14v2H1zM7 13h2v3H7z"/>',
  ward:'<path fill="#7854c9" d="M6 0h4v2h2v2h2v8h-2v2h-2v2H6v-2H4v-2H2V4h2V2h2z"/><path fill="#bd8aff" d="M6 2h2v12H6v-2H4V4h2z"/><path fill="#63439a" d="M8 2h2v2h2v8h-2v2H8z"/><path fill="#f7dfff" d="M6 2h2v4H6v2H4V4h2z"/>',
@@ -4823,134 +4915,51 @@ function paintMachine(c,machine,t,angle,mod,shaking,preview){
  c.restore();
 }
 
-// The brass orrery and the claw use the same 300 × 360 coordinate space.
-// Bake the stationary metalwork once. The capsules, preview and crank stay live.
+// The glass, grab targets and chute share one physical coordinate system.
+// Keep the two static layers per cabinet out of the animation loop.
 const Astrolabe=(()=>{
- const ink='#0b1421',rim='#65402b',gold='#c88b48',sun='#ffe2a0',white='#fff7cd',sea='#21636b',aqua='#6df8df';
- function path(c,color,...points){
-  c.fillStyle=color;c.beginPath();
-  for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
-  c.closePath();c.fill();
- }
- function crystal(c,x,y,w,h){
-  c.save();c.translate(x,y);c.scale(w,h);
-  path(c,ink,0,-1.25,1.25,0,0,1.25,-1.25,0);
-  path(c,sun,0,-1.12,1.12,0,0,1.12,-1.12,0);
-  path(c,'#13566b',0,-1,1,0,0,1,-1,0);
-  path(c,'#219c9b',0,-1,1,0,0,.45,-1,0);
-  path(c,aqua,0,-1,.4,-.36,0,.45,-1,0);
-  path(c,'#ebfff4',0,-1,-.15,-.22,-1,0);
-  c.restore();
- }
- function casting(c,x,y,w,h,d){
-  plate(c,x-2,y-2,w+4,h+4,d+1,ink);
-  plate(c,x,y,w,h,d,grad(c,x,y,w,0,[rim,gold,sun,'#aa6832','#e5b667',rim]));
-  box(c,x+d,y,w-d*2,2,white);box(c,x+d,y+h-3,w-d*2,3,rim);
- }
+ const ink='#1b3040',sun='#ffe2a0',white='#fff7cd',aqua='#6df8df';
+ const enamel={
+  troops:['#ff9273','#d85a49','#9f3b3b','#78c1c3','#295466'],
+  relics:['#cbb3ff','#8a75c9','#554779','#bba6dc','#504d7a'],
+  parts:['#ffcb73','#e7923f','#ab5a32','#f1bc8f','#885950']
+ };
  function layer(draw){
   const el=document.createElement('canvas');el.width=300;el.height=360;
   draw(el.getContext('2d'));return el;
  }
- function body(c){
-  c.save();c.scale(1,.13);glow(c,150,2620,150,'#050913');c.restore();
-  for(const x of [44,207])casting(c,x,324,49,23,7);
-  casting(c,21,166,258,160,24);
-  plate(c,26,169,248,152,23,grad(c,26,168,248,0,['#101622',sea,'#19363d','#265563',ink]));
-  rings(c,150,135,[[129,ink],[126,rim],[124,sun],[122,gold],[119,ink],[116,sea]]);
-  const g=c.createRadialGradient(119,68,8,150,135,117);
-  g.addColorStop(0,'#32869a');g.addColorStop(.52,'#164659');g.addColorStop(.87,'#102638');g.addColorStop(1,'#48c4c9');
-  disk(c,150,135,114,g);
-  c.save();c.translate(150,135);
-  for(let i=0;i<48;i++){
-   box(c,-1,-123,2,i%3?4:7,i%3?rim:white);
-   if(i%3===0)path(c,'#7be8de20',0,-109,13,-8,-13,-8);
-   c.rotate(Math.PI/24);
-  }
-  c.restore();
-  for(const side of [-1,1]){
-   c.save();c.translate(150,0);c.scale(side,1);
-   // Fluted buttresses with a lit crystal suspended in each spire.
-   path(c,ink,112,98,132,32,148,102,144,321,99,321,99,222,119,189);
-   path(c,gold,116,98,132,38,146,98,140,202,105,233,125,177);
-   path(c,sea,121,91,132,49,142,91,134,113);
-   crystal(c,132,81,8,21);
-   casting(c,118,101,28,10,3);
-   casting(c,121,114,22,188,5);
-   box(c,124,117,16,182,ink);box(c,126,117,10,182,sea);box(c,126,117,3,182,'#63ae9f');
-   for(const y of [133,219,302]){
-    casting(c,114,y-8,34,16,4);
-    crystal(c,131,y,8,11);
-   }
-   path(c,ink,98,211,116,190,123,231,103,254,61,254);
-   path(c,gold,102,212,116,198,119,230,102,250,74,250);
-   path(c,rim,82,247,115,212,112,231,99,247);
-   crystal(c,101,234,8,12);
-   c.restore();
-  }
-  casting(c,6,318,288,19,6);
-  box(c,18,325,264,5,ink);
-  for(let x=32;x<=268;x+=59)rivet(c,x,327);
-  casting(c,63,247,174,10,4);
-  // Escutcheon above the chamber, hour star below it.
-  for(const side of [-1,1]){
-   c.save();c.translate(150,0);c.scale(side,1);
-   path(c,ink,6,13,56,7,42,29,14,40);
-   path(c,gold,7,16,51,10,41,26,12,37);
-   path(c,white,12,17,51,10,37,18,12,22);
-   path(c,rim,13,27,38,19,31,26,10,35);
-   c.restore();
-  }
-  rings(c,150,25,[[22,ink],[20,sun],[17,gold],[15,ink]]);
-  crystal(c,150,24,12,19);
-  // Coin port, enamel crank and arched chute share their animation anchors.
-  casting(c,58,267,26,44,5);
-  plate(c,65,273,13,30,3,ink);box(c,69,277,3,23,'#9a6a45');
-  rings(c,121,290,[[39,ink],[37,gold],[35,sun],[33,ink],[28,sea],[24,ink]]);
-  casting(c,161,262,79,51,12);
-  plate(c,166,267,69,42,10,rim);plate(c,169,271,63,38,9,ink);
-  for(let i=0;i<3;i++)box(c,188+i*4,281+5*i,24-8*i,2,i===0?gold:rim);
-  casting(c,163,303,75,10,3);
+ function body(c,key){
+  const [top,mid,shade,light,deep]=enamel[key];
+  c.save();c.translate(150,337);c.scale(1,.09);disk(c,0,0,118,'#0b1d2959');c.restore();
+  // A glass globe, two enamel bands and a short cream pedestal.
+  rings(c,150,135,[[120,ink],[117,'#d9f6ed'],[114,grad(c,0,20,0,220,[light,deep])]]);
+  plate(c,93,9,114,23,9,ink);plate(c,96,12,108,17,7,mid);
+  box(c,102,13,96,4,top);box(c,101,25,98,4,shade);
+  plate(c,53,231,194,97,12,ink);
+  plate(c,56,234,188,91,10,'#c6a98a');
+  plate(c,56,237,188,80,9,'#fff1d1');
+  plate(c,47,229,206,24,8,ink);plate(c,50,232,200,18,6,mid);
+  box(c,55,233,190,4,top);box(c,55,246,190,4,shade);
+  plate(c,41,316,218,21,6,ink);plate(c,44,319,212,15,4,mid);
+  box(c,49,320,202,3,top);box(c,48,330,204,4,shade);
+  plate(c,66,274,12,30,4,ink);box(c,69,277,3,22,'#587282');
+  rings(c,121,290,[[27,ink],[24,'#efcf94'],[21,'#fff8df'],[18,mid]]);
+  plate(c,164,268,66,42,9,'#ba9575');plate(c,166,270,62,36,8,ink);
+  plate(c,169,276,56,27,5,'#30495a');box(c,165,303,64,5,mid);
  }
  function sheen(c){
-  c.save();c.beginPath();c.arc(150,135,113,0,Math.PI*2);c.clip();
-  path(c,'#cbffff27',10,149,126,23,147,19,18,177);
-  path(c,'#ffffff19',42,193,177,30,187,30,54,203);
-  for(const [start,end,w,col] of [[3.42,4.17,6,'#bafff1bc'],[3.23,3.36,5,'#efffffba'],[5.25,5.78,3,'#fffbd38c'],[.14,.73,3,'#6df8df8c']]){
-   c.beginPath();c.arc(150,135,106,start,end);c.strokeStyle=col;c.lineWidth=w;c.stroke();
+  c.save();c.lineCap='round';
+  for(const [start,end,w,col] of [[3.58,4.14,8,'#e8ffffbd'],[3.35,3.43,6,'#fffef6cc'],[5.3,5.92,3,'#fffde48c'],[.14,.65,3,'#ccffff85']]){
+   c.beginPath();c.arc(150,135,105,start,end);c.strokeStyle=col;c.lineWidth=w;c.stroke();
   }
   c.restore();
  }
- let housing,reflection;
+ const housing={};
+ let reflection;
  function paint(c,m,t,angle,mod,peek){
-  housing??=layer(body);reflection??=layer(sheen);
-  c.drawImage(housing,0,0);
-  if(m.cabinet){
-   const arcane=m.cabinet==='relics';
-   const tone=arcane?'#dda4ff':'#ffa458';
-   const glass=c.createRadialGradient(150,127,6,150,135,113);
-   glass.addColorStop(0,arcane?'#925bca':'#c9733d');
-   glass.addColorStop(1,arcane?'#251b49':'#492627');
-   disk(c,150,135,113,glass);
-   c.save();c.translate(150,135);c.rotate(t*.13);
-   for(let i=0;i<16;i++){
-    c.rotate(Math.PI/8);
-    if(arcane)path(c,'#e6beff30',0,-110,12,-40,0,-65,-12,-40);
-    else box(c,-6,-111,12,14,'#ffc46555');
-   }
-   c.restore();
-   for(const x of [18,282]){
-    glow(c,x,80,31,tone+'88');
-    if(arcane){
-     path(c,ink,x,43,x+15,81,x,108,x-15,81);
-     path(c,tone,x,50,x+12,81,x,100,x-12,81);
-     path(c,'#8847c2',x,50,x+12,81,x,100);
-    }else{
-     c.save();c.translate(x,81);c.rotate((x===18?1:-1)*(t*.22+angle));
-     for(let i=0;i<10;i++){box(c,-3,-17,6,7,sun);c.rotate(Math.PI/5)}
-     rings(c,0,0,[[14,rim],[12,gold],[8,ink],[4,tone]]);c.restore();
-    }
-   }
-  }
+  const key=m.cabinet||'troops';
+  housing[key]??=layer(ctx=>body(ctx,key));reflection??=layer(sheen);
+  c.drawImage(housing[key],0,0);
   for(const b of m.balls){
    const x=150+b.x*.5,y=134.5+b.y*.5,r=b.r*.5;
    if(y>249)continue;
@@ -4961,17 +4970,10 @@ const Astrolabe=(()=>{
    if(rare)star(c,x-r*.5,y-r*.6,2+2*Math.sin(t*3+b.id),white);
   }
   c.drawImage(reflection,0,0);
-  if(m.cabinet)HallUI.token(c,m.cabinet==='parts'?'spring':'aegis',150,24,21);
-  for(const x of [18,150,282]){
-   const y=x===150?24:81;
-   glow(c,x,y,23+3*Math.sin(t*3), '#57ffe988');star(c,x-3,y-5,3+Math.sin(3*t+x)*2,white);
-  }
-  // The forecast is the actual award order in the adjacent scan strip.
-  if(peek)glow(c,200,290,27,'#60f7eb85');
-  c.save();c.translate(121,290);c.rotate(angle-.6);
-  for(let i=0;i<8;i++){box(c,-3,-26,6,8,gold);c.rotate(Math.PI/4)}
-  rings(c,0,0,[[22,rim],[20,sun],[18,gold],[15,rim]]);
-  casting(c,-26,-7,52,14,5);crystal(c,0,0,10,11);c.restore();
+  if(peek)glow(c,200,290,24,'#61eed574');
+  c.save();c.translate(121,290);c.rotate(angle-.55);
+  plate(c,-24,-7,48,14,5,ink);plate(c,-22,-5,44,10,4,'#fff4d2');
+  box(c,-17,-4,34,3,white);c.restore();
   if(m.open)glow(c,200,290,34,mod==='magnet'?'#ff96a3':'#ffe493');
  }
  function markScan(c,m,cues){
@@ -7508,9 +7510,129 @@ const FourthPact=(()=>{
 })();
 if(typeof module!=='undefined')module.exports=FourthPact;
 
+// A route owns two shuffled four-ticket bags. Only advancing to the next
+// preparation grants a ticket. Replaying a fight never touches the bag.
+const Foundry=(()=>{
+ const pieces=['blade','guard','cog'];
+ const stats={
+  blade:{force:6},guard:{vitality:7,shield:3},cog:{haste:12},
+  bladeblade:{force:16},guardguard:{vitality:18,shield:10},cogcog:{haste:32},
+  bladeguard:{force:10,shield:12},bladecog:{force:9,haste:18},guardcog:{vitality:10,shield:6,haste:16}
+ };
+ function pair(a,b){return pieces.indexOf(a)<=pieces.indexOf(b)?a+b:b+a}
+ function ticket(seed,index){
+  if(index<0||index>=8)return null;
+  // Six equally sized possibilities apart from the uint32 rounding remainder.
+  let n=(seed^Math.imul(1+(index>>2),0x9e3779b9))>>>0;
+  n=Math.imul(n^(n>>>16),0x7feb352d);
+  n=Math.imul(n^(n>>>15),0x846ca68b);
+  const mask=[3,5,6,9,10,12][((n^(n>>>16))>>>0)%6];
+  return mask&(1<<(index%4))?'parts':'troops';
+ }
+ const enabled=r=>!!r?.forge&&r.chapter*3+r.level>=r.forgeFrom;
+ function start(r,source,from=0){
+  if(!Number.isInteger(from)||from<0||from>12)throw Error('Invalid forge version');
+  r.forgeFrom=from;
+  r.forge={parts:source?.parts??0,troops:source?.troops??0,saved:source?.saved??false,items:[]};
+  if(!source)return;
+  const f=r.forge;
+  if(typeof f.saved!=='boolean'||!Array.isArray(source.items)||source.items.length>4||
+     ![f.parts,f.troops].every(n=>Number.isInteger(n)&&n>=0))throw Error('Invalid ticket stock');
+  const roles=new Set();
+  for(const {kind,role} of source.items){
+   if(!Object.hasOwn(stats,kind)||role!==null&&(!r.constructor.roles.includes(role)||roles.has(role)))throw Error('Invalid equipment');
+   if(role)roles.add(role);
+   f.items.push({kind,role});
+  }
+  const earned={parts:0,troops:0};
+  for(let i=0;i<r.chapter*2;i++)earned[ticket(r.routeSeed,i)]++;
+  if(f.troops>earned.troops||f.items.reduce((n,a)=>n+(pieces.includes(a.kind)?1:2),f.parts)>earned.parts)
+   throw Error('Too many ticket rewards');
+ }
+ function advance(r){
+  if(!enabled(r)||!r.level||r.grantedLevel===r.level)return;
+  r.forge[ticket(r.routeSeed,2*r.chapter+r.level-1)]++;
+  r.grantedLevel=r.level;
+ }
+ function canSave(r){
+  if(r.forge.saved||r.forge.parts)return false;
+  for(let i=2*r.chapter+r.level;i<8;i++)if(ticket(r.routeSeed,i)==='parts')return true;
+  return false;
+ }
+ function meter(r){
+  const events=r.log[r.level];
+  if(events.includes('save-pick')||events.includes('burst')||events.some(s=>s.startsWith('parts:pick:')))return -1;
+  let fill=0;
+  for(const event of events){
+   if(event==='pull'||event==='voucher'||event.startsWith('claw:')||event.endsWith(':draw')||event.endsWith('shake')||event.endsWith('scan'))fill++;
+   else if(event.includes('discard:')||event==='remove'||event.startsWith('replace:'))fill+=2;
+  }
+  return Math.min(5,fill);
+ }
+ function apply(r,unit){
+  const item=r.forge.items.find(i=>i.role===unit.role);
+  if(item)for(const [key,value] of Object.entries(stats[item.kind]))unit[key]=(unit[key]||0)+value;
+ }
+ // Echoes copy troop faces closest to the chute. They never reroll the
+ // physical draw order, even when the player has already scanned it.
+ function echoes(r,count){
+  const sorted=r.machine.balls.filter(b=>b.card>=0).sort((a,b)=>Math.hypot(a.x,a.y-205)-Math.hypot(b.x,b.y-205));
+  return Array.from({length:count},(_,i)=>({newBall:true,card:sorted[i]?.card??((r.seed>>>0)+r.level+i)%10}));
+ }
+ function act(r,event){
+  if(!enabled(r)||r.attempts)return false;
+  const f=r.forge,log=r.log[r.level];
+  if(event==='save-pick'){
+   if(r.stock.bank||meter(r)!==5||!canSave(r))return false;
+   f.saved=true;log.push(event);return true;
+  }
+  if(event==='voucher'||event==='burst'){
+   if(r.stock.bank||(event==='burst'?meter(r)!==5:!f.troops))return false;
+   const drops=r.awardCapsules(echoes(r,event==='voucher'?1:2));
+   if(event==='voucher')f.troops--;
+   r.peek=null;log.push(event);return drops;
+  }
+  if(event.startsWith('wear:set:')){
+   const roles=event.slice(9).split(',').map(s=>s==='-'?null:s);
+   if(!f.items.length||roles.length!==f.items.length||roles.some((s,i)=>s!==null&&
+      (roles.indexOf(s)!==i||(!r.owned.some(u=>u.role===s)&&!f.items.some(item=>item.role===s)))))return false;
+   roles.forEach((s,i)=>f.items[i].role=s);
+   log.push(event);return true;
+  }
+  const match=/^(wear|join):([0-3]):([^:]+)$/.exec(event);
+  if(!match)return false;
+  const [,op,index,arg]=match,item=f.items[index];
+  if(!item)return false;
+  if(op==='wear'){
+   if(arg!=='-'&&!r.owned.some(u=>u.role===arg))return false;
+   const role=arg==='-'?null:arg;
+   if(item.role===role)return false;
+   // Equipment does not affect draws. Keep only the final assignments
+   // since the most recent craft, so swapping gear cannot exhaust the log.
+   const old=role&&f.items.find(i=>i.role===role);
+   if(old)old.role=null;
+   item.role=role;
+   const base=log.findLastIndex(s=>s.startsWith('join:'))+1;
+   for(let i=log.length-1;i>=base;i--)if(log[i].startsWith('wear:'))log.splice(i,1);
+   log.push('wear:set:'+f.items.map(i=>i.role||'-').join(','));
+   return true;
+  }else{
+   const other=f.items[arg];
+   if(!/^[0-3]$/.test(arg)||index===arg||!pieces.includes(item.kind)||!pieces.includes(other?.kind))return false;
+   // The first selected piece keeps its wearer. Both inputs are consumed.
+   item.kind=pair(item.kind,other.kind);
+   f.items.splice(Number(arg),1);
+  }
+  log.push(event);return true;
+ }
+ return {pieces,stats,pair,ticket,enabled,start,advance,canSave,apply,act,meter,echoes};
+})();
+if(typeof module!=='undefined')module.exports=Foundry;
+
 // Only the chapter's opening inventory is stored. Purchases and tools replay
 // against separate seeded drums, without advancing the troop supply RNG.
 const Hall=(Drum=>{
+ const forge=typeof module==='undefined'?Foundry:require('./foundry');
  const names=['troops','relics','parts'],price={troops:1,relics:3,parts:2};
  const relics=['aegis','horn','banner'];
  // Spend ordinary energy first. Only unused mod energy can cross a battle.
@@ -7544,8 +7666,21 @@ const Hall=(Drum=>{
   const seed=run.seed^Math.imul(run.level+1,0x85ebca6b)^(key==='parts'?0x1b873593:0xc2b2ae35);
   const drum=new Drum(seed);drum.cabinet=key;drum.shakeVersion=1;
   const omit=((run.routeSeed%3)+run.level)%3;
-  const pool=key==='parts'?['plate','spring','spark']:relics.filter((_,i)=>i!==omit);
-  for(const b of drum.balls)b.prize=b.type===7?'empty':pool[b.type%pool.length];
+  const ticket=key==='parts'&&forge.enabled(run);
+  drum.singleGate=!!ticket;
+  if(ticket){
+   // Nine oversized capsules settle in the real chamber. Keep three of each
+   // face, but shuffle their packing sites independently on each stage.
+   const faces=Array.from({length:9},(_,i)=>i);
+   drum.balls=drum.balls.slice(0,9);
+   for(const b of drum.balls){
+    const slot=faces.splice(Math.floor(drum.random()*faces.length),1)[0];
+    Object.assign(b,{x:(slot%3-1)*98,y:(Math.floor(slot/3)-1)*95,r:43,vx:0,vy:0});
+   }
+   for(let i=0;i<180;i++)drum.step();
+  }
+  const pool=ticket?forge.pieces:key==='parts'?['plate','spring','spark']:relics.filter((_,i)=>i!==omit);
+  for(const b of drum.balls)b.prize=ticket?pool[(b.id+seed>>>0)%3]:b.type===7?'empty':pool[b.type%pool.length];
   return run.cabinets[key]={drum,pool,scan:null};
  }
  function scan(drum){
@@ -7558,8 +7693,18 @@ const Hall=(Drum=>{
  }
  const unlocked=run=>!!(run.chapter||run.level);
  const ready=run=>run.owned.length>=5;
+ function choices(run){
+  const rack=cabinet(run,'parts');
+  const first=scan(rack.drum)[0]?.prize;
+  // The second gate pulls the nearest different face from the same drum.
+  const second=rack.drum.balls.filter(b=>b.prize!==first)
+    .sort((a,b)=>Math.hypot(a.x,a.y-205)-Math.hypot(b.x,b.y-205))[0];
+  return [first,second?.prize].filter(Boolean);
+ }
  function transact(run,event,capture){
-  if(run.attempts||typeof event!=='string'||!unlocked(run))return false;
+  if(run.attempts||typeof event!=='string')return false;
+  if(/^(burst$|save-pick$|voucher$|wear:|join:)/.test(event))return forge.act(run,event);
+  if(!unlocked(run))return false;
   const s=run.stock,log=run.log[run.level];
   if(event==='resume-shop'&&s.bank){
    run.coins=s.bank;s.bank=0;log.splice(log.lastIndexOf('bank'),1);return true;
@@ -7573,9 +7718,31 @@ const Hall=(Drum=>{
   if(key==='equip'&&arg===undefined&&s.plates&&run.owned.some(u=>u.role===action)&&!s.armored.includes(action)){
    s.plates--;s.armored.push(action);log.push(event);return true;
   }
-  if(!ready(run)||!['relics','parts'].includes(key)||run.coins<price[key])return false;
+  const item=key==='parts'&&forge.enabled(run);
+  if(!['relics','parts'].includes(key)||s.bank)return false;
+  if(item?!run.forge.parts:(!ready(run)||run.coins<price[key]))return false;
   const rack=cabinet(run,key),m=rack.drum;
-  if(!m.balls.length||action!=='discard'&&arg!==undefined)return false;
+  if(!m.balls.length)return false;
+  if(item&&(action==='draw'||action==='pick'||action==='claim')){
+   if(action==='draw'&&(arg!==undefined||run.forge.saved))return false;
+   let prize;
+   if(action!=='draw'){
+    const reserved=action==='claim';
+    if(reserved!==run.forge.saved||(!reserved&&forge.meter(run)!==5)||!choices(run).includes(arg))return false;
+    const first=scan(m)[0].prize;
+    if(first!==arg){
+     const target=m.balls.filter(b=>b.prize===arg).sort((a,b)=>Math.hypot(a.x,a.y-205)-Math.hypot(b.x,b.y-205))[0];
+     m.balls.splice(m.balls.indexOf(target),1);
+     for(let i=0;i<60;i++){m.step();if(capture&&i%5===0)capture(m)}
+     prize=arg;
+    }
+   }
+   prize??=m.pull(capture)[0]?.prize;
+   if(!prize)return false;
+   run.forge.saved=false;run.forge.parts--;run.forge.items.push({kind:prize,role:null});
+   rack.scan=null;rack.last=[prize];log.push(event);return rack.last;
+  }
+  if(action!=='discard'&&arg!==undefined)return false;
   if(action==='draw'){
    const drops=m.pull(capture).map(b=>b.prize);
    if(!drops.length)return false;
@@ -7605,10 +7772,11 @@ const Hall=(Drum=>{
   for(const u of allies){
    u.shield+=3*s.aegis;u.haste+=4*s.horn;
    if(s.banner)u.force=(u.force||0)+2*s.banner;
+   if(forge.enabled(run))forge.apply(run,u);
    if(s.armored.includes(u.role))u.vitality=(u.vitality||0)+12;
   }
  }
- return {names,price,relics,reserve,start,round,cabinet,unlocked,ready,transact,apply};
+ return {forge,choices,names,price,relics,reserve,start,round,cabinet,unlocked,ready,transact,apply};
 })(typeof module==='undefined'?Drum:require('./drum').Drum);
 if(typeof module!=='undefined')module.exports=Hall;
 
@@ -7650,6 +7818,7 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   }
   constructor(seed,chapter=0,past=[],carried=null,state){
    super(seed,chapter,past,carried);
+   shop.forge.start(this,this.past.at(-1)?.forge,state?.forgeFrom);
    shop.start(this,this.past.at(-1)?.stock);
    this.manual=!!state?.manual;
    if(this.manual&&carried)this.bench.push(...this.team.splice(0));
@@ -7729,11 +7898,11 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    this.blocked=[];
    const saved=this.stock&&shop.reserve(this);
    super.startRound();
-   if(this.stock)shop.round(this,saved);
+   if(this.stock){shop.round(this,saved);shop.forge.advance(this)}
    this.configureField();
   }
   intervene(action){
-   if(typeof action==='string'&&/^(bank$|resume-shop$|equip:|relics:|parts:)/.test(action))
+   if(typeof action==='string'&&/^(voucher$|save-pick$|burst$|wear:|join:|bank$|resume-shop$|equip:|relics:|parts:)/.test(action))
     return !!shop.transact(this,action);
    const ok=super.intervene(action);
    if(ok)this.modEnergy=Math.min(this.modEnergy,this.energy);
@@ -7760,12 +7929,12 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   }
   carryForward(role){
    const next=super.carryForward(role);
-   if(next)Object.assign(next.past.at(-1),{stock:this.stock,reserve:shop.reserve(this)});
+   if(next)Object.assign(next.past.at(-1),{stock:this.stock,reserve:shop.reserve(this),forge:this.forge});
    return next&&new Expedition(this.routeSeed,next.chapter,next.past,next.carried,this);
   }
   save(){
    const {pact,variants,expanded,focus,ritual,retryUsed,bossCurve}=this;
-   return JSON.stringify({...JSON.parse(super.save()),expedition:{...(this.counter!=='troops'?{counter:this.counter}:{}),pact,variants,expanded,focus,ritual,retryUsed,bossCurve,shakeVersion:this.machine.shakeVersion,...(this.wardEarned?{wardEarned:true}:{})}});
+   return JSON.stringify({...JSON.parse(super.save()),expedition:{forgeFrom:this.forgeFrom,...(this.counter!=='troops'?{counter:this.counter}:{}),pact,variants,expanded,focus,ritual,retryUsed,bossCurve,shakeVersion:this.machine.shakeVersion,...(this.wardEarned?{wardEarned:true}:{})}});
   }
   static restore(raw){
    const data=JSON.parse(raw);
@@ -7773,6 +7942,12 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    // Unversioned expedition logs use the original web release's shake.
    const {shakeVersion=1}=data.expedition;
    if(shakeVersion!==1)throw Error('Unknown shake version');
+   // Legacy paid-mod events retain their original prices and drum through
+   // the current preparation. The next victory enables ticket rules.
+   if(data.expedition.forgeFrom===undefined){
+    data.expedition.forgeFrom=3*data.chapter+data.level+1;
+    raw=JSON.stringify(data);
+   }
    const run=super.restore(raw);
    if(data.expedition.counter!=null){
     if(!shop.names.includes(data.expedition.counter)||!shop.unlocked(run))throw Error('Unknown cabinet');
@@ -9243,6 +9418,8 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   open(final?L("12전 완주","Twelve Battles Cleared","十二战通关","十二戰通關"):L("지역 돌파","Region Cleared","地区突破","地區突破"),regionNames[run.region]+L(" · "," · "," · "," · ")+(final?L("원정 결산","Campaign Settlement","远征结算","遠征結算"):L("계승 병종 선택","Choose a Carryover Class","选择继承兵种","選擇繼承兵種")));
   layer.dataset.deckAutofocus='choices';
   codexSlots();
+  if(Foundry.enabled(run)&&run.level<2&&run.chapter*3+run.level+1>=run.forgeFrom)
+   line('✦ '+HallUI.ticketName(Foundry.ticket(run.routeSeed,2*run.chapter+run.level))+' +1','strong');
   if(run.story)line(CrownStory.reward(run),'strong');
   else if(final)line(L("천륜의 대사제가 물러나고 네 지역의 봉인이 다시 이어집니다.","The High Priest retreats and the seals of all four regions reconnect.","天轮大祭司退去，四地封印重新相连。","天輪大祭司退去，四地封印重新相連。"));
   if(final&&getReceipt?.())line(receiptLine(getReceipt()));
@@ -9311,6 +9488,8 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   const items=run.level?relic:gear;
   open(run.level?L("유물 선택","Choose a Relic","选择遗物","選擇遺物"):L("장치 선택","Choose a Device","选择装置","選擇裝置"),run.field?place(run.level+1).name+' · '+place(run.level+1).note:run.level?place(2).name+' · '+term(run.pattern)+' · '+(isles()?tideRule():L("3초 뒤 포격 ","Barrage at 3s: ","3秒后炮击：","3秒後炮擊：")+run.barrageDamage):place(1).name+' · '+place(1).note+L(" 장치는 남은 두 전투에 적용됩니다."," The device lasts for both remaining battles.","装置在剩余两战生效。","裝置在剩餘兩戰生效。"));
   layer.dataset.deckAutofocus='choices';
+  if(Foundry.enabled(run)&&run.level<2&&run.chapter*3+run.level+1>=run.forgeFrom)
+   line('✦ '+HallUI.ticketName(Foundry.ticket(run.routeSeed,2*run.chapter+run.level))+' +1','strong');
   if(run.story)line(CrownStory.reward(run),'strong');
   if(run.level)layer.firstElementChild.classList.add('relic-sheet');
   for(const key of keys){
@@ -9483,7 +9662,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
  return {open,line,option,close,book,remove,reward,report,cause,archive,tactics,confirmRun,gear,relic,placeName:()=>trialsText(getRun())};
 }
 
-function recruitmentSequence({destination=null,drops,frames,grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,onOpen,onDone,reduced}){
+function recruitmentSequence({free=false,destination=null,drops,frames,grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,onOpen,onDone,reduced}){
  const groups=[...new Set(drops)].map(role=>({role,count:drops.filter(r=>r===role).length}));
  const cabinet=$('labMachine'),ctx=cabinet.getContext('2d');
  const layer=document.createElement('div');layer.id='recruitFx';layer.setAttribute('aria-hidden','true');
@@ -9533,7 +9712,7 @@ function recruitmentSequence({destination=null,drops,frames,grip=null,single=fal
   clock+=Math.min(120,Math.max(0,now-last));last=now;elapsed=timeline(clock);
   const spin=grip?Math.max(0,Math.min(1,(clock/wind-.5)*2)):Math.min(1,elapsed/260);
   paint(frames.length?frames[Math.min(frames.length-1,Math.floor(spin*frames.length))]:machine,elapsed/1000);
-  feedCoin(ctx,clock/Math.min(wind,235));
+  if(!free)feedCoin(ctx,clock/Math.min(wind,235));
   if(grip&&clock<wind)paintClaw(ctx,grip.options,grip.index,clock/wind,grip.ball);
   if(!ejected&&elapsed>=140){ejected=true;sound('melee_hit',.22)}
   cabinet.style.transform=grip?'':'rotate('+Math.sin(spin*Math.PI*4)*(1-spin)*2.2+'deg)';
@@ -10297,7 +10476,7 @@ const LessonFocus=(()=>{
   windowAt(rect('#menuBtn'),2,.8);
   windowAt(rect('#keyGuide'),2,.8);
   windowAt(rect('#purse'),2,.8);
-  if(!training)windowAt(rect('#hallStrip'),1);
+  if(!training){windowAt(rect('#hallStrip'),1);windowAt(rect('#cabinets'),1);windowAt(rect('#pressRail'),1)}
   if(placing){
    // Keep every legal tile and all enemy range indicators available.
    windowAt(r,1,1,true);
@@ -10539,7 +10718,7 @@ const CrownStory=(()=>{
    }
    if(mode==='result')return step('retry',L('불씨는 아직 살아 있어요.','We still have the ember.','火种还在。','火種還在。'),L('무료로 재배치하고 다시 도전하세요.','Reposition and retry for free.','免费调整部署，再战一次。','免費調整部署，再戰一次。'),'#goLab');
    if(mode==='play')return step('battle',opening?L('성문을 지켜요!','Hold the gate, Captain!','队长，守住城门！','隊長，守住城門！'):dialogue,opening?L('자동 전투입니다. 붉은 적을 모두 쓰러뜨리면 승리합니다.','Your troops fight automatically. Defeat every red enemy to win.','士兵会自动战斗。消灭所有红色敌人即可获胜。','士兵會自動戰鬥。消滅所有紅色敵人即可獲勝。'):'');
-   if(browsing)return step('workshop',L('세 기계가 지갑 하나를 공유해요.','One purse for all three machines.','三台机器共用一个钱包。','三台機器共用一個錢包。'),L('남긴 돈은 승리 후 이월됩니다.','Save coins for the next battle or spend them here.','剩余金币可带入下一战。','剩餘金幣可帶入下一戰。'));
+   if(browsing)return step('workshop',L('아이템은 뽑기권으로 얻어요.','Item tickets buy shards.','用装备券抽取碎片。','用裝備券抽取碎片。'),L('남긴 돈은 승리 후 이월됩니다.','Save coins for the next battle or spend them here.','剩余金币可带入下一战。','剩餘金幣可帶入下一戰。'));
    if(selected&&run.team.includes(selected))return step('move',L('어디로 갈까요, 대장?','Where do you need us, Captain?','队长，要我们去哪里？','隊長，要我們去哪裡？'),guide&&!level?roleTip(selected,run):L('빈칸으로 옮기거나 아군과 교대하세요.','Move to an empty tile or swap with an ally.','可移到空位或与友军交换。','可移到空位或與友軍交換。'));
    if(selected&&run.bench.includes(selected)&&run.vacancies)return step('place',L('아군 빈칸을 골라 주세요.','Choose an empty allied tile.','请选择己方空位。','請選擇己方空位。'),guide&&!level?roleTip(selected,run):L('아군 빈칸을 골라 주세요.','Pick an empty allied tile.','请选择己方空位。','請選擇己方空位。'));
    if(selected&&run.bench.includes(selected))return step('reserve',L('제가 누구를 대신할까요?','Who should I relieve?','让我替换谁？','讓我替換誰？'),L('교대할 아군을 고르세요.','Pick a deployed ally to swap with this reserve.','选择一名上场的友军与替补交换。','選擇一名上場的友軍與替補交換。'));
@@ -10566,7 +10745,7 @@ const CrownStory=(()=>{
    if(coins===1)return step('last',L('마지막 동전이에요.','One last coin, Captain.','最后一枚金币了。','最後一枚金幣了。'),L('1회 뽑기를 눌러 전투 준비를 마치세요.','Press Recruit once to finish recruiting.','点击「招募一次」完成招募。','點擊「招募一次」完成招募。'),'#drawLab');
    if(opening&&coins&&run.clawTargets().length)return step('hook',L('집게로 한 명을 구할 수 있어요!','Use the claw to choose one guard.','用抓钩救出一名你选的守军！','用抓鉤救出一名你選的守軍！'),L('초상을 골라 잡거나 계속 뽑으세요.','Choose a portrait to aim, or keep recruiting.','点击头像瞄准，或继续招募。','點擊頭像瞄準，或繼續招募。'),'#claw');
    if(opening&&coins)return step('company',L('동료들이 아래에서 기다려요.','Our guards are waiting below.','守军正在下方待命。','守軍正在下方待命。'),L('한 번에 1~3명씩 모집하세요.','Recruit one at a time or draw up to three.','单次招募或一次抽取最多三名守军。','單次招募或一次抽取最多三名守軍。'),'#drawRest');
-   if(level===1&&coins===10)return step('reinforce',L('성벽으로! 지난 전투의 병사들도 함께예요.','To the wall! Our guards are still with us.','去城墙！上一战的守军还在。','去城牆！上一戰的守軍還在。'),L('1회 뽑기로 지원군을 불러 주세요. 같은 병종은 한 장에 모여요.','Spend the same coins on troops, relics or mods. Unspent coins carry over.','招募、遗物、改装共用金币。剩余金币可保留。','招募、遺物、改裝共用金幣。剩餘金幣可保留。'),'#drawLab');
+   if(level===1&&coins===10)return step('reinforce',L('성벽으로! 지난 전투의 병사들도 함께예요.','To the wall! Our guards are still with us.','去城墙！上一战的守军还在。','去城牆！上一戰的守軍還在。'),L('병종과 유물은 코인으로, 아이템은 뽑기권으로 얻어요.','Coins buy troops or relics. Use tickets for items.','金币招募或抽遗物，装备需用券。','金幣招募或抽遺物，裝備需用券。'),'#drawLab');
    if(level===1&&coins&&run.clawTargets().length)return step('hook',L('이번에는 필요한 병사를 골라 볼까요?','Choose the guard your formation needs.','这次选一名阵型需要的守军吧。','這次選一名陣型需要的守軍吧。'),L('집게로 초상을 골라 잡거나 계속 뽑으세요.','Use a claw portrait to aim, or keep recruiting.','点击抓钩头像瞄准，或继续招募。','點擊抓鉤頭像瞄準，或繼續招募。'),'#claw');
    if(level===1&&coins)return step('company',dialogue,L('더 모집하거나 배치를 살펴보세요.','Recruit more, or review your formation.','继续招募，或查看阵型。','繼續招募，或查看陣型。'),'#drawRest');
    if(level===2&&coins){
@@ -11103,6 +11282,111 @@ const HallUI=(()=>{
   const canvas=document.createElement('canvas');canvas.width=canvas.height=96;
   token(canvas.getContext('2d'),id,48,48,43);return canvas;
  }
+ const ticketName=key=>key==='parts'?L('아이템 뽑기권','Item ticket','装备券','裝備券'):L('병종 뽑기권','Troop ticket','招募券','招募券');
+ const itemLabel=L('아이템','Items','装备','裝備'),jackpotLabel=L('잭팟','Jackpot','大奖','大獎');
+ const forgeLabel=L('대장간','Forge','锻造','鍛造'),freePair=L('병종 2장','Two troops','两名士兵','兩名士兵');
+ const shards=[
+  [L('칼날','Blade','剑刃','劍刃'),'#ff967b','0000011/0000111/0101110/0011100/0011000/1100100'],
+  [L('방패','Guard','盾片','盾片'),'#86e2ff','0111110/1111111/1111111/0111110/0011100/0001000'],
+  [L('톱니','Cog','齿轮','齒輪'),'#ffe688','0011100/1100011/1101011/1101011/1100011/0011100'],
+  [L('쌍검','Twin blades','双剑','雙劍'),'#ff7854','1100011/0110110/0011100/0111110/0101010/1000001'],
+  [L('성벽','Bulwark','壁垒','壁壘'),'#54ceff','1010101/1111111/0111110/0110110/0110110/1111111'],
+  [L('시계','Hourglass','沙漏','沙漏'),'#ffdd78','1111111/0111110/0011100/0011100/0101010/1111111'],
+  [L('가시 방패','Thornwall','刺盾','刺盾'),'#dcb5ff','1001001/1111111/1011101/0111110/0011100/0001000'],
+  [L('번개검','Storm edge','雷刃','雷刃'),'#ffb169','0001111/0011100/0111111/0001110/0011000/0100000'],
+  [L('날개 투구','Winged helm','翼盔','翼盔'),'#7bf7ce','1001001/1111111/0111110/1111111/0101010/0101010']
+ ];
+ const statNames={force:L('공격','ATK','攻击','攻擊'),vitality:L('체력','HP','生命','生命'),shield:L('보호막','shield','护盾','護盾'),haste:L('초반 가속','opening haste','开场加速','開場加速')};
+ Object.entries(Foundry.stats).forEach(([id,stats],i)=>{
+  const [title,color,glyph]=shards[i];
+  awards[id]=[title,Object.entries(stats).map(([k,v])=>'+'+v+'% '+statNames[k]).join(' · '),color,glyph];
+ });
+ const effect=id=>awards[id][1];
+ function focusSheet(){
+  $('layer').dataset.deckAutofocus='choices';
+  $('choices').firstElementChild?.focus({preventScroll:true});
+ }
+ function press(run,mode,training,aim){
+  const rail=$('pressRail'),jack=$('jackpot'),voucher=$('voucher'),mix=$('poolMix');
+  rail.hidden=true;
+  if(!Foundry.enabled(run)||mode!=='plan'||training||aim||run.attempts||run.stock.bank)return;
+  const charge=Foundry.meter(run),f=run.forge;
+  const dock=!run.coins;
+  if(dock&&charge!==5&&!f.parts&&!f.troops)return;
+  const parent=dock?$('hallStrip'):$('drawLab').parentElement;
+  if(parent!==rail.parentElement)parent.append(rail);
+  rail.hidden=false;
+  jack.hidden=charge<0||dock&&charge<5;
+  jack.dataset.ready=String(charge===5);
+  jack.innerHTML='<b>'+jackpotLabel+'</b><span>'+Array.from({length:5},(_,i)=>'<i class="'+(i<charge?'hot':'')+'"></i>').join('')+'</span>';
+  jack.title=L('뽑기·스캔·섞기 +1, 제거 +2 · 준비 중 한 번','Draw, scan or shuffle +1 · Remove +2 · Once per battle','抽取、扫描或洗牌 +1，移除 +2。每战一次','抽取、掃描或洗牌 +1，移除 +2。每戰一次');
+  jack.setAttribute('aria-label',jackpotLabel+' '+charge+'/5 · '+jack.title);
+  voucher.hidden=!f.troops;
+  voucher.innerHTML=icon('ticket',18)+' ×'+f.troops+'<b>'+names.troops+'</b>';
+  voucher.setAttribute('aria-label',ticketName('troops')+' ×'+f.troops);
+  mix.hidden=dock||run.counter!=='troops';
+  if(!mix.hidden){
+   const balls=run.machine.balls,amount=balls.filter(b=>b.card>=0).length;
+   const blank=balls.filter(b=>b.card===-2).length,boost=balls.length-amount-blank;
+   mix.innerHTML='<b>'+names.troops+'</b>'+amount+' / '+balls.length+'<i style="--fill:'+100*amount/Math.max(1,balls.length)+'%"></i>'+
+    '<small>'+L('강화','Buffs','增益','增益')+' '+boost+'<br>'+name('empty')+' '+blank+'</small>';
+   mix.title=L('기계 안의 병종 캡슐 / 전체','Troop faces / capsules left','剩余兵种胶囊 / 全部','剩餘兵種膠囊 / 全部');
+  }
+ }
+ const savedLabel=L('다음 조각 선택','Next shard pick','下次自选','下次自選');
+ function claim(run,journal,act){
+  journal.open(savedLabel,ticketName('parts')+' ×1');
+  for(const id of Hall.choices(run))journal.option('claim-'+id,name(id),effect(id),portrait(id),()=>act('parts:claim:'+id));
+  focusSheet();
+ }
+ function jackpot(run,journal,act){
+  if(Foundry.meter(run)!==5){
+   journal.open(jackpotLabel+' · '+Foundry.meter(run)+'/5',$('jackpot').title);
+   journal.line(L('병종 2장 무료 또는 아이템권 한 장으로 조각 두 개 중 하나 선택','Receive two free troops or spend one item ticket to choose between two shards.','免费获得两名士兵，或使用一张装备券从两枚碎片中选择一枚。','免費獲得兩名士兵，或使用一張裝備券從兩枚碎片中選擇一枚。'));
+   return;
+  }
+  journal.open(jackpotLabel,L('이번 준비에서 하나만 선택','Choose one before battle','本战准备期间限选一个','本戰準備期間限選一個'));
+  journal.option('burst',freePair,L('코인과 뽑기권 소모 없음','Free · Keep your tickets','免费，不消耗券','免費，不消耗券'),'guild',()=>act('burst'));
+  if(Foundry.canSave(run))
+   journal.option('save-pick',savedLabel,L('다음 아이템권으로 두 조각 중 하나 선택','Save a choice of two for your next item ticket.','下张装备券可二选一。','下張裝備券可二選一。'),'ticket',()=>act('save-pick'));
+  if(run.forge.parts&&!run.forge.saved){
+   journal.line(ticketName('parts')+' ×1  →  '+L('조각 직접 선택','Pick a shard','自选碎片','自選碎片'));
+   for(const id of Hall.choices(run))journal.option('pick-'+id,name(id),effect(id)+' · 1 '+ticketName('parts'),portrait(id),()=>act('parts:pick:'+id));
+  }
+  focusSheet();
+ }
+ function inventory(run,journal,roleName,figure,act){
+  const f=run.forge,{open,option,line}=journal;
+  const wearer=item=>item.role?roleName(item.role):L('미장착','Unequipped','未装备','未裝備');
+  function inspect(i){
+   const item=f.items[i],id=item.kind;
+   open(name(id)+' · '+wearer(item),effect(id));
+   if(Foundry.pieces.includes(id))f.items.forEach((other,j)=>{
+    if(i===j||!Foundry.pieces.includes(other.kind))return;
+    const result=Foundry.pair(id,other.kind);
+    option('join-'+j,forgeLabel+' · '+name(result),name(id)+' + '+name(other.kind)+' ('+wearer(other)+') → '+effect(result),portrait(result),()=>{
+     if(act('join:'+i+':'+j))inspect(f.items.indexOf(item));
+    });
+   });
+   if(item.role)option('unequip',L('장비 해제','Unequip','卸下','卸下'),wearer(item),portrait(id),()=>act('wear:'+i+':-'));
+   for(const u of run.owned){
+    if(item.role===u.role)continue;
+    const old=f.items.find(a=>a.role===u.role);
+    option('wear-'+u.role,roleName(u.role),old?L('교체 · ','Replace · ','替换 · ','替換 · ')+name(old.kind):'',figure(u.role),()=>act('wear:'+i+':'+u.role));
+   }
+   option('kit-back',forgeLabel,'','forge',()=>sheet(run,journal,roleName,figure,act));
+   focusSheet();
+  }
+  if(f.saved)line('✦ '+savedLabel);
+  if(f.parts||f.troops)line(ticketName('parts')+' ×'+f.parts+'   ·   '+ticketName('troops')+' ×'+f.troops);
+  if(!run.coins&&!run.stock.bank&&!run.attempts&&f.parts)
+   option('use-ticket',ticketName('parts')+' ×'+f.parts,L('조각 한 개 뽑기','Draw one shard','抽取一个碎片','抽取一個碎片'),'ticket',()=>act('parts:draw'));
+  f.items.forEach((item,i)=>{
+   const label=name(item.kind)+' · '+wearer(item);
+   if(run.attempts)line(label+' · '+effect(item.kind));
+   else option('piece-'+i,label,effect(item.kind),portrait(item.kind),()=>inspect(i));
+  });
+ }
  function init(switchTo){
   for(const key of Hall.names){
    const b=document.createElement('button');b.dataset.cabinet=key;
@@ -11111,6 +11395,8 @@ const HallUI=(()=>{
   }
  }
  function render(run,mode,training,aim){
+  press(run,mode,training,aim);
+  const modern=Foundry.enabled(run),f=run.forge;
   const plan=mode==='plan',open=!!run.stock&&!training&&Hall.unlocked(run);
   const buying=open&&run.coins>0&&plan&&!aim;
   const key=run.counter,alt=key&&key!=='troops';
@@ -11120,18 +11406,31 @@ const HallUI=(()=>{
   $('hallInfo').hidden=true;
   bank.hidden=!open||!plan||!!aim||!!run.attempts||!Hall.ready(run)||(!run.coins&&!s.bank)||final;
   items.hidden=!open||!plan||!!aim;
-  strip.hidden=items.hidden&&bank.hidden&&!buying;
+  strip.hidden=items.hidden&&bank.hidden&&!buying&&($('pressRail').hidden||!strip.contains($('pressRail')));
   const lab=$('lab');
   if(buying)lab.dataset.cabinet=key;else delete lab.dataset.cabinet;
   $('hallReceipt').hidden=true;
   if(!open)return;
   for(const b of $('cabinets').children)b.setAttribute('aria-pressed',String(b.dataset.cabinet===key));
+  const partTab=$('cabinets').querySelector('[data-cabinet=parts]');
+  partTab.querySelector('span').textContent=modern?itemLabel:names.parts;
+  partTab.querySelector('small').innerHTML=modern?icon('ticket',17)+'×'+f.parts:icon('coin',15)+Hall.price.parts;
   bank.innerHTML=(s.bank?L('다시 뽑기','Reopen','继续抽取','繼續抽取'):L('이월 후 배치','Save & deploy','存钱布阵','存錢布陣'))+' '+icon('coin',16)+(s.bank||run.coins);
   const canFit=s.plates&&!run.attempts&&run.owned.some(u=>!s.armored.includes(u.role));
   items.innerHTML=icon(canFit?'forge':'shield',18)+'<span>'+(canFit?L('장착','Equip','装备','裝備'):L('보관함','Kit','库存','庫存'))+'</span>'+(s.plates?' ×'+s.plates:'');
   items.classList.toggle('fit',!!canFit);
+  if(modern){
+   const pair=!run.attempts&&f.items.filter(i=>Foundry.pieces.includes(i.kind)).length>=2;
+   const available=!run.attempts&&(f.items.some(i=>!i.role)||pair||!run.coins&&f.parts);
+   items.innerHTML=icon('forge',18)+'<span>'+forgeLabel+(pair?' ✦':'')+'</span>'+(f.items.length?' ×'+f.items.length:'')+(!run.coins&&f.parts?' '+icon('ticket',16)+f.parts:'');
+   items.classList.toggle('fit',!!available);
+  }
+  if(modern&&f.saved){
+   partTab.querySelector('small').append(' ✦');
+   partTab.title=savedLabel;
+  }else partTab.title='';
   const receipt=$('hallReceipt'),last=run.log[run.level].at(-1);
-  if(plan&&!run.coins&&alt&&last===key+':draw'&&run.cabinets[key]?.last){
+  if(plan&&!run.coins&&alt&&(last===key+':draw'||/^parts:(pick|claim):/.test(last))&&run.cabinets[key]?.last){
    const drops=run.cabinets[key].last;
    receipt.textContent='✦ '+drops.map(name).join(' + ')+(!final&&drops.some(id=>id==='spring'||id==='spark')?
     L(' · 이월',' · Saved',' · 已保留',' · 已保留'):'');
@@ -11153,6 +11452,23 @@ const HallUI=(()=>{
   }
   const rack=Hall.cabinet(run,key),cost=Hall.price[key];
   panel.hidden=false;
+  if(key==='parts'&&modern){
+   const empty=!f.parts,pick=Foundry.meter(run)===5;
+   const label=empty?L('아이템 뽑기권 필요','Item ticket needed','需要装备券','需要裝備券'):f.saved?savedLabel:L('조각 뽑기','Draw shard','抽取碎片','抽取碎片');
+   $('drawRest').hidden=true;
+   $('drawLab').disabled=empty;
+   $('drawCost').innerHTML=label+(empty?'':' '+icon('ticket')+' 1');
+   $('drawLab').setAttribute('aria-label',label+' · '+ticketName(key));
+   $('scan').disabled=empty||!!rack.scan||!run.energy;
+   $('shake').disabled=empty||!run.energy;
+   $('remove').disabled=empty||!rack.scan||run.energy<2;
+   $('drumEnergy').textContent=L('기력 ','Energy ','能量 ','能量 ')+run.energy;
+   if(rack.scan)line(L('다음','Next','接下来','接下來')+' › '+rack.scan.map(b=>name(b.prize)).join(' › '));
+   else if(rack.last)line('✦ '+name(rack.last[0])+' · '+effect(rack.last[0]));
+   else line(empty?L('승리 보상 · 아이템 뽑기권','Win item tickets in battle','战斗获胜可得装备券','戰鬥獲勝可得裝備券'):pick?L('잭팟으로 직접 선택 가능','Use Jackpot to pick your shard','大奖可自选碎片','大獎可自選碎片'):L('한 장으로 조각 하나 · 두 개를 합성','One ticket per shard · Forge any two','一券一片 · 任意两片可合成','一券一片 · 任意兩片可合成'));
+   for(const id of rack.pool)line(name(id)+' ×'+rack.drum.balls.filter(b=>b.prize===id).length,id);
+   return;
+  }
   const sold=!rack.drum.balls.length,none=!Hall.ready(run),low=run.coins<cost||sold;
   const label=sold?L('매진','Sold out','售罄','售罄'):none?L('병종 5종 필요','Recruit 5 classes first','需先招募5个兵种','需先招募5個兵種'):low?
    L('잔액 부족','Not enough coins','金币不足','金幣不足'):key==='parts'?L('개조 뽑기','Draw mod','抽取改装','抽取改裝'):L('유물 뽑기','Draw relic','抽取遗物','抽取遺物');
@@ -11181,7 +11497,10 @@ const HallUI=(()=>{
    open(L('제거','Remove capsule','移除胶囊','移除膠囊'),L('기력 2 · 환급 없음','2 energy · No payout','2能量 · 无奖励','2能量 · 無獎勵'));
    for(const b of rack.scan)option('discard-'+b.id,name(b.prize),awards[b.prize][1],portrait(b.prize),()=>act(key+':discard:'+b.id));
   }else{
-   open(L('원정 보관함','Expedition kit','远征库存','遠征庫存'),L('승리 후 10코인 + 이월금 · 기력 3','Next battle · 10 coins + savings, 3 energy + saved sparks.','胜利后获得10金币及存款，3点能量加保留的火花。','勝利後獲得10金幣及存款，3點能量加保留的火花。'));
+   if(Foundry.enabled(run)){
+    open(forgeLabel,L('병종마다 하나씩 장착 · 조각 둘을 소모해 합성','Equip one item per class. Forging consumes both shards and keeps the first wearer.','每兵种一件。锻造消耗两枚碎片，保留第一枚的佩戴者。','每兵種一件。鍛造消耗兩枚碎片，保留第一枚的佩戴者。'));
+    inventory(run,journal,roleName,figure,act);
+   }else open(L('원정 보관함','Expedition kit','远征库存','遠征庫存'),L('승리 후 10코인 + 이월금 · 기력 3','Next battle · 10 coins + savings, 3 energy + saved sparks.','胜利后获得10金币及存款，3点能量加保留的火花。','勝利後獲得10金幣及存款，3點能量加保留的火花。'));
    if(run.modEnergy)line(name('spark')+' · '+L('추가 기력 ','Bonus energy ','额外能量 ','額外能量 ')+run.modEnergy);
    if(!(run.chapter===3&&run.level===2)){
     const {spring,spark}=Hall.reserve(run);
@@ -11199,13 +11518,12 @@ const HallUI=(()=>{
       option('equip-'+u.role,roleName(u.role),awards.plate[1],figure(u.role),()=>act('equip:'+u.role));
     }
    }
-   if(!s.plates&&!run.modEnergy&&!s.armored.length&&!Hall.relics.some(id=>s[id])&&!run.extraRolls)
+   if(!Foundry.enabled(run)&&!s.plates&&!run.modEnergy&&!s.armored.length&&!Hall.relics.some(id=>s[id])&&!run.extraRolls)
     line(L('유물과 장갑판은 원정 종료까지 유지됩니다.','Relics and armor last the entire expedition.','遗物和甲片保留至远征结束。','遺物和甲片保留至遠征結束。'));
   }
-  $('layer').dataset.deckAutofocus='choices';
-  $('choices').firstElementChild?.focus({preventScroll:true});
+  focusSheet();
  }
- return {render,init,sheet,token,portrait,name};
+ return {render,init,sheet,token,portrait,name,effect,ticketName,jackpot,claim};
 })();
 
 ;(()=>{
@@ -11232,7 +11550,10 @@ const HallUI=(()=>{
   }else if(purse.parentElement===meter)$('book').before(purse);
  }
  function dockTools(){
-  const kit=$('kit'),focus=kit.contains(document.activeElement)?document.activeElement:null;
+  const kit=$('kit'),tabs=$('cabinets');
+  const focus=kit.contains(document.activeElement)||tabs.contains(document.activeElement)?document.activeElement:null;
+  if(wideWorkshop.matches)$('drumMeter').before(tabs);
+  else $('hallStrip').prepend(tabs);
   if(wideWorkshop.matches)document.querySelector('.recruit').after(kit);
   else $('tactics').before(kit);
   focus?.focus({preventScroll:true});
@@ -12051,7 +12372,9 @@ const HallUI=(()=>{
   paintMachine($('labMachine').getContext('2d'),machine,t,((machine.spin||0)+(windup?.turn||0))*Math.PI*2,machine.mod,0,alternate()?null:run.preview);
   const ctx=glass.getContext('2d');
   if(mode==='plan'&&!alternate()&&run.peek&&!clawAim&&typeof Astrolabe!=='undefined')Astrolabe.markScan(ctx,machine,scanCues);
-  if(!reduced.matches&&!clawAim)crankLight(ctx,t,windup?.turn);
+  if(mode==='plan'&&alternate()&&run.cabinets[run.counter].scan)
+   Astrolabe.markScan(ctx,machine,run.cabinets[run.counter].scan.map(b=>({id:b.id,cue:b.prize==='empty'?'empty':'full'})));
+  if(!reduced.matches&&!clawAim&&windup)crankLight(ctx,t,windup?.turn);
   if(mode==='plan'&&!$('clawChoices').hidden){
    const targets=clawAim?.options||run.clawTargets();
    const index=clawAim?.index??targets.findIndex(b=>b.lane===hoverLane);
@@ -12223,6 +12546,13 @@ const HallUI=(()=>{
     tag.textContent=L("대기","Reserve","待命","待命");button.append(tag);
    }
    button.setAttribute('aria-label',name+' '+count+L("장 ",count===1?" copy · ":" copies · ","张 · ","張 · ")+(reserve?L("교체 대기","Reserve","替补待命","替補待命"):L("출전","Deployed","出战","出戰")));
+   const worn=run.forge?.items.find(item=>item.role===unit.role);
+   if(worn){
+    const detail=HallUI.name(worn.kind)+' · '+HallUI.effect(worn.kind);
+    button.title+=' · '+detail;
+    button.setAttribute('aria-label',button.getAttribute('aria-label')+' · '+detail);
+    const badge=HallUI.portrait(worn.kind);badge.className='worn-item';caption.prepend(badge);
+   }
    if(!combat&&run.stock?.armored.includes(unit.role)){
     const effect=L('장갑판 · 체력 +12%','Plate · +12% HP','甲片 · 生命 +12%','甲片 · 生命 +12%');
     button.title+=' · '+effect;
@@ -12471,7 +12801,7 @@ const HallUI=(()=>{
   $('inscribed').hidden=!result||!codex.carry||!active||!$('inscribed').textContent;
   if(active){
    $('codexSlots').textContent=L("계승 ","Carry ","继承 ","繼承 ")+Number(!!codex.carry)+'/1 · '+L("완주 ","Clear ","通关 ","通關 ")+Number(!!codex.final)+'/1';
-   $('drumEnergy').textContent=L("기력 ","Energy ","能量 ","能量 ")+run.energy+(run.energy>3?'':'/3')+(run.level===1?L(" · 치환 "," · Swap "," · 置换 "," · 置換 ")+Number(!run.replaced)+'/1':'');
+   $('drumEnergy').textContent=L("기력 ","Energy ","能量 ","能量 ")+run.energy+(run.energy>3?'':'/3')+(run.level===1&&run.peek?L(" · 치환 "," · Swap "," · 置换 "," · 置換 ")+Number(!run.replaced)+'/1':'');
    $('boons').textContent=['shield','haste'].map(k=>bonusNames[k]+' '+(run.boosts[k]===3?'MAX':run.boosts[k])).join(' · ');
    if(plan&&run.ritualShield)$('boons').textContent+=L(' · 의례 방벽',' · Ritual ward',' · 仪式护盾',' · 儀式護盾')+' +'+run.ritualShield+'%';
   }
@@ -12968,28 +13298,38 @@ const HallUI=(()=>{
  }
  HallUI.init(changeCabinet);
  function workshopAction(event){
-  if(mode!=='plan'||training||!run.stock||!run.intervene(event))return;
-  selected=null;plan();showMachine();sound('ui_upgrade',.3);
+  if(mode!=='plan'||training||clawAim||!run.stock||run.attempts)return;
+  if(event==='burst'||event==='voucher')return recruit(1,null,event);
+  if(event==='parts:draw'||/^parts:(pick|claim):/.test(event))return buyCapsule(event);
+  if(!run.intervene(event))return;
+  selected=null;plan();showMachine();
+  if(event.endsWith(':shake'))shakeFeedback();
+  sound(event.endsWith(':shake')?'coin_avalanche':event.startsWith('join:')?'merge_star3':'ui_upgrade',.3);return true;
  }
  $('bankCoins').onclick=()=>workshopAction(run.stock?.bank?'resume-shop':'bank');
  $('hallItems').onclick=()=>{if(mode==='plan'&&run.stock)HallUI.sheet(run,journal,roleName,portrait,workshopAction)};
- function buyCapsule(){
+ $('jackpot').onclick=()=>{if(mode==='plan'&&!$('jackpot').disabled)HallUI.jackpot(run,journal,workshopAction)};
+ $('voucher').onclick=()=>workshopAction('voucher');
+ function buyCapsule(event=run.counter+':draw'){
+  if(event==='parts:draw'&&run.forge?.saved)return HallUI.claim(run,journal,workshopAction);
+  run.counter=event.split(':')[0];
   const frames=[],rack=Hall.cabinet(run,run.counter);
-  const drops=Hall.transact(run,run.counter+':draw',m=>{
-   if(!reduced.matches)frames.push({cabinet:m.cabinet,balls:m.balls.map(b=>({...b})),spin:m.spin,open:m.open,mod:m.mod});
+  const drops=Hall.transact(run,event,m=>{
+   if(!reduced.matches)frames.push({singleGate:m.singleGate,cabinet:m.cabinet,balls:m.balls.map(b=>({...b})),spin:m.spin,open:m.open,mod:m.mod});
   });
   if(!drops)return;
-  selected=null;save();controls('draw');sound('coin_clink_1');
+  selected=null;save();controls('draw');sound(rack.drum.singleGate?'slot_tick':'coin_clink_1');
   const epoch=++recruitmentEpoch;
-  cancelRecruitment=recruitmentSequence({drops,frames,single:true,machine:rack.drum,preview:null,portrait:HallUI.portrait,
+  cancelRecruitment=recruitmentSequence({free:rack.drum.singleGate,drops,frames,single:true,machine:rack.drum,preview:null,portrait:HallUI.portrait,
    artByRole:{},roleName:HallUI.name,reduced,destination:$('drumMeter'),onOpen(){},onDone(){
     if(epoch!==recruitmentEpoch)return;
     cancelRecruitment=null;plan();showMachine();
     $('recruitStatus').textContent=drops.map(HallUI.name).join(' · ');sound('slot_win',.24);
    }});
  }
- function recruit(n,grip=null){
-  if(mode!=='plan'||!run.coins)return;
+ function recruit(n,grip=null,bonus=null){
+  if(mode!=='plan'||(!run.coins&&!bonus))return;
+  if(bonus)run.counter='troops';
   if(alternate())return buyCapsule();
   n=Math.min(n,batchSize());
   firstReadyRoles.clear();
@@ -12997,15 +13337,19 @@ const HallUI=(()=>{
   roster();
   const drops=[],frames=[];
   const capture=m=>{
-   if(!reduced.matches)frames.push({cabinet:m.cabinet,balls:m.balls.map(b=>({...b})),spin:m.spin,open:m.open,mod:m.mod});
+   if(!reduced.matches)frames.push({singleGate:m.singleGate,cabinet:m.cabinet,balls:m.balls.map(b=>({...b})),spin:m.spin,open:m.open,mod:m.mod});
   };
-  if(grip)drops.push(...run.grab(grip.ball.id,capture));
+  if(bonus){
+   const extra=Hall.transact(run,bonus);
+   if(!extra){recruitmentCounts=null;return}
+   drops.push(...extra);
+  }else if(grip)drops.push(...run.grab(grip.ball.id,capture));
   else for(let i=0;i<n&&run.coins;i++)drops.push(...run.pull(capture));
   selected=null;save();controls('draw');
   $('recruitStatus').textContent='';info.textContent='';
-  sound('coin_clink_1');
+  sound(bonus?'ui_upgrade':'coin_clink_1');
   const epoch=++recruitmentEpoch;
-  cancelRecruitment=recruitmentSequence({drops,frames,grip,single:n===1,machine:run.machine,preview:run.preview,portrait,artByRole,roleName,reduced,
+  cancelRecruitment=recruitmentSequence({free:!!bonus,drops,frames,grip,single:!!bonus||n===1,machine:run.machine,preview:run.preview,portrait,artByRole,roleName,reduced,
    onOpen(role,count){
     if(epoch!==recruitmentEpoch)return;
     if(bonusNames[role])return;
@@ -13104,7 +13448,10 @@ const HallUI=(()=>{
    $('fieldNote').textContent=L("통 중층 1알 치환","One capsule swapped in the drum","已置换中层一颗胶囊","已置換中層一顆膠囊");
   }
   sound(action==='shake'?'coin_avalanche':action==='remove'?'chest_crack':'magic_cast',.25);
-  if(action==='shake'&&!reduced.matches)$('labMachine').animate(
+  if(action==='shake')shakeFeedback();
+ }
+ function shakeFeedback(){
+  if(!reduced.matches)$('labMachine').animate(
    [{translate:'0'},{translate:'-6px'},{translate:'6px'},{translate:'0'}],{duration:130,iterations:3});
  }
  function restoreCompletion(){
