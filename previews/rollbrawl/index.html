@@ -1809,6 +1809,11 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab .orders #hallStrip:has(#cabinets:not([hidden])){justify-content:flex-start}
  #lab .deck #cabinets [data-cabinet=parts] small{min-width:2.8ch}
 }
+@media(max-width:365px){
+ #lab #hallStrip #cabinets button{padding-inline:2px;gap:2px}
+ #lab #hallStrip #bankCoins svg{display:none}
+ #lab #hallStrip #hallItems{padding-inline:2px;gap:2px}
+}
 @media(min-width:560px) and (max-width:700px) and (orientation:landscape){
  #lab .layout .recruit:has(#hallInfo:not([hidden])) #drawCost{grid-column:1/-1;width:100%}
  #lab .layout .recruit:has(#hallInfo:not([hidden])) #labMachine{width:43%;justify-self:start}
