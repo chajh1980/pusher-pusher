@@ -1706,6 +1706,68 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #choices:has([data-choice="kit-back"]):has([data-deck-focus]) button:not([data-deck-focus]):hover{border-color:#856344}
 }
 
+/* The same controls stay in the pad focus order at every cabinet size. */
+#rollStatus{display:contents}
+#lab .recruit #labMachine{min-width:0;object-fit:fill}
+@media(min-width:1000px) and (min-height:640px){
+ #lab .layout{
+  --action:clamp(36px,4.6dvh,48px);
+  --tools:clamp(30px,4dvh,42px);
+  --reserve:calc(var(--tools) + 5px)
+ }
+ #lab .layout .recruit:has(#duel[hidden]){
+  --lift:0px;--status:clamp(33px,4.4dvh,46px);--counts:0px;
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0;
+  padding-top:calc(14px + var(--lift) + var(--status) + var(--counts))
+ }
+ #lab .layout .recruit:has(#duel[hidden]):has(>#cabinets:not([hidden])){--lift:clamp(38px,5.25dvh,54px)}
+ #lab .layout .recruit:has(#rollStatus #pressRail:not([hidden]) #poolMix:not([hidden])){--counts:clamp(22px,3dvh,32px)}
+ #lab .recruit #rollStatus{
+  position:absolute;inset:calc(8px + var(--lift)) 14px auto;height:var(--status);
+  display:flex;align-items:center;gap:5px;z-index:3;
+  background:#102b3cdb;border-radius:6px;color:#ffe8ac;
+  font:600 clamp(12px,1.05vw,18px)/1.1 system-ui;font-variant-numeric:tabular-nums
+ }
+ #lab .recruit #rollStatus:has(#drumMeter[hidden]):has(#claw[hidden]):not(:has(#pressRail:not([hidden]))){display:none}
+ #lab .recruit #rollStatus #drumMeter:not([hidden]),#lab .recruit #rollStatus #claw,
+ #lab .recruit #rollStatus #pressRail{
+  position:static;display:flex;height:100%;width:auto;max-width:none;align-items:center;
+  font:inherit;gap:4px;white-space:nowrap
+ }
+ #lab .recruit #rollStatus #drumMeter:not([hidden]){background:none;padding:0 0 0 9px;margin-right:auto}
+ #lab .recruit #rollStatus #pressRail button,#lab .recruit #rollStatus #claw{
+  display:flex;height:100%;align-items:center;justify-content:center;gap:6px;
+  padding:0 8px;clip-path:none;border-radius:5px;background:#244658;box-shadow:inset 0 0 0 1px #6d96a7a3
+ }
+ #lab #rollStatus #pressRail #jackpot[data-ready=true]{color:#fff7c7;background:#af4328;box-shadow:inset 0 0 0 2px #ffd278}
+ #lab #rollStatus #pressRail #voucher{background:#155452;color:#c6fff2}
+ #lab #rollStatus #pressRail #jackpot span{margin:0 2px;gap:5px}
+ #lab #rollStatus #pressRail #poolMix{
+  position:absolute;inset:100% 0 auto;height:var(--counts);display:flex;align-items:center;
+  justify-content:center;gap:7px;color:#effffb;padding:0;background:none;font-size:.96em
+ }
+ #lab #rollStatus #pressRail #poolMix small{display:inline;color:#e3f0f2;font-size:1em}
+ #lab #rollStatus #poolMix i{width:13%;margin:0 4px;border-radius:2px}
+ #lab .recruit #rollStatus #claw:enabled{background:#185955;box-shadow:inset 0 0 0 1px #6dc1ae}
+ #lab .recruit #rollStatus #claw svg{width:17px;height:17px}
+ #lab .recruit #rollStatus:has(#claw:not([hidden])) #voucher b{display:none}
+ #lab .recruit #rollStatus:has(#claw:not([hidden])):has(#voucher:not([hidden])) #jackpot b{display:none}
+ #lab .recruit #drawLab{height:100%;grid-area:1/1;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--action);gap:5px}
+ #lab .recruit #drawRest,#lab .recruit #drawCost{
+  width:calc(50% - 3px);height:var(--action);clip-path:none;border-radius:5px;
+  font:700 clamp(14px,1.85dvh,19px)/1.08 system-ui;text-shadow:none
+ }
+ #lab .recruit #drawRest{grid-area:1/1;align-self:end;justify-self:end;background:#26465c;color:#fff0ce;box-shadow:inset 0 0 0 1px #95adba,inset 0 -3px #172f41}
+ #lab .recruit #drawCost{justify-self:start;background:#ffdb90;color:#342516;box-shadow:inset 0 1px #ffefbc,inset 0 -3px #ce904b}
+ #lab .recruit #drawRest.skips-claw:after{width:auto;color:#dce7f0;margin-left:4px}
+ #lab .recruit #clawAim{height:var(--action)}
+ #lab .recruit #clawAim #grab{display:flex;align-items:center;justify-content:center;gap:9px}
+ #lab .layout #kit button{clip-path:none;border-radius:5px;font-size:clamp(13px,1.7dvh,17px);background:#183246}
+ #lab .layout .recruit:has(#duel[hidden]) .workshop{background:linear-gradient(#264b5c,#142e42)}
+ #lab .recruit #drawLab:is(:focus-visible,[data-deck-focus]) #drawCost,
+ #lab .recruit :is(#drawRest,#claw,#grab):is(:focus-visible,[data-deck-focus]){outline:3px solid #a0fff1;outline-offset:0}
+}
+
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
 @media(min-width:1050px) and (min-height:670px){
@@ -1747,14 +1809,17 @@ body.front-boot,body.front-visible{background-image:none}.front-boot .workshop,.
 <section class="recruit" aria-label="Expedition command">
 <i class="corners"></i><div class="workshop"></div>
 <strong class="heading" id="phase"></strong>
-<span id="drumMeter" hidden><span id="drumEnergy"></span></span><button id="drawLab" disabled><canvas id="labMachine" width="300" height="360" aria-hidden="true"></canvas><span id="drawCost">Recruit once</span></button>
+<div id="rollStatus">
+<span id="drumMeter" hidden><span id="drumEnergy"></span></span>
+<div id="pressRail" hidden><button id="jackpot" hidden></button><button id="voucher" hidden></button><div id="poolMix"></div></div>
+<button id="claw" hidden aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 1v6M9 7h6v4H9zM9 10l-6 5 4 7 2-4m6-8 6 5-4 7-2-4M12 11v6"/></svg><span></span></button>
+</div>
+<button id="drawLab" disabled><canvas id="labMachine" width="300" height="360" aria-hidden="true"></canvas><span id="drawCost">Recruit once</span></button>
 <button id="drawRest" disabled>Draw three</button>
 <div id="hallInfo" role="status" hidden></div>
 <span id="deviceStatus" hidden></span>
 <button id="skipReveal"></button>
-<div id="pressRail" hidden><button id="jackpot" hidden></button><button id="voucher" hidden></button><div id="poolMix"></div></div>
 <div id="clawChoices" role="group" aria-labelledby="clawTitle" hidden></div>
-<button id="claw" hidden aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 1v6M9 7h6v4H9zM9 10l-6 5 4 7 2-4m6-8 6 5-4 7-2-4M12 11v6"/></svg><span></span></button>
 <div id="clawAim" hidden><button id="aimLeft">‹</button><button id="grab"></button><button id="aimRight">›</button></div>
 <div id="duel" hidden>
 <div class="banner"><span id="homeIcon"></span><b id="allies"></b><i id="homeHp"></i></div>
@@ -4846,33 +4911,13 @@ function clawRings(c,targets,index,t){
  }
  c.restore();
 }
-function crankLight(c,t,turn){
- c.save();c.translate(121,290);
- c.rotate(turn?turn*Math.PI*2:t*1.8);
- c.lineCap='round';
- for(let i=0;i<2;i++){
-  c.beginPath();c.arc(0,0,32,-1.3,-.18);c.lineWidth=2;c.strokeStyle=light;c.stroke();
-  c.beginPath();c.moveTo(26,-9);c.lineTo(32,1);c.lineTo(37,-10);c.fillStyle=ivory;c.fill();
-  c.rotate(Math.PI);
- }
- c.restore();
-}
-function feedCoin(c,p){
- if(p>=1)return;
- c.save();
- const k=Math.min(1,p*1.36);
- const x=26+46*k,y=246+44*k-19*Math.sin(k*Math.PI);
- glow(c,x,y,30,'#ffaf3d97');
- c.translate(x,y);c.scale(Math.max(.13,1-k*k),1);
- rings(c,0,0,[[15,black],[13,light],[11,brass],[9,gold]]);
- box(c,-2,-6,4,12,ivory);c.restore();
- if(p>.7)star(c,72,290,14*Math.sin(Math.PI*(p-.7)/.3),ivory);
-}
 // The rail and claw share the drum's cabinet coordinates, including its glass offset.
 function paintClaw(c,targets,aim,progress=0,ball=null,t=0){
  const target=targets[aim],x=150+target.x*.5,y=134.5+target.y*.5;
  const descent=Math.min(1,progress/.46),lift=Math.min(1,Math.max(0,(progress-.53)/.47));
- const tip=(60+(y-60)*descent)*(1-lift)+68*lift;
+ const railY=Astrolabe.frame(c.canvas).top+8;
+ const home=railY+23;
+ const tip=(home+(y-home)*descent)*(1-lift)+home*lift;
  const grip=progress<.4?22:Math.max(13,22-(progress-.4)*60);
  c.save();c.lineJoin='round';c.lineCap='round';
  if(!progress){
@@ -4884,8 +4929,8 @@ function paintClaw(c,targets,aim,progress=0,ball=null,t=0){
   const h=lift?tip:y;
   capsule(c,ball,x,h,ball.r*.5,ball.a);
  }
- rail(c,47,43,206,7);
- box(c,x-3,49,6,Math.max(1,tip-65),black);box(c,x-1,49,2,Math.max(1,tip-65),ivory);
+ box(c,x-2,railY,4,Math.max(1,tip-railY-19),black);
+ box(c,x-1,railY,2,Math.max(1,tip-railY-19),ivory);
  for(const side of [-1,1]){
   c.beginPath();c.moveTo(x,tip-21);c.lineTo(x+side*grip,tip-9);c.lineTo(x+side*grip,tip+5);c.lineTo(x+side*(grip-6),tip+11);
   for(const [width,color] of [[8,black],[5,gold],[2,ivory]]){c.lineWidth=width;c.strokeStyle=color;c.stroke()}
@@ -4894,9 +4939,9 @@ function paintClaw(c,targets,aim,progress=0,ball=null,t=0){
  c.restore();
 }
 function paintMachine(c,machine,t,angle,mod,shaking,preview){
+ if(typeof Astrolabe!=='undefined')return Astrolabe.paint(c,machine,t,angle,mod,preview);
  c.clearRect(0,0,300,360);c.save();
  if(shaking)c.translate(Math.sin(shaking*.43)*4,Math.sin(shaking*.8)*2);
- if(typeof Astrolabe!=='undefined'){Astrolabe.paint(c,machine,t,angle,mod,preview);c.restore();return}
  c.save();c.translate(0,-11.5);
  cabinetBack(c);
  c.save();c.beginPath();c.rect(0,0,300,185);c.clip();
@@ -4916,7 +4961,7 @@ function paintMachine(c,machine,t,angle,mod,shaking,preview){
 }
 
 // The glass, grab targets and chute share one physical coordinate system.
-// Keep the two static layers per cabinet out of the animation loop.
+// Only the visible glass needs a cached background.
 const Astrolabe=(()=>{
  const ink='#1b3040',sun='#ffe2a0',white='#fff7cd',aqua='#6df8df';
  const enamel={
@@ -4924,57 +4969,93 @@ const Astrolabe=(()=>{
   relics:['#cbb3ff','#8a75c9','#554779','#bba6dc','#504d7a'],
   parts:['#ffcb73','#e7923f','#ab5a32','#f1bc8f','#885950']
  };
- function layer(draw){
-  const el=document.createElement('canvas');el.width=300;el.height=360;
-  draw(el.getContext('2d'));return el;
+ // The simulation stays in its saved coordinate space. Keep the curved lower
+ // ramps, but size the flat roof and side walls to the available viewport.
+ function frame({width,height}){
+  const scale=Math.min(width/244,height/205);
+  return {scale,left:150-width/(2*scale),top:260-height/scale};
  }
- function body(c,key){
-  const [top,mid,shade,light,deep]=enamel[key];
-  c.save();c.translate(150,337);c.scale(1,.09);disk(c,0,0,118,'#0b1d2959');c.restore();
-  // A glass globe, two enamel bands and a short cream pedestal.
-  rings(c,150,135,[[120,ink],[117,'#d9f6ed'],[114,grad(c,0,20,0,220,[light,deep])]]);
-  plate(c,93,9,114,23,9,ink);plate(c,96,12,108,17,7,mid);
-  box(c,102,13,96,4,top);box(c,101,25,98,4,shade);
-  plate(c,53,231,194,97,12,ink);
-  plate(c,56,234,188,91,10,'#c6a98a');
-  plate(c,56,237,188,80,9,'#fff1d1');
-  plate(c,47,229,206,24,8,ink);plate(c,50,232,200,18,6,mid);
-  box(c,55,233,190,4,top);box(c,55,246,190,4,shade);
-  plate(c,41,316,218,21,6,ink);plate(c,44,319,212,15,4,mid);
-  box(c,49,320,202,3,top);box(c,48,330,204,4,shade);
-  plate(c,66,274,12,30,4,ink);box(c,69,277,3,22,'#587282');
-  rings(c,121,290,[[27,ink],[24,'#efcf94'],[21,'#fff8df'],[18,mid]]);
-  plate(c,164,268,66,42,9,'#ba9575');plate(c,166,270,62,36,8,ink);
-  plate(c,169,276,56,27,5,'#30495a');box(c,165,303,64,5,mid);
+ function pointer(glass,event){
+  const rect=glass.getBoundingClientRect(),{scale}=frame(rect);
+  return {x:(event.clientX-rect.left-rect.width/2)/scale,y:(event.clientY-rect.bottom)/scale+125.5};
  }
- function sheen(c){
-  c.save();c.lineCap='round';
-  for(const [start,end,w,col] of [[3.58,4.14,8,'#e8ffffbd'],[3.35,3.43,6,'#fffef6cc'],[5.3,5.92,3,'#fffde48c'],[.14,.65,3,'#ccffff85']]){
-   c.beginPath();c.arc(150,135,105,start,end);c.strokeStyle=col;c.lineWidth=w;c.stroke();
+ function panel(c,x,y,w,h,r,color){
+  c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=color;c.fill();
+ }
+ function body(c,key,{left,top}){
+  const [rim,mid,shade,light,deep]=enamel[key];
+  const width=300-2*left;
+  panel(c,left,top,width,260-top,10,ink);
+  panel(c,left+1.5,top+1.5,width-3,257-top,9,mid);
+  panel(c,left+3,top+2,width-6,255-top,8,rim);
+  panel(c,left+3,top+6,width-6,251-top,7,shade);
+  panel(c,left+3,top+6,width-6,235-top,7,ink);
+  panel(c,left+5,top+8,width-10,231-top,5,'#dcfff4');
+  panel(c,left+6.5,top+9.5,width-13,228-top,4,grad(c,0,top,0,237-top,[deep,light,deep]));
+  c.save();c.beginPath();c.rect(left+6,top+9,width-12,228-top);c.clip();
+  for(const x of [left+36, left+52, 255-left]){
+   const w=x===left+52?4:12;
+   c.beginPath();c.moveTo(x,top);c.lineTo(x+w,top);c.lineTo(x+w-64,238);c.lineTo(x-64,238);
+   c.fillStyle='#ddfaff18';c.fill();
+  }
+  for(let side of [1,-1]){
+   c.save();c.translate(150,134.5);c.scale(side,1);
+   const edge=150-left-6;
+   c.beginPath();c.moveTo(edge,-13);c.lineTo(114,0);c.arc(0,0,114,0,Math.asin(102.5/114));
+   c.lineTo(edge,102.5);c.closePath();c.fillStyle=ink;c.fill();
+   c.strokeStyle='#b0e2df';c.lineWidth=2;c.stroke();
+   c.beginPath();c.arc(0,0,118,.07,1.08);c.strokeStyle=mid;c.lineWidth=3;c.stroke();
+   for(let j=0;j<3;j++)box(c,edge-9-j*5,80,2,11,'#7396a2');
+   c.restore();
   }
   c.restore();
+  box(c,left+11,top+13,2,24,'#edffffbc');box(c,left+11,top+40,2,6,'#edffffbc');
+  box(c,287-left,top+13,1,35,'#edffff92');
+  panel(c,left+4,240,width-8,15,3,mid);
+  box(c,left+8,241,width-16,1,rim);
+  panel(c,128,239,44,17,5,shade);panel(c,130,240,40,14,4,ink);
+  box(c,133,249,34,3,'#456076');
+  for(const x of [left+13,287-left])rings(c,x,247,[[3,shade],[2,rim]]);
  }
- const housing={};
- let reflection;
+ let cached;
  function paint(c,m,t,angle,mod,peek){
-  const key=m.cabinet||'troops';
-  housing[key]??=layer(ctx=>body(ctx,key));reflection??=layer(sheen);
-  c.drawImage(housing[key],0,0);
+  const el=c.canvas,w=el.clientWidth,h=el.clientHeight;
+  if(!w||!h)return;
+  const ratio=Math.min(2,window.devicePixelRatio||1);
+  const width=Math.round(w*ratio),height=Math.round(h*ratio);
+  if(el.width!==width||el.height!==height){el.width=width;el.height=height}
+  const view=frame(el),{scale,left,top}=view,key=m.cabinet||'troops';
+  if(!cached||cached.width!==width||cached.height!==height||cached.key!==key){
+   const layer=document.createElement('canvas');layer.width=width;layer.height=height;
+   const ctx=layer.getContext('2d');ctx.setTransform(scale,0,0,scale,-left*scale,-top*scale);
+   body(ctx,key,view);cached={key,width,height,layer};
+  }
+  c.resetTransform();c.clearRect(0,0,width,height);c.drawImage(cached.layer,0,0);
+  c.setTransform(scale,0,0,scale,-left*scale,-top*scale);
+  c.save();c.beginPath();c.rect(left+6,top+9,288-left*2,229-top);c.clip();
   for(const b of m.balls){
    const x=150+b.x*.5,y=134.5+b.y*.5,r=b.r*.5;
-   if(y>249)continue;
    if(b.prize){HallUI.token(c,b.prize,x,y,r);continue}
    const rare=[6,7].includes(capsulePrize(b));
    if(rare)glow(c,x,y,2*r,'#ffce6380');
    capsule(c,b,x,y,r,b.a);
    if(rare)star(c,x-r*.5,y-r*.6,2+2*Math.sin(t*3+b.id),white);
   }
-  c.drawImage(reflection,0,0);
-  if(peek)glow(c,200,290,24,'#61eed574');
-  c.save();c.translate(121,290);c.rotate(angle-.55);
-  plate(c,-24,-7,48,14,5,ink);plate(c,-22,-5,44,10,4,'#fff4d2');
-  box(c,-17,-4,34,3,white);c.restore();
-  if(m.open)glow(c,200,290,34,mod==='magnet'?'#ff96a3':'#ffe493');
+  c.restore();
+  if(peek||m.open)glow(c,150,246,19,m.open?sun:aqua);
+  c.save();c.translate(108,247);c.rotate(angle-.55);
+  rings(c,0,0,[[11,ink],[9,white],[7,enamel[key][1]]]);
+  plate(c,-9,-3,18,6,2,ink);box(c,-8,-2,16,4,white);c.restore();
+ }
+ function charge(c,turn){
+  c.beginPath();c.arc(108,247,12,-Math.PI/2,Math.PI*(2*turn-.5));
+  c.strokeStyle=sun;c.lineWidth=2;c.stroke();
+  if(turn===1)star(c,118,238,6,white);
+ }
+ function feed(c,p){
+  if(p>=1)return;
+  const x=89+19*p,y=224+23*p;
+  rings(c,x,y,[[8*(1-p),ink],[7*(1-p),sun],[5*(1-p),gold]]);
  }
  function markScan(c,m,cues){
   c.save();
@@ -4997,7 +5078,7 @@ const Astrolabe=(()=>{
   }
   c.restore();
  }
- return {paint,markScan};
+ return {paint,markScan,frame,pointer,charge,feed};
 })();
 
 const sounds={};
@@ -9712,13 +9793,13 @@ function recruitmentSequence({free=false,destination=null,drops,frames,grip=null
   clock+=Math.min(120,Math.max(0,now-last));last=now;elapsed=timeline(clock);
   const spin=grip?Math.max(0,Math.min(1,(clock/wind-.5)*2)):Math.min(1,elapsed/260);
   paint(frames.length?frames[Math.min(frames.length-1,Math.floor(spin*frames.length))]:machine,elapsed/1000);
-  if(!free)feedCoin(ctx,clock/Math.min(wind,235));
+  if(!free)Astrolabe.feed(ctx,clock/Math.min(wind,235));
   if(grip&&clock<wind)paintClaw(ctx,grip.options,grip.index,clock/wind,grip.ball);
   if(!ejected&&elapsed>=140){ejected=true;sound('melee_hit',.22)}
   cabinet.style.transform=grip?'':'rotate('+Math.sin(spin*Math.PI*4)*(1-spin)*2.2+'deg)';
-  const rect=cabinet.getBoundingClientRect(),scale=Math.min(rect.width/300,rect.height/360);
-  const origin={x:rect.x+(rect.width-300*scale)/2+200*scale,y:rect.y+(rect.height-360*scale)/2+290*scale};
-  if(grip){origin.x=rect.x+rect.width/2+grip.ball.x*.5*scale;origin.y=rect.y+rect.height/2-112*scale}
+  const rect=cabinet.getBoundingClientRect(),{scale}=Astrolabe.frame(rect);
+  const origin={x:rect.x+rect.width/2,y:rect.y+rect.height-13*scale};
+  if(grip){origin.x=rect.x+rect.width/2+grip.ball.x*.5*scale;origin.y=rect.y+31*scale}
   entries.forEach((entry,index)=>{
    const t=elapsed-index*stagger;
    if(t<140||t>=740){entry.node.hidden=true;return}entry.node.hidden=false;
@@ -11313,7 +11394,7 @@ const HallUI=(()=>{
   const charge=Foundry.meter(run),f=run.forge;
   const dock=!run.coins;
   if(dock&&charge!==5&&!f.parts&&!f.troops)return;
-  const parent=dock?$('hallStrip'):$('drawLab').parentElement;
+  const parent=dock?$('hallStrip'):$('rollStatus');
   if(parent!==rail.parentElement)parent.append(rail);
   rail.hidden=false;
   jack.hidden=charge<0||dock&&charge<5;
@@ -11329,7 +11410,7 @@ const HallUI=(()=>{
    const balls=run.machine.balls,amount=balls.filter(b=>b.card>=0).length;
    const blank=balls.filter(b=>b.card===-2).length,boost=balls.length-amount-blank;
    mix.innerHTML='<b>'+names.troops+'</b>'+amount+' / '+balls.length+'<i style="--fill:'+100*amount/Math.max(1,balls.length)+'%"></i>'+
-    '<small>'+L('강화','Buffs','增益','增益')+' '+boost+'<br>'+name('empty')+' '+blank+'</small>';
+    '<small>'+L('강화','Buffs','增益','增益')+' '+boost+'</small><small>'+name('empty')+' '+blank+'</small>';
    mix.title=L('기계 안의 병종 캡슐 / 전체','Troop faces / capsules left','剩余兵种胶囊 / 全部','剩餘兵種膠囊 / 全部');
   }
  }
@@ -11552,7 +11633,7 @@ const HallUI=(()=>{
  function dockTools(){
   const kit=$('kit'),tabs=$('cabinets');
   const focus=kit.contains(document.activeElement)||tabs.contains(document.activeElement)?document.activeElement:null;
-  if(wideWorkshop.matches)$('drumMeter').before(tabs);
+  if(wideWorkshop.matches)$('rollStatus').before(tabs);
   else $('hallStrip').prepend(tabs);
   if(wideWorkshop.matches)document.querySelector('.recruit').after(kit);
   else $('tactics').before(kit);
@@ -12120,8 +12201,7 @@ const HallUI=(()=>{
  let clawAim=null,windup=null,hoverLane=null;
  function glassTarget(e){
   if($('clawChoices').hidden||clawAim||mode!=='plan')return null;
-  const rect=glass.getBoundingClientRect(),scale=Math.min(rect.width/300,rect.height/360);
-  const x=(e.clientX-rect.x-rect.width/2)/scale,y=(e.clientY-rect.y-rect.height/2)/scale+45.5;
+  const {x,y}=Astrolabe.pointer(glass,e);
   const distance=b=>Math.hypot(b.x*.5-x,b.y*.5-y);
   const nearest=run.clawTargets().sort((a,b)=>distance(a)-distance(b))[0];
   return nearest&&distance(nearest)<21?nearest:null;
@@ -12186,7 +12266,7 @@ const HallUI=(()=>{
   if(e.pointerId!==windup?.id||mode!=='plan')return;
   const rect=glass.getBoundingClientRect();
   if(clawAim){
-   const x=(e.clientX-rect.x-rect.width/2)*2/Math.min(rect.width/300,rect.height/360);
+   const x=Astrolabe.pointer(glass,e).x*2;
    const d=clawAim.options.map(b=>Math.abs(b.x-x)),next=d.indexOf(Math.min(...d));
    if(next!==clawAim.index)aimBy(next-clawAim.index);
    return;
@@ -12374,7 +12454,7 @@ const HallUI=(()=>{
   if(mode==='plan'&&!alternate()&&run.peek&&!clawAim&&typeof Astrolabe!=='undefined')Astrolabe.markScan(ctx,machine,scanCues);
   if(mode==='plan'&&alternate()&&run.cabinets[run.counter].scan)
    Astrolabe.markScan(ctx,machine,run.cabinets[run.counter].scan.map(b=>({id:b.id,cue:b.prize==='empty'?'empty':'full'})));
-  if(!reduced.matches&&!clawAim&&windup)crankLight(ctx,t,windup?.turn);
+
   if(mode==='plan'&&!$('clawChoices').hidden){
    const targets=clawAim?.options||run.clawTargets();
    const index=clawAim?.index??targets.findIndex(b=>b.lane===hoverLane);
@@ -12385,18 +12465,9 @@ const HallUI=(()=>{
    else delete strip.dataset.effect;
    if(index>=0){
     paintClaw(ctx,targets,index,0,null,t);
-    const color=clawColors[targets[index].lane];
-    rings(ctx,150,199,[[28,black],[26,color],[23,'#17233a']]);
-    glow(ctx,150,199,24,color+'82');
-    ctx.save();ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(cards[index].querySelector('canvas'),128,177,44,44);ctx.restore();
    }else clawRings(ctx,targets,-1,t);
   }
-  if(windup&&!clawAim){
-   ctx.beginPath();ctx.arc(121,290,39,-Math.PI/2,Math.PI*(2*windup.turn-.5));
-   ctx.strokeStyle='#fff299';ctx.lineWidth=5;ctx.stroke();
-   if(windup.turn===1)star(ctx,146,262,11,ivory);
-  }
+  if(windup&&!clawAim)Astrolabe.charge(ctx,windup.turn);
  }
  let idleTimer;
  function refreshIdle(){
@@ -13422,8 +13493,7 @@ const HallUI=(()=>{
   }
   if(!clawAim)return recruit(1);
   if(!event.detail)return $('grab').focus({preventScroll:true});
-  const rect=$('labMachine').getBoundingClientRect(),scale=Math.min(rect.width/300,rect.height/360);
-  const x=(event.clientX-rect.x-rect.width/2)*2/scale;
+  const x=Astrolabe.pointer(glass,event).x*2;
   const distances=clawAim.options.map(b=>Math.abs(x-b.x));
   aimBy(distances.indexOf(Math.min(...distances))-clawAim.index);
  };
@@ -13515,6 +13585,9 @@ const HallUI=(()=>{
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&mode==='play'&&!paused)$('pause').click();
  });
+ new ResizeObserver(()=>{
+  if(run&&mode==='plan'&&!$('drawLab').hidden)showMachine();
+ }).observe(glass);
  new ResizeObserver(()=>{
   if(!run)return;
   Arena.render(run.level,run.region);
