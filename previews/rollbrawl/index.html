@@ -1801,11 +1801,13 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 #lab[data-mode=draw] .recruit > #cabinets{visibility:hidden}
 #lab[data-mode=draw] .deck #hallStrip{opacity:.72}
 #lab #bankCoins>span,#lab #balance{min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums}
+#lab .deck #cabinets [data-cabinet=parts] small{min-width:calc(19px + 2.8ch);font-variant-numeric:tabular-nums}
 @media(max-width:999px),(max-height:639px){
  #lab[data-mode=draw] .recruit #hallInfo{visibility:hidden}
 }
 @media(max-width:700px){
  #lab .orders #hallStrip:has(#cabinets:not([hidden])){justify-content:flex-start}
+ #lab .deck #cabinets [data-cabinet=parts] small{min-width:2.8ch}
 }
 @media(min-width:560px) and (max-width:700px) and (orientation:landscape){
  #lab .layout .recruit:has(#hallInfo:not([hidden])) #drawCost{grid-column:1/-1;width:100%}
