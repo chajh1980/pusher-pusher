@@ -1798,7 +1798,19 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab .recruit #rollStatus #jackpot span{gap:3px}
 }
 
-#lab[data-mode=draw] :is(#hallStrip,#cabinets){visibility:hidden}
+#lab[data-mode=draw] .recruit > #cabinets{visibility:hidden}
+#lab[data-mode=draw] .deck #hallStrip{opacity:.72}
+#lab #bankCoins>span,#lab #balance{min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:999px),(max-height:639px){
+ #lab[data-mode=draw] .recruit #hallInfo{visibility:hidden}
+}
+@media(max-width:700px){
+ #lab .orders #hallStrip:has(#cabinets:not([hidden])){justify-content:flex-start}
+}
+@media(min-width:560px) and (max-width:700px) and (orientation:landscape){
+ #lab .layout .recruit:has(#hallInfo:not([hidden])) #drawCost{grid-column:1/-1;width:100%}
+ #lab .layout .recruit:has(#hallInfo:not([hidden])) #labMachine{width:43%;justify-self:start}
+}
 
 /* The chute holds only completed draws. Claw aiming and scans have their own view. */
 #lab .recruit{--tray:clamp(44px,6.6dvh,70px)}
@@ -10024,7 +10036,8 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,fra
  reduced.addEventListener('change',motion);
  if(reduced.matches){finish(true);return cancel}
  let last=performance.now(),elapsed=0,clock=0,ejected=false;
- const wind=grip?480:accents?260:single?225:140,unseal=single?390:130;
+ const wind=grip?480:single?210:accents?260:140;
+ const unseal=single?(accents?170:390):130;
  // Let the whole troop roll settle before fading. Workshop drops fly straight to inventory.
  const stagger=accents?180:110;
  const end=440+(entries.length-1)*stagger+(accents?1120:300);
@@ -11807,7 +11820,7 @@ const HallUI=(()=>{
   const partTab=$('cabinets').querySelector('[data-cabinet=parts]');
   partTab.querySelector('span').textContent=modern?itemLabel:names.parts;
   partTab.querySelector('small').innerHTML=modern?icon('ticket',17)+'×'+f.parts:icon('coin',15)+Hall.price.parts;
-  bank.innerHTML=(s.bank?L('다시 뽑기','Reopen','继续抽取','繼續抽取'):L('이월 후 배치','Save & deploy','存钱布阵','存錢布陣'))+' '+icon('coin',16)+(s.bank||run.coins);
+  bank.innerHTML=(s.bank?L('다시 뽑기','Reopen','继续抽取','繼續抽取'):L('이월 후 배치','Save & deploy','存钱布阵','存錢布陣'))+' '+icon('coin',16)+'<span>'+(s.bank||run.coins)+'</span>';
   const canFit=s.plates&&!run.attempts&&run.owned.some(u=>!s.armored.includes(u.role));
   items.innerHTML=icon(canFit?'forge':'shield',18)+'<span>'+(canFit?L('장착','Equip','装备','裝備'):L('보관함','Kit','库存','庫存'))+'</span>'+(s.plates?' ×'+s.plates:'');
   items.classList.toggle('fit',!!canFit);
@@ -13223,11 +13236,11 @@ const HallUI=(()=>{
   $('drawLab').disabled=!plan||!recruiting;
   $('phase').textContent=$('duel').hidden?L("서약의 성물","Oath Relic","誓约圣物","誓約聖物"):playing?L("전투 중","In battle","战斗中","戰鬥中"):L("출전 준비","Prepare","准备出战","準備出戰");
   if(recruiting||state==='draw')command(null);
-  $('drawCost').innerHTML='<span class="recruit-label">'+L("1회 뽑기","Recruit once","招募一次","招募一次")+'</span>'+icon('coin')+' 1';
-  $('drawLab').setAttribute('aria-label',L("1회 뽑기 1코인","Recruit once, 1 coin","招募一次，1金币","招募一次，1金幣"));
   const batch=$('drawRest');
   batch.disabled=!plan||!recruiting;
   if(state!=='draw'){
+   $('drawCost').innerHTML='<span class="recruit-label">'+L("1회 뽑기","Recruit once","招募一次","招募一次")+'</span>'+icon('coin')+' 1';
+   $('drawLab').setAttribute('aria-label',L("1회 뽑기 1코인","Recruit once, 1 coin","招募一次，1金币","招募一次，1金幣"));
    batch.hidden=run.coins<2||!!placingPair();
    const cost=batchSize();
    const label=cost===3?L("세 번 뽑기","Draw three","招募三次","招募三次"):L("두 번 뽑기","Draw two","招募两次","招募兩次");
@@ -13730,7 +13743,7 @@ const HallUI=(()=>{
   selected=null;save();controls('draw');sound(rack.drum.singleGate?'slot_tick':'coin_clink_1');
   const epoch=++recruitmentEpoch;
   cancelRecruitment=recruitmentSequence({free:rack.drum.singleGate,drops,frames,single:true,machine:rack.drum,preview:null,portrait:HallUI.portrait,
-   artByRole:{},roleName:HallUI.name,reduced,destination:$('drumMeter'),onOpen(){},onDone(){
+   artByRole:{},roleName:HallUI.name,reduced,destination:$('drumMeter'),accents:wideWorkshop.matches?null:new Map(),onOpen(){},onDone(){
     if(epoch!==recruitmentEpoch)return;
     cancelRecruitment=null;plan();showMachine();
     $('recruitStatus').textContent=drops.map(HallUI.name).join(' · ');sound('slot_win',.24);
