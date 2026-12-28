@@ -1138,7 +1138,6 @@ body:has(#layer:not([hidden])) #storyPointer,body.front-visible #storyPointer{di
 #lab #labGrid .deployable:is(:hover,[data-deck-focus],.drop-target){background-color:#65e4b890;box-shadow:inset 0 0 0 3px #beffed}
 #lab #clawChoices:not([hidden]){display:flex;gap:4px;padding:4px;border:1px solid #ddad69;border-radius:6px;background:linear-gradient(#51354b,#211e34);box-shadow:0 4px 5px #120f19aa}
 #lab #clawChoices button{border-radius:4px;border-color:#a47e56;background:radial-gradient(ellipse at 50% 36%,#53557e,#202035 75%);transition:transform .13s}
-#lab #clawChoices button:is(:hover,[aria-pressed=true],[data-deck-focus]){transform:translateY(-4px);background:radial-gradient(#348678,#14313d);border-color:#ffe8a1;box-shadow:inset 0 -3px #efbc60}
 #lab #clawChoices canvas{display:block;width:clamp(30px,5.5dvh,50px);height:clamp(30px,5.5dvh,50px);image-rendering:pixelated}
 #lab #clawTitle{border-radius:5px 5px 0 0;font-size:12px}
 .recruit-drop span{display:none}
@@ -1176,8 +1175,8 @@ body:has(#layer:not([hidden])) #storyPointer,body.front-visible #storyPointer{di
 
 #lab #clawChoices:not([hidden]){gap:6px;padding:5px;border-color:#a98655;background:linear-gradient(135deg,#3c293a,#171c2c);box-shadow:0 4px 8px #080c16aa}
 #lab #clawChoices button{position:relative;min-height:108px;padding:6px 3px 5px;grid-template-rows:36px auto 1fr auto;gap:3px;align-content:start;border:1px solid #8a7256;border-radius:5px;background:radial-gradient(ellipse at 50% 15%,#555273,#222536 72%);box-shadow:inset 0 0 0 2px #121a2680,0 2px 2px #090e18;animation:clawCardEnter .24s both;animation-delay:calc(var(--pick-order)*45ms);transition:border-color .14s,background .14s,box-shadow .14s}
-#lab #clawChoices button:is(:hover,:focus-visible,[aria-pressed=true],[data-deck-focus]){transform:none;border-color:#ffe1a1;background:radial-gradient(ellipse at 50% 15%,#416f69,#193538 75%);box-shadow:inset 0 0 0 2px #c2995b66,inset 0 -3px #e6ba73,0 2px 5px #080d16}
-#lab #clawChoices button:focus-visible{outline:2px solid #ffefd0;outline-offset:2px}
+#lab #clawChoices button:is(.targeted,[aria-pressed=true],[data-deck-focus]){transform:none;border-color:#ffe1a1;background:radial-gradient(ellipse at 50% 15%,#416f69,#193538 75%);box-shadow:inset 0 0 0 2px #c2995b66,inset 0 -3px #e6ba73,0 2px 5px #080d16}
+body:not([data-input=pointer]) #lab #clawChoices button:focus-visible{outline:2px solid #ffefd0;outline-offset:2px}
 #lab #clawChoices button:active{box-shadow:inset 0 2px 7px #060d17}
 #lab #clawChoices canvas{display:block;width:36px;height:36px;filter:drop-shadow(0 2px 2px #0c1020);image-rendering:pixelated}
 #lab #clawChoices button strong{font-size:13px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
@@ -1208,7 +1207,7 @@ body:has(#layer:not([hidden])) #storyPointer,body.front-visible #storyPointer{di
 #lab #clawChoices button{border-top:3px solid var(--lane);background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--lane) 24%,#132032),#161b2c 78%)}
 #lab #clawChoices button.targeted{border-color:var(--lane);box-shadow:inset 0 0 15px color-mix(in srgb,var(--lane) 35%,transparent),0 0 5px var(--lane)}
 #lab #clawChoices button.targeted canvas{filter:drop-shadow(0 0 3px var(--lane))}
-@media(min-width:1001px) and (min-height:620px){
+@media(min-width:1000px) and (min-height:620px){
  #lab #clawChoices:not([hidden]){padding:3px;gap:4px;background:#101929}
  #lab #clawChoices button{min-height:84px;padding:3px 2px;grid-template-rows:36px auto 1fr;gap:2px}
  #lab #clawChoices .claw-gain{font-size:11px;padding:1px 0;border:0}
@@ -1633,7 +1632,11 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  box-shadow:inset 0 0 0 2px #f2ae4d
 }
 #lab .recruit #pressRail #voucher{color:#b3fff0;border-color:#84e5cf;background:linear-gradient(#215656,#0e2831)}
-#lab #voucher svg{vertical-align:middle}
+#lab #voucher b{display:none}
+#lab #claw span,#lab #claw strong{display:inline-flex;align-items:center;gap:3px}
+#lab #claw strong{font:inherit}
+#lab #drumEnergy small{display:block;text-align:center;font:inherit}
+#lab #claw strong svg{width:14px;height:14px}
 #lab #pressRail #poolMix{color:#caf9f7;border-color:#4f7b81;background:#0c1827ed;font-variant-numeric:tabular-nums;pointer-events:auto}
 #lab #poolMix i{display:block;margin:4px 4px 1px;height:4px;background:linear-gradient(to right,#79e6c4 var(--fill),#3c4551 var(--fill))}
 #lab #hallStrip #pressRail{display:flex;gap:4px;height:100%}
@@ -1750,7 +1753,18 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab #rollStatus #poolMix i{width:13%;margin:0 4px;border-radius:2px}
  #lab .recruit #rollStatus #claw:enabled{background:#185955;box-shadow:inset 0 0 0 1px #6dc1ae}
  #lab .recruit #rollStatus #claw svg{width:17px;height:17px}
- #lab .recruit #rollStatus:has(#claw:not([hidden])) #voucher b{display:none}
+ #lab #rollStatus:has(#claw[hidden]) #voucher b{display:inline}
+ #lab #rollStatus:has(#claw[hidden]) #voucher span{display:none}
+ #lab .recruit #rollStatus #claw strong svg{width:14px;height:14px}
+ #lab .recruit #rollStatus #drumEnergy:before{
+  content:'';display:inline-block;width:10px;height:13px;margin-right:3px;vertical-align:-2px;
+  background:#71f6dc;clip-path:polygon(46% 0,100% 0,60% 40%,92% 40%,17% 100%,36% 57%,0 57%)
+ }
+ #lab:has(#drumMeter:not([hidden])) #energy{display:none}
+ #lab .recruit #drawLab:has(#labMachine:not([hidden])):is([data-deck-focus],:focus-visible){outline:none;box-shadow:none!important;z-index:auto}
+ #lab .recruit:has(#clawChoices:not([hidden])) #labMachine{height:calc(100% - clamp(129px,16dvh,156px))}
+ #lab .recruit #clawChoices strong{font-size:clamp(13px,1.1vw,18px)}
+ #lab .recruit #clawChoices :is(.claw-gain,#clawTitle){font-size:clamp(12px,1vw,16px)}
  #lab .recruit #rollStatus:has(#claw:not([hidden])):has(#voucher:not([hidden])) #jackpot b{display:none}
  #lab .recruit #drawLab{height:100%;grid-area:1/1;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--action);gap:5px}
  #lab .recruit #drawRest,#lab .recruit #drawCost{
@@ -1759,13 +1773,22 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  }
  #lab .recruit #drawRest{grid-area:1/1;align-self:end;justify-self:end;background:#26465c;color:#fff0ce;box-shadow:inset 0 0 0 1px #95adba,inset 0 -3px #172f41}
  #lab .recruit #drawCost{justify-self:start;background:#ffdb90;color:#342516;box-shadow:inset 0 1px #ffefbc,inset 0 -3px #ce904b}
- #lab .recruit #drawRest.skips-claw:after{width:auto;color:#dce7f0;margin-left:4px}
+ #lab .recruit #drawRest.skips-claw:after{content:attr(data-skip);display:block;position:static;height:auto;background:none;opacity:1;transform:none;animation:none;font:500 12px/1.1 system-ui;width:auto;color:#dce7f0;margin-left:4px}
  #lab .recruit #clawAim{height:var(--action)}
  #lab .recruit #clawAim #grab{display:flex;align-items:center;justify-content:center;gap:9px}
  #lab .layout #kit button{clip-path:none;border-radius:5px;font-size:clamp(13px,1.7dvh,17px);background:#183246}
  #lab .layout .recruit:has(#duel[hidden]) .workshop{background:linear-gradient(#264b5c,#142e42)}
  #lab .recruit #drawLab:is(:focus-visible,[data-deck-focus]) #drawCost,
  #lab .recruit :is(#drawRest,#claw,#grab):is(:focus-visible,[data-deck-focus]){outline:3px solid #a0fff1;outline-offset:0}
+}
+
+@media(min-width:1000px) and (max-width:1199px) and (min-height:640px){
+ #lab .recruit #rollStatus:has(#claw:not([hidden])) #drumEnergy span,
+ #lab .recruit #rollStatus:has(#voucher:not([hidden])) #jackpot b{display:none}
+ #lab .recruit #rollStatus,#lab .recruit #rollStatus #pressRail{gap:3px}
+ #lab .recruit #rollStatus #pressRail button,#lab .recruit #rollStatus #claw{padding-inline:4px;gap:3px}
+ #lab .recruit #rollStatus #drumMeter:not([hidden]){padding-left:3px}
+ #lab .recruit #rollStatus #jackpot span{gap:3px}
 }
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
@@ -4622,6 +4645,7 @@ const palettes=[
  ['#fffad9','#fff595','#ffd041','#ff9820','#b64e1b','#602026']];
 palettes.push(['#ffffff','#98faff','#22d1e5','#227a99','#1f6679','#123450'],['#ffeefe','#ffabef','#e358a4','#983563','#72245a','#431937']);
 const icons={
+ energy:'<path fill="#8ef8dc" d="M8 0h6l-4 6h4L4 16l2-7H2z"/>',
  ticket:'<path fill="#633617" d="M0 2h16v5h-2v2h2v5H0V9h2V7H0z"/><path fill="#ffdb76" d="M1 3h14v3h-2v4h2v3H1v-3h2V6H1z"/><path fill="#944723" d="M5 6h3v4H5zM10 3h1v2h-1zm0 4h1v2h-1zm0 4h1v2h-1z"/>',
  forge:'<path fill="#f46b36" d="M7 0h2v2h2v3h-1v2H5V5H4V3h2v1h1z"/><path fill="#ffe788" d="M7 3h2v3H7z"/><path fill="#9eb5cb" d="M0 7h16v2h-2v1h-4v2H6v-2H3V9H1z"/><path fill="#58718b" d="M6 11h4v2h2v2H4v-2h2z"/><path fill="#e5f1ed" d="M1 7h14v1H1z"/>',
  guild:'<path fill="#3caa9b" d="M2 1h12v9h-2v2h-2v2H6v-2H4v-2H2z"/><path fill="#182f48" d="M4 3h8v6h-2v2H6V9H4z"/><path fill="#93ffe1" d="M7 3h2v2h2v2H9v3H7V7H5V5h2z"/><path fill="#ffe3a5" d="M1 0h14v2H1zM7 13h2v3H7z"/>',
@@ -9917,6 +9941,12 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   const index=list.findIndex(group=>group.items.includes(document.activeElement));
   focus(preferred(list[(index<0?(step>0?0:list.length-1):(index+step+list.length)%list.length)]));
  }
+ // The single-draw button also owns the draggable glass. Directional input
+ // should follow the visible price, which sits next to the batch action.
+ function controlRect(element){
+  const cost=element.id==='drawLab'&&document.getElementById('drawCost');
+  return (cost&&cost.offsetWidth?cost:element).getBoundingClientRect();
+ }
  function move(direction){
   const list=groups(),active=document.activeElement;
   const group=list.find(group=>group.items.includes(active));
@@ -9927,10 +9957,10 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
    if(x+dx>=0&&x+dx<9&&y+dy>=0&&y+dy<10)focus(cells[index+dx+dy*9]);
    return;
   }
-  const box=active.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;
+  const box=controlRect(active),x=box.x+box.width/2,y=box.y+box.height/2;
   const horizontal=direction==='left'||direction==='right',sign=direction==='left'||direction==='up'?-1:1;
   const candidates=group.items.filter(element=>element!==active).map(element=>{
-   const rect=element.getBoundingClientRect(),dx=rect.x+rect.width/2-x,dy=rect.y+rect.height/2-y;
+   const rect=controlRect(element),dx=rect.x+rect.width/2-x,dy=rect.y+rect.height/2-y;
    const forward=(horizontal?dx:dy)*sign,cross=Math.abs(horizontal?dy:dx);
    return {element,forward,score:forward+cross*3};
   }).filter(candidate=>candidate.forward>2).sort((a,b)=>a.score-b.score);
@@ -10002,6 +10032,11 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
  },true);
  document.getElementById('goLab').addEventListener('click',()=>{
   if(lab.dataset.mode==='plan'){battleFriendly=recentFriendly;recentFriendly=null}
+ },true);
+ document.addEventListener('pointermove',e=>{
+  if(controlled&&e.pointerType==='mouse'&&(e.movementX||e.movementY)&&!lab.hasAttribute('data-inspecting')){
+   controlled=false;clearMark();
+  }
  },true);
  document.addEventListener('pointerdown',()=>{controlled=false;recentFriendly=null;clearMark()},true);
  document.addEventListener('focusin',event=>{
@@ -11403,7 +11438,9 @@ const HallUI=(()=>{
   jack.title=L('뽑기·스캔·섞기 +1, 제거 +2 · 준비 중 한 번','Draw, scan or shuffle +1 · Remove +2 · Once per battle','抽取、扫描或洗牌 +1，移除 +2。每战一次','抽取、掃描或洗牌 +1，移除 +2。每戰一次');
   jack.setAttribute('aria-label',jackpotLabel+' '+charge+'/5 · '+jack.title);
   voucher.hidden=!f.troops;
-  voucher.innerHTML=icon('ticket',18)+' ×'+f.troops+'<b>'+names.troops+'</b>';
+  voucher.innerHTML='<b>'+L('병종권 사용','Use troop ticket','使用招募券','使用招募券')+'</b><span>'+
+   L('병종권','Troop','招募券','招募券')+'</span> ×'+f.troops;
+  voucher.title=ticketName('troops')+' ×'+f.troops;
   voucher.setAttribute('aria-label',ticketName('troops')+' ×'+f.troops);
   mix.hidden=dock||run.counter!=='troops';
   if(!mix.hidden){
@@ -12260,9 +12297,10 @@ const HallUI=(()=>{
    showMachine();
   }
  }
- glass.addEventListener('pointerleave',()=>{if(!windup&&!clawAim)glassHover(null)});
+ const pointerMode=()=>!['keys','pad'].includes(document.body.dataset.input);
+ glass.addEventListener('pointerleave',()=>{if(!windup&&!clawAim&&pointerMode())glassHover(null)});
  glass.addEventListener('pointermove',e=>{
-  if(!windup&&!clawAim&&e.pointerType==='mouse')return glassHover(glassTarget(e)?.lane??null);
+  if(!windup&&!clawAim&&e.pointerType==='mouse'&&(e.movementX||e.movementY))return glassHover(glassTarget(e)?.lane??null);
   if(e.pointerId!==windup?.id||mode!=='plan')return;
   const rect=glass.getBoundingClientRect();
   if(clawAim){
@@ -12319,17 +12357,21 @@ const HallUI=(()=>{
    effect.className='claw-effect';effect.textContent=effects[role]||'';
    gain.className='claw-gain';
    gain.textContent=boon?L('전원 강화','Team boost','全队强化','全隊強化'):!count?L('새 동료','New ally','新伙伴','新夥伴'):
-    count===1?L('합성 → 능력치 +15%','Fuse → stats +15%','合成 → 属性 +15%','合成 → 屬性 +15%'):
-    count===2?L('합성 → 특성 강화','Fuse → unlock trait','合成 → 特性强化','合成 → 特性強化'):
-    count<6?L('합성 → 능력치 +3%p','Fuse → stats +3pp','合成 → 属性 +3百分点','合成 → 屬性 +3百分點'):
+    count===1?L('합성 → 능력치 +15%','Fuse +15%','合成 +15%','合成 +15%'):
+    count===2?L('합성 → 특성 강화','Fuse for trait','合成 · 特性强化','合成 · 特性強化'):
+    count<6?L('합성 → 능력치 +3%p','Fuse +3pp','合成 +3百分点','合成 +3百分點'):
     L('합성 최대','Fuse maxed','合成已满','合成已滿');
    choice.append(portrait(role),name);
    if(count)choice.append(next);
    choice.append(effect,gain);
-   choice.onpointerenter=choice.onfocus=()=>{
+   const preview=()=>{
     if(!clawAim&&mode==='plan')glassHover(options[i].lane)
    };
-   choice.onpointerleave=choice.onblur=()=>glassHover(null);
+   choice.onfocus=preview;
+   choice.onpointerenter=()=>{if(pointerMode())preview()};
+   choice.onpointermove=e=>{if(e.movementX||e.movementY)preview()};
+   choice.onpointerleave=()=>{if(pointerMode()&&!clawAim)glassHover(null)};
+   choice.onblur=()=>{if(!clawAim)glassHover(null)};
    choice.setAttribute('aria-pressed',i===index);
    choice.onclick=()=>{if(!clawAim)return openClaw(options[i].lane);if(clawAim){aimBy(i-clawAim.index);$('grab').focus({preventScroll:true})}};
    strip.append(choice);
@@ -12398,9 +12440,15 @@ const HallUI=(()=>{
    !run.spins?L('1회 후','After 1 draw','首抽后','首抽後'):
    extra?L('추가 회차','Bonus turn','双转回合','雙轉回合'):
    !targets.length?L('표적 없음','No target','无目标','無目標'):
-   L('집게','Claw','抓取','抓取')+' · '+run.clawCost;
+   L('집게','Claw','抓取','抓取');
+  if(!aiming&&targets.length){
+   const caption=button.querySelector('span');
+   caption.innerHTML+='<strong>'+icon('coin',15)+'1 + '+icon('energy',15)+run.clawCost+'</strong>';
+  }
   const price=L('1코인 + 기력 ','1 coin + ','1金币 + ','1金幣 + ')+run.clawCost+L('',' energy','能量','能量');
   button.title=L('집게 · 전투당 한 번','Claw · Once per battle','抓取 · 每战一次','抓取 · 每戰一次')+' · '+price;
+  if(!aiming&&targets.length)button.setAttribute('aria-label',button.title);
+  else button.removeAttribute('aria-label');
   if(!aiming)return;
   const {options,index}=clawAim;
   $('grab').replaceChildren(roleName(options[index].role));
@@ -12872,7 +12920,14 @@ const HallUI=(()=>{
   $('inscribed').hidden=!result||!codex.carry||!active||!$('inscribed').textContent;
   if(active){
    $('codexSlots').textContent=L("계승 ","Carry ","继承 ","繼承 ")+Number(!!codex.carry)+'/1 · '+L("완주 ","Clear ","通关 ","通關 ")+Number(!!codex.final)+'/1';
-   $('drumEnergy').textContent=L("기력 ","Energy ","能量 ","能量 ")+run.energy+(run.energy>3?'':'/3')+(run.level===1&&run.peek?L(" · 치환 "," · Swap "," · 置换 "," · 置換 ")+Number(!run.replaced)+'/1':'');
+   const energy=$('drumEnergy'),label=document.createElement('span');
+   label.textContent=L("기력 ","Energy ","能量 ","能量 ");
+   energy.replaceChildren(label,run.energy+(run.energy>3?'':'/3'));
+   if(run.level===1&&run.peek){
+    const swap=document.createElement('small');
+    swap.textContent=L("치환 ","Swap ","置换 ","置換 ")+Number(!run.replaced)+'/1';
+    energy.append(swap);
+   }
    $('boons').textContent=['shield','haste'].map(k=>bonusNames[k]+' '+(run.boosts[k]===3?'MAX':run.boosts[k])).join(' · ');
    if(plan&&run.ritualShield)$('boons').textContent+=L(' · 의례 방벽',' · Ritual ward',' · 仪式护盾',' · 儀式護盾')+' +'+run.ritualShield+'%';
   }
@@ -12893,7 +12948,7 @@ const HallUI=(()=>{
    const cost=batchSize(),offer=!$('clawChoices').hidden;
    const label=cost===3?L("세 번 뽑기","Draw three","招募三次","招募三次"):L("두 번 뽑기","Draw two","招募两次","招募兩次");
    batch.classList.toggle('skips-claw',offer);
-   const amount=offer?L('무작위 '+cost+'회','Draw '+cost,'随机抽'+cost+'次','隨機抽'+cost+'次'):label;
+   const amount=L('뽑기 ×','Draw ×','招募 ×','招募 ×')+cost;
    batch.innerHTML=amount+' '+icon('coin')+' '+cost;
    batch.setAttribute('aria-label',label+' '+cost+L("코인",cost===1?" coin":" coins","金币","金幣")+(offer?' · '+batch.dataset.skip:''));
   }
@@ -13671,6 +13726,10 @@ const HallUI=(()=>{
   if($('menuBtn'))$('menuBtn').onclick=()=>{if(exitLesson){if(mode!=='draw')exitLesson();return}if(training){tutorial?.press('back');return}if(mode!=='draw'&&$('layer').hidden){if(clawAim)closeClaw();pauseForMenu();frontDoor?.open()}};
   connectGamepad(setupDeckControls({blocked:()=>!!frontDoor?.isOpen(),intercept(action){
    if(frontDoor?.press(action))return true;
+   if(!clawAim&&mode==='plan'&&!$('clawChoices').hidden){
+    const index=Array.from($('clawChoices').querySelectorAll('button')).indexOf(document.activeElement);
+    glassHover(index<0?null:run.clawTargets()[index]?.lane??null);
+   }
    if(!clawAim&&$('layer').hidden&&inspector.press(action))return true;
    if(['nextCabinet','prevCabinet'].includes(action)){
     changeCabinet(Hall.names[(Hall.names.indexOf(run.counter)+(action==='nextCabinet'?1:2))%3]);return true;
