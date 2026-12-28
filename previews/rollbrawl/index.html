@@ -745,18 +745,17 @@ html:lang(en) :is(.pick span,.slot span){white-space:normal;line-height:1.1;text
 #tileInfo p{margin:.35em 0 0;border-top:1px solid #ffffff24;padding-top:.32em}
 #tileFocus{position:absolute;pointer-events:none;background:#ffd47025;box-shadow:inset 0 0 0 3px #ffde8e;z-index:4}
 .live-effects{display:flex;position:absolute;left:4px;top:4px;z-index:2;gap:2px;pointer-events:none}
-.live-effects i{display:grid;place-items:center;font:bold clamp(12px,1.7dvh,18px)/1 system-ui;color:#affff0;background:#10313a;border:1px solid #78cdbf;border-radius:3px;width:1.22em;height:1.22em}
 .live-effects [data-effect=terrain]{color:#ffe2a2;background:#402852;border-color:#eeaf60}
 .live-effects :is([data-effect=warning],[data-effect=stun],[data-effect=root]){color:#fff2bd;background:#902538;border-color:#ff9970}
 #lab .card.inspected{box-shadow:inset 0 0 0 3px #ffe496;filter:brightness(1.24)}
 #lab[data-mode=play] .card:not(.reserve) .codex-mark{display:none}
-@media(max-height:540px){.live-effects{gap:0;top:0;left:0}.live-effects i{font-size:9px}}
 #lab[data-docked] #command{visibility:hidden}
 
 #tileInfo.compact{padding:.55em .7em;line-height:1.22}
 #tileInfo.compact p{margin:.16em 0 0;padding-top:.16em}
 #tileInfo p:has(i){display:flex;align-items:baseline;gap:.5em}
 #tileInfo i,.live-effects i{display:inline-grid;place-items:center;flex:none;align-self:flex-start;font:bold 14px/1 system-ui;color:#b7fff2;background:#10313a;border:1px solid #78cdbf;border-radius:4px;width:18px;height:18px}
+@media(max-height:540px){.live-effects{gap:0;top:0;left:0}.live-effects i,.live-effects svg{font-size:9px;width:12px;height:12px}}
 #tileInfo i[data-effect=terrain]{color:#ffe2a2;background:#402852;border-color:#eeaf60}
 #tileInfo i:is([data-effect=warning],[data-effect=stun],[data-effect=root]){color:#fff2bd;background:#902538;border-color:#ff9970}
 #lab .card.inspected:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px #ffe496;pointer-events:none;z-index:3}
@@ -1702,6 +1701,407 @@ const term=(()=>{
  };
 })();
 
+// One grid unit is one source pixel. Feet remain in world space while the
+// pelvis, shoulder, weapon and head follow separate, timed pose curves.
+function drawCompany({id,rank,f,profile,back,run,act,a,step,mid,high,breath,wave,blink,hit,local,line,oval,poly,ring,star,legs,fist}){
+ const guardian=id===4,archer=id===5,miner=id===6,rider=id===7,mage=id===8,cleric=id===9,blade=id===10;
+ const citadel=id===11,tide=id===12,smith=id===13,boss=id>=11;
+ const moment=[0,-1,-3,-4,5,9,6,3,1,0][a],crouch=[0,1,3,5,2,1,2,3,1,0][a];
+ const stride=run?[0,3,6,3,0,-3,-6,-3][step]:0;
+ const dx=profile?moment+(run?3:0):0;
+ const bob=breath-crouch+Number(!!run&&step>3);
+ const palette={
+  4:'nNBSI',5:'iJKPZ',6:'kjgGy',7:'lqQAL',8:'lqQAL',9:'mabUw',10:'nlqQA',11:'xXHRV',12:'icCTE',13:'neFMI'
+ }[id], [dark,shade,cloth,bright,edge]=palette;
+ const offset=rider?21:boss?8:blade?-3:miner?-2:0;
+ const y=22+bob+offset,x=dx,faceY=y+(boss?31:guardian?27:miner?23:25);
+ const metal=mid?'G':'S',shine=mid?'y':'I';
+
+ function shaft(x1,y1,x2,y2,d=4,c='g',light='y'){
+  line('o',x1,y1,x2,y2,d+2);line(c,x1,y1,x2,y2,d);line(light,x1,y1+1,x2,y2+1);
+ }
+ function crystal(cx,cy,r,c='T',s='E'){
+  const {P,D}=local(cx,cy);
+  P('o',0,r+2,r+1,0,0,-r-2,-r-1,0);
+  P(c,0,r,r-1,0,0,1,0,-r,-r+1,0);P(s,0,r,-r+1,0,0,2,r-1,0);
+  D('w',-1,2,1);
+ }
+ function arm(s,hx,hy){
+  const ex=Math.round((x+s*12+hx)*.5)+s*2,ey=Math.round((y+13+hy)*.5)-4;
+  for(const [color,n] of [['o',9],[shade,7],[cloth,4]]){
+   line(color,x+9*s,y+13,ex,ey,n);line(color,ex,ey,hx,hy,n-1);
+  }
+  line(edge,x+s*10,y+14,ex,ey+2);oval('o',ex,ey,4,3);oval(metal,ex,ey,3,2);
+  line(shine,ex-2,ey+1,ex+1,ey+1);fist(hx,hy);
+ }
+ function robe(){
+  const hem=cleric||mage||boss?6-y: -7,tail=profile?-(run?26:17)-wave:0;
+  const {P,L,D}=local(x,y);
+  P(dark,-10,18,10,18,15,hem+2,5,hem-1,-3,hem+2,tail-12,hem+wave);
+  P(shade,-9,16,9,12,11,hem+4,3,hem+1,-8,hem+5,tail-9,hem+wave+2);
+  P(cloth,-6,15,7,15,9,hem+5,3,hem+3,0,6,-4,hem+5,-10,hem+6);
+  L(bright,-7,4,tail-8,hem+wave+4,2);
+  if(mid)L(shine,-10,hem+4,11,hem+3,2);
+  if(high)for(const s of [-1,1])P(metal,s*5,14,s*10,12,s*15,hem+3,s*10,hem,s*7,hem+7);
+  P(dark,-12,17,-6,20,8,20,12,15,8,-2,-9,-2);
+  P(cloth,-9,15,-5,18,8,18,10,15,7,3,-7,3);
+  P(bright,-6,15,7,16,3,12,-3,6);
+  L(shade,-7,12,6,7,2);L('o',-9,2,9,2,5);L('j',-9,2,9,2,3);
+  D(metal,profile?6:0,2,3,2);D('Y',profile?6:0,3,1);
+  for(const s of [-1,1]){
+   const w=high?16:mid?14:12;
+   P('o',s*6,18,s*(w-3),20,s*(w+2),14,s*w,10,s*6,13);
+   P(mid?metal:bright,s*7,17,s*(w-3),19,s*w,14,s*(w-1),12,s*8,13);
+   L(mid?shine:edge,s*8,17,s*(w-3),18,2);L(shade,s*9,14,s*w,13,2);
+   if(high)L('Y',s*13,17,s*18,20);
+  }
+  if(back){
+   P(dark,-10,18,10,18,13,hem+3,0,hem,-13,hem+3);
+   P(cloth,-9,17,8,17,11,hem+5,0,hem+2,-11,hem+5);
+   L(bright,-4,12,-6,hem+6,2);L(shade,4,13,6,hem+6,3);
+   crystal(x,y+8,4,metal,shine);
+  }
+ }
+ function head(){
+  const hx=x+(profile?3:0),hy=faceY+Number(wave>1),{P,L,D,stamp}=local(hx,hy);
+  const hair=miner?'v':guardian||archer?'G':rider||smith?'b':cleric?'g':mage?'A':tide?'C':blade?'q':'k';
+  const hood=archer||blade||cleric||smith;
+  const hoodColor=cleric?'b':cloth;
+  D('o',0,1,12,12);D(hood?shade:'d',0,2,11,11);
+  if(!back){
+   D('f',profile?2:0,0,9,9);D('h',profile?3:0,0,8,8);D('p',profile?4:0,0,7,7);
+   for(const eye of profile?[1,8]:[-5,4]){
+    if(blink)L('z',eye-1,-1,eye+2,-1);
+    else stamp(eye-1,1,'zzzz','wwo.','wCo.','.To.');
+    L('k',eye-1,3,eye+1,2);L('t',eye-1,-3,eye+1,-3);
+   }
+   L('f',profile?4:-1,-5,profile?6:1,-5);
+   P(hair,-10,3,-8,9,6,10,9,5,4,6,0,3,-2,6,-6,1,-8,-4);
+   L(hair,-9,5,-9,-4,3);
+   if(archer||mage)P('h',-6,0,-17,5,-13,-1,-8,-3);
+   if(guardian||miner||tide||smith){
+    const n=guardian?12:miner?10:14;
+    P(guardian||miner?'g':'d',-9,-2,-5,-4,1,-6,8,-3,9,-8,4,-n,0,-n-2,-7,-8);
+    P(hair,-8,-3,-5,-5,0,-4,6,-5,9,-3,6,-8,3,-n,0,-7,-3,-n,-7,-6);
+    L(miner?'V':tide?'T':'y',-5,-5,-1,-4,2);L('w',1,-5,3,-5);
+   }
+   if(blade){P('n',-9,-2,9,-3,6,-9,-7,-9);L('Q',-8,-3,8,-4,2)}
+  }else{
+   D(hood?hoodColor:hair,0,1,10,10);L(shade,-6,6,-7,-4,2);L(bright,4,7,7,-2,2);
+  }
+  if(hood){
+   const peak=high?19:mid?16:13;
+   P(dark,-12,-5,-13,6,-7,12,1,peak,10,11,13,4,10,-5,8,4,0,8,-7,4,-9,-6);
+   P(hoodColor,-11,-3,-11,6,-6,11,1,peak-2,9,10,11,5,10,1,6,6,0,9,-7,6);
+   L(cleric?'w':bright,-10,6,-2,peak-4,2);L(edge,-9,7,-5,10);
+   if(mid){L('G',-10,4,0,9,2);L('y',0,9,10,4,2)}
+   if(high)crystal(hx,hy+10,3,'C','E');
+  }
+  if(guardian||rider||citadel||tide){
+   P('o',-12,-3,-12,8,-5,14,5,14,12,8,12,3,-7,2,-8,-5);
+   P(cloth,-11,-2,-11,7,-5,12,5,12,10,7,10,4,-8,3,-9,-3);
+   P(bright,-9,7,-4,12,1,12,-1,6);L(edge,-9,7,-5,11,2);
+   L(metal,-10,4,11,5,3);L(shine,-9,5,11,6);
+   if(back)D(cloth,0,1,9,7);
+   if(mid)crystal(hx+(profile?5:0),hy+6,3,'R','V');
+   if(high&&!boss){
+    P('k',-3,11,-1,18,-9,23,-19-wave,21,-22-wave,14,-13,17,-5,14);
+    P(rider?'A':'R',-3,13,-3,18,-9,21,-17-wave,20,-20-wave,16,-12,19);
+    L(rider?'L':'V',-4,19,-13,20,2);D('y',-2,13,3,2);
+   }
+  }
+  if(archer){
+   if(high){P('P',-7,10,-19-wave,21,-18,14,-10,9);L('Z',-8,10,-16,17)}
+   let bx=hx+(back?0:-10);
+   for(let i=0;i<5;i++){
+    bx+=Math.round((wave-stride*.4)/3);const by=hy-i*4-4;
+    oval('g',bx,by,3,3);oval('y',bx-1,by+1,2);line('Y',bx-2,by+2,bx,by+1);
+   }
+   oval('J',bx,hy-22,3,2);
+  }
+  if((miner||smith)&&!back){
+   L('j',-11,5,11,5,4);
+   for(const ox of profile?[-2,7]:[-5,5]){
+    D('o',ox,6,5);D(metal,ox,6,4);D('c',ox,6,3);D('T',ox-1,7,2);D('w',ox-1,8,1);
+   }
+   if(miner){P('r',-10,8,-6,14,2,16,8,13,10,9);L('V',-7,12,-1,14,2)}
+  }
+ }
+ function pack(){
+  const {P,L,D}=local(x+(profile?-13:0),y+12);
+  if(archer&&mid){
+   for(const dx of [-4,0,4]){
+    L('j',0,6,dx-6,21,2);L('U',1,6,dx-5,21);
+    L('R',dx-5,18,dx-8,23,3);L('V',dx-6,19,dx-7,23);
+   }
+   P('j',-6,8,5,10,6,-9,0,-12,-5,-10);L('G',-6,7,4,9,3);L('V',-4,-9,3,-8);
+  }
+  if(miner&&mid)for(const n of high?[-5,5]:[0]){
+   L('o',n,-9,n,10,11);L('r',n,-9,n,10,9);L('v',n-2,-9,n-2,10,2);
+   for(const h of [-8,0,9])L('G',n-5,h,n+5,h,3);
+  }
+ }
+ function shield(){
+  const hy=y+5-wave+(hit?4:0),hx=x+(profile?17+moment*2:back?-11:0);
+  arm(1,hx-4,hy);
+  const w=(high?15:mid?13:10)+(profile?-2:2),h=high?21:mid?18:13;
+  const {P,L,D}=local(hx,hy);
+  for(const [i,c] of ['o',metal,'n','B'].entries()){
+   const u=w-i,v=h-i;
+   P(c,-u,v-5,0,v,u,v-5,u,-v+10,0,-v,-u,-v+10);
+  }
+  P('N',0,h-4,w-4,h-8,w-4,-h+11,0,-h+5);
+  L('I',-w+4,h-7,-w+4,-h+12);L(shine,-w+2,h-6,0,h-2,2);
+  if(high)for(const s of [-1,1]){
+   for(let j=0;j<3;j++)L('y',s*6,3-j*3,s*(w+4-j*2),11-j*4,2);
+   L('G',s*4,-4,0,-14,2);
+  }
+  if(!back){
+   if(mid)for(let k=0;k<8;k++){const t=k*Math.PI/4;L('G',0,0,Math.round(Math.cos(t)*10),Math.round(Math.sin(t)*10),2)}
+   D('j',0,0,7);D('G',0,0,6);D('y',-1,1,4);D('Y',-2,2,2);
+   if(high)stampLion();
+  }else L('j',0,-7,0,8,4);
+  function stampLion(){local(hx,hy).stamp(-4,4,'.yYYYYYy.','yyYYYYYyy','YkkYYYkkY','wYgYYYgYw','.YykkkyY.','..yYkYy..','...yYy...')}
+ }
+ function bow(){
+  const draw=[0,3,9,15,17,-4,-3,0,2,0][a];
+  const hx=x+(profile?21:back?-12:10)+Math.round(moment/2),hy=y+(profile?11:6)+wave+(act?3:0);
+  const H=mid?24:19,limb=high?15:11;
+  arm(1,hx,hy);
+  const {L,P}=profile?local(hx,hy,10,act?0:-4+wave):local(hx,hy,1,back?1.8:-1.8);
+  for(const s of [-1,1]){
+   for(const [w,c] of [[5,'o'],[3,high?'G':'g'],[1,high?'Y':'y']]){
+    L(c,0,0,3,s*9,w);L(c,3,s*9,0,s*(H-7),w);L(c,0,s*(H-7),-limb,s*H,w);
+   }
+   if(mid)P(shine,-limb,s*H,-limb+6,s*(H-1),-limb-3,s*(H+4));
+   L('b',-limb,s*H,-limb-draw,0);
+  }
+  arm(-1,profile?hx-limb-draw:x-6,profile?hy:y+14);
+  if(a<5||a>8){
+   L('j',-limb-draw,0,10,0,3);L('Y',-limb-draw,1,10,1);
+   P('I',8,4,16,0,8,-3);L('W',8,3,16,0);
+  }
+ }
+ function bomb(){
+  const hx=x+(profile?[18,17,22,19,23,26,27,23,20,18][a]:back?-18:hit?20:7);
+  const hy=y+[9,14,22,28,30,24,17,9,7,9][a]+wave-(profile?0:5);
+  arm(1,hx,hy);
+  if(act&&a>=5&&a<9)return;
+  const r=high?13:mid?11:9;
+  oval('o',hx,hy,r);oval('n',hx-1,hy+1,r-2);oval('B',hx-3,hy+3,r-5);
+  line('I',hx-6,hy+5,hx-3,hy+7,2);
+  if(high){line('G',hx-r,hy-2,hx+r,hy+2,4);line('y',hx-r,hy,hx+r,hy+4)}
+  line('g',hx,hy+r,hx+3,hy+r+6,4);line('V',hx+1,hy+r,hx+4,hy+r+6,2);
+  star(hx+4,hy+r+6,4+wave,'V');star(hx+7,hy+r+10,2,'Y');
+ }
+ function horse(){
+  // The two diagonal pairs trade the supporting hoof on contact frames.
+
+  const rise=act?[0,4,10,13,7,0,0,0,0,0][a]:0;
+  const ground=24+bob,neck=ground+12+rise;
+  const {P,L,D}=local(x,ground);
+  if(profile){
+   P('a',-19,7,-29,5,-37+wave,-4,-42,-9+wave,-31,-9,-20,-2);
+   L('w',-19,5,-30,1,3);L('b',-29,1,-39,-7+wave,3);
+  }
+  for(const side of [-1,1])for(const foot of [-1,1]){
+   const j=(step+(side*foot>0?4:0))%8;
+   const hip=x+(profile?foot*16+side*2:side*8);
+   const tx=(profile?foot*17+side*4:side*10)+(run&&profile?[12,6,-1,-8,-13,-8,0,10][j]:0);
+   const h=(run?[0,0,0,2,7,11,7,3][j]:0)+(foot>0?rise:0);
+   const knee=hip+foot*(profile?5:0)+(run?Math.round(stride/2):0);
+   for(const [c,n] of [['o',7],[side>0?'b':'a',5],[side>0?'w':'s',2]]){
+    line(c,hip,ground,knee,11+h,n);line(c,knee,11+h,tx,h+3,n-1);
+   }
+   line('n',tx-2,h+1,tx+3,h+1,4);line('G',tx-2,h+4,tx+2,h+4,2);
+  }
+  D('o',0,0,profile?26:15,12);D('s',0,0,profile?25:14,11);
+  D('w',0,3,profile?24:13,8);
+  P('l',-16,8,15,9,14,-6,1,-13,-14,-7);
+  P(mid?'Q':'q',-14,8,13,8,12,-5,1,-10,-12,-5);
+  L(metal,-13,-6,1,-11,2);L(shine,1,-11,13,-5,2);
+  const front=x+(profile?23:0),h=neck+wave;
+  if(!back){
+   line('s',front-4,ground,front+1,h,14);line('b',front,ground,front+3,h,11);
+   const {P,L,D}=local(front,h);
+   P('a',-8,1,-10,10,-7,8,-5,16,-1,6,3,13,5,5,8,3,12,-8,5,-10,-4,-4);
+   P('w',-5,4,-4,12,-1,4,4,5,8,0,10,-7,5,-8,-1,-4);
+   L('j',0,-5,10,-3,2);L('g',-5,4,4,-6,2);
+   D('o',4,0,2);D('W',5,1);D('m',9,-7,1);
+   if(mid){
+    P(high?'G':'B',-5,7,6,5,10,-2,5,2,0,1,-4,-3);
+    L(shine,-5,7,6,5,2);D('T',0,4,2);
+   }
+   line('j',front+1,h-4,x+1,y+6,2);
+  }else{
+   D('b',0,-2,6,8);L('s',0,-4,wave,-18,6);L('w',-2,-5,wave-2,-17,2);
+  }
+  line('o',x,y,x-4,ground+1,9);line('N',x,y,x-4,ground+1,7);
+  line('I',x-2,y,x-6,ground+1,2);line('G',x-7,ground,x,ground,3);
+ }
+ function lance(){
+  const hx=x+12,hy=y+6+wave,angle=profile?(act?[.74,.94,1.04,.62,.11,0,.13,.39,.52,.65][a]:.68+wave*.04):1.47;
+  arm(1,hx,hy);
+  const {P,L}=local(hx,hy,Math.cos(angle),Math.sin(angle));
+  L('o',-19,0,48,0,5);L('g',-19,0,49,0,3);L('y',-19,1,48,1);
+  P('B',35,0,42,5,56,0,42,-4);P('W',36,0,42,4,56,0);
+  if(mid) L('G',34,-3,34,3,3);
+  if(high){
+   P('q',32,0,28,-10,13,-16-wave,18,-10,14,-6);
+   L('L',30,-2,17,-7,2);
+  }
+ }
+ function sorcery(){
+  const {P,L,D}=local(x,faceY);
+  const w=mid?18:15;
+  P('l',-w,4,-10,9,-6,20,-10,27,-18,29,-9,31,0,26,8,14,10,9,w,6,w+1,3,-4,5,-w,1);
+  P('Q',-w+2,4,-9,9,-5,20,-9,27,-13,29,-8,29,0,24,8,10,w-1,5);
+  P('A',-7,9,-3,21,-8,28,0,22,5,9);
+  L('y',-9,9,8,10,2);L('L',-w,4,4,6,2);
+  if(high){crystal(x,faceY+10,4);star(x-16,faceY+26+wave,4)}
+  const cx=x+(profile?22:20)+moment,cy=y+18+wave+[0,2,6,10,5,0,-2,-3,-1,0][a];
+  arm(-1,x-12,y+8-stride);arm(1,cx,cy-12);
+  if(mid)ring('G',cx,cy,high?14:11,2);
+  if(high)for(let i=0;i<24;i++){
+   const angle=i*Math.PI/12;
+   line('y',cx+Math.round(Math.cos(angle)*15),cy+Math.round(Math.sin(angle)*5+Math.cos(angle)*5),cx+Math.round(Math.cos(angle+.27)*15),cy+Math.round(Math.sin(angle+.27)*5+Math.cos(angle+.27)*5));
+  }
+  crystal(cx,cy,hit?10:7,'A','L');
+  star(cx+wave*4,cy+8-Math.abs(wave),2,'E');
+  if(hit)ring('T',cx,cy,17+(a-4)*3,2);
+ }
+ function prayer(){
+  if(mid){
+   const {P,L}=local(x,faceY);
+   P('G',-9,10,0,high?25:18,9,10,0,7);
+   P('w',-6,11,0,high?22:16,6,11,0,9);
+   L('G',0,9,0,16,2);
+  }
+  const lift=[0,-2,-3,1,6,9,7,4,1,0][a],hx=x+(profile?19:21)+Math.round(stride*.5),hy=y+11+lift+wave;
+  const r=mid?10:6;
+  shaft(hx,hy-26,hx,hy+25,3,'g','y');
+  arm(1,hx,hy);arm(-1,x-14-moment,y+9+lift);
+  if(high)for(let i=0;i<8;i++){
+   const theta=i*Math.PI/4;
+   line('G',hx+Math.round(Math.cos(theta)*8),hy+29+Math.round(Math.sin(theta)*8),hx+Math.round(Math.cos(theta)*15),hy+29+Math.round(Math.sin(theta)*15),2);
+  }
+  ring('G',hx,hy+29,r,3);ring('Y',hx,hy+29,r-1);
+  star(hx,hy+29,4+Number(high)+Number(hit)*3,'Y');
+  if(hit)for(let i=0;i<3;i++)star(x-14-i*4,y+14+i*6+wave,3,'E');
+ }
+ function twinBlades(){
+  const len=high?38:mid?29:20;
+  const {P,L}=local(x,y+18);
+  for(let i=0;i<(high?2:1);i++){
+   const end=wave*2+(run?1:6)-i*11;
+   P('l',-5,2,-18,6-i*5,-len,end+5,-len+4,end,-len,end-2,-17,1-i*5,-6,-4);
+   L('Q',-6,1,-17,4-i*5,3);L('A',-17,4-i*5,-len+2,end+4,2);
+  }
+  for(const side of [-1,1]){
+   const hx=x+side*(15+Math.round(moment*.5)),hy=y+8+side*(stride+wave)+[0,-3,-4,0,9,14,9,3,1,0][a];
+   arm(side,hx,hy);
+   if(!mid&&side<0)continue;
+   const angle=[-.6,-1.2,-1.45,-1.7,-.25,.55,1.2,.6,-.1,-.4][a]*side;
+   const {P,L}=local(hx,hy,Math.cos(angle),Math.sin(angle),side);
+   L('G',4,-4,4,4,2);P('B',5,-2,5,3,14,3,22,high?10:4,14,-1);
+   L('W',6,3,14,3,2);L('E',14,3,22,high?10:4);
+   if(hit)L('T',22,7,24,-9,2);
+  }
+ }
+ if(rider)horse();
+ if(smith){
+  const cx=x,cy=faceY-1;
+  for(let j=0;j<12;j++){
+   const theta=j*Math.PI/6+wave*.07;
+   const {L}=local(cx,cy,Math.cos(theta),Math.sin(theta));
+   L('g',16,0,25,0,7);L('y',21,0,24,0,4);
+  }
+  ring('G',cx,cy,19,5);ring('y',cx,cy,17,2);
+ }
+ if(!rider)legs(x,y,guardian||boss?10:7,!guardian&&!boss);
+ if(!back)pack();
+ if(back&&guardian)shield();
+ if(back&&archer)bow();
+ if(back&&miner)bomb();
+ robe();head();if(back)pack();
+ if(rider){
+  lance();
+  if(!profile&&!back){
+   const {P,D,L}=local(x,35+bob+wave);
+   P('a',-10,0,-11,17,-5,11,5,11,11,17,10,0,5,-13,-5,-13);
+   P('w',-8,1,-9,14,-4,9,4,9,9,14,8,1,4,-11,-4,-11);
+   for(const s of [-1,1]){D('n',s*6,1,2);D('W',s*6,2);D('m',s*3,-8,1)}
+   L('g',-6,-5,6,-5,3);
+   if(mid){P(metal,-9,9,9,9,0,-3);crystal(x,40+bob+wave,3)}
+  }
+ }
+ if(mage)sorcery();
+ if(cleric)prayer();
+ if(blade)twinBlades();
+ if(guardian){arm(-1,x-14,y+4+stride);if(!back)shield()}
+ if(archer&&!back)bow();
+ if(miner){arm(-1,x-13,y+3-stride);if(!back)bomb()}
+ if(citadel){
+  const {L,P,D}=local(x,faceY);
+  for(const s of [-1,0,1]){
+   const u=s*10,h=s?17:22;
+   L('o',u,7,u,h,10);L('g',u,7,u,h,8);L('G',u-1,8,u-1,h,5);
+   L('y',u-3,h,u+3,h,2);L('o',u,h-5,u,h-2,2);
+   for(const j of [-3,0,3])L('y',u+j,h,u+j,h+3,2);
+  }
+  L('G',-14,7,14,7,5);L('Y',-13,9,13,9);
+  crystal(x,faceY+7,4,'R','V');
+  for(const side of [-1,1]){
+   const hx=x+side*(19+moment),hy=y+9+wave+[0,1,4,10,16,20,17,13,6,1][a];
+   arm(side,hx,hy);
+   if(side===1){
+    oval('k',hx,hy+12,8);oval('R',hx,hy+12,6);oval('V',hx-1,hy+13,4);star(hx-2,hy+15,3);
+    ring('y',hx,hy+12,10+wave);
+    if(hit)for(let i=-1;i<=1;i++)star(hx+9*i,hy+24-Math.abs(i)*4,4,'V');
+   }
+  }
+ }
+ if(tide){
+  const {L,P,D}=local(x,faceY);
+  for(const s of [-1,1]){
+   P('c',s*4,9,s*6,20,s*12,15,s*21,23,s*18,9,s*11,5);
+   P('T',s*6,11,s*7,18,s*12,13,s*20,20,s*16,10,s*11,7);
+   L('E',s*12,13,s*20,20,2);
+   L('R',s*11,-15,s*20,-7,4);L('O',s*16,-10,s*17,-4,2);
+   D('y',s*19,-7,2);
+  }
+  crystal(x,faceY+15,8,'T','E');
+  const hx=x+(back?-19:20),hy=y+8+wave;
+  const angle=profile?1.2-.12*moment:1.57;
+  shaft(hx-Math.round(Math.cos(angle)*23),hy-Math.round(Math.sin(angle)*23),hx+Math.round(Math.cos(angle)*30),hy+Math.round(Math.sin(angle)*30),4,'c','E');
+  const spear=local(hx,hy,Math.cos(angle),Math.sin(angle));
+  spear.L('G',27,-8,27,8,5);
+  for(const s of [-1,0,1]){
+   const length=s?44:52;
+   spear.L('y',27,s*9,length-6,s*9,3);
+   spear.P('T',length-11,s*9-4,length,s*9,length-11,s*9+4);
+   spear.L('E',length-10,s*9+2,length,s*9);
+  }
+  arm(back?-1:1,hx,hy);arm(back?1:-1,x+(back?17:-17),y+11+stride);
+  if(hit)for(let i=0;i<5;i++)star(hx+16+i*5,hy-11+i*i,3,'E');
+ }
+ if(smith){
+  for(const side of [-1,1]){
+   const hx=x+side*(22+Math.max(0,moment)),hy=y+10+side*(stride+wave)+[0,-3,-4,10,15,-3,-7,-5,0,0][a];
+   const {P,L,D}=local(hx,hy);
+   arm(side,hx,hy);
+   for(const k of [-1,1]){
+    L('o',k*5,-10,k*5,13,6);L('B',k*5,-10,k*5,13,4);L('I',k*5+1,-8,k*5+1,13);
+   }
+   L('o',-11,15,11,15,7);L('G',-10,15,10,15,5);L('Y',-9,16,8,16);
+   L('o',-10,-9,10,-9,10);L('N',-9,-9,9,-9,8);L('S',-9,-7,8,-7,3);
+   D('g',0,0,6);D('V',0,0,4);D('Y',0,1,2);D('w',-1,2,1);
+   if(hit)for(let j=0;j<3;j++)D(j%2?'I':'W',wave*j,20+j*6,j+2);
+  }
+ }
+
+}
+
 // Eclipse / native pixel shapes. Local coordinates: sole (0,0), y goes up.
 // A frame is drawn from its pose. Neither textures nor resampled parts are used.
 const Eclipse=(()=>{
@@ -2425,20 +2825,21 @@ function raster(id,rank=3,mode=0,f=0,dir=0){
    if(age<3)star(dx,dy,2);
   }
  }
- if(id<2&&!profile)axialHuman(id===1);
+ if(id>=4)drawCompany({id,rank,f,profile,back,run,act,a,step,mid,high,breath,wave,blink,hit,local,line,oval,poly,ring,star,legs,fist});
+ else if(id<2&&!profile)axialHuman(id===1);
  else if(id===3&&profile)profilePriest();
  else [sword,spear,golem,priest][id]();
  const out=pixels.slice();
  for(let i=0;i<pixels.length;i++)if(pixels[i])for(const j of [-W,1,W,-1])if(!pixels[i+j])out[i+j]=rgb.o;
  return {pixels:out,W,H,X,Y,overflow};
 }
-const durations=(id,mode)=>timing[mode===2?id+2:mode].map(t=>mode===1&&id===2?Math.round(t*1.48):t);
+const durations=(id,mode)=>timing[mode===2?(id>=4?2:id+2):mode].map(t=>mode===1&&id===2?Math.round(t*1.48):t);
 return {raster,durations,names,roles};
 })();
 
 // Native pixel poses are shared by collection, deployment and combat.
 const EclipseGame=(()=>{
- const troops={검:0,창:1,골:2},bosses={사:3};
+ const troops={검:0,창:1,골:2,방:4,궁:5,폭:6,기:7,공:8,사:9,암:10},bosses={사:3,공:11,창:12,골:13};
  const frames=[[0,2,5,6],[0,2,4,6],[0,3,5,7]];
  const cache=new Map();
  function image(id,rank,row,pose,facing,side){
@@ -2455,13 +2856,13 @@ const EclipseGame=(()=>{
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
    const col=pixels[(y+y0)*W+x+x0];if(!col)continue;
    const i=(y*w+x)*4,r=col>>16,g=col>>8&255,b=col&255;
-   rgba.data[i]=side?r*.92+g*.29:r;
-   rgba.data[i+1]=side?g*.74:g;
+   rgba.data[i]=side?r*.97+g*.34:r;
+   rgba.data[i+1]=side?g*.71:g;
    rgba.data[i+2]=side?b*.82+r*.08:b;
    rgba.data[i+3]=255;
   }
   c.putImageData(rgba,0,0);
-  canvas.anchor={x:X-x0,y:Y-y0,body:[73,79,80,103][id]};
+  canvas.anchor={x:X-x0,y:Y-y0,body:[73,79,80,103,71,67,62,87,76,72,61,88,90,84][id]};
   canvas.dataset.facing=facing;canvas.dataset.pose=pose;
   if(cache.size>=512)cache.delete(cache.keys().next().value);
   cache.set(key,canvas);
@@ -2469,7 +2870,7 @@ const EclipseGame=(()=>{
  }
  function portrait(canvas,role,frame,row,side,boss,rank){
   const id=(boss?bosses:troops)[role];if(id==null)return false;
-  const facing=id<2?(side?2:0):1;
+  const facing=id<2||[5,6,7,10].includes(id)?(side?2:0):1;
   const sprite=image(id,boss?3:rank,row,frames[row][frame],facing,+!!side);
   const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   const scale=Math.min((w-6)/sprite.width,(h-6)/sprite.height);
@@ -6355,7 +6756,9 @@ const Coast=(()=>{
   }
   function warn(tick,source,positions,delay,type,amount){
    pending.push({due:tick+delay,source,positions,amount,type});
-   for(const pos of positions)events.push({tick,type:'warning',amount:0,pos,id:source.id,until:tick+delay});
+   // UI-only metadata stays out of the saved replay.
+   for(const pos of positions)events.push(Object.defineProperty(
+    {tick,type:'warning',amount:0,pos,id:source.id,until:tick+delay},'threat',{value:{type,damage:amount}}));
   }
   function init(actors){
    units=actors;
@@ -6606,7 +7009,8 @@ const Fields=(()=>{
    if(a&&b){[a.pos,b.pos]=[b.pos,a.pos];slots.set(a.pos,a);slots.set(b.pos,b);emit(tick,'swap',0,a)}
   };
   const warn=(tick,type,tiles,source,damage)=>{
-   const warnings=tiles.map(pos=>({tick,type:'warning',pos,id:source.id,amount:0,until:tick+8}));
+   const warnings=tiles.map(pos=>Object.defineProperty(
+    {tick,type:'warning',pos,id:source.id,amount:0,until:tick+8},'threat',{value:{type,damage}}));
    events.push(...warnings);
    pending.push({at:tick+8,type,tiles,source,damage,warnings});emit(tick,'warn-'+type,0,source);
   };
@@ -6741,7 +7145,8 @@ const FourthPact=(()=>{
       const target=live.filter(u=>!u.side).sort((a,b)=>b.range-a.range||(a.tileOrder??a.id)-(b.tileOrder??b.id))[0];
       if(!target)return;
       pending=Array.from({length:90},(_,p)=>p).filter(p=>Math.abs(col(p)-col(target.pos))+Math.abs(row(p)-row(target.pos))<=1);
-      for(const pos of pending)events.push({tick,type:'warning',pos,until:tick+8,amount:0,id:target.id});
+      for(const pos of pending)events.push(Object.defineProperty(
+       {tick,type:'warning',pos,until:tick+8,amount:0,id:target.id},'threat',{value:{type:'powder',damage:18}}));
      }else if(tick%28===9){
       const source=live.find(u=>u.side);
       if(source)for(const u of live)if(!u.side&&pending.includes(u.pos))hits.push([u,18,source,undefined,'powder']);
@@ -7053,6 +7458,9 @@ const FieldView=(()=>{
   const kind=terrain(field);
   if(!field.code||field.code[2]!=='2'||field.code[1]>='2')
    for(const pos of field.danger)if(field.code!=='c211')cells[pos].dataset.terrain=kind;
+  if(field.code==='c112')for(let p=0;p<90;p++){
+   if(p%9%2===0)cells[p].dataset.terrain='tide';else delete cells[p].dataset.terrain;
+  }
   if(field.code==='c211'||field.code==='c221')for(let pos=27;pos<63;pos++){
    if(cells[pos].dataset.terrain)cells[pos].dataset.mist='true';
    else cells[pos].dataset.terrain='fog';
@@ -7081,7 +7489,7 @@ const FieldView=(()=>{
   const events=outcome.field.events,tiles=new Map(),overlays=[];
   const mark=(pos,type)=>tiles.set(pos,type);
   const stripe=(test,type)=>{for(let pos=0;pos<90;pos++)if(test(pos))mark(pos,type)};
-  if(field.code==='c100')stripe(p=>p%9%2===Math.floor(tick/16)%2,'tide');
+  if(field.code==='c100'||field.code==='c112')stripe(p=>p%9%2===Math.floor(tick/16)%2,'tide');
   else if(field.code==='c211')stripe(p=>Math.floor(tick/16)%2?p<27:p>=27&&p<63,'fog');
   else if(field.code==='c310'){
    stripe(p=>Math.floor(p/9)===(tick<12||Math.floor(tick/12)%2?5:7),tick<12?'mirror-guide':'mirror');
@@ -7336,9 +7744,12 @@ function tileEffects(field,cell,pos,fight,tick,plan){
   else add('제단 · 피해 +40%, 받는 피해 −30%','Altar · Deal 40% more and take 30% less damage.','祭坛 · 伤害+40%，减伤30%','祭壇 · 傷害+40%，減傷30%');
   if(code==='c320'||code==='c321')add('최종 단계에서 활성화','Activates in the final phase.','最终阶段生效','最終階段生效');
  }
- if((tags.has('powder')||tags.has('warning'))&&['c000','c001'].includes(code))add('화약 · 경고 2초 후 아군 피해 28','Powder · 28 damage to allies after a 2s warning.','火药 · 预警2秒后对我军造成28伤害','火藥 · 預警2秒後對我軍造成28傷害');
+ if(plan&&tags.has('powder')&&['c000','c001'].includes(code))add('화약 · 경고 2초 후 아군 피해 28','Powder · 28 damage to allies after a 2s warning.','火药 · 预警2秒后对我军造成28伤害','火藥 · 預警2秒後對我軍造成28傷害');
  if(tags.has('tide')&&code?.startsWith('c1')){
   if(code==='c100'||code==='c101')add('침수 · 사거리 밖에서 1초마다 0.5초 정지','Flood · Stops movement for 0.5s each second while out of range.','积水 · 射程外每秒停步0.5秒','積水 · 射程外每秒停步0.5秒');
+  else if(code==='c112')add('물길 · 적 사수 피해 +35%, 4초마다 열 교대','Tidal lane · Enemy marksmen deal 35% more. Columns alternate every 4s.','潮道 · 敌方射手增伤35%，每4秒交替列','潮道 · 敵方射手增傷35%，每4秒交替列');
+  else if(code==='c111')add('물살 · 2초마다 아군을 중앙으로 한 칸 이동','Current · Pulls allies one cell toward the center every 2s.','水流 · 每2秒将我军向中心拉一格','水流 · 每2秒將我軍向中心拉一格');
+  else if(code==='c102')add('물살 · 2초마다 좌우로 밀어냄','Current · Pushes sideways every 2s, alternating directions.','水流 · 每2秒左右交替推移','水流 · 每2秒左右交替推移');
   else lines.push(StageText.notice(code));
  }
  if(extra?.area.includes(pos)){
@@ -7350,8 +7761,15 @@ function tileEffects(field,cell,pos,fight,tick,plan){
  const terrainCount=lines.length;
  if(!plan)for(const e of fight?.field?.events||[]){
   const now=Math.max(0,tick-1);
-  if(e.type==='warning'&&e.pos===pos&&e.tick<=now&&now<e.until)
-   lines.push(L('타격까지','Impact in','即将命中','即將命中')+' '+(e.until-now)/4+'s');
+  if(e.type!=='warning'||e.pos!==pos||e.tick>now||now>=e.until)continue;
+  const names={
+   powder:['화약','Powder','火药','火藥'],lightning:['낙뢰','Lightning','落雷','落雷'],
+   shell:['포격','Shell','炮击','砲擊'],undertow:['급류','Undertow','暗流','暗流'],
+   crosswave:['십자파','Cross wave','十字波','十字波'],awakening:['각성','Awakening','觉醒','覺醒']
+  };
+  const threat=e.threat,label=names[threat?.type];
+  const source=label?L(...label)+' · '+threat.damage+' '+L('기본 피해','base damage','基础伤害','基礎傷害')+' · ':'';
+  lines.push(source+L('타격까지','Impact in','即将命中','即將命中')+' '+(e.until-now)/4+'s');
  }
  return lines.map((text,i)=>[i>=terrainCount||tags.has('cores')||tags.has('bolt')?'warning':'terrain',text]);
 }
@@ -11680,23 +12098,47 @@ const BattleFeedback=(()=>{
   }
   // Reserve HP, count and boss-marker bounds before placing feedback chips.
   const bars=[],hpStrips=[];
-  for(const {x,y,size,side,lift,hp,change,count,boss} of actors){
-   const bar=Math.round(size*.55),height=Math.max(2,Math.round(size*.065));
-   const left=Math.round(x-bar/2),head=Math.max(1,Math.round(y-lift-(stagger?size*.96+height+1:size*1.01)));
+  for(const {id,x,y,size,side,lift,hp,change,count,boss} of actors){
+   const bar=Math.round(size*(actors.length>14?.49:.55)),height=Math.max(2,Math.round(size*.065));
+   const head=Math.max(1,Math.round(y-lift-(stagger?size*.96+height+1:size*1.01)));
    const badge=count>1&&size>=29,font=Math.max(innerWidth>=1100?12:8,Math.min(12,Math.round(size*.22)));
    const radius=boss?Math.max(2,Math.round(size/16)):0;
    c.font=font+'px Gal';
    const extra=badge?Math.ceil(c.measureText(String(count)).width)+5:0;
-   let top=head;
+   // Centre the full strip, including the count and boss crest. Test the
+   // closest gaps above the head before allowing displacement sideways.
+   const centre=Math.round(x-(bar+extra-radius*4.5)/2);
+   let left=centre,top=head;
    const bounds=()=>({left:left-1-radius*4.5,right:left+bar+2+extra,
     top:Math.min(top-1,badge?top+height-font-1:top-1,top+height/2-radius*1.5),
     bottom:Math.max(top+height+(badge?4:2),top+height/2+radius*1.5)});
-   const blocked=()=>{const a=bounds();return bars.some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)};
-   if(bounds().top<1)top+=1-bounds().top;
-   const initialTop=top;
-   while(blocked()&&bounds().top>height+3)top-=height+3;
-   if(blocked()){top=initialTop;while(blocked())top+=height+3}
-   bars.push(bounds());hpStrips.push({left,top,bar,height,hp,change,side,count,badge,font,radius});
+   const minTop=1+Math.max(1,badge?font-height+1:0,Math.ceil(radius*1.5-height/2));
+   top=Math.max(head,minTop);
+   const home=top,spread=Math.ceil(size*.23);
+   let best=Infinity,bestLeft=centre,bestTop=home;
+   for(const shift of [0,-spread,spread]){
+    left=centre+shift;top=home;
+    for(let pass=0;pass<=bars.length;pass++){
+     const rect=bounds();
+     const other=bars.find(b=>rect.left<=b.right&&rect.right>=b.left&&rect.top<=b.bottom&&rect.bottom>=b.top);
+     if(!other)break;
+     top-=rect.bottom-other.top+1;
+    }
+    const score=home-top+Math.abs(shift);
+    if(top>=minTop&&score<best){bestLeft=left;bestTop=top;best=score}
+    if(best===0)break;
+   }
+   left=bestLeft;top=bestTop;
+   if(!Number.isFinite(best)){
+    for(let pass=0;pass<bars.length;pass++){
+     const rect=bounds();
+     const other=bars.find(b=>rect.left<=b.right&&rect.right>=b.left&&rect.top<=b.bottom&&rect.bottom>=b.top);
+     if(!other)break;
+     top+=other.bottom-rect.top+1;
+    }
+   }
+   bars.push(bounds());hpStrips.push({left,top,bar,height,hp,change,side,count,badge,font,radius,
+    ward:Tactical.effectsOf(frame[id]).ward,tracked:inspector.tracked===id});
   }
   battleFeedback.paint(c,{outcome,time,actors,bars,w,h,point,reduced:reduced.matches,firstBoss:!!run.relic&&!run.chapter,playing:mode==='play',ending});
   if(isles()&&mode==='play'&&outcome.barrage&&time>=13&&time<17){
@@ -11749,9 +12191,11 @@ const BattleFeedback=(()=>{
     c.strokeText(count,left+bar+3,top+height+2);c.fillText(count,left+bar+3,top+height+2);
    }
   }
-  for(const {left,top,bar,height,hp,change,side} of hpStrips){
+  for(const {left,top,bar,height,hp,change,side,ward,tracked} of hpStrips){
+   if(tracked)box(c,left-2,top-2,bar+4,height+4,'#fff196');
    box(c,left-1,top-1,bar+2,height+2,'#09091c');
    box(c,left,top,Math.max(1,Math.round(bar*hp)),height,change>0?'#83ff87':side?'#ff7963':'#61f6ff');
+   if(ward)box(c,left,top-1,bar,1,'#dbc2ff');
   }
 
  }
