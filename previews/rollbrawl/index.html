@@ -1848,6 +1848,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab .recruit #drawTray{left:6px;right:6px;bottom:96px;font-size:11px}
  #lab .recruit #drawTray:is([data-size="3"],[data-size="4"]) b,#lab .recruit #drawTray small{display:none}
  #lab .recruit #drawTray .ready:after{content:'▲';color:#89ffc5;font-size:10px;grid-row:1/3}
+ #lab .recruit #drawTray.dense strong.single{display:none}
  #lab .recruit #drawTray .ready{column-gap:0}
  #lab .recruit #drawTray .ready canvas{max-width:50%;width:auto;object-fit:contain}
  #lab .recruit #drawTray:is([data-size="3"],[data-size="4"]) strong{grid-row:1/3}
@@ -1874,6 +1875,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab .recruit #drawTray :is(b,small){display:none}
  #lab .recruit #drawTray>span{display:flex;gap:0;padding:0}
  #lab .recruit #drawTray canvas{max-width:60%;object-fit:contain}
+ #lab .recruit #drawTray.dense>span:has(strong:not(.single)){flex:1.6}
 }
 
 @media(min-width:1000px) and (min-height:640px){
@@ -1897,11 +1899,15 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 @media(min-width:701px) and (max-width:999px),(min-width:701px) and (max-height:639px),(min-width:601px) and (max-width:700px) and (orientation:landscape){
  #lab .layout .recruit:has(#duel[hidden]):has(#drawTray:not([hidden])) #labInfo:not(:empty){
-  position:absolute;inset:auto 6px 41px;width:auto;background:#0c2031;max-height:32px;grid-area:1/auto/2
+  position:absolute;inset:auto 6px 41px;width:auto;background:#0c2031;max-height:calc(100% - 72px);grid-area:1/auto/2;padding:3px 5px;line-height:1.2;z-index:2
  }
 }
 @media(max-width:700px) and (orientation:portrait),(max-width:600px){
- #lab .layout .recruit:has(#duel[hidden]):has(#drawTray:not([hidden])) #labInfo:not(:empty){bottom:6px;left:12px;width:calc(50% - 15px);max-height:26px;padding:2px}
+ #lab .layout .recruit:has(#duel[hidden]):has(#drawTray:not([hidden])) #labInfo:not(:empty){
+  inset:auto calc(50% + 3px) 6px 12px;width:auto;max-height:calc(100% - 68px);
+  font:500 11px/1.2 system-ui;padding:4px;z-index:2;overflow:auto
+ }
+ #lab .recruit #labInfo .fusion-receipt{padding-left:4px}
 }
 
 /* Short landscape phones need both actions on the same row to leave room for the glass. */
@@ -12508,6 +12514,7 @@ const HallUI=(()=>{
    const item=document.createElement('span'),name=document.createElement('b'),amount=document.createElement('strong');
    name.textContent=roleName(role);
    amount.textContent='×'+count;
+   if(count===1)amount.className='single';
    item.dataset.role=role;
    if(ready){
     item.className='ready';
