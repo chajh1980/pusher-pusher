@@ -946,7 +946,7 @@ nav button:disabled{opacity:.5}
  #lab .recruit #drawRest,#lab .recruit #drawCost{width:49%;height:clamp(45px,6.8dvh,65px);font:600 clamp(15px,1.24vw,20px)/1 var(--display);gap:4px}
  #lab .recruit #drawRest{grid-row:1;grid-column:1;align-self:end;justify-self:end}
  #lab .recruit #drawCost{justify-self:start}
- #lab .recruit:has(#drawRest[hidden]) #drawCost{width:100%}
+ #lab .recruit:has(#drawRest[hidden]):has(#drawTray[hidden]) #drawCost{width:100%}
  #lab .recruit #drumMeter,#lab .recruit:has(#duel[hidden]) #phase{position:absolute;inset:14px auto auto 12px;max-width:32%;z-index:1;padding:4px 6px;background:#132032e6;color:#ffe2a0;font-size:14px;white-space:normal;border-bottom:1px solid #ab8257;pointer-events:none}
  #lab .recruit:has(#duel[hidden]) #labInfo:not(:empty){position:absolute;inset:auto 15px calc(24px + clamp(45px,6.8dvh,65px)) 15px;color:#fff1cd;background:#132032ee;max-height:3lh;pointer-events:none}
  #lab .recruit:has(#duel[hidden]) .workshop{filter:brightness(1.22)}
@@ -1798,6 +1798,8 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab .recruit #rollStatus #jackpot span{gap:3px}
 }
 
+#lab[data-mode=draw] :is(#hallStrip,#cabinets){visibility:hidden}
+
 /* The chute holds only completed draws. Claw aiming and scans have their own view. */
 #lab .recruit{--tray:clamp(44px,6.6dvh,70px)}
 #lab #drawTray{
@@ -1835,36 +1837,40 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 #lab .armyLab .just-drawn:not(.offered) .pick:not(.chosen):not([data-deck-focus]){box-shadow:inset 0 -3px #7ce2c7,inset 0 0 18px #43ecc324}
 @media(min-width:1000px) and (min-height:640px){
- #lab .layout .recruit:has(#drawTray:not([hidden])) #labMachine{align-self:start;height:calc(100% - var(--tray) - 7px)}
+ #lab .layout .recruit:has(#drawTray:not([hidden])) #labMachine{align-self:start;height:var(--rolling-height,calc(100% - var(--tray) - 7px))}
  #lab .layout .recruit:has(#drawTray:not([hidden])):has(#deviceStatus:not([hidden])) #labMachine{height:calc(100% - var(--tray) - 39px)}
+ #lab .layout .recruit:has(#scanTitle) #labMachine{max-height:calc(100% - var(--scan-height,0px) - 8px)}
+ #lab .recruit #fieldNote:has(#scanTitle){padding-block:2px}
  #lab .recruit:has(#drawTray:not([hidden])) #deviceStatus{bottom:calc(21px + var(--action) + var(--reserve) + var(--tray))}
 }
 @media(max-width:999px),(max-height:639px){
  #lab .recruit{--tray:35px}
  #lab .recruit #drawTray{left:6px;right:6px;bottom:96px;font-size:11px}
- #lab .recruit #drawTray:empty{display:none}
- #lab .recruit:has(#drawTray:not([hidden]):not(:empty)) #labMachine{height:calc(100% - 46px);align-self:start}
  #lab .recruit #drawTray:is([data-size="3"],[data-size="4"]) b,#lab .recruit #drawTray small{display:none}
  #lab .recruit #drawTray .ready:after{content:'▲';color:#89ffc5;font-size:10px;grid-row:1/3}
  #lab .recruit #drawTray .ready{column-gap:0}
  #lab .recruit #drawTray .ready canvas{max-width:50%;width:auto;object-fit:contain}
  #lab .recruit #drawTray:is([data-size="3"],[data-size="4"]) strong{grid-row:1/3}
- #lab .recruit:has(#drawTray:not([hidden]):not(:empty)) #deviceStatus{bottom:135px}
+ #lab .recruit:has(#drawTray:not([hidden])) #deviceStatus{bottom:135px}
 }
-@media(min-width:701px) and (max-width:999px),(min-width:701px) and (max-height:639px){
- #lab .layout .recruit:has(#drawTray:not([hidden])){grid-template-rows:minmax(0,1fr) auto;gap:5px;padding:10px 12px 12px}
- #lab .layout .recruit:has(#drawTray:not([hidden])) #drawLab{grid-row:1;height:100%;gap:3px}
+@media(min-width:701px) and (max-width:999px),(min-width:701px) and (max-height:639px),(min-width:601px) and (max-width:700px) and (orientation:landscape){
+ #lab .layout .recruit:has(#drawTray:not([hidden])){grid-template-rows:minmax(0,1fr) 35px;gap:5px;padding:10px 12px 12px}
+ #lab .layout .recruit:has(#drawTray:not([hidden])) #drawLab{grid-row:1;height:100%;grid-template-rows:minmax(0,1fr) 35px;gap:3px}
  #lab .layout .recruit:has(#drawTray:not([hidden])) #drawRest{grid-row:2}
  #lab .layout .recruit:has(#drawTray:not([hidden])) :is(#drumMeter,#labInfo,#phase){position:absolute;top:7px;left:9px}
- #lab .layout .recruit:has(#drawTray:not([hidden])) :is(#drawCost,#drawRest){height:35px}
- #lab .layout .recruit:has(#drawRest[hidden]) #drawTray{bottom:58px}
- #lab .layout .recruit #drawTray{bottom:94px;--tray:30px}
+ #lab .layout .recruit:has(#drawTray:not([hidden])) :is(#drawCost,#drawRest){height:35px;width:100%}
+ #lab .layout .recruit #drawTray{grid-row:1/2;bottom:41px;--tray:30px}
  #lab .layout .recruit #drawTray:is([data-size="3"],[data-size="4"]) small{display:none}
- #lab .layout .recruit:has(#drawTray:not([hidden]):not(:empty)) #labMachine{height:calc(100% - 35px)}
+ #lab .layout .recruit:has(#drawTray:not([hidden])) #labMachine{height:calc(100% - 35px);align-self:start}
 }
-@media(max-width:700px){
- #lab .recruit #drawTray{right:52%;bottom:32px;--tray:25px}
- #lab .layout .recruit:has(#drawTray:not([hidden]):not(:empty)) #labMachine{height:calc(100% - 52px)}
+@media(max-width:700px) and (orientation:portrait),(max-width:600px){
+ /* One shared footer for the receipt and the claw, even before the first pull. */
+ #lab .layout .recruit:has(#duel[hidden]):has(#drawTray:not([hidden])){
+  padding-bottom:36px;grid-template-rows:repeat(2,minmax(0,1fr))
+ }
+ #lab .recruit #drawTray{left:12px;right:calc(50% + 3px);bottom:6px;--tray:25px}
+ #lab .recruit:has(#drawTray:not([hidden])) #claw{left:calc(50% + 3px);right:12px;justify-content:center;height:25px}
+ #lab .recruit:has(#drawTray:not([hidden])) #drawCost{grid-row:1;align-self:end}
  #lab .recruit #drawTray :is(b,small){display:none}
  #lab .recruit #drawTray>span{display:flex;gap:0;padding:0}
  #lab .recruit #drawTray canvas{max-width:60%;object-fit:contain}
@@ -1881,7 +1887,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 
 /* A selected unit or a fusion receipt temporarily replaces the draw record. */
-#lab .recruit:has(#labInfo:not(:empty)) #drawTray{visibility:hidden}
+#lab .recruit:has(#labInfo:not(:empty),#scanTitle) #drawTray{visibility:hidden}
 @media(min-width:1000px) and (min-height:640px){
  #lab .layout .recruit:has(#duel[hidden]):has(#drawTray:not([hidden])) #labInfo:not(:empty){
   position:absolute;inset:auto 14px calc(18px + var(--action) + var(--reserve));z-index:2;
@@ -1889,14 +1895,30 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
   background:#0c2031;border:0;border-radius:6px;line-height:1.35;align-content:safe center
  }
 }
-@media(min-width:701px) and (max-width:999px),(min-width:701px) and (max-height:639px){
+@media(min-width:701px) and (max-width:999px),(min-width:701px) and (max-height:639px),(min-width:601px) and (max-width:700px) and (orientation:landscape){
  #lab .layout .recruit:has(#duel[hidden]):has(#drawTray:not([hidden])) #labInfo:not(:empty){
-  position:absolute;inset:auto 6px 94px;width:auto;background:#0c2031;max-height:32px;grid-area:auto
+  position:absolute;inset:auto 6px 41px;width:auto;background:#0c2031;max-height:32px;grid-area:1/auto/2
  }
- #lab .layout .recruit:has(#duel[hidden]):has(#drawRest[hidden]):has(#drawTray:not([hidden])) #labInfo:not(:empty){bottom:58px}
 }
-@media(max-width:700px){
- #lab .layout .recruit:has(#duel[hidden]):has(#drawTray:not([hidden])) #labInfo:not(:empty){bottom:32px}
+@media(max-width:700px) and (orientation:portrait),(max-width:600px){
+ #lab .layout .recruit:has(#duel[hidden]):has(#drawTray:not([hidden])) #labInfo:not(:empty){bottom:6px;left:12px;width:calc(50% - 15px);max-height:26px;padding:2px}
+}
+
+/* Short landscape phones need both actions on the same row to leave room for the glass. */
+@media(min-width:601px) and (max-height:440px){
+ #lab:not(:has(#story:not([hidden]))) .layout{grid-template-columns:max(27%,204px) minmax(0,1fr)}
+ #lab .layout .recruit:has(#duel[hidden]):has(#drawTray:not([hidden])){
+  grid-template-rows:minmax(0,1fr);padding:6px 8px;gap:0
+ }
+ #lab .layout .recruit:has(#drawTray:not([hidden])) :is(#drawCost,#drawRest){
+  width:calc(50% - 2px);font-size:12px;gap:3px
+ }
+ #lab .layout .recruit:has(#drawTray:not([hidden])) #drawLab{grid-area:1/1}
+ #lab .layout .recruit:has(#drawTray:not([hidden])) #drawCost{justify-self:start}
+ #lab .layout .recruit:has(#drawTray:not([hidden])) #drawRest{grid-area:1/1;align-self:end;justify-self:end;z-index:1}
+ #lab .recruit:has(#drawTray:not([hidden])) .recruit-label{display:none}
+ #lab .recruit:has(#drawTray:not([hidden])) #drawCost:has(.recruit-label):before{content:'×1'}
+ #lab .recruit:has(#drawTray:not([hidden])) #drumEnergy span{display:none}
 }
 
 /* A single row inside the machine, clear of Reveal and the battlefield. */
@@ -1936,7 +1958,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
   100%{filter:brightness(1)}
  }
 }
-@media(max-width:700px){
+@media(max-width:700px) and (orientation:portrait),(max-width:600px){
  #lab[data-mode=draw] .recruit :is(#drawRest,#drawCost){visibility:hidden}
 }
 
@@ -10054,7 +10076,6 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,fra
   if(!free)Astrolabe.feed(ctx,clock/Math.min(wind,235));
   if(grip&&clock<wind)paintClaw(ctx,grip.options,grip.index,clock/wind,grip.ball);
   if(!ejected&&elapsed>=140){ejected=true;sound('melee_hit',.22)}
-  cabinet.style.transform=grip?'':'rotate('+Math.sin(spin*Math.PI*4)*(1-spin)*2.2+'deg)';
   if(accents)showTroops();else showWorkshopDrop();
   if(elapsed>=740+(entries.length-1)*stagger)finish();else raf=requestAnimationFrame(render);
  }
@@ -11745,6 +11766,8 @@ const HallUI=(()=>{
  }
  function render(run,mode,training,aim){
   press(run,mode,training,aim);
+  // Keep cabinet tabs and their row in place until the result is ready.
+  if(mode==='draw')return;
   const modern=Foundry.enabled(run),f=run.forge;
   const plan=mode==='plan',open=!!run.stock&&!training&&Hall.unlocked(run);
   const buying=open&&run.coins>0&&plan&&!aim;
@@ -12472,9 +12495,11 @@ const HallUI=(()=>{
  function renderTray(){
   const tray=$('drawTray');
   if(lastDraw&&(lastDraw.run!==run||lastDraw.level!==run.level||mode==='play'||mode==='result'))lastDraw=null;
-  tray.hidden=mode!=='plan'||!!clawAim||!!alternate()||!!placingPair()||!!run.peek||(!run.coins&&!lastDraw)||scriptedTraining();
+  // Keep the same slot during the roll, but don't show the previous receipt.
+  if(mode==='draw'){tray.replaceChildren();return}
+  tray.hidden=mode!=='plan'||!!clawAim||!!alternate()||!!placingPair()||(!run.coins&&!lastDraw)||scriptedTraining();
   if(tray.hidden)return;
-  if(!lastDraw){tray.replaceChildren();return}
+  if(run.peek||!lastDraw){tray.replaceChildren();return}
   const {groups}=lastDraw;
   const entries=[];
   for(const [role,count] of groups){
@@ -12535,7 +12560,7 @@ const HallUI=(()=>{
   else if(run.peek&&!alternate()&&!clawAim)for(const b of scanCues)if(b.cue==='merge')roles.add(b.role);
   for(const card of document.querySelectorAll('.armyLab [data-offer-role]')){
    card.classList.toggle('offered',roles.has(card.dataset.offerRole));
-   card.classList.toggle('just-drawn',mode==='plan'&&!$('drawTray').hidden&&!!lastDraw?.groups.has(card.dataset.offerRole));
+   card.classList.toggle('just-drawn',mode==='plan'&&!run.peek&&!$('drawTray').hidden&&!!lastDraw?.groups.has(card.dataset.offerRole));
   }
  }
  glass.addEventListener('pointerdown',e=>{
@@ -13177,7 +13202,7 @@ const HallUI=(()=>{
   $('drawLab').disabled=!plan||!recruiting;
   $('phase').textContent=$('duel').hidden?L("서약의 성물","Oath Relic","誓约圣物","誓約聖物"):playing?L("전투 중","In battle","战斗中","戰鬥中"):L("출전 준비","Prepare","准备出战","準備出戰");
   if(recruiting||state==='draw')command(null);
-  $('drawCost').innerHTML=L("1회 뽑기 ","Recruit once ","招募一次 ","招募一次 ")+icon('coin')+' 1';
+  $('drawCost').innerHTML='<span class="recruit-label">'+L("1회 뽑기","Recruit once","招募一次","招募一次")+'</span>'+icon('coin')+' 1';
   $('drawLab').setAttribute('aria-label',L("1회 뽑기 1코인","Recruit once, 1 coin","招募一次，1金币","招募一次，1金幣"));
   const batch=$('drawRest');
   batch.disabled=!plan||!recruiting;
