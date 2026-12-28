@@ -6748,6 +6748,8 @@ const CapsuleVoyage=((Voyage,Drum,Tactical)=>{
  class CapsuleVoyage extends Voyage {
   constructor(seed,chapter=0,past=[],carried=null){
    super(seed,chapter,past,carried);
+   // Rebuilt by replaying the draw log, independently of team/bench swaps.
+   this.recruitOrder=carried?[carried.unit.role]:[];
    if(carried){this.capsuleState=(this.seed^0xfacde857)>>>0;this.labelCapsules()}
   }
   static enemyCurve=[[17,17,8],[17,17,5.5],[17,17,-6],[-2,17,-5.5]];
@@ -6908,6 +6910,8 @@ const CapsuleVoyage=((Voyage,Drum,Tactical)=>{
     if(existing){existing.count++;if(role===this.carried?.unit.role&&existing.count>6)this.energy++}
     else{
      const [unit]=Tactical.formation([role],true);
+     // Scans use a shallow simulation copy. Never mutate the shared list.
+     this.recruitOrder=[...this.recruitOrder,role];
      if(!this.manual&&this.team.length<this.limit)this.deploy(unit);else this.bench.push(unit);
     }
     return role;
@@ -7790,7 +7794,23 @@ const Foundry=(()=>{
  // physical draw order, even when the player has already scanned it.
  function echoes(r,count){
   const sorted=r.machine.balls.filter(b=>b.card>=0).sort((a,b)=>Math.hypot(a.x,a.y-205)-Math.hypot(b.x,b.y-205));
-  return Array.from({length:count},(_,i)=>({newBall:true,card:sorted[i]?.card??((r.seed>>>0)+r.level+i)%10}));
+  const fallback=i=>((r.seed>>>0)+r.level+i)%10;
+  if(count!==2||r.chapter*3+r.level<r.burstFrom)
+   return Array.from({length:count},(_,i)=>({newBall:true,card:sorted[i]?.card??fallback(i)}));
+  // Reserve space for both copies before awarding them. A pair at five
+  // copies must not use the final slot twice. Leave the real drum intact.
+  const counts=Array.from(r.constructor.roles,role=>r.owned.find(u=>u.role===role)?.count||0);
+  return Array.from({length:count},(_,i)=>{
+   const index=sorted.findIndex(b=>counts[b.card]<6);
+   let card;
+   if(index>=0)card=sorted.splice(index,1)[0].card;
+   else{
+    card=fallback(i);
+    for(let j=0;j<counts.length&&counts[card]>=6;j++)card=(card+1)%counts.length;
+   }
+   counts[card]++;
+   return {newBall:true,card};
+  });
  }
  function act(r,event){
   if(!enabled(r)||r.attempts)return false;
@@ -8032,6 +8052,8 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   constructor(seed,chapter=0,past=[],carried=null,state){
    super(seed,chapter,past,carried);
    shop.forge.start(this,this.past.at(-1)?.forge,state?.forgeFrom);
+   this.burstFrom=state?.burstFrom??0;
+   if(!Number.isInteger(this.burstFrom)||this.burstFrom<0||this.burstFrom>12)throw Error('Invalid jackpot version');
    shop.start(this,this.past.at(-1)?.stock);
    this.manual=!!state?.manual;
    if(this.manual&&carried)this.bench.push(...this.team.splice(0));
@@ -8146,8 +8168,8 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    return next&&new Expedition(this.routeSeed,next.chapter,next.past,next.carried,this);
   }
   save(){
-   const {pact,variants,expanded,focus,ritual,retryUsed,bossCurve}=this;
-   return JSON.stringify({...JSON.parse(super.save()),expedition:{forgeFrom:this.forgeFrom,...(this.counter!=='troops'?{counter:this.counter}:{}),pact,variants,expanded,focus,ritual,retryUsed,bossCurve,shakeVersion:this.machine.shakeVersion,...(this.wardEarned?{wardEarned:true}:{})}});
+   const {pact,variants,expanded,focus,ritual,retryUsed,bossCurve,burstFrom}=this;
+   return JSON.stringify({...JSON.parse(super.save()),expedition:{forgeFrom:this.forgeFrom,burstFrom,...(this.counter!=='troops'?{counter:this.counter}:{}),pact,variants,expanded,focus,ritual,retryUsed,bossCurve,shakeVersion:this.machine.shakeVersion,...(this.wardEarned?{wardEarned:true}:{})}});
   }
   static restore(raw){
    const data=JSON.parse(raw);
@@ -8159,9 +8181,13 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    // the current preparation. The next victory enables ticket rules.
    if(data.expedition.forgeFrom===undefined){
     data.expedition.forgeFrom=3*data.chapter+data.level+1;
-    raw=JSON.stringify(data);
    }
-   const run=super.restore(raw);
+   // Old saves replay the original echoes up to the last claimed jackpot.
+   if(data.expedition.burstFrom===undefined){
+    const last=data.log.findLastIndex(events=>events.includes('burst'));
+    data.expedition.burstFrom=last<0?0:3*data.chapter+last+1;
+   }
+   const run=super.restore(JSON.stringify(data));
    if(data.expedition.counter!=null){
     if(!shop.names.includes(data.expedition.counter)||!shop.unlocked(run))throw Error('Unknown cabinet');
     run.counter=data.expedition.counter;
@@ -8314,6 +8340,7 @@ const FieldView=(()=>{
   c.restore();
  }
  function marked(field,outcome,time){
+  const finished=Math.floor(time)>=outcome.frames.length-1;
   const tick=Math.max(0,Math.floor(time)-1),kind=terrain(field);
   const colors={bridge:'#201a2beb',fog:'#a2ecff44',mirror:'#ca9aff5a',altar:'#ffc14099',tide:'#38d4ff47',cores:'#f55e5352'};
   const events=outcome.field.events,tiles=new Map(),overlays=[];
@@ -8326,7 +8353,7 @@ const FieldView=(()=>{
   }else if(kind==='cores'){
    if(field.code==='c221')stripe(p=>Math.floor(tick/16)%2?p<27:p>=27&&p<63,'fog');
    const frame=outcome.frames[Math.floor(time)];
-   for(const [i,core] of outcome.units.filter(u=>u.core).entries()){
+   if(!finished)for(const [i,core] of outcome.units.filter(u=>u.core).entries()){
     const state=frame[core.id];
     if(state.hp<=0)continue;
     const first=field.firstSweep||16;
@@ -8343,7 +8370,7 @@ const FieldView=(()=>{
   }else if(colors[kind]&&field.code!=='c120'&&field.code!=='c121')
    for(const pos of field.danger)mark(pos,kind);
   if(field.extra)for(const pos of field.extra.area)if(!tiles.has(pos))mark(pos,field.extra.kind);
-  for(const e of events)if(e.type==='warning'&&e.tick<=tick&&tick<e.until)overlays.push([e.pos,['c320','c321'].includes(field.code)?'bolt':'warning']);
+  if(!finished)for(const e of events)if(e.type==='warning'&&e.tick<=tick&&tick<e.until)overlays.push([e.pos,['c320','c321'].includes(field.code)?'bolt':'warning']);
   return [...tiles,...overlays];
  }
  function paint(c,point,field,outcome,time){
@@ -8589,7 +8616,7 @@ function tileEffects(field,cell,pos,fight,tick,plan){
  }
  if(plan&&tags.has('bolt'))add('첫 낙뢰 · 예고 2초 후 타격','Opening bolt · Strikes after a 2s warning.','初始落雷 · 预警2秒后打击','初始落雷 · 預警2秒後打擊');
  const terrainCount=lines.length;
- if(!plan)for(const e of fight?.field?.events||[]){
+ if(!plan&&fight&&tick<fight.frames.length-1)for(const e of fight.field?.events||[]){
   const now=Math.max(0,tick-1);
   if(e.type!=='warning'||e.pos!==pos||e.tick>now||now>=e.until)continue;
   const names={
@@ -10067,13 +10094,17 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   }
   const box=controlRect(active),x=box.x+box.width/2,y=box.y+box.height/2;
   const horizontal=direction==='left'||direction==='right',sign=direction==='left'||direction==='up'?-1:1;
-  const candidates=group.items.filter(element=>element!==active).map(element=>{
+  // Deployed and reserve cards share a row in recruitment order. Triggers
+  // can still jump between the groups, but arrows follow adjacent cards.
+  const roster=id=>id==='#labTeam'||id==='#bench';
+  const items=roster(group.id)?list.filter(g=>roster(g.id)).flatMap(g=>g.items):group.items;
+  const candidates=items.filter(element=>element!==active).map(element=>{
    const rect=controlRect(element),dx=rect.x+rect.width/2-x,dy=rect.y+rect.height/2-y;
    const forward=(horizontal?dx:dy)*sign,cross=Math.abs(horizontal?dy:dx);
    return {element,forward,score:forward+cross*3};
   }).filter(candidate=>candidate.forward>2).sort((a,b)=>a.score-b.score);
   if(candidates.length)focus(candidates[0].element);
-  else if(group.id!=='#labTeam'&&group.id!=='#bench'){
+  else if(!roster(group.id)){
    const index=group.items.indexOf(active)+sign;
    if(group.items[index])focus(group.items[index]);
   }
@@ -11823,8 +11854,9 @@ const HallUI=(()=>{
  }
  const firstReadyRoles=new Set();
  const strength=unit=>run.strength(unit);
- const canFuse=unit=>mode==='plan'&&run.canFuse(unit);
- const visibleCanFuse=(unit,count)=>strength(unit)<Math.min(6,count);
+ const fusionLessonLocked=()=>run.level===0&&CrownStory.guiding(run);
+ const canFuse=unit=>mode==='plan'&&!fusionLessonLocked()&&run.canFuse(unit);
+ const visibleCanFuse=(unit,count)=>!fusionLessonLocked()&&strength(unit)<Math.min(6,count);
  function getLegacy(){
   if(training)return {slots:{},archive:{},invalid:[],merit:0};
   try{return LegacyExpeditions.open(localStorage,saveKey)}
@@ -11996,7 +12028,7 @@ const HallUI=(()=>{
   const frame=plan?null:outcome?.frames[tick];
   const i=frame?.findIndex(s=>s.hp>0&&s.pos===pos);
   const actor=plan?[...run.team,...run.enemy].find(u=>u.pos===pos):outcome?.units[i];
-  if(run.relic&&run.danger.includes(pos)&&(plan||tick<14))
+  if(run.relic&&run.danger.includes(pos)&&(plan||mode==='play'&&tick<14))
    rows.push(['warning',attackName()+' · '+(plan?'3':Math.min(3,Math.max(0,13-tick)/4))+'s · '+run.barrageDamage+' HP']);
   if(plan){
    if(cell.classList.contains('path'))rows.push(L('예상 이동 경로','Projected movement','预计移动路线','預計移動路線'));
@@ -12388,7 +12420,7 @@ const HallUI=(()=>{
    else if(role in boosts){
     if(boosts[role]++>=3)cue='full';
    }else{
-    if(count>0&&count<6)cue='merge';
+    if(count>0&&count<6&&!fusionLessonLocked())cue='merge';
     counts.set(role,count+1);
    }
    const item=document.createElement('span');
@@ -12470,12 +12502,14 @@ const HallUI=(()=>{
    choice.type='button';
    choice.style.setProperty('--pick-order',i);
    choice.style.setProperty('--lane',clawColors[options[i].lane]);
-   choice.dataset.gain=count&&!boon?'fuse':'new';
+   const locked=!boon&&count&&fusionLessonLocked();
+   choice.dataset.gain=locked?'copy':count&&!boon?'fuse':'new';
    name.textContent=roleName(role);
-   next.textContent=count+' → '+(count+1)+(!boon&&count===2?' ★★★':'');
+   next.textContent=count+' → '+(count+1)+(!boon&&!locked&&count===2?' ★★★':'');
    effect.className='claw-effect';effect.textContent=effects[role]||'';
    gain.className='claw-gain';
    gain.textContent=boon?L('전원 강화','Team boost','全队强化','全隊強化'):!count?L('새 동료','New ally','新伙伴','新夥伴'):
+    locked?L('추가 카드','Extra copy','额外卡牌','額外卡牌'):
     count===1?L('합성 → 능력치 +15%','Fuse +15%','合成 +15%','合成 +15%'):
     count===2?L('합성 → 특성 강화','Fuse for trait','合成 · 特性强化','合成 · 特性強化'):
     count<6?L('합성 → 능력치 +3%p','Fuse +3pp','合成 +3百分点','合成 +3百分點'):
@@ -12711,7 +12745,7 @@ const HallUI=(()=>{
    const effects=hp?liveEffects(state):[];
    if(hp){
     const ground=marks.filter(([p])=>p===state.pos).map(([,kind])=>kind);
-    if(ground.some(k=>['bolt','warning','cores'].includes(k))||run.relic&&tick<13&&run.danger.includes(state.pos))
+    if(mode==='play'&&(ground.some(k=>['bolt','warning','cores'].includes(k))||run.relic&&tick<13&&run.danger.includes(state.pos)))
      effects.unshift(['warning',L('타격 임박','Incoming hit','即将命中','即將命中')]);
     else if(ground.some(k=>['mirror','altar','tide','fog'].includes(k)))effects.unshift(['terrain',L('지형','Terrain','地形','地形')]);
    }
@@ -12746,6 +12780,7 @@ const HallUI=(()=>{
    const card=document.createElement('div');
    card.className=reserve?'card reserve':'card';
    card.dataset.offerRole=unit.role;
+   if(run.recruitOrder)card.style.order=run.recruitOrder.indexOf(unit.role)-run.recruitOrder.length;
    const button=document.createElement('button');
    button.className='pick';
    button.dataset.recruitRole=unit.role;
@@ -13469,7 +13504,7 @@ const HallUI=(()=>{
   sound(win?'slot_win':'chest_crack',.2);
   const lossTip=outcome.win===false&&run.field&&!training;
   const shortBarrage=run.field&&outcome.barrage&&run.chapter<2;
-  const ready=run.owned.filter(u=>run.canFuse(u)).length;
+  const ready=fusionLessonLocked()?0:run.owned.filter(u=>run.canFuse(u)).length;
   info.classList.remove('last-fall');
   info.textContent=lossTip?tick/4+L('초','s','秒','秒')+(ready?' · '+L('미합성 '+ready+'종',ready+(ready===1?' fusion ready':' fusions ready'),ready+'种可合成',ready+'種可合成'):''):
    shortBarrage?tick/4+L('초','s','秒','秒')+' · '+attackName()+' ×'+outcome.barrage.length:
