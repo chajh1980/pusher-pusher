@@ -3021,7 +3021,15 @@ const EclipseGame=(()=>{
    }
   }
  }
- return {portrait,heading,battle,paint,spaceImpacts};
+ // Short landscape courts have little space beyond the first and last
+ // rows. Taper the outermost tips without moving an entire impact or unit.
+ function effectY(y,unit,height){
+  const edge=8*unit,limit=height-unit;
+  if(y<edge)return edge*edge/(2*edge-y);
+  if(y>limit-edge)return limit-edge*edge/(2*edge-limit+y);
+  return y;
+ }
+ return {portrait,heading,battle,paint,spaceImpacts,effectY};
 })();
 
 const Heroes = (() => {
@@ -5263,6 +5271,7 @@ const CompanyMelee=(()=>{
   const [dark,light,hot]=secret?['#713bb6','#bb78ff','#fdf2ff']:colors[role];
   const rim=side?'#ff6b58':light;
   const ratio=c.getTransform().a,step=Math.max(1,Math.round(size*ratio/27)),unit=step/ratio;
+  const height=c.canvas.height/ratio;
   const span=Math.hypot(tx-x,ty-y);
   if(!span)return;
   const dx=(tx-x)/span,dy=(ty-y)/span,length=span/unit;
@@ -5280,7 +5289,8 @@ const CompanyMelee=(()=>{
    if((Math.abs(X-tx)<5*unit&&Y<ty-13*unit&&Y>ty-24*unit)||
       (Math.abs(X-x)<5*unit&&Y<y-13*unit&&Y>y-24*unit))return;
    visible=true;c.fillStyle=col;
-   c.fillRect(Math.round(X*ratio-step/2)/ratio,Math.round(Y*ratio-step/2)/ratio,unit,unit);
+   const top=EclipseGame.effectY(Y-unit/2,unit,height);
+   c.fillRect(Math.round(X*ratio-step/2)/ratio,Math.round(top*ratio)/ratio,unit,unit);
   }
   function stroke(a,b,u,v,col){
    const n=Math.max(1,Math.ceil(Math.hypot(u-a,v-b)));
@@ -5413,8 +5423,10 @@ const CompanyMagic=(()=>{
   const power=boss||rank>=3;
   const t=Math.min(1,Math.max(0,(p-release)/(hit-release)));
   const impact=(p-hit)/(1-hit);
+  const height=c.canvas.height/ratio;
   function dot(u,v,col){
-   c.fillStyle=col;c.fillRect(Math.round(x*ratio)/ratio+Math.round(u)*px,Math.round(y*ratio)/ratio+Math.round(v)*px,px,px);
+   const top=EclipseGame.effectY(y+Math.round(v)*px,px,height);
+   c.fillStyle=col;c.fillRect(Math.round(x*ratio)/ratio+Math.round(u)*px,Math.round(top*ratio)/ratio,px,px);
   }
   function line(a,b,u,v,col){
    const n=Math.max(1,Math.ceil(Math.max(Math.abs(u-a),Math.abs(v-b))));
