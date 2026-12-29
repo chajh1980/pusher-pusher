@@ -2158,7 +2158,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  }
 }
 @media(max-width:700px) and (orientation:portrait),(max-width:559px){
- #lab[data-series] .layout .recruit #drawTray:not(.dense)>span b{display:inline;font-size:11px}
+ #lab[data-series] .layout .recruit #drawTray:not(.dense,[data-size="4"])>span b{display:inline;font-size:11px}
 }
 @media(min-width:560px) and (max-width:760px) and (orientation:landscape){
  #lab[data-series] .deck #growthInfo{display:none}
@@ -2213,7 +2213,6 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  }
  #lab[data-series] .deck #hallStrip #hallItems{min-width:26px}
  #lab[data-series] .deck #hallStrip :is([data-cabinet=troops],[data-cabinet=relics]) small svg{display:none}
- #lab[data-series] .deck .card .fuse.done{font-size:clamp(8px,1.16vw,12px);letter-spacing:-.25px}
  #lab[data-series] .recruit:has(#voucher:not([hidden])) #pressRail #voucher{padding-inline:2px;font-size:10px}
 }
 
@@ -2433,7 +2432,6 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 #lab[data-series] .armyLab .card .fuse:empty{display:none}
 #lab[data-series] .armyLab .card .fuse:disabled{pointer-events:none}
-#lab[data-series] .armyLab .card .fuse.done{color:#ffdf98;background:#20252a;white-space:normal}
 #lab[data-series] .armyLab .card:has(.vital) .pick:after{display:none}
 #lab[data-series] .armyLab .card:has(.vital){grid-template-rows:minmax(0,1fr) 24%}
 #lab[data-series] .armyLab .card .vital{font-size:clamp(11px,1.3vw,16px)}
@@ -2455,7 +2453,6 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab[data-series] .armyLab:not([data-layout=single]) .card:has(.fuse:not(:empty)){
   grid-template-columns:minmax(0,1fr) var(--action-size);gap:1px
  }
- #lab[data-series] .armyLab:not([data-layout=single]) .fuse.done{font-size:clamp(9px,1.05vw,13px)}
  #lab[data-series] .armyLab:not([data-layout=single]) .card:has(.vital){
   grid-template-rows:minmax(0,1fr)
  }
@@ -2523,6 +2520,51 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 #lab[data-series] .armyLab[data-layout=single] .card .live-effects{
  flex-direction:column;gap:0;top:calc(var(--name-size) * 1.22 + 4px)
+}
+
+/* A completed bonus is part of the troop's selection surface. */
+#lab[data-series] .armyLab .pick .fused-bonus{
+ color:#ffe49d;font:600 clamp(10px,1.05vw,14px)/1.08 system-ui;letter-spacing:-.03em;
+ padding-bottom:3px;white-space:normal;text-align:center
+}
+#lab[data-series] .armyLab .pick:has(.fused-bonus){
+ grid-template-rows:auto minmax(0,1fr) auto
+}
+@media(min-width:701px),(min-width:560px) and (orientation:landscape){
+ #lab[data-series] .armyLab:not([data-layout=single]) .pick:has(.fused-bonus){
+  grid-template:minmax(0,1fr) auto/minmax(0,1fr) 44%
+ }
+ #lab[data-series] .armyLab:not([data-layout=single]) .pick:has(.fused-bonus)>span{grid-area:2/1/3/3}
+ #lab[data-series] .armyLab:not([data-layout=single]) .pick .fused-bonus{grid-area:1/2;padding:0;max-width:3.2em}
+ #lab[data-series] .armyLab:not([data-layout=single]) .pick:has(.fused-bonus) b{right:44%;padding:0 1px;font-size:9px}
+ #lab[data-series][data-mode=plan] .layout .recruit:has(#duel:not([hidden])):has(#command[hidden]):has(.fusion-receipt){
+  grid-template-rows:minmax(0,1fr) minmax(clamp(44px,7dvh,82px),max-content) auto
+ }
+ #lab[data-series][data-mode=plan] .layout .recruit:has(#duel:not([hidden])):has(#command[hidden]) #labInfo:has(.fusion-receipt){
+  max-height:none;padding-block:1px
+ }
+}
+#lab[data-series] .recruit #drawTray:is([data-size="4"],.dense) canvas[data-role]{
+ filter:drop-shadow(0 0 1px #fff4c7) drop-shadow(0 1px 1px #c9ecff90)
+}
+@media(max-width:360px) and (orientation:portrait){
+ #lab[data-series] .recruit .fusion-receipt{line-height:1.1;padding-left:3px}
+ #lab[data-series] .armyLab .pick .fused-bonus{font-size:9px}
+}
+/* Allow a long ability to extend over the glass, keeping the draw controls fixed. */
+#lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])):has(#duel[hidden]):not(:has(#scanTitle)) #labInfo:has(.fusion-receipt){
+ height:auto;min-height:var(--tray);max-height:none;padding-block:3px
+}
+@media(max-width:999px),(max-height:639px){
+ #lab[data-series] .layout .recruit #drawTray[data-size="4"]>span{
+  display:flex;align-items:center;justify-content:center;gap:1px;height:100%;padding:0
+ }
+ #lab[data-series] .layout .recruit #drawTray[data-size="4"] canvas{
+  width:calc(var(--tray) - 3px);height:calc(var(--tray) - 3px);min-width:0;max-width:none;object-fit:contain
+ }
+}
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab[data-series] .recruit:has(#duel:not([hidden])) #labInfo:has(.fusion-receipt){padding-block:1px}
 }
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
@@ -12099,12 +12141,17 @@ const ExpeditionFeedback=(()=>{
   previousNodes.append(...info.childNodes);
   for(const unit of changed){
    const count=run.strength(unit),before=previousStrengths.get(unit.role)||1;
-   const line=document.createElement('span'),name=term(Tactical.stats[unit.role][4].split(' · ')[0]);
+   const secret=run.seriesVersion&&run.specials?.includes(unit.role)?SeriesUI.secrets[unit.role]:null;
+   const line=document.createElement('span'),name=secret?.[0]||term(Tactical.stats[unit.role][4].split(' · ')[0]);
    const unlocked=count>=3&&before<3;
    const title=document.createElement('strong');
-   title.textContent=(unlocked?'✦ ':'◆ ')+name+' · '+count+L('장 합성',' copies fused','张合成','張合成');
+   title.textContent=run.seriesVersion&&unlocked?name+' · ★★★':(unlocked?'✦ ':'◆ ')+name+' · '+count+L('장 합성',' copies fused','张合成','張合成');
    const detail=document.createElement('span');
-   detail.textContent=unlocked?L('고유 행동 해금 · ','Ability unlocked · ','解锁专属行动 · ','解鎖專屬行動 · ')+term(Tactical.upgrade(unit.role,run.field)):
+   if(run.seriesVersion&&unlocked){
+    detail.textContent=secret&&unit.role==='궁'?
+     L('사거리 3에서 옆 적 하나에 추가 사격','At range 3, also hit a foe beside the target.','射程3时，额外攻击目标旁的一名敌人。','射程3時，額外攻擊目標旁的一名敵人。'):
+     term(Tactical.upgrade(unit.role,run.field));
+   }else detail.textContent=unlocked?L('고유 행동 해금 · ','Ability unlocked · ','解锁专属行动 · ','解鎖專屬行動 · ')+term(Tactical.upgrade(unit.role,run.field)):
     L('체력·공격력 +','HP & attack +','生命·攻击 +','生命·攻擊 +')+Tactical.bonus(count)+'%';
    line.append(title,detail);receipt.append(line);
   }
@@ -13821,8 +13868,17 @@ const SeriesUI=(()=>{
       combine.replaceChildren(mark,gain);
      }else if(active===1)combine.textContent='';
     }
-    combine.onclick=()=>fuse([unit]);
-    card.append(combine);
+    if(series&&combine.classList.contains('done')){
+     const progress=document.createElement('small');
+     progress.className='fused-bonus';
+     progress.textContent=combine.textContent;
+     button.title+=' · '+progress.textContent+(combine.title?' · '+combine.title:'');
+     button.setAttribute('aria-label',button.getAttribute('aria-label')+' · '+progress.textContent);
+     button.append(progress);
+    }else{
+     combine.onclick=()=>fuse([unit]);
+     card.append(combine);
+    }
    }
    $(reserve?'bench':'labTeam').append(card);
   }
