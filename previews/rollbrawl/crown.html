@@ -2996,7 +2996,32 @@ const EclipseGame=(()=>{
   c.drawImage(sprite,-Math.round(x*scale)/ratio,-Math.round(y*scale)/ratio,
    sprite.width*scale/ratio,sprite.height*scale/ratio);
  }
- return {portrait,heading,battle,paint};
+ // Group only hits recorded on the same tick and tile. Offset toward the
+ // attacker's side of the target, keeping volleys in the same lane distinct.
+ function spaceImpacts(strikes,ratio){
+  if(strikes.length<2)return;
+  const groups=new Map();
+  for(const fx of strikes){
+   const key=fx.tick+'/'+fx.aim;
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(fx);
+  }
+  for(const hits of groups.values()){
+   if(hits.length<2)continue;
+   const used=new Set();
+   for(const fx of hits){
+    const from=Math.round(Math.atan2(fx.y-fx.ty,fx.x-fx.tx)*4/Math.PI);
+    const slot=[0,1,-1,2,-2,3,-3,4].map(n=>(from+n+8)%8).find(n=>!used.has(n))??from;
+    used.add(slot);
+    const angle=slot*Math.PI/4,r=Math.min(6,fx.size*.16)*ratio;
+    const t=Math.min(1,Math.max(0,(fx.progress-.4)/.32));
+    fx.tx+=Math.round(Math.cos(angle)*r*t)/ratio;
+    fx.ty+=Math.round(Math.sin(angle)*r*t)/ratio;
+    fx.opacity=fx.progress<.72?1:Math.max(.62,1/Math.sqrt(hits.length));
+   }
+  }
+ }
+ return {portrait,heading,battle,paint,spaceImpacts};
 })();
 
 const Heroes = (() => {
@@ -14668,13 +14693,13 @@ const SeriesUI=(()=>{
    // can overlap the next stride without locking the actor to the tile.
    if(effects&&!unit.core&&lastAttack&&time-lastAttack.time<.88){
     const to=lane(lastAttack.aim);
-    strikes.push({id,x,y:y-lift,tx:to.x,ty:to.y,size,progress:(1.24+(time-lastAttack.time)*.48/.88)/1.72,
+    strikes.push({id,tick:lastAttack.time,aim:lastAttack.aim,x,y:y-lift,tx:to.x,ty:to.y,size,progress:(1.24+(time-lastAttack.time)*.48/.88)/1.72,
      facing:lastAttack.facing,role:unit.role,side:unit.side,rank:Math.min(3,unit.count||1),
      boss:unit.boss,secret:!!unit.secret,heal:lastAttack.type==='heal'});
    }
    if(mode==='play'&&row===2&&!unit.core&&(!effects||attack.time>time)){
     const to=lane(attack.aim);
-    strikes.push({id,x,y:y-lift,tx:to.x,ty:to.y,size,progress,facing,role:unit.role,side:unit.side,
+    strikes.push({id,tick:attack.time,aim:attack.aim,x,y:y-lift,tx:to.x,ty:to.y,size,progress,facing,role:unit.role,side:unit.side,
      rank:Math.min(3,unit.count||1),boss:unit.boss,secret:!!unit.secret,heal:attack.type==='heal'});
    }
    actors.push({id,role:unit.role,x,y,size,dir,lift,change,hp:state.hp/unit.max,side:unit.side,
@@ -14685,6 +14710,7 @@ const SeriesUI=(()=>{
   const faces=actors.filter(a=>!a.core).map(({x,y,lift,size})=>({
    left:x-size*.18,right:x+size*.18,top:y-lift-size*.76,bottom:y-lift-size*.49
   }));
+  EclipseGame.spaceImpacts(strikes,ratio);
   function accents(ground){
    c.save();
    if(!ground){
@@ -14697,10 +14723,8 @@ const SeriesUI=(()=>{
     if(ground!==(fx.role==='골'))continue;
     const spell='궁폭공사'.includes(fx.role);
     // Keep one directional key pose while avoiding a burst of moving particles.
-    if(!effects){
-     if(fx.progress<.56||fx.progress>.86)continue;
-     c.globalAlpha=.72;
-    }
+    if(!effects&&(fx.progress<.56||fx.progress>.86))continue;
+    c.globalAlpha=effects?(fx.opacity??1):.72;
     (spell?CompanyMagic:CompanyMelee).paint(c,effects?fx:{...fx,progress:.72});
    }
    c.restore();
