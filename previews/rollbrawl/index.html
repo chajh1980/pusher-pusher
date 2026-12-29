@@ -2094,6 +2094,16 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
   height:calc(100% - var(--tray) - 7px);max-height:none
  }
 }
+/* Discovery marks do not take a fourth cell in the three-column receipt. */
+#lab #drawTray [data-discovery]{position:relative}
+#lab #drawTray [data-discovery]:before{position:absolute;left:0;top:-2px;z-index:1;text-shadow:0 1px 2px #07151e}
+#lab #drawTray>span b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:560px) and (max-height:550px),(min-width:701px) and (max-width:999px){
+ #lab .layout .recruit #drawTray[data-size="2"]>span{display:flex;gap:2px;padding:0 1px}
+ #lab .layout .recruit #drawTray[data-size="2"] b{white-space:normal;font-size:11px;line-height:1.05;text-align:center}
+ #lab .layout .recruit #drawTray[data-size="2"] strong.single{display:none}
+ #lab .layout .recruit #drawTray[data-size="2"] canvas{flex:none}
+}
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
@@ -7044,6 +7054,12 @@ const Series=(()=>{
    run.specials+=role;
    for(const other of run.machine.balls)other.secret=false;
    run.reveals.push({id:b.id,role,secret:true});
+   // A new fifth-slot secret keeps its physical capsule. Its escort
+   // joins separately so scans still report exactly one result per ball.
+   if(run.focusSupport&&opening&&run.owned.length===4&&absent.includes(role)&&role!==run.focus&&absent.includes(run.focus)){
+    run.addRecruit(run.focus);
+    run.reveals.push({role:run.focus,support:true,escort:true});
+   }
    // Awaken an already owned class in place without consuming a guaranteed slot.
    if(!opening||absent.includes(role))return;
   }
@@ -7235,16 +7251,19 @@ const CapsuleVoyage=((Voyage,Drum,Tactical)=>{
     if(!this.seriesVersion&&this.owned.length<this.limit&&this.owned.some(u=>u.role===role)&&!b.newBall){
      const absent=missing();role=absent[Math.floor(this.capsuleRandom()*absent.length)];
     }
-    const existing=this.owned.find(u=>u.role===role);
-    if(existing){existing.count++;if(role===this.carried?.unit.role&&existing.count>6)this.energy++}
-    else{
-     const [unit]=Tactical.formation([role],true);
-     // Scans use a shallow simulation copy. Never mutate the shared list.
-     this.recruitOrder=[...this.recruitOrder,role];
-     if(!this.manual&&this.team.length<this.limit)this.deploy(unit);else this.bench.push(unit);
-    }
+    this.addRecruit(role);
     return role;
    });
+  }
+  addRecruit(role){
+   const existing=this.owned.find(u=>u.role===role);
+   if(existing){existing.count++;if(role===this.carried?.unit.role&&existing.count>6)this.energy++}
+   else{
+    const [unit]=Tactical.formation([role],true);
+    // Scans use a shallow simulation copy. Never mutate the shared list.
+    this.recruitOrder=[...this.recruitOrder,role];
+    if(!this.manual&&this.team.length<this.limit)this.deploy(unit);else this.bench.push(unit);
+   }
   }
   applyBoosts(allies){
    for(const unit of allies){unit.shield=3*this.boosts.shield;unit.haste=5*this.boosts.haste}
@@ -8354,7 +8373,7 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   static ritualWard=8;
   static start(seed,previous=null,pact=0,roles=[],ritual=false,wardEarned=false,seriesVersion=0){
    const focus=roles.length>=3?Array.from(Expedition.roles).find(role=>!roles.includes(role))||null:null;
-   return new Expedition(seed,0,[],null,{seriesVersion,pact,variants:Variants.start(previous,seed>>>0),focus,expanded:roles.length>=6,ritual,wardEarned});
+   return new Expedition(seed,0,[],null,{seriesVersion,focusSupport:true,pact,variants:Variants.start(previous,seed>>>0),focus,expanded:roles.length>=6,ritual,wardEarned});
   }
   static get roles(){return (typeof module==='undefined'?Tactical:require('./tactical')).pool(9)}
   static get extra(){return (typeof module==='undefined'?RelicPowers:require('./relic-powers')).ids}
@@ -8402,6 +8421,8 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    if(state?.seriesVersion){
     if(![1,2].includes(state.seriesVersion))throw Error('Unknown series');
     this.seriesVersion=state.seriesVersion;
+    // The first series release must replay its original five-unit roster.
+    this.focusSupport=state.focusSupport===true;
     this.specials=this.past.at(-1)?.specials||'';
     this.reveals=[];
     this.capsuleState=(this.seed^0xfacde857)>>>0;
@@ -8509,7 +8530,7 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   }
   save(){
    const {pact,variants,expanded,focus,ritual,retryUsed,bossCurve,burstFrom}=this;
-   return JSON.stringify({...JSON.parse(super.save()),expedition:{...(this.seriesVersion?{seriesVersion:this.seriesVersion}:{}),forgeFrom:this.forgeFrom,burstFrom,...(this.counter!=='troops'?{counter:this.counter}:{}),pact,variants,expanded,focus,ritual,retryUsed,bossCurve,shakeVersion:this.machine.shakeVersion,...(this.wardEarned?{wardEarned:true}:{})}});
+   return JSON.stringify({...JSON.parse(super.save()),expedition:{...(this.seriesVersion?{seriesVersion:this.seriesVersion,focusSupport:this.focusSupport}:{}),forgeFrom:this.forgeFrom,burstFrom,...(this.counter!=='troops'?{counter:this.counter}:{}),pact,variants,expanded,focus,ritual,retryUsed,bossCurve,shakeVersion:this.machine.shakeVersion,...(this.wardEarned?{wardEarned:true}:{})}});
   }
   static restore(raw){
    const data=JSON.parse(raw);
@@ -9849,7 +9870,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   if(run.ritual)line(ritualName,'h3');
   if(n>=3&&trainingOptions().canSpend){
    option('focus',focusName,run.focus?roleName(run.focus):'–','flag',()=>{
-    open(focusName,L('첫 지역의 첫 다섯 병종에 포함 · 등장 비중 +15%','Among the first five classes in region 1 · draw weight +15%','首地区前五种兵种必含 · 权重提高15%','首地區前五種兵種必含 · 權重提高15%'));
+    open(focusName,run.focusSupport?L('다섯 번째 알까지 합류 · 시크릿과 겹치면 동반','Joins by the fifth capsule, alongside a secret if needed. +15% weight in its series.','前五颗必加入，若与隐藏冲突则同时加入。本系列权重提高15%。','前五顆必加入，若與隱藏衝突則同時加入。本系列權重提高15%。'):L('첫 지역의 첫 다섯 병종에 포함 · 등장 비중 +15%','Among the first five classes in region 1 · draw weight +15%','首地区前五种兵种必含 · 权重提高15%','首地區前五種兵種必含 · 權重提高15%'));
     for(const role of Tactical.pool(9))
      option('focus-'+role,(role===run.focus?'✓ ':'')+codexName(role),'',portrait(role),()=>focusRole(role));
    });
@@ -14124,6 +14145,7 @@ const SeriesUI=(()=>{
   }
   const labels=new Map();
   for(const d of run.reveals||[]){
+   if(d.escort)drops.push(d.role);
    if(d.secret)labels.set(d.role,'✦ '+allyName(d.role));
    else if(d.support)labels.set(d.role,SeriesUI.support+' · '+allyName(d.role));
   }
@@ -14342,8 +14364,9 @@ const SeriesUI=(()=>{
     if(data.capsuleVersion!==undefined&&data.capsuleVersion!==1)throw Error('Unknown drum version');
     mainRun=data.expedition!==undefined?Expedition.restore(lastSave):data.capsuleVersion===1?CapsuleVoyage.restore(lastSave):Voyage.restore(lastSave);
     if(data.story===1&&mainRun.variants)mainRun.story=true;
-    if(mainRun.variants&&!mainRun.seriesVersion&&!mainRun.chapter&&!mainRun.level&&!mainRun.log[0].length){
-     data.expedition.seriesVersion=mainRun.story?2:1;
+    if(mainRun.variants&&!mainRun.focusSupport&&!mainRun.chapter&&!mainRun.level&&!mainRun.log[0].length){
+     data.expedition.seriesVersion??=mainRun.story?2:1;
+     data.expedition.focusSupport=true;
      mainRun=Expedition.restore(JSON.stringify(data));mainRun.story=data.story===1;
     }
     collection=SeriesUI.collect(data.collection,mainRun);
