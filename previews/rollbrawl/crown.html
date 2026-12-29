@@ -2669,6 +2669,19 @@ body:not(.front-visible,.front-boot):has(#lab[data-region=crown]){background:#11
  color:#321d27;text-shadow:0 1px #ffd579;
 }
 #lab[data-region=crown] :is(#fieldNote,#boons){background:#1d172bf0;border:1px solid #b88151}
+#lab[data-region=crown] #skipReveal{background:#393450;box-shadow:var(--slab);border:0;border-radius:0;clip-path:var(--cut)}
+@media(max-width:999px),(max-height:639px){
+ #lab[data-region=crown][data-series] .recruit:has(#seriesStrip:not([hidden])) #skipReveal{
+  top:4px;right:7px;height:var(--samples);padding:0 12px;font-size:12px
+ }
+ /* Scan uses the otherwise empty receipt slot, without moving the drum. */
+ #lab[data-region=crown][data-series] .recruit #fieldNote:has(#scanTitle):not([hidden]){
+  inset:auto var(--edge) var(--receipt-y);height:var(--tray);width:auto;max-width:none;
+  display:grid;align-content:center;transform:none;text-align:center;padding:0;border:0;
+  white-space:nowrap;font:600 11px/1 system-ui,sans-serif;background:#161326;
+ }
+ #lab[data-region=crown] .recruit #scanTitle{line-height:1}
+}
 #lab[data-region=crown] #labGrid .figure:before{box-shadow:0 1px var(--team);border-radius:0;clip-path:var(--cut)}
 #lab[data-region=crown] .figure canvas{filter:none}
 #lab[data-region=crown] .armyLab .pick{
@@ -6492,7 +6505,10 @@ const Astrolabe=(()=>{
    if(rare)star(c,x-r*.5,y-r*.6,2+2*Math.sin(t*3+b.id),white);
   }
   c.restore();
-  if(peek||m.open)glow(c,150,246,19,m.open?sun:aqua);
+  if(peek||m.open){
+   if(pixel)CrownPixels.pen(c.canvas).star(150,247,5,m.open?sun:aqua,white);
+   else glow(c,150,246,19,m.open?sun:aqua);
+  }
   if(pixel)return StarVault.knob(c,angle);
   c.save();c.translate(108,247);c.rotate(angle-.55);
   rings(c,0,0,[[11,ink],[9,white],[7,enamel[key][1]]]);
@@ -13559,11 +13575,12 @@ const SeriesUI=(()=>{
  const sideWorkshop=matchMedia('(min-width:701px), (min-width:560px) and (orientation:landscape)');
  function dockScan(){
   const note=$('fieldNote'),terrain=$('terrainNotice');
-  const show=wideWorkshop.matches&&note.querySelector('#scanTitle')&&$('clawAim').hidden&&!note.hidden;
+  const tray=$('lab').dataset.region==='crown'&&!$('seriesStrip').hidden;
+  const show=(wideWorkshop.matches||tray)&&note.querySelector('#scanTitle')&&$('clawAim').hidden&&!note.hidden;
   if(show){
    if(note.parentElement!==$('drawLab').parentElement)$('drawRest').after(note);
   }else if(note.parentElement!==terrain.parentElement)terrain.after(note);
-  terrain.hidden=!show||!terrain.textContent;
+  terrain.hidden=!show||!wideWorkshop.matches||!terrain.textContent;
  }
  function dockBudget(){
   const purse=$('purse'),meter=$('drumMeter');
