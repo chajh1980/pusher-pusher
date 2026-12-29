@@ -635,7 +635,7 @@ html:lang(en) :is(.pick span,.slot span){white-space:normal;line-height:1.1;text
  #codexSlots{display:none}
  #drumMeter{position:absolute;top:3px;left:6px;z-index:2;pointer-events:none;text-shadow:1px 2px #170d1f}
  #boons{font-size:11px;left:4px;top:3px;padding:1px 3px}
- .battleLab:has(#boons:not([hidden])) #fieldNote{top:25px;left:50%;right:auto;transform:translateX(-50%);max-width:96%}
+ .battleLab:has(#boons) #fieldNote{top:5px;left:auto;right:6px;transform:none;max-width:calc(100% - 132px)}
 }
 @media(min-width:1001px){
  #lab:has(#drumMeter:not([hidden])) #energy{display:none}
@@ -1305,8 +1305,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab #drawLab:has(#formationDrill:not([hidden])){grid-template-rows:minmax(0,1fr);gap:0}
  #lab #drawLab:has(#formationDrill:not([hidden])) #drawCost{display:none}
  #lab .battleLab #boons.empty{display:none}
- #lab .battleLab:has(#boons) #fieldNote{inset:5px auto auto 50%;transform:translateX(-50%);max-width:96%;font-size:11px;padding:2px 5px;line-height:1.2}
- #lab .battleLab:has(#boons:not([hidden],.empty)) #fieldNote{left:auto;right:6px;max-width:calc(100% - 132px);transform:none}
+ #lab .battleLab:has(#boons) #fieldNote{inset:5px 6px auto auto;transform:none;max-width:calc(100% - 132px);font-size:11px;padding:2px 5px;line-height:1.2}
  #lab .battleLab #labGrid{top:max(14%,39px);height:min(81%,calc(96% - 39px))}
  #lab .recruit #drawCost{gap:5px}
  #lab:has(#story:not([hidden])) .recruit:has(#clawChoices:not([hidden])) :is(#drawCost,#drawRest){gap:5px}
@@ -1374,18 +1373,46 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 #lab[data-mode=play] #cmdTitle .casualty-divider{display:none}
 #lab[data-mode=play] #cmdTitle .casualty-divider + span{display:block}
-@media(min-width:560px) and (max-height:360px){
- #lab{--card:38px;--foot:21px;gap:2px}
- #lab .enhancement-chip{font-size:12px;line-height:15px;gap:3px;padding:1px 4px}
+@media(min-width:560px) and (max-height:550px) and (orientation:landscape){
+ /* The roster already shows survivors. Size the report by its actual space:
+    legacy saves and the story strip leave far less height than free play. */
+ #lab[data-mode=play] #command{container:battle-report / size;gap:4px}
  #lab[data-mode=play] .recruit:has(#command:not([hidden])){row-gap:3px;padding:8px 10px;grid-template-rows:0 auto minmax(0,1fr) auto auto}
  #lab[data-mode=play] .recruit:has(#command:not([hidden])) #phase{display:none}
  #lab[data-mode=play] #cmdHero{min-height:56px;flex-shrink:0;padding:2px 4px}
  #lab[data-mode=play] #cmdIcon,#lab[data-mode=play] #cmdIcon.illuminated-boss{width:34px;height:38px;flex-basis:34px}
  #lab[data-mode=play] #cmdTitle{white-space:normal;text-wrap:balance;line-height:1.1}
  #lab[data-mode=play] #cmdSub{margin-top:2px;line-height:1.1}
- #lab[data-mode=play] #command #cmdHero{flex:1 0 auto}
- /* Counts and living troops are already visible in the meters and roster. */
- #lab[data-mode=play] #command :is(#cmdSummary,#cmdFaces,#cmdFoot){display:none}
+ #lab[data-mode=play] #command #cmdHero{flex:1 0 auto;gap:7px}
+ #lab[data-mode=play] #command :is(#cmdSummary,#cmdFaces,#cmdFoot,#loadout){display:none}
+ #lab[data-mode=plan] .recruit:has(#command:not([hidden])){grid-template-rows:0 auto minmax(0,1fr) auto auto;row-gap:4px;padding:8px 10px}
+ #lab[data-mode=plan] .recruit:has(#command:not([hidden])) #phase{display:none}
+ #lab[data-mode=plan] #cmdFaces{gap:2px;flex-wrap:nowrap}
+ #lab[data-mode=plan] #cmdFaces canvas{width:min(34px,calc((100% - 16px)/9));min-width:0;max-width:none}
+ #lab[data-mode=plan] #cmdLinks{order:-1}
+ #lab[data-mode=plan] #cmdHero{order:-2}
+ #lab[data-mode=plan] .recruit:has(#command:not([hidden])) #loadout{font-size:10px}
+ #lab[data-mode=plan] #cmdSummary,#lab[data-mode=plan] #cmdFoot{display:none}
+ #lab[data-mode=plan] #cmdHero{min-height:44px;padding:3px}
+ #lab[data-mode=plan] #cmdIcon{width:34px;height:36px;flex-basis:34px}
+ #lab[data-mode=plan] #cmdSub{font-size:10px;line-height:1.2}
+ #lab[data-mode=plan] #cmdLinks{gap:3px;font-size:10px}
+ #lab[data-mode=plan] #cmdLinks>span{padding:2px 4px}
+}
+@container battle-report (min-height:155px){
+ #lab[data-mode=play] #cmdIcon,#lab[data-mode=play] #cmdIcon.illuminated-boss{width:clamp(36px,27cqh,64px);height:clamp(40px,30cqh,72px);flex-basis:auto}
+ #lab[data-mode=play] #cmdSub{font-size:11px}
+ #lab[data-mode=play] #command #cmdRanks:not([hidden]){
+  display:grid;flex:0 0 auto;gap:2px;background:var(--well);box-shadow:var(--keyline);padding:5px 7px
+ }
+ #lab[data-mode=play] #cmdRanks:before{content:attr(data-heading);font:600 12px/15px var(--display);color:var(--paper)}
+ #lab[data-mode=play] #cmdRanks>div{grid-template-columns:21px min(44%,100px) minmax(18px,1fr) 4ch;font-size:11px;gap:4px}
+ #lab[data-mode=play] #cmdRanks canvas{width:21px;height:clamp(18px,12cqh,29px)}
+ #lab[data-mode=play] #cmdRanks b{text-align:right}
+}
+@media(min-width:560px) and (max-height:360px){
+ #lab{--card:38px;--foot:21px;gap:2px}
+ #lab .enhancement-chip{font-size:12px;line-height:15px;gap:3px;padding:1px 4px}
  #lab .deck,#lab[data-lesson=recruit] .deck,#lab:has(#clawChoices:not([hidden])) .deck{padding-block:4px 5px}
 }
 @media(min-width:560px) and (max-height:335px){
@@ -1890,10 +1917,10 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab .recruit:has(#drawTray:not([hidden])) #deviceStatus{bottom:135px}
 }
 @media(min-width:701px) and (max-width:999px),(min-width:701px) and (max-height:639px),(min-width:560px) and (max-width:700px) and (orientation:landscape){
- #lab .layout .recruit:has(#drawTray:not([hidden])){grid-template-rows:minmax(0,1fr) 35px;gap:5px;padding:10px 12px 12px}
+ #lab .layout .recruit:has(#drawTray:not([hidden])):where(:has(#duel[hidden])){grid-template-rows:minmax(0,1fr) 35px;gap:5px;padding:10px 12px 12px}
  #lab .layout .recruit:has(#drawTray:not([hidden])) #drawLab{grid-row:1;height:100%;grid-template-rows:minmax(0,1fr) 35px;gap:3px}
  #lab .layout .recruit:has(#drawTray:not([hidden])) #drawRest{grid-row:2}
- #lab .layout .recruit:has(#drawTray:not([hidden])) :is(#drumMeter,#labInfo,#phase){position:absolute;top:7px;left:9px}
+ #lab .layout .recruit:has(#drawTray:not([hidden])):where(:has(#duel[hidden])) :is(#drumMeter,#labInfo,#phase){position:absolute;top:7px;left:9px}
  #lab .layout .recruit:has(#drawTray:not([hidden])) :is(#drawCost,#drawRest){height:35px;width:100%}
  #lab .layout .recruit #drawTray{grid-row:1/2;bottom:41px;--tray:30px}
  #lab .layout .recruit #drawTray:is([data-size="3"],[data-size="4"]) small{display:none}
@@ -2371,6 +2398,16 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  padding-bottom:21px
 }
 @media(min-width:701px),(min-width:560px) and (orientation:landscape){
+ /* Keep the same two leaders in view when the last guard takes the field. */
+ #lab[data-series][data-mode=plan]:has(#story[hidden]) .recruit:has(#command:not([hidden])){
+  & #duel{height:clamp(72px,30dvh,270px)}
+  & .banner{grid-template-rows:minmax(0,1fr) auto 6px;text-align:center;background:radial-gradient(ellipse at center,#40566766,transparent 72%)}
+  & .banner>span{display:block}
+  & .banner canvas{image-rendering:pixelated}
+  & #cmdHero{flex:1 0 auto;max-height:clamp(64px,20dvh,128px)}
+  & #cmdFaces{flex-wrap:nowrap;gap:3px}
+  & #cmdFaces canvas{width:min(48px,calc((100% - 24px)/9));max-width:none}
+ }
  #lab[data-series][data-mode=plan] .layout .recruit:has(#duel:not([hidden])):has(#command[hidden]){
   display:grid;grid-template: minmax(0,1fr) clamp(44px,7dvh,82px) auto / minmax(0,1fr);gap:5px;padding:12px
  }
@@ -2525,7 +2562,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 #lab[data-series] .armyLab .card .pick span[data-short]{font-size:var(--full-name,var(--name-size))}
 #lab[data-series] .armyLab .card .pick span[data-short]:after{content:attr(data-short);font-size:var(--short-name,0px)}
 @container (max-width: 118px){
- .card[data-secret] .pick span[data-short="Ancient"]{--full-name:0px;--short-name:var(--name-size)}
+ .card[data-secret] .pick span[data-short="✦Ancient"]{--full-name:0px;--short-name:var(--name-size)}
 }
 @container (max-width: 80px){
  .card[data-secret] .pick span[data-short]{--full-name:0px;--short-name:var(--name-size)}
@@ -13159,7 +13196,7 @@ const SeriesUI=(()=>{
  const secretFor=(role,side=0)=>!side&&run?.specials?.includes(role)?SeriesUI.secrets[role]:null;
  const allyName=role=>secretFor(role)?.[0]||roleName(role);
  // Narrow cards shorten the caption only. Inspection and accessibility retain the full name.
- const shortNames={'Ancient Guardian':'Ancient','Dark Knight':'Knight','Moon Hunter':'Hunter',
+ const shortNames={'Ancient Guardian':'✦Ancient','Dark Knight':'✦Knight','Moon Hunter':'✦Hunter',
   Swordsman:'Sword','Rift Mage':'Mage',Guardian:'Guard',Assassin:'Assn.',Bomber:'Bomb'};
  function portrait(role,frame=0,row=0,side=0,boss=false,rank=1,secret=!!secretFor(role,side)){
   const canvas=document.createElement('canvas');
@@ -14176,8 +14213,8 @@ const SeriesUI=(()=>{
   part('cmdRanks',[data.ranks,data.rosterRanks],()=>(data.ranks||[]).map(unit=>{
    const row=document.createElement('div'),meter=document.createElement('meter'),value=document.createElement('b');
    meter.max=data.ranks[0].damage||1;meter.value=unit.damage;
-   meter.setAttribute('aria-label',roleName(unit.role)+L(" 피해"," damage","伤害","傷害"));value.textContent=unit.damage;
-   row.append(portrait(unit.role,0,0,0,false,roleRank(unit.role)),span(roleName(unit.role)),meter,value);return row;
+   meter.setAttribute('aria-label',allyName(unit.role)+L(" 피해"," damage","伤害","傷害"));value.textContent=unit.damage;
+   row.append(portrait(unit.role,0,0,0,false,roleRank(unit.role)),span(allyName(unit.role)),meter,value);return row;
   }));
   $('cmdRanks').hidden=!data.ranks?.length;
   $('cmdRanks').dataset.heading=L('누적 피해','Damage dealt','累计伤害','累計傷害');
