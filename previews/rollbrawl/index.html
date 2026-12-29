@@ -290,7 +290,7 @@ nav button,.minor{display:grid;place-items:center;padding:8px;color:#f7deab;back
  .pick em{font-size:9px;padding:1px 2px}
 }
 @media(max-width:700px) and (orientation:portrait),(max-width:559px){
- #lab .orders:has(#kit:not([hidden])) #fuseAll{display:none}
+ #lab:not([data-series]) .orders:has(#kit:not([hidden])) #fuseAll{display:none}
  .squad{font-size:11px;gap:3px}
  .squad svg{width:16px;height:16px}
  #kit button{height:30px;padding:0 6px}
@@ -2017,7 +2017,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  background:linear-gradient(#14222e,#345168);box-shadow:inset 0 -3px var(--accent);
 }
 #seriesStrip button span{display:flex;width:100%;height:65%;align-items:end;justify-content:center}
-#seriesStrip canvas{width:32%;height:100%;margin-inline:-3%;object-fit:contain;image-rendering:pixelated}
+#seriesStrip canvas{width:30%;min-width:0;height:100%;margin-inline:-3%;object-fit:contain;image-rendering:pixelated}
 #seriesStrip canvas.found{filter:drop-shadow(0 0 3px #ffdf8c99)}
 #seriesStrip button:not([aria-pressed=true]) span{opacity:.75}
 #lab .card[data-secret] .pick{box-shadow:inset 0 0 0 2px #ffc571;background-color:#352845}
@@ -2232,6 +2232,9 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  }
  #lab[data-series] .card:has(.live-effects:not(:empty)) .pick>canvas{translate:0 12%;height:78%}
  #lab[data-series] .deck .card .pick span{font-size:clamp(9px,1.19vw,15px)}
+ #lab[data-series] .deck .card:has(.fuse:enabled) .pick span{
+  width:125%;max-width:125%;justify-self:center;transform:scaleX(.8);font-size:clamp(9px,1.15vw,15px)
+ }
 }
 @media(max-width:700px) and (orientation:portrait),(max-width:559px){
  #lab[data-series] .deck .card .live-effects{top:1px;left:2px;gap:1px}
@@ -2249,12 +2252,123 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab[data-series] .deck .card .fuse.done{font-size:clamp(8px,1.16vw,12px);letter-spacing:-.25px}
  #lab[data-series] .recruit:has(#voucher:not([hidden])) #pressRail #voucher{padding-inline:2px;font-size:10px}
 }
-@media(max-width:999px),(max-height:639px){
- #lab[data-series] .recruit #rollStatus #voucher span{font-size:0;gap:0}
- #lab[data-series] .layout .recruit:has(#voucher:not([hidden])) #seriesStrip{right:103px}
+
+/* One row of machines. The collection lives beside the journal, outside the purchase controls. */
+#lab[data-series] nav #viewShelf{
+ flex:none;min-width:0;width:auto;padding:0 6px;white-space:nowrap;color:#ffdf91;
+ font:600 clamp(10px,1.22vw,15px)/1 system-ui;background:none;box-shadow:none
 }
-@media(min-width:560px) and (max-width:760px) and (orientation:landscape){
- #lab[data-series] .layout .recruit:has(#voucher:not([hidden])) #seriesStrip{right:89px}
+#lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])):has(#duel[hidden]){
+ --lift:0px;--counts:clamp(22px,3dvh,32px);--edge:13px;--meter:0px;
+ --tabs-y:calc(11px + var(--status) + var(--counts));--shops:0px;
+ --receipt-y:calc(18px + var(--action) + var(--reserve,0px))
+}
+#lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])):has(#cabinets:not([hidden])){--shops:37%}
+#lab[data-series] .layout .recruit #seriesStrip:not([hidden]){
+ inset:var(--tabs-y) calc(var(--edge) + var(--meter) + var(--shops)) auto var(--edge);
+ grid-template-columns:1.2fr 1fr 1fr
+}
+#lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])) > #cabinets{
+ position:absolute;z-index:4;inset:var(--tabs-y) calc(var(--edge) + var(--meter)) auto auto;
+ height:var(--samples);width:calc(var(--shops) - 3px);gap:3px;background:none
+}
+#lab[data-series] .recruit:has(#seriesStrip:not([hidden])) #cabinets [data-cabinet=troops]{display:none}
+#lab[data-series] .recruit #cabinets button[data-cabinet]{
+ flex:1;min-width:0;min-height:0;flex-direction:column;padding:0;gap:2px;border-radius:5px;
+ font-size:clamp(11px,1.5dvh,16px);clip-path:none
+}
+#lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])):has(#duel[hidden]) #labMachine{
+ align-self:start;width:100%;max-width:none;max-height:none;height:calc(100% - var(--tray) - 7px)
+}
+#lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])):has(#duel[hidden]) :is(#hallInfo,#labInfo:not(:empty)){
+ position:absolute;grid-area:auto;inset:auto var(--edge) var(--receipt-y);z-index:2;
+ width:auto;height:var(--tray);max-height:var(--tray);padding:2px 4px;overflow:auto;
+ align-content:safe center;background:#102331f5;border:none;line-height:1.15;gap:1px 6px
+}
+#lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])):has(#hallInfo:not([hidden])) #drawLab #drawCost{width:100%}
+#lab[data-series] .recruit #rollStatus #jackpot[data-ready=false]{background:none;box-shadow:none;color:#b9cddd}
+#lab[data-series] .deck .orders .squad{display:flex;flex:none;white-space:nowrap}
+#lab[data-series] .deck .orders #fuseAll:not([hidden]){
+ display:flex;width:auto;max-height:100%;padding:0 9px;white-space:nowrap;
+ color:#ffe4a4;background:#413040;box-shadow:inset 0 0 0 1px #bd9454;border-radius:4px;clip-path:none
+}
+#lab[data-series] .deck .card .fuse:enabled{
+ display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;
+ background:linear-gradient(#64462b,#382537);box-shadow:inset 0 0 0 1px #d29d54;
+ color:#ffe8ae;border:0;border-radius:4px;clip-path:none;font:700 clamp(9px,1.13vw,14px)/1 system-ui;
+ text-shadow:0 1px #381514;white-space:nowrap
+}
+#lab[data-series] .deck .card .fuse:enabled i{
+ width:15px;height:12px;background:linear-gradient(#fff3b8,#ffb335);
+ clip-path:polygon(0 50%,50% 0,100% 50%,100% 90%,50% 45%,0 90%)
+}
+#lab[data-series] .deck .card .fuse:enabled:is(:hover,:focus-visible,[data-deck-focus]){background:#8d4a21;outline:2px solid #ffefac;outline-offset:-2px}
+#lab[data-series] .deck .card .fuse:empty{visibility:hidden}
+#lab[data-series] .layout #kit button:enabled:not(:hover,:focus-visible,[data-deck-focus]){
+ background:#12273780;color:#c2dce8;box-shadow:inset 0 0 0 1px #688a9a66;border-radius:4px;clip-path:none
+}
+@media(max-width:999px),(max-height:639px){
+ #lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])):has(#duel[hidden]){
+  --edge:7px;--tabs-y:5px;--meter:42px;--receipt-y:calc(12px + var(--tool-row,0px) + var(--action));
+ }
+ #lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])):has(#cabinets:not([hidden])){--shops:30%}
+ #lab[data-series] .layout .recruit #seriesStrip button span{display:flex;height:93%;width:100%;min-width:0}
+ #lab[data-series] .layout .recruit #seriesStrip button b{display:none}
+ #lab[data-series] .layout .recruit #seriesStrip button{overflow:hidden}
+ #lab[data-series] #series0 canvas{width:29%}
+ #lab[data-series] .recruit #cabinets button>svg{display:none}
+ #lab[data-series] .layout .recruit #cabinets button[data-cabinet]{font-size:clamp(9px,1.34vw,12px);gap:0}
+ #lab[data-series] .recruit #cabinets small{font-size:9px;line-height:1}
+ #lab[data-series] .recruit #cabinets small svg{width:10px;height:10px}
+ #lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])) #rollStatus #pressRail:not([hidden]){display:contents}
+ #lab[data-series] .layout .recruit #rollStatus #jackpot{
+  position:absolute;right:6px;top:5px;width:40px;height:var(--samples);min-width:0;padding:0;z-index:4
+ }
+ #lab[data-series] .layout .recruit #rollStatus #jackpot span{gap:2px}
+ #lab[data-series] .layout .recruit #rollStatus #voucher{
+  position:absolute;left:8px;top:calc(var(--samples) + 12px);height:29px;z-index:4;
+  display:flex;align-items:center;gap:2px;background:#144136;color:#ffefbe;
+  font:600 10px/1 system-ui;padding:0 4px;box-shadow:inset 0 0 0 1px #81c6ab;border-radius:4px
+ }
+ #lab[data-series] .layout .recruit #rollStatus #voucher b{display:none}
+ #lab[data-series] .layout .recruit #rollStatus #voucher span{display:flex;align-items:center;font-size:10px;gap:2px}
+ #lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])):has(#duel[hidden]) :is(#hallInfo,#labInfo:not(:empty)){
+  font:500 10px/1.1 system-ui;padding:0 2px
+ }
+ #lab[data-series] .recruit #hallInfo span:not(:first-child){display:none}
+ #lab[data-series] .recruit #labInfo .fusion-receipt{display:flex;flex-wrap:wrap;gap:0 6px;justify-content:center}
+ #lab[data-series] .recruit #labInfo .fusion-receipt>span:not(:only-child)>span{display:none}
+ #lab[data-series] .recruit #labInfo .fusion-receipt>span:only-child{text-align:center}
+ #lab[data-series] .deck .orders .squad{font-size:0;gap:2px}
+ #lab[data-series] .deck .orders #teamSize{font-size:12px}
+ #lab[data-series] .deck .orders .squad svg{width:14px}
+ #lab[data-series] .deck .orders{gap:4px}
+ #lab[data-series] .deck .orders #fuseAll:not([hidden]){padding-inline:6px;font-size:11px}
+ #lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])) #drawRest{
+  background:#20394c;box-shadow:inset 0 0 0 1px #7296ad;color:#e9f2fb;text-shadow:none
+ }
+}
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab[data-series] .deck .card .fuse:enabled{flex-direction:row}
+ #lab[data-series] .deck .orders #hallStrip{gap:3px}
+ #lab[data-series] .deck .orders #fuseAll:not([hidden]){height:26px;min-height:26px;margin-left:4px}
+ #lab[data-series] .deck .orders .squad{margin-right:auto}
+ #lab[data-series] .deck .orders #hallStrip button{min-width:0;padding:0 4px;gap:2px;font-size:10px}
+ #lab[data-series] .deck:has(#hallStrip:not([hidden])) .orders{height:auto;flex-wrap:wrap}
+ #lab[data-series] .deck:has(#hallStrip:not([hidden])) .orders #kit:not([hidden]){order:2;width:100%;justify-content:center}
+}
+@media(min-width:1000px) and (min-height:640px){
+ #lab[data-series] nav #viewShelf:not([hidden]){margin-left:auto}
+ #lab[data-series] nav #viewShelf:not([hidden]) + #book{margin-left:0}
+}
+/* A simultaneous scan owns the tray. Temporarily replace the pool totals with the fusion receipt. */
+@media(min-width:1000px) and (min-height:640px){
+ #lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])):has(#scanTitle):has(.fusion-receipt) #poolMix{visibility:hidden}
+ #lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])):has(#scanTitle):has(#duel[hidden]) #labInfo:has(.fusion-receipt){
+  visibility:visible;inset:calc(8px + var(--status)) var(--edge) auto;height:var(--counts);padding:0;z-index:4;font-size:12px
+ }
+ #lab[data-series] .recruit:has(#scanTitle) .fusion-receipt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+ #lab[data-series] .recruit:has(#scanTitle) .fusion-receipt>span>span{display:none}
 }
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
@@ -11578,7 +11692,7 @@ const CrownStory=(()=>{
     return step('march',dialogue,recap?toolHelp:'');
    }
    if(aiming)return step('grab',L('잡을 병사를 확인하세요.','Check your pick before spending.','确认要抓取的守军。','確認要抓取的守軍。'),L('집게를 옮긴 뒤 잡으세요.','Switch with the arrows. Press the name to recruit.','移动抓钩，点击兵种名确认抓取。','移動抓鉤，點擊兵種名確認抓取。'),'#grab');
-   if(run.peek&&coins&&run.energy>=2)return step('remove',
+   if(run.peek&&coins&&run.energy>=2&&!$('remove').hidden)return step('remove',
     run.scanBalls().some(b=>b.role==='blank')?L('빈 알은 아무 효과가 없어요.','Empty capsules give us nothing.','空壳没有任何效果。','空殼沒有任何效果。'):
      L('어떤 알을 남길까요?','Which capsules shall we keep?','要留下哪些胶囊？','要留下哪些膠囊？'),
     L('기력 2로 원치 않는 알을 하나 제거하거나 바로 계속 뽑으세요.','Remove one unwanted capsule for 2 energy, or keep recruiting.','花2点能量「移除」一颗不想要的胶囊，或继续招募。','花2點能量「移除」一顆不想要的膠囊，或繼續招募。'),'#remove');
@@ -11601,6 +11715,8 @@ const CrownStory=(()=>{
     if(run.energy>=3)return step('scan',dialogue,L('기력 1로 투시해 다음 알을 확인하세요.','Press Scan to preview the next capsules for 1 energy.','点击「透视」，消耗1点能量预览胶囊。','點擊「透視」，消耗1點能量預覽膠囊。'),'#scan');
    }
    if(level===2&&coins)return step('citadel',dialogue,L('뽑기로 수비대를 모으세요.','Recruit guards for the citadel.','继续招募召集守军。','繼續招募召集守軍。'),'#drawRest');
+   if(level&&run.seriesVersion&&run.owned.filter(u=>run.canFuse(u)).length===1)
+    return step('fuse',L('같은 병종이 모였어요.','We have matching cards!','集齐了相同的兵种！','集齊了相同的兵種！'),L('카드의 금빛 화살표로 합성하세요.','Use the gold arrow on the card to fuse.','点击卡牌上的金色箭头合成。','點擊卡牌上的金色箭頭合成。'),'.card .fuse:enabled');
    if(level&&run.owned.some(u=>run.canFuse(u)))return step('fuse',L('같은 병종이 모였어요.','We have matching cards!','集齐了相同的兵种！','集齊了相同的兵種！'),L('전체 합성으로 강화하세요. 세 장이면 특수 행동이 열립니다.','Press Fuse all to power up matching cards. Three unlock a special move.','点击「全部合成」强化重复卡牌。三张解锁专属行动。','點擊「全部合成」強化重複卡牌。三張解鎖專屬行動。'),'#fuseAll');
    return step('deploy',opening?L('대열이 갖춰졌어요. 성문을 지켜요!','The guard is in position. Hold the gate!','守军就位，守住城门！','守軍就位，守住城門！'):level===1?L('성벽에 적이 올랐어요!','Raiders on the wall!','敌人爬上了城墙！','敵人爬上了城牆！'):dialogue,L('전투 시작을 누르세요. 그 전에 아군을 골라 옮길 수 있습니다.','Press Start battle. To reposition first, select an ally and an empty tile.','点击「开始战斗」。也可以先选中友军，再点空位移动。','點擊「開始戰鬥」。也可以先選中友軍，再點空位移動。'),'#goLab');
   }
@@ -12163,9 +12279,9 @@ const HallUI=(()=>{
   jack.innerHTML='<b>'+jackpotLabel+'</b><span>'+Array.from({length:5},(_,i)=>'<i class="'+(i<charge?'hot':'')+'"></i>').join('')+'</span>';
   jack.title=L('뽑기·스캔·섞기 +1, 제거 +2 · 준비 중 한 번','Draw, scan or shuffle +1 · Remove +2 · Once per battle','抽取、扫描或洗牌 +1，移除 +2。每战一次','抽取、掃描或洗牌 +1，移除 +2。每戰一次');
   jack.setAttribute('aria-label',jackpotLabel+' '+charge+'/5 · '+jack.title);
-  voucher.hidden=!f.troops;
+  voucher.hidden=!f.troops||(!dock&&run.counter!=='troops');
   voucher.innerHTML='<b>'+L('병종권 사용','Use troop ticket','使用招募券','使用招募券')+'</b><span>'+
-   icon('troopTicket',15)+(dock?'':L('병종권','Free','招募券','招募券'))+'</span> ×'+f.troops;
+   icon('troopTicket',15)+(dock?'':L('병종권','Troop','招募券','招募券'))+'</span> ×'+f.troops;
   voucher.title=voucher.querySelector('b').textContent+' ×'+f.troops;
   voucher.setAttribute('aria-label',voucher.title);
   mix.hidden=dock||run.counter!=='troops';
@@ -12407,12 +12523,12 @@ const SeriesUI=(()=>{
   });
   const book=document.createElement('button');
   book.id='viewShelf';book.title=title;book.setAttribute('aria-label',title);book.onclick=shelf;
-  strip.append(book);
+  $('book').before(book);
   return (run,show,locked,list)=>{
-   strip.hidden=!show;
+   book.hidden=strip.hidden=!show;
    if(!show)return;
    buttons.forEach((btn,i)=>{
-    btn.setAttribute('aria-pressed',String(i===run.activeSeries));btn.disabled=locked;
+    btn.setAttribute('aria-pressed',String(i===run.activeSeries&&run.counter==='troops'));btn.disabled=locked;
     for(const c of btn.querySelectorAll('canvas'))c.classList.toggle('found',list.includes(c.dataset.role));
    });
    book.disabled=locked;book.textContent='✦ '+list.length+'/13';
@@ -12465,7 +12581,7 @@ const SeriesUI=(()=>{
  function dockTools(){
   const kit=$('kit'),tabs=$('cabinets');
   const focus=kit.contains(document.activeElement)||tabs.contains(document.activeElement)?document.activeElement:null;
-  if(wideWorkshop.matches)$('rollStatus').before(tabs);
+  if(wideWorkshop.matches||$('lab').hasAttribute('data-series'))$('rollStatus').before(tabs);
   else $('hallStrip').prepend(tabs);
   if(wideWorkshop.matches||(sideWorkshop.matches&&$('lab').hasAttribute('data-series')))document.querySelector('.recruit').after(kit);
   else $('tactics').before(kit);
@@ -13076,6 +13192,9 @@ const SeriesUI=(()=>{
  const shelf=()=>SeriesUI.shelf(journal,collection,portrait,roleName);
  function changeSeries(i){
   if(mode!=='plan'||!$('layer').hidden||$('seriesStrip').hidden||$('series0').disabled)return;
+  if(alternate()){
+   run.chooseSeries(i);lastDraw=null;changeCabinet('troops');return;
+  }
   if(run.chooseSeries(i)){lastDraw=null;plan();showMachine();sound('slot_tick',.1,.8)}
  }
  const renderSeries=SeriesUI.create({portrait,roleName,change:changeSeries,shelf});
@@ -13378,7 +13497,7 @@ const SeriesUI=(()=>{
   for(const unit of ready){run.fuse(unit);firstReadyRoles.delete(unit.role)}
   if(guideSetting==='on'&&run.rank===0&&!run.chapter&&run.level===0&&run.attempts===0)setGuide('done',false);
   sound('merge_star3');
-  selected=units.length===1&&!CrownStory.guiding(run)?units[0]:null;
+  if(!run.seriesVersion)selected=units.length===1&&!CrownStory.guiding(run)?units[0]:null;
   plan();
   highlight(ready.map(unit=>unit.role));
   if(!reduced.matches)for(const unit of ready)if(previousStrengths.get(unit.role)<3&&strength(unit)>=3){
@@ -13450,9 +13569,9 @@ const SeriesUI=(()=>{
   $('teamSize').textContent=team.filter(unit=>owned.includes(unit)).length+'/'+run.limit;
   $('labTeam').replaceChildren();
   $('bench').replaceChildren();
-  $('fuseAll').hidden=mode!=='plan'||!ready.length;
+  $('fuseAll').hidden=mode!=='plan'||ready.length<(run.seriesVersion?2:1);
   $('fuseAll').disabled=!ready.length;
-  $('growthInfo').textContent=!combat&&ready.length?L("합성 가능 ","Ready to fuse: ","可合成：","可合成：")+ready.length+L("종",ready.length===1?" type":" types","种","種"):'';
+  $('growthInfo').textContent=!run.seriesVersion&&!combat&&ready.length?L("합성 가능 ","Ready to fuse: ","可合成：","可合成：")+ready.length+L("종",ready.length===1?" type":" types","种","種"):'';
   for(const unit of owned){
    const reserve=bench.includes(unit),count=visibleCount(unit),name=allyName(unit.role);
    const card=document.createElement('div');
@@ -13525,6 +13644,16 @@ const SeriesUI=(()=>{
     combine.textContent=visibleCanFuse(unit,count)?L("합성","Fuse","合成","合成")+(count>=3&&active<3?' ★★★':''):
      active>1?(active>=3?'★★★ ':'')+'+'+bonus(active)+'%':'1 / 2';
     if(active>=3)combine.title=unit.role==='궁'&&secretFor('궁')?secretFor('궁')[1]:term(Tactical.upgrade(unit.role,run.field));
+    if(run.seriesVersion){
+     if(visibleCanFuse(unit,count)){
+      const gain=count>=3&&active<3?'★★★':'+'+(bonus(count)-bonus(active))+'%';
+      combine.title=combine.getAttribute('aria-label')+' · '+gain+(combine.title?' · '+combine.title:'');
+      combine.setAttribute('aria-label',combine.title);
+      const mark=document.createElement('i');
+      mark.setAttribute('aria-hidden','true');
+      combine.replaceChildren(mark,gain);
+     }else if(active===1)combine.textContent='';
+    }
     combine.onclick=()=>fuse([unit]);
     card.append(combine);
    }
@@ -13807,8 +13936,12 @@ const SeriesUI=(()=>{
   const note=$('fieldNote');
   scanCues=[];
   note.hidden=!plan||!(run.relic||run.peek||run.gear!=='normal'&&recruiting);
+  // Removal only offers a choice once the scan distinguishes two rewards.
+  const rackScan=alternate()&&run.cabinets[run.counter]?.scan;
+  $('remove').hidden=!!run.seriesVersion&&(!rackScan||new Set(rackScan.map(b=>b.prize)).size<2);
   if(alternate()||run.stock?.bank){note.hidden=true;note.replaceChildren()}else if(run.peek&&active){
    const balls=run.scanBalls(),n=balls.length;
+   if(run.seriesVersion)$('remove').hidden=new Set(balls.map(SeriesUI.scan)).size<2;
    const title=document.createElement('strong');
    title.id='scanTitle';
    title.textContent=L('일반 뽑기 · 다음 '+n+'알','Regular draw · Next '+n+(n===1?' capsule':' capsules'),'普通招募 · 接下来'+n+'颗','普通招募 · 接下來'+n+'顆');
@@ -13821,7 +13954,7 @@ const SeriesUI=(()=>{
   teachPair();
   CrownStory.update(run,state,selected,outcome);
   HallUI.render(run,mode,training,clawAim);
-  const seriesOpen=run.seriesVersion&&!alternate()&&!scriptedTraining()&&(state==='draw'?!$('seriesStrip').hidden:plan&&recruiting&&!placingPair());
+  const seriesOpen=run.seriesVersion&&!scriptedTraining()&&(state==='draw'?!$('seriesStrip').hidden:plan&&recruiting&&!placingPair());
   const lesson=CrownStory.guiding(run)&&!run.level&&run.coins===10;
   if(state==='draw')$('seriesStrip').inert=true;
   else{
@@ -14263,6 +14396,7 @@ const SeriesUI=(()=>{
  HallUI.init(changeCabinet);
  function workshopAction(event){
   if(mode!=='plan'||training||clawAim||!run.stock||run.attempts)return;
+  if(event==='voucher'&&run.coins&&alternate())return;
   if(event==='burst'||event==='voucher')return recruit(1,null,event);
   if(event==='parts:draw'||/^parts:(pick|claim):/.test(event))return buyCapsule(event);
   if(!run.intervene(event))return;
@@ -14492,7 +14626,7 @@ const SeriesUI=(()=>{
  });
  $('scan').onclick=()=>intervene('scan');
  $('shake').onclick=()=>intervene('shake');
- $('remove').onclick=()=>{if(mode==='plan'&&run.coins&&!$('remove').disabled)alternate()?HallUI.sheet(run,journal,roleName,portrait,workshopAction,true):journal.remove()};
+ $('remove').onclick=()=>{if(mode==='plan'&&run.coins&&!$('remove').hidden&&!$('remove').disabled)alternate()?HallUI.sheet(run,journal,roleName,portrait,workshopAction,true):journal.remove()};
  $('book').onclick=journal.book;
  $('tactics').onclick=journal.tactics;
  $('report').onclick=()=>journal.report(outcome);
