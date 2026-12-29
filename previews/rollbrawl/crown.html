@@ -2725,6 +2725,10 @@ body:not(.front-visible,.front-boot):has(#lab[data-region=crown]){background:#11
  #lab[data-series] .battleLab #labGrid[data-compact]{top:12%;height:85%}
  #lab #labGrid[data-compact] button.stacked .figure{translate:0}
  #lab #labGrid[data-compact] .figure b{font-size:9px;left:78%;padding:0 1px}
+ #lab[data-series] #story[data-step=battle]{min-height:30px;gap:6px;padding-block:0}
+ #lab[data-series] #story[data-step=battle] :is(img,#lynPortrait){height:30px;width:34px}
+ #lab[data-series] #story[data-step=battle] #storyToggle{padding:5px 8px;min-height:30px}
+ #lab[data-series] #story[data-step=battle] strong{font-size:13px;line-height:1.15;margin:0}
 }
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
@@ -12726,6 +12730,12 @@ const BattleFeedback=(()=>{
     left:x-size*.40,right:x+size*.40,top:y-lift-size*.96,bottom:y-lift
    }));
    const layerRect=layer.getBoundingClientRect();
+   const host=view.closest('.battleLab');
+   const compact=h<280&&host.querySelector('#labGrid[data-compact]');
+   const bounds=compact&&host.getBoundingClientRect();
+   const minX=compact?Math.ceil((bounds.left-layerRect.left)/zoom)+10:3;
+   const maxX=compact?Math.floor((bounds.right-layerRect.left)/zoom)-10:w-3;
+   layer.style.overflow=compact?'visible':'';
    for(const el of view.closest('.battleLab').querySelectorAll('#fieldNote:not([hidden]),#boons:not([hidden]),#inscribed:not([hidden])')){
     const r=el.getBoundingClientRect();occupied.push({left:(r.left-layerRect.left)/zoom,right:(r.right-layerRect.left)/zoom,top:(r.top-layerRect.top)/zoom,bottom:(r.bottom-layerRect.top)/zoom});
    }
@@ -12754,8 +12764,11 @@ const BattleFeedback=(()=>{
     const cw=chip.offsetWidth,ch=chip.offsetHeight;
     // Project the desired position onto nearby free edges, preserving the
     // caster's horizontal alignment even when space above it is occupied.
-    const targetX=x-cw/2,targetY=y-lift-size-ch-4;
-    const fitX=l=>Math.max(3,Math.min(w-cw-3,Math.round(l)));
+    // Short landscape courts have room beside the walls, even with all 18 troops alive.
+    const gutter=compact&&Math.min(-minX,maxX-w)>=cw;
+    const targetX=gutter?(x<w/2?minX:maxX-cw):x-cw/2;
+    const targetY=gutter?y-lift-size/2-ch/2:y-lift-size-ch-4;
+    const fitX=l=>Math.max(minX,Math.min(maxX-cw,Math.round(l)));
     const fitY=t=>Math.max(3,Math.min(h-ch-3,Math.round(t)));
     let left=fitX(targetX),top=fitY(targetY),best=Infinity;
     function place(rects){
@@ -12767,18 +12780,21 @@ const BattleFeedback=(()=>{
       const obstacles=rects.filter(b=>t<b.bottom+3&&t+ch+3>b.top);
       const tryX=l=>{
        const cost=dy+2*(l-targetX)**2;
-       if(l<3||l+cw>w-3||cost>=best||obstacles.some(b=>l<b.right+3&&l+cw+3>b.left))return;
+       if(l<minX||l+cw>maxX||cost>=best||obstacles.some(b=>l<b.right+3&&l+cw+3>b.left))return;
        left=l;top=t;best=cost;
       };
       tryX(fitX(targetX));
+      if(compact){tryX(minX);tryX(maxX-cw)}
       for(const b of obstacles){tryX(Math.floor(b.left-cw-3));tryX(Math.ceil(b.right+3))}
      }
     }
     place(occupied.concat(bodies));
+    if(!Number.isFinite(best)&&compact){chip.remove();continue}
     if(!Number.isFinite(best))place(occupied);
     chip.style.left=left+'px';chip.style.top=top+'px';
     occupied.push({left,right:left+cw,top,bottom:top+ch});
    }
+   return occupied.concat(bodies);
   }
   function result(outcome,point,firstBoss){
    align();
@@ -14877,7 +14893,7 @@ const SeriesUI=(()=>{
    bars.push(bounds());hpStrips.push({left,top,bar,height,hp,change,side,count,badge,font,radius,
     ward:Tactical.effectsOf(frame[id]).ward,tracked:inspector.tracked===id});
   }
-  battleFeedback.paint(c,{outcome,time,actors,bars,w,h,point,reduced:reduced.matches,firstBoss:!!run.relic&&!run.chapter,playing:mode==='play',ending});
+  const occupied=battleFeedback.paint(c,{outcome,time,actors,bars,w,h,point,reduced:reduced.matches,firstBoss:!!run.relic&&!run.chapter,playing:mode==='play',ending});
   if(isles()&&mode==='play'&&outcome.barrage&&time>=13&&time<17){
    const progress=(time-13)/4;
    c.save();
@@ -14899,10 +14915,28 @@ const SeriesUI=(()=>{
    c.textAlign='center';c.lineWidth=3;c.strokeStyle='#330c20';
    for(const hit of outcome.barrage){
     const {x,y,size}=lane(hit.pos);
-    const top=y-size*(.38+(effects?(time-13)*.09:0));
-    c.font=Math.max(10,Math.round(size*.34))+'px Gal';
+    const font=Math.max(10,Math.round(size*(run.compact?.26:.34)));
+    c.font=font+'px Gal';
     c.fillStyle=hit.lethal?'#ff674e':'#ffdb73';
-    c.strokeText('−'+hit.damage,x,top);c.fillText('−'+hit.damage,x,top);
+    const label='−'+hit.damage;
+    let px=x,py=y-size*(.38+(effects?(time-13)*.09:0));
+    if(run.compact){
+     // Keep the number near the hit tile. The battle report still shows damage in a crowd.
+     const m=c.measureText(label),side=x<w/2?-1:1;
+     const gap=size*.42+m.width/2+3;
+     const spot=[[0,0],[side*gap,0],[-side*gap,0],[0,-size*.8],[0,size*.72],
+      [side*gap,-size*.42],[side*gap,size*.42],[-side*gap,-size*.42],[-side*gap,size*.42]].some(([dx,dy])=>{
+      px=Math.round(x+dx);py=Math.round(y-size*.46+font*.35+dy);
+      const left=px-m.actualBoundingBoxLeft-2,right=px+m.actualBoundingBoxRight+2;
+      const top=py-m.actualBoundingBoxAscent-2,bottom=py+m.actualBoundingBoxDescent+2;
+      if(left<1||right>w-1||top<1||bottom>h-1)return false;
+      if(occupied.some(b=>left<b.right&&right>b.left&&top<b.bottom&&bottom>b.top))return false;
+      occupied.push({left,right,top,bottom});
+      return true;
+     });
+     if(!spot)continue;
+    }
+    c.strokeText(label,px,py);c.fillText(label,px,py);
    }
    c.restore();
   }
