@@ -13583,7 +13583,7 @@ const SeriesUI=(()=>{
    const energy=$('drumEnergy'),label=document.createElement('span');
    label.textContent=L("기력 ","Energy ","能量 ","能量 ");
    energy.replaceChildren(label,run.energy+(run.energy>3?'':'/3'));
-   if(run.level===1&&run.peek){
+   if(!run.seriesVersion&&run.level===1&&run.peek){
     const swap=document.createElement('small');
     swap.textContent=L("치환 ","Swap ","置换 ","置換 ")+Number(!run.replaced)+'/1';
     energy.append(swap);
