@@ -2719,6 +2719,14 @@ body:not(.front-visible,.front-boot):has(#lab[data-region=crown]){background:#11
  #lab:not([data-series]) .armyLab .card .live-effects[data-more]::after{position:static;padding:0;font-size:9px}
 }
 
+/* Four rows per side. Keep the reserve rail stable as troops arrive. */
+@media(max-height:480px) and (min-width:560px) and (orientation:landscape){
+ #lab[data-series]:has(#labGrid[data-compact]){--rail:clamp(96px,25dvh,114px);--orders:23px}
+ #lab[data-series] .battleLab #labGrid[data-compact]{top:12%;height:85%}
+ #lab #labGrid[data-compact] button.stacked .figure{translate:0}
+ #lab #labGrid[data-compact] .figure b{font-size:9px;left:78%;padding:0 1px}
+}
+
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
 @media(min-width:1050px) and (min-height:670px){
@@ -2975,19 +2983,33 @@ const EclipseGame=(()=>{
  }
  function heading(from,to,previous){
   const dx=to%9-from%9,dy=Math.floor(to/9)-Math.floor(from/9);
+  return headingXY(dx,dy,previous);
+ }
+ function headingXY(dx,dy,previous){
   if(!dx&&!dy)return previous;
   return Math.abs(dy)>Math.abs(dx)?(dy>0?1:3):(dx>0?0:2);
  }
+ const attackPose=t=>[.1,.24,.41,.59,.69,.78,.83,.89,.95].filter(v=>t>=v).length;
  function battle(unit,frame,row,rank,time,facing,progress){
   const {role,boss,side}=unit,id=(boss?bosses:troops)[role];
   if(id==null)return null;
   // Attack pose 5 spans the recorded impact. The idle and stride cycles
   // follow their own clocks so a series of steps never resets the feet.
-  const pose=row===2?[.1,.24,.41,.59,.69,.78,.83,.89,.95].filter(v=>progress>=v).length:
+  const pose=row===2?attackPose(progress):
    Math.floor(time*(row===1?(id===2?3.8:5.6):1.8)+unit.id*2)%8;
   const tile=CompanySprites.sprite(role,boss?3:rank,side,boss,!!unit.secret,row,pose,facing);
   tile.dataset.frame=frame;
   return tile;
+ }
+ // Missile positions are sampled at release, even as the hand draws back.
+ function attach(fx){
+  const {role,side,rank,boss,secret,facing,size}=fx;
+  const t=Math.min(fx.progress,'궁폭공사'.includes(role)?.40:1.24/1.72);
+  const pose=attackPose(t);
+  const tip=CompanySprites.sprite(role,boss?3:rank,side,boss,secret,2,pose,facing).weapon;
+  fx.ox=fx.x+tip.x*size/27;
+  fx.oy=fx.y+tip.y*size/27;
+  return fx;
  }
  function paint(c,sprite,size){
   const {x,y,body}=sprite.anchor;
@@ -3029,7 +3051,7 @@ const EclipseGame=(()=>{
   if(y>limit-edge)return limit-edge*edge/(2*edge-limit+y);
   return y;
  }
- return {portrait,heading,battle,paint,spaceImpacts,effectY};
+ return {portrait,heading,headingXY,attach,battle,paint,spaceImpacts,effectY};
 })();
 
 const Heroes = (() => {
@@ -4907,7 +4929,10 @@ const CompanySprites=(()=>{
   const step=run?[0,1,2,1,0,-1,-2,-1][frame]:0;
   const lean=attack?[0,-1,-2,-2,0,2,3,2,1,0][frame]:0;
   const dx=vertical?Math.sign(step):hit>1?1:hit<0?-1:run&&frame>=4?-1:0,dy=bounce-(ride?2:0)+(vertical?lean*sign:0);
-  let ox=0,oy=0;
+  let ox=0,oy=0,weapon;
+  function tipAt(x,y){
+   weapon={x:(mirror?27-x-ox:x+ox)-13.5,y:y+oy-26.5};
+  }
   function dot(x,y,col){
    const u=(mirror?27-x-ox:x+ox)+pad,v=y+oy+pad;
    if(u>=0&&u<W&&v>=0&&v<H)pixels[v*W+u]=palette[col];
@@ -4971,14 +4996,20 @@ const CompanySprites=(()=>{
    stamp(x,y,...crowns[role]);
    if(witch)stamp(3,7,'....gYYYYyyyg....','..LLLPPPLLLLLLL..','llllLLLLLLLllllll','nnn...........nnn');
    if(!back&&!bomb){
-    const eye=front?4:mirror?3:4;
-    for(const u of [eye,eye+5]){
-     if(blink)stamp(x+u,y+9,'pp','oo');
-     else stamp(x+u,y+8,'oo','wo',rogue?'..':'oo');
+    // Profile shows the near eye only. The ear and hair break the cheek line.
+    if(!front){
+     stamp(x+2,y+7,'12231..','12321fp','1221tpf','..21tf.','...1t..');
+     if(!rogue&&!guard)stamp(x+11,y+9,'p.','ff','h.');
     }
-    if(!rogue&&!guard)stamp(x+eye+3,y+11,holy||bow?'h.':'hh');
-    if(rogue||role==='검')stamp(x+eye-1,y+7,'hh....hh','.ht..th.');
-    if(holy||bow)stamp(x+eye-1,y+10,'t..p...t');
+    for(const u of front?[5,10]:[10]){
+     if(blink)stamp(x+u-1,y+9,'hh');
+     else{
+      stamp(x+u,y+8,'o','o');
+      if(!holy&&!bow)stamp(x+u-(u===5?1:0),y+7,'hh');
+     }
+    }
+    if(!rogue&&!guard)stamp(x+(front?7:9),y+11,holy||bow?'h.':'hh');
+    if(holy||bow)dot(x+10,y+10,'f');
     if(guard)stamp(x+3,y+11,'ssmmssm','Sssmdms','.ssmmm.');
    }
    if(back)stamp(x+2,y+7,'3323322322','2323233222','2232222221','1222122111','.12111111.','..111111..');
@@ -5012,11 +5043,11 @@ const CompanySprites=(()=>{
     stamp(mirror?21:3,11+Math.min(hit,0),'..w.','.wS.','.wS.','.wS.','.wS.','.wS.','gyyg','.jg.','.jg.');
     stamp(u,attack&&frame===3?10:12,'.ooooooooooo.','oyyyyyYyyyyyo','oykQQQkQQQkgo','oyQqqqyqqqQgo','oyQqqyYyqqQgo',
      'ogkkyYwYykkgo','ogQqqyYyqqQgo','ogQqqqyqqqQgo','.ogQqqyqqQgo.','..ogQqkqQgo..','...ogQQQgo...','....ogggo....','.....ooo.....');
-    if(high)glint(u+6,17);
+    tipAt(u+12,17);if(high)glint(u+6,17);
    }else if(spear||ride){
     const reach=attack?Math.max(0,hit)*3:0;
     const X=24+reach,Y=(ride?6:3)+reach;
-    line(x-5,y+6,X,Y,'o',2);line(x-5,y+6,X,Y,'g');
+    tipAt(X+1,Y);line(x-5,y+6,X,Y,'o',2);line(x-5,y+6,X,Y,'g');
     line(x,y,X,Y,'y');line(x+1,y,X+1,Y,'j');
     if(reach>4)stamp(X-5,Y-1,'yySSw..','gCwwwwS','gycSss.');
     else stamp(X-3,Y-2,'....w','...Sw','..wCS','.wCSb','.cSb.','gBg..','yg...');
@@ -5025,26 +5056,29 @@ const CompanySprites=(()=>{
     const pull=attack?Math.min(4,Math.max(0,4-Math.abs(frame-3)*2)):0;
     line(20,9,17-pull,17,'S');line(17-pull,17,20,24,'S');
     stamp(19,9+(!attack&&frame===5?-1:0),'yg....','.yg...','..yg..','...yg.','...ygg','....yg','....yg','....Kg','....Kg','....yg','....yg','...ygg','...yg.','..yg..','.yg...','yg....');
-    line(12-pull,17,25,17,'y');stamp(24,16,'S..','wwS','S..');
+    tipAt(26,17);
+    if(!attack||frame<3||frame===9){line(12-pull,17,25,17,'y');stamp(24,16,'S..','wwS','S..')}
     stamp(12-pull,16,'qo','po','jo');
    }else if(bomb){
     const u=x-2,v=y-3-Math.max(0,hit);
+    tipAt(u+4,v+4);
+    if(attack&&frame>=3&&frame<9)return;
     stamp(u,v,'...oooo...','..osmmoo..','.oSSmmdno.','oSwsmddnno','oSsmdddnno','omddddnnno','odddnnnnno','.onnnnnno.','..oooooo..');
     stamp(u+4,v-2,'..g.','.gg.','yg..');
     glint(u+7,v-3+wave,blink?'Y':'v');
    }else if(holy||witch){
     line(x+1,y+6,x+4,y-7,'j',2);line(x+1,y+6,x+4,y-7,'y');
-    const u=x+4,v=y-9;
+    const u=x+4,v=y-9;tipAt(u,v);
     if(holy)stamp(u-3,v-4,'...y...','..yYy..','..gyg..','yggYggy','yYywyYy','.ggygg.','..yYy..','...g...');
     else stamp(u-3,v-4,'..LPL..','.LPCPL.','LPwwCPL','LPCPPLl','.LLLll.','y.ll..y','.yygyy.','..gyg..');
     if(attack||high)glint(u,v,holy?'Y':'C');
    }else if(rogue){
-    stamp(2,18,'...gy','..wSy','.wSb.','wSb..','Sb...','b....');
+    tipAt(x+5,y-4);stamp(2,18,'...gy','..wSy','.wSb.','wSb..','Sb...','b....');
     line(x,y,x+5,y-4,'s',2);line(x,y,x+5,y-4,'w');
     line(x-1,y-2,x+2,y+1,'y');
    }else{
     const tip=attack?[[6,-11],[2,-12],[-4,-12],[-3,-13],[5,-11],[12,-4],[13,0],[11,3],[8,1],[7,-7]][frame]:[7,-11];
-    const u=x+tip[0],v=y+tip[1];
+    const u=x+tip[0],v=y+tip[1];tipAt(u+1,v-1);
     line(x,y,u,v,'b',3);line(x,y,u,v,'S',2);line(x,y,u,v,'w');
     line(x+1,y,u+1,v,'C');dot(u+1,v-1,'w');
     line(x-2,y-2,x+3,y+2,'j',2);line(x-2,y-2,x+3,y+2,'y');
@@ -5075,6 +5109,7 @@ const CompanySprites=(()=>{
     const swing=attack?[0,-1,-3,-4,-1,3,4,2,1,0][frame]:0;
     const x=(s===-1?1:19)+(vertical?s*(attack&&frame<4?2:0):s===1?swing:0);
     const y=10+s*step+(vertical?sign*swing:s===1?-Math.max(0,hit):Math.min(hit,0));
+    if(s===1)tipAt(vertical?13:x+6,y+(back?-2:12));
     line(11,15,x+2,y+5,'d',4);line(11,15,x+2,y+5,'m',2);
     stamp(x,y-2,'..kkk..','.kKKkk.','..kkkk.','.kkKKkk','kSSSsQk','sSsmmmo','ssmmddo','omdddoo','ooooooo',
      'oSSSsso','oSsmmmo','osmmmdo','oQqqqdo','oQmdddo','.ooooo.');
@@ -5083,7 +5118,8 @@ const CompanySprites=(()=>{
    stamp(7,6,'...nnnnn...','..QkkKKkQ..','.kSSSsskQm.','.smmmmmmmd.','.mnoYYonnd.','.dnnvvnnnd.',
     'oSmmdmmmmsmo','ossSSSSSsmo','ommdgYgdmmo','omdgYwYgdmo','ommdgYgdmmo','odmdvgvdmdo','.odmmmmmdo.','.oQQqqqQQo.',
     '.oSSsosSso.','..mmdoomm..');
-   if(front)stamp(9,10,'oCCooCCo','oIIooIIo');
+   if(front)stamp(9,10,'onCnnCno','omimmimo');
+   else if(!back)stamp(9,10,'mmnnnYno','mmdnnvnn');
    if(mirror)stamp(3,10,'..y.','.yYy','yYwy','.yYy','..y.');
    if(blink)stamp(9,10,'nnnnnnnn','mmggmmmd');
    if(!attack&&frame===5)glint(12,15,'C');
@@ -5104,6 +5140,7 @@ const CompanySprites=(()=>{
    const end=back?3-swing:24+swing;
    if(guard){
     const x=front?12:3,y=(front?14:10)+sign*lean;
+    tipAt(x+5,y+(front?9:0));
     stamp(x,y,'.gyyyyyyyg.','gykQQQQQkyg','gyQQQyQQQyg','gyQQyYyQQyg','gykyYwYykyg','gyQQyYyQQyg','.gyQQyQQyg.','..gyQQQyg..','...gyyyg...','....ggg....');
     line(hand,grip,hand-2*sign,end,'s',2);line(hand,grip,hand-2*sign,end,'w');
     line(hand-2,grip,hand+3,grip,'y');
@@ -5113,15 +5150,17 @@ const CompanySprites=(()=>{
      line(13+k*11,y-sign*3,13+k*5,y,'g',2);line(13+k*5,y,13,y+sign,'y',2);
      line(13+k*11,y-sign*3,13,y-sign*(3+pull),'S');
     }
-    if(!attack||frame<=5||frame>=9){
+    tipAt(13,y+sign*(4-pull));
+    if(!attack||frame<3||frame>=9){
      line(13,y-sign*(5+pull),13,y+sign*(4-pull),'y');
      stamp(12,y+sign*(4-pull)-1,...(back?['.w.','SwS','S.S']:['S.S','SwS','.w.']));
     }
    }else if(holy||witch||bomb){
     const u=hand-sign*(attack?Math.min(3,Math.abs(lean)):0);
     const v=bomb?grip-4+(attack?sign*swing:0):grip-9-(attack?Math.max(0,5-Math.abs(4-frame)):0);
+    tipAt(u,v);
     if(bomb){
-     if(!attack||frame<6||frame===9){
+     if(!attack||frame<3||frame===9){
       stamp(u-3,v-3,'..goo..','.ossmmo','oSwsmmd','osmmddn','omddnnn','.onnnn.','..ooo..');
       glint(u+wave,v-4,blink?'Y':'v');
      }
@@ -5132,7 +5171,7 @@ const CompanySprites=(()=>{
      if(high||attack)glint(u,v,holy?'Y':'C');
     }
    }else if(spear||ride){
-    const tip=attack?end+sign:3+step;
+    const tip=attack?end+sign:3+step;tipAt(hand-sign,tip+2*sign);
     line(hand,grip+6,hand-sign,tip,'j',2);line(hand,grip+6,hand-sign,tip,'y');
     const point=['..w..','.SwS.','.CwC.','sSCSs','..g..'];
     stamp(hand-sign-2,tip-2,...(front&&attack?point.reverse():point));
@@ -5142,6 +5181,7 @@ const CompanySprites=(()=>{
     for(const h of rogue?[hand,27-hand]:[hand]){
      const flip=h===hand?sign:-sign;
      const tx=h+flip*(arc-1),ty=rogue?end-sign*2:end;
+     if(h===hand)tipAt(tx,ty);
      line(h,grip,tx,ty,'b',rogue?2:3);line(h,grip,tx,ty,'S',2);line(h,grip,tx,ty,'w');
      line(h-2,grip,h+3,grip,'y');
      if(high)glint(tx,ty,'C');
@@ -5232,6 +5272,7 @@ const CompanySprites=(()=>{
    const col=pixels[i]||((pixels[i-1]||pixels[i+1]||pixels[i-W]||pixels[i+W])&&ink);
    if(col){c.fillStyle=col;c.fillRect(x,y,1,1)}
   }
+  tile.weapon=weapon;
   tile.anchor={x:pad+13.5,y:pad+26.5,body:27};
   Object.assign(tile.dataset,{role,side:Number(!!side),rank,frame,row:mode,facing:dir,pose:frame});
   if(boss)tile.dataset.boss='true';
@@ -5255,8 +5296,7 @@ const CompanySprites=(()=>{
  return {sprite,draw};
 })();
 
-// Each stroke lives in a 27-dot space aligned to the actual attack vector.
-// Contact and recovery follow the simulation clock, including during replays.
+// Rotate the pixel brush with the strike, keeping its origin on the posed weapon.
 const CompanyMelee=(()=>{
  const colors={
   검:['#c94030','#ff9842','#fff3a5'],창:['#2e71ce','#5fe0ff','#e1ffff'],
@@ -5269,284 +5309,246 @@ const CompanyMelee=(()=>{
   const {role,side,rank,secret,boss,x,y,tx,ty,size,progress:p}=fx;
   if(!colors[role]||!(p>.22&&p<1)||!size)return;
   const [dark,light,hot]=secret?['#713bb6','#bb78ff','#fdf2ff']:colors[role];
-  const rim=side?'#ff6b58':light;
+  const rim=side?'#ff7758':light;
   const ratio=c.getTransform().a,step=Math.max(1,Math.round(size*ratio/27)),unit=step/ratio;
-  const height=c.canvas.height/ratio;
-  const span=Math.hypot(tx-x,ty-y);
+  const height=c.canvas.height/ratio,span=Math.hypot(tx-x,ty-y);
   if(!span)return;
-  const dx=(tx-x)/span,dy=(ty-y)/span,length=span/unit;
-  const rise=clamp((p-.36)/(contact-.36)),hit=clamp((p-contact)/(1-contact));
-  const reach=rise*rise*(3-2*rise);
-  const impact=length-2,hand=Math.min(7,length*.38),tip=hand+(impact-hand)*reach;
-  const ground=role==='골',base=y-(ground?2:9)*unit;
-  const extra=boss||rank>=3;
+  const dx=(tx-x)/span,dy=(ty-y)/span,ground=role==='골';
+  const base=y-(ground?2:9)*unit,impact=span/unit-2;
+  const anchored=Number.isFinite(fx.ox)&&Number.isFinite(fx.oy);
+  const a=anchored?((fx.ox-x)*dx+(fx.oy-base)*dy)/unit:Math.min(8,span/unit*.38);
+  const b=anchored?((fx.oy-base)*dx-(fx.ox-x)*dy)/unit:0;
+  const rise=clamp((p-.33)/(contact-.33)),hit=clamp((p-contact)/(1-contact));
+  const reach=rise*rise*(3-2*rise),extra=boss||rank>=3;
+  // A long weapon can already extend past the near side of the target.
+  const travel=(impact-a)*reach,drift=-b*reach;
   c.save();
   c.globalAlpha*=Math.min(1,(p-.22)*6,(1-p)*10);
-  let visible=false;
   function dot(u,v,col){
    const X=x+(dx*u-dy*v)*unit,Y=base+(dy*u+dx*v)*unit;
-   // Keep both combatants' eyes clear even when the attack is vertical.
-   if((Math.abs(X-tx)<5*unit&&Y<ty-13*unit&&Y>ty-24*unit)||
-      (Math.abs(X-x)<5*unit&&Y<y-13*unit&&Y>y-24*unit))return;
-   visible=true;c.fillStyle=col;
    const top=EclipseGame.effectY(Y-unit/2,unit,height);
+   c.fillStyle=col;
    c.fillRect(Math.round(X*ratio-step/2)/ratio,Math.round(top*ratio)/ratio,unit,unit);
   }
-  function stroke(a,b,u,v,col){
-   const n=Math.max(1,Math.ceil(Math.hypot(u-a,v-b)));
-   for(let i=0;i<=n;i++)dot(a+(u-a)*i/n,b+(v-b)*i/n,col);
+  // A filled, curved slash. Paint its shadow edge first, then the hot bevel.
+  function smear(u,v,endU,endV,bend,width){
+   const du=endU-u,dv=endV-v,len=Math.hypot(du,dv);
+   if(len<.5)return;
+   const nx=-dv/len,ny=du/len,n=Math.ceil((len+Math.abs(bend)*2)*1.5);
+   for(let i=0;i<=n;i++){
+    const t=i/n,curve=4*t*(1-t),offset=bend*curve;
+    const thick=width*curve*(.6+t);
+    for(let j=-Math.floor(thick);j<=Math.floor(thick);j++){
+     const d=offset+j;
+     dot(u+t*du+nx*d,v+t*dv+ny*d,j<-.35*thick?dark:j<.45*thick?rim:hot);
+    }
+   }
   }
-  function star(u,v,r){
-   stroke(u-r,v,u+r,v,light);stroke(u,v-r,u,v+r,light);dot(u,v,'#ffffff');
-  }
-  if(role==='검'){
-   // A hot leading edge overtakes two staggered, tapered crescent trails.
-   const sweep=clamp((p-.4)/.42);
-   if(!sweep)star(hand,-5,1);
-   else for(let i=0;i<=32;i++){
-    const f=sweep-(32-i)*.028;
-    if(f<0)continue;
-    const a=(f-.75)*2.65,v=Math.sin(a)*13;
-    const u=tip+(Math.cos(a)-1)*11+hit*3;
-    if(i<24)dot(u-2,v,dark);
-    if(i>4)dot(u-1,v,rim);
-    dot(u,v,i>11?hot:light);
-    if(i>6&&i<22)dot(u-4,v+1,extra?hot:light);
-   }
-   if(p>=contact)star(impact+hit*4,0,2-hit);
-  }else if(role==='창'){
-   // A narrow lance head and a broken pressure ring, never a second projectile.
-   if(!reach)star(hand,0,1);
-   const head=tip+hit*6;
-   stroke(Math.max(hand-3,head-19),0,head,0,hot);
-   for(const s of [-1,1]){
-    stroke(head-5,2*s,head,0,rim);
-    stroke(head-7,s,head-3,s,light);
-    if(reach>.42){
-     const r=1+reach*4+hit*5;
-     for(let j=-6;j<=6;j++){
-      const a=j*.22;
-      dot(head-8+Math.sin(a)*3,s*Math.cos(a)*r,j<0?light:hot);
-     }
-     stroke(head-8,s*r,head-6,s*(r-1),dark);
-     dot(head-6,s*(r-1),hot);
-     if(extra)dot(head-10,s*r,rim);
+  if(hit<.58){
+   const fade=1-hit/.58,w=(.42+reach*.58)*fade;
+   const head=a+travel,edge=b+drift;
+   if(role==='검'){
+    // A curved, broad cut sweeps from the sword into the leading edge.
+    const arc=(3+reach*9)*fade;
+    smear(a,b,head,edge,-3*w,2.4*w);
+    smear(head-arc*.68,edge-arc,head+1,edge+2*w,-arc*.28,2.8*w);
+   }else if(role==='창'){
+    // Concentrate the flare just behind the spear point.
+    smear(a-3,b,head+2*w,edge,0,1.25*w);
+    for(const s of [-1,1])smear(head-6*w,edge+s*2*w,head+2*w,edge,s*.3,1.35*w);
+   }else if(role==='방'){
+    // The shield drives a solid wedge of displaced air ahead of its rim.
+    const h=2+4*w;
+    smear(a-1,b,head,edge,0,3*w);
+    smear(head-2*w,edge-h,head-2*w,edge+h,-3*w,2.7*w);
+   }else if(role==='기'){
+    // The two shoulders of the wake collapse onto the rider's weapon.
+    for(const s of [-1,1])smear(a-8*w,b+s*6*w,head,edge,-s*1.8*w,1.65*w);
+    smear(a-3,b,head+3*w,edge,0,2.1*w);
+   }else if(ground){
+    smear(a-2,b,head,edge,0,3.2*w);
+    for(let j=0;j<4;j++){
+     const u=head-j,v=edge+(j%2);
+     for(let k=-Math.round(3*w);k<=Math.round(3*w);k++)dot(u,v+k,j===0?hot:j===1?light:dark);
     }
-   }
-  }else if(role==='방'){
-   // Flat shield rim, outward bevels, then a second expanding brass shock.
-   const face=tip+hit*3,w=3+reach*4+hit*5;
-   for(const s of [-1,1]){
-    stroke(face,0,face,s*(w-2),hot);
-    stroke(face,s*(w-2),face-3,s*w,rim);
-    stroke(face-1,0,face-1,s*(w-2),light);
-    if(hit>0){
-     stroke(face+2,2*s,face+2,w*s,light);
-     stroke(face+2,w*s,face-2,(w+2)*s,hot);
-    }
-   }
-   if(hit>0||extra)star(face,0,1.5);
-  }else if(role==='기'){
-   // Speed cuts flank the horse, then converge at the lance point.
-   for(const s of [-1,1]){
-    const v=s*(6-4*reach+hit*2);
-    stroke(tip-21,v+4*s,tip-4,v, dark);
-    stroke(tip-22,v+5*s,tip-7,v+s,light);
-    stroke(tip-15,v+7*s,tip-10,v+5*s,hot);
-    stroke(tip-8,v,tip,v*.35,rim);
-    stroke(tip-3,v*.35,tip+1,0,hot);
-    if(extra)stroke(tip-13,v+3*s,tip-10,v+3*s,light);
-    if(hit>0){
-     const r=hit*7;
-     stroke(impact+r,s*r,impact+r+2,s*(r+1),hot);
-    }
-   }
-  }else if(ground){
-   // A heavy fist leaves branching fissures at boot level and tosses chips.
-   if(p<contact){
-    for(const s of [-1,1])stroke(tip-2,s*3,tip,s*(3-reach*2),rim);
    }else{
-    for(const s of [-1,1]){
-     const r=7+hit*8,u=impact+s*2;
-     stroke(impact,0,u,s*r*.5,'#302033');
-     stroke(u,s*r*.5,u-3,s*r,'#302033');
-     stroke(impact+1,0,u+1,s*r*.5,light);
-     stroke(u,s*r*.5,u+5,s*r*.75,extra?hot:light);
-     stroke(u+5,s*r*.75,u+8,s*r*.68,hot);
-     stroke(u+1,s*r*.5,u-2,s*r,light);
-     dot(u-3,s*r,rim);dot(u-2,s*r,light);
-     const chip=impact+hit*4,offset=s*(2+hit*5),lift=Math.sin(hit*Math.PI)*5;
-     const a=chip-dy*lift,b=offset-dx*lift;
-     dot(a,b,dark);dot(a+1,b,light);dot(a,b-1,hot);
+    // Stagger the returning blade so the second cut follows the first.
+    smear(a-2,b,head+2*w,edge-2*w,2.7*w,1.75*w);
+    if(p>.52){
+     const t=clamp((p-.52)/.24);
+     smear(a-1,b, a+travel*t+2*w,b+drift*t+2*w,-3*w,1.6*w);
     }
-    star(impact,0,2-hit*2);
    }
-  }else{
-   // Two daggers cross at different times. The first cut recedes as the second lands.
-   for(const s of [-1,1]){
-    const t=clamp((p-(s<0?.39:.58))/.28);
-    if(!t){dot(hand,4*s,light);continue}
-    const end=t*20-10,start=Math.max(-10,end-20+hit*5);
-    stroke(impact+start*.65,s*start,impact+end*.65,s*end,dark);
-    stroke(impact+start*.65+1,s*start,impact+end*.65+1,s*end,rim);
-    stroke(impact+start*.65+2,s*start,impact+end*.65+2,s*end,hot);
-    if(extra)dot(impact+end*.65+3,s*end,light);
-   }
-   if(p>=contact&&hit<.62)star(impact+1,0,1);
+   dot(a,b,hot);
   }
-  // A vertical windup can be fully behind the actor. Keep the cue on
-  // the outside gauntlet rather than flashing over a face.
-  if(!visible)star(hand,dy<0?7:-7,1);
+  if(p>=contact){
+   // Debris starts at contact. Gravity always acts down the screen.
+   const count=(ground?7:role==='창'?3:5)+(extra?2:0);
+   const lift=Math.sin(hit*Math.PI)*(ground?8:2);
+   for(let i=0;i<count;i++){
+    const s=i%2?1:-1,spread=1+((i*3)%7),speed=2+((i*5)%9);
+    const forward=(role==='방'||ground?speed-5:speed)*hit;
+    const up=lift*(.6+(i%3)*.3);
+    const u=impact+forward-dy*up,v=s*(1+spread*hit)-dx*up;
+    if(ground||role==='방'){
+     dot(u-1,v,dark);dot(u,v+1,dark);dot(u,v,light);
+     if(hit<.7)dot(u-1,v-1,hot);
+    }else{
+     if(hit<.65)dot(u-1,v-s,rim);
+     dot(u,v,i%3?hot:light);
+    }
+   }
+   if(hit<.45){
+    const flash=1-hit/.45;
+    smear(impact-3*flash,-2*flash,impact+4*flash,2*flash,0,2.5*flash);
+    dot(impact,0,'#ffffff');
+   }
+  }
   c.restore();
  }
  return {paint};
 })();
 
-// Positions follow the combat clock. One brush unit is one native sprite pixel.
+// Combat clock positions. Each brush unit is one native sprite pixel.
 const CompanyMagic=(()=>{
  const hit=1.24/1.72,release=.40;
  const white='#fff9df',ink='#271834',gold='#ffce57',flame='#ff7137';
- const mint='#7dffae',aqua='#75fff3',violet='#ae6eff',pink='#ffb0f5';
- const bombShape=['..ooo..','.osddo.','oswddno','osddnno','oddnnno','.onnno.','..ooo..'];
- const shell={o:ink,s:'#a7b9e1',d:'#5f527e',n:'#37264c',w:white};
- function paint(c,{role,x,y,tx,ty,size,progress:p,heal,secret,side,rank,boss,facing}){
+ // Projectile art faces right. The tip is at the last column.
+ const arrowHead=['cc......o..','.wc....owo.','..gggggwwww','.ce....oco.','ee......o..'];
+ const shell=['..ooo..','.osddo.','oswddno','osddnno','oddnnno','.onnno.','..ooo..'];
+ const shard=['..ee....','.eppce..','eccwwpce','.eeccce.','...oe...'];
+ const spark=['...cg..','.cgwwc.','ggwwwwc','..cgwc.','....e..'];
+ const leaf=['....ee','..eccw','.ecwwc','eccce.','ee....'];
+ const leftLeaf=leaf.map(row=>[...row].reverse().join(''));
+ function paint(c,{role,x,y,tx,ty,ox,oy,size,progress:p,heal,secret,rank,boss,facing}){
   if(!(p>.08&&p<1)||!['궁','폭','공','사'].includes(role))return;
   const arrow=role==='궁',bomb=role==='폭',rift=role==='공';
-  const color=heal?mint:arrow?(secret?'#bdaaff':aqua):bomb?flame:rift?violet:gold;
-  const edge=heal?'#228b70':arrow?(secret?violet:'#28b895'):bomb?'#d13236':rift?'#7236ce':'#de8332';
-  const ratio=c.getTransform().a,px=Math.max(1,Math.round(size*ratio/27))/ratio,dx=(tx-x)/px,dy=(ty-y)/px;
-  const dist=Math.hypot(dx,dy),ux=dist?dx/dist:0,uy=dist?dy/dist:-1;
+  const color=heal?'#7dffae':arrow?(secret?'#bdaaff':'#75fff3'):bomb?flame:rift?'#ae6eff':gold;
+  const edge=heal?'#228b70':arrow?(secret?'#8565d3':'#238c92'):bomb?'#bb3929':rift?'#6634ae':'#dd8031';
+  const palette={o:ink,s:'#a7b9e1',d:'#5f527e',n:'#37264c',w:white,c:color,e:edge,p:'#ffb0f5',g:gold};
+  const ratio=c.getTransform().a,px=Math.max(1,Math.round(size*ratio/27))/ratio;
+  const dx=(tx-x)/px,dy=(ty-y)/px,dist=Math.hypot(dx,dy);
   const hand=facing===2||facing===1?-1:1;
-  const ax=(arrow?ux*10:hand*9),ay=arrow?-10+uy*5:bomb?-13:-17;
-  const bx=dx,by=dy-10;
+  const ax=Number.isFinite(ox)?(ox-x)/px:arrow?dx/(dist||1)*10:hand*9;
+  const ay=Number.isFinite(oy)?(oy-y)/px:arrow?-10+dy/(dist||1)*5:bomb?-13:-17;
+  const bx=dx,by=dy-10,vx=bx-ax,vy=by-ay;
   const peak=Math.min(dist*.23,bomb?16:heal?9:arrow?2:5);
   const power=boss||rank>=3;
   const t=Math.min(1,Math.max(0,(p-release)/(hit-release)));
-  const impact=(p-hit)/(1-hit);
-  const height=c.canvas.height/ratio;
+  const height=c.canvas.height/ratio,originX=Math.round(x*ratio)/ratio;
   function dot(u,v,col){
    const top=EclipseGame.effectY(y+Math.round(v)*px,px,height);
-   c.fillStyle=col;c.fillRect(Math.round(x*ratio)/ratio+Math.round(u)*px,Math.round(top*ratio)/ratio,px,px);
+   c.fillStyle=col;c.fillRect(originX+Math.round(u)*px,Math.round(top*ratio)/ratio,px,px);
   }
-  function line(a,b,u,v,col){
-   const n=Math.max(1,Math.ceil(Math.max(Math.abs(u-a),Math.abs(v-b))));
-   for(let i=0;i<=n;i++)dot(a+(u-a)*i/n,b+(v-b)*i/n,col);
-  }
-  function cross(u,v,r,col){
-   line(u-r,v,u+r,v,col);line(u,v-r,u,v+r,col);dot(u,v,white);
-  }
-  function diamond(u,v,w,h,col){
-   for(const s of [-1,1]){
-    line(u,v-h,u+w*s,v,col);line(u+w*s,v,u,v+h,col);
+  // Inverse sample the pixel art so a diagonal shaft never develops holes.
+  function stamp(rows,u,v,fx=1,fy=0){
+   const w=rows[0].length,h=rows.length,r=Math.ceil(Math.hypot(w,h)/2);
+   for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){
+    const key=rows[Math.floor(h/2+j*fx-i*fy)]?.[Math.floor(w/2+i*fx+j*fy)];
+    if(palette[key])dot(u+i,v+j,palette[key]);
    }
   }
-  function path(q){
-   return [ax+(bx-ax)*q,ay+(by-ay)*q-4*peak*q*(1-q)];
+  function blob(u,v,r,col){
+   for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){
+    if(i*i+j*j<=r*r+r*.5)dot(u+i,v+j,col);
+   }
   }
+  function ember(u,v,r){
+   blob(u,v,r,edge);blob(u,v-1,Math.max(0,r-1),color);dot(u,v-1,bomb?gold:white);
+  }
+  function pathY(q){return ay+vy*q-4*peak*q*(1-q)}
+  const tangent=vy-4*peak*(1-2*t),speed=Math.hypot(vx,tangent);
+  const ux=speed?vx/speed:hand,uy=speed?tangent/speed:0;
   c.save();
   if(p<release){
-   // Wind-up stays on the weapon instead of washing out the portrait.
    const q=(p-.08)/(release-.08);
    if(arrow){
-    for(const s of [-1,1])line(ax-ux*4-uy*s*(5-4*q),ay-uy*4+ux*s*(5-4*q),ax,ay,color);
-    if(q>.6)cross(ax,ay,1,gold);
-   }else if(bomb){
-    const v=ay-Math.round(q*3);
-    line(ax,ay,ax+hand*2,v,flame);cross(ax+hand*2,v,1,gold);
-    dot(ax+hand*(2+Math.round(q*2)),v-1,white);
-   }else{
-    const radius=5-3*q;
-    if(rift)diamond(ax,ay,radius*.75,radius,color);
-    else cross(ax,ay,1+Math.floor(q*2),color);
-    for(const s of [-1,1])dot(ax+radius*s,ay+Math.sin(q*Math.PI)*s,white);
+    // The nocked arrow is already part of the sprite until release.
     dot(ax,ay,white);
+    if(q>.52)for(const sign of [-1,1])dot(ax-uy*sign,ay+ux*sign,color);
+   }else if(bomb){
+    ember(ax,ay,1+Math.round(q));
+    dot(ax+hand,ay-2-Math.floor(q*2),gold);
+   }else{
+    const r=1+Math.round(q*2);
+    blob(ax,ay,r,edge);blob(ax,ay,r-1,color);dot(ax,ay,white);
+    if(q>.55)dot(ax-1,ay-1,rift?palette.p:white);
    }
   }else if(p<hit){
-   const [u,v]=path(t);
-   const step=Math.min(.09,2/Math.max(1,dist));
-   // Sample the same trajectory for the tail and head, including the bomb's arc.
-   for(let i=1;i<=9&&t>step*i;i++){
-    const [a,b]=path(t-step*i);
-    if(rift){
-     const twist=Math.sin((t*10-i)*.9)*2;
-     dot(a-uy*twist,b+ux*twist,pink);dot(a+uy*twist,b-ux*twist,violet);
-    }else if(bomb)dot(a,b-i%3,i%2?flame:gold);
-    else if(heal&&i===3)cross(a,b,1,color);
-    else dot(a,b,i<3?color:edge);
+   const u=ax+vx*t,v=pathY(t);
+   // Follow the arc backwards by a fixed pixel distance, including at its apex.
+   const length=(arrow?17:bomb?12:rift?14:10)+(power?3:0);
+   let q=t;
+   const trail=[];
+   for(let i=0;i<=2*length&&q>0;i++){
+    const f=i/(2*length),twist=rift?Math.sin(f*6+t*5)*f*2:0;
+    trail.push([ax+vx*q-uy*twist,pathY(q)+ux*twist]);
+    const vel=Math.hypot(vx,vy-4*peak*(1-2*q));
+    q=Math.max(0,q-.5/Math.max(1,vel,Math.sqrt(8*peak)));
    }
-   if(arrow){
-    const shaft=(d,s,col)=>dot(u+ux*d-uy*s,v+uy*d+ux*s,col);
-    for(let j=-8;j<=0;j++){shaft(j,1,ink);shaft(j,0,j<-4?color:gold)}
-    for(const s of [-1,1]){
-     shaft(-8,s*2,color);shaft(-7,s,color);
-     shaft(-2,s,white);shaft(-3,s*2,power?color:gold);
-    }
-    shaft(-1,0,white);shaft(0,0,white);
-   }else if(bomb){
-    bombShape.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]!=='.')dot(u+i-3,v+j-3,shell[row[i]])});
-    line(u,v-3,u+2,v-5,gold);cross(u+2,v-5,1,t<.6?flame:white);
-   }else if(rift){
-    diamond(u,v,3,4,ink);diamond(u,v,2,3,color);
-    cross(u,v,1,pink);dot(u,v-2,white);
-   }else{
-    diamond(u,v,3,3,edge);cross(u,v,2,color);
-    if(!heal)line(u,v-3,u,v+3,white);
+   for(let i=trail.length-1;i>=0;i--){
+    const [a,b]=trail[i],f=i/(2*length);
+    if(f<.62)blob(a,b,1,edge);
+    if(bomb&&i%6===0)dot(a+hand,b-f*4,gold);
    }
+   // Add the hot spine after the outline so adjacent pixels cannot bury it.
+   for(let i=trail.length-1;i>=0;i--){
+    const [a,b]=trail[i],f=i/(2*length);
+    dot(a,b,f>.72?edge:f>.32?color:rift?palette.p:bomb?gold:white);
+   }
+   if(arrow)stamp(arrowHead,u-ux*5,v-uy*5,ux,uy);
+   else if(bomb){
+    stamp(shell,u,v);ember(u+hand,v-4,1);dot(u+hand*2,v-6,gold);
+   }else stamp(rift?shard:heal?leaf:spark,u,v,ux,uy);
   }else{
-   const q=impact,r=5+Math.round((power?10:8)*q);
+   const q=(p-hit)/(1-hit),r=(power?13:10)*Math.sqrt(q);
    c.globalAlpha*=Math.min(1,(1-q)*3.5);
-   if(heal||bomb){
-    const radius=heal?r+2:r;
-    for(let i=0;i<64;i++){
-     const a=i*Math.PI/32,dx=Math.cos(a),dy=Math.sin(a);
-     if((i+Math.floor(q*12))%16<q*6)continue;
-     const u=bx+radius*dx,v=by+(heal?9:2)+dy*radius*(heal?.27:.75);
-     dot(u,v+1,edge);dot(u,v,i%8<3?white:color);
-     if(bomb&&i%5===0)line(u,v,u+2*dx,v-2-2*q,gold);
-    }
-   }
    if(heal){
-    // A mint cross rises between two ascending leaves. The halo stays at the feet.
-    const lift=by+4-q*5;
-    if(q<.78){cross(bx,lift,3,'#2a8867');cross(bx,lift,2,mint)}
+    // The paired leaves sprout at the boots, then lift past the shoulders.
     for(const s of [-1,1]){
-     const leaf=bx+s*(4+q*4);
-     line(leaf,dy-1-q*10,leaf+s*2,dy-3-q*10,color);
-     dot(leaf+s,dy-1-q*10,white);
-     if(q<.6)line(bx+s*2,dy-1,bx+s*r,dy-2,mint);
+     const a=bx+s*(2+r*.57),b=dy-2-q*13+(s<0?2:0);
+     stamp(s<0?leftLeaf:leaf,a,b);
+     blob(a-s*2,b+4,1,edge);dot(a-s*2,b+4,white);
     }
+    if(q<.55)ember(bx,dy-2-q*6,2);
    }else if(arrow){
-    // Deflected fletching continues away from the direction of travel.
+    if(q<.42)ember(bx,by,2);
     for(const s of [-1,1]){
-     const a=bx-ux*r*.55-uy*r*s,b=by-uy*r*.55+ux*r*s;
-     line(a,b,a+ux*(1-q)*4,b+uy*(1-q)*4,q<.5?white:color);
-     line(a-ux*5,b-uy*5,a,b,color);
-     line(a-ux*4+uy*s,b-uy*4-ux*s,a+ux*2,b+uy*2,white);
-     if(q<.66)dot(a+ux*3,b+uy*3,gold);
+     const a=bx-ux*r*.45-uy*r*s,b=by-uy*r*.45+ux*r*s+4*q*q;
+     blob(a,b,1,color);dot(a,b,white);
+     dot(a+ux*2,b+uy*2,gold);
+     for(let j=2;j<=5;j++){
+      const bend=(j-1)*s*.55;
+      dot(a-ux*j+uy*bend,b-uy*j-ux*bend,j<4?color:edge);
+     }
     }
-    if(q<.45)cross(bx,by,2,gold);
    }else if(bomb){
-    if(q<.4){diamond(bx,by,r,r-1,flame);cross(bx,by,3,gold)}
-    for(let i=0;i<(power?8:6);i++){
-     const a=i*Math.PI*2/(power?8:6)+.3;
-     const u=bx+Math.cos(a)*r,v=by+Math.sin(a)*r*.64+q*q*4;
-     dot(u,v,q<.65?gold:flame);
-     if(q<.65){dot(u+1,v,flame);dot(u,v+1,edge)}
+    // Hot core breaks up into rising soot and heavier falling shell fragments.
+    if(q<.5){ember(bx,by,Math.round(5-7*q));blob(bx,by-1,1,white)}
+    for(let i=0;i<(power?7:5);i++){
+     const a=i*2.4+.4,u=bx+Math.cos(a)*r,v=by+Math.sin(a)*r*.72;
+     blob(u,v-5*q,Math.round(3-2*q),'#614058');
+     ember(u,v-3*q,Math.round(2-q));
+     dot(u+Math.cos(a)*2,v+q*q*8,gold);
     }
    }else if(rift){
-    // A vertical split opens then collapses into two offset facets.
-    const w=1+Math.round(Math.sin(q*Math.PI)*7),h=Math.round(12-6*q);
-    diamond(bx,by,w+3,h+1,violet);diamond(bx,by,w,h,edge);
-    for(const s of [-1,1]){
-     line(bx+s*w,by,bx+s,by+s*h,pink);dot(bx+s*r,by-s*2,aqua);
+    // Serrated split, then two broken facets shearing across the impact.
+    const width=Math.round(3*(1-q));
+    for(let j=-7;j<=7;j++){
+     const w=Math.round(width*(1-Math.abs(j)/8)),k=Math.round(j*.4)+(j<0?1:-1);
+     for(let i=-w;i<=w;i++)dot(bx+i+k,by+j,i===-w?palette.p:i===w?color:ink);
     }
-    if(q<.5)line(bx,by-3,bx,by+3,white);
-   }else{
-    cross(bx,by,7-3*q,gold);cross(bx,by,4-2*q,white);
-    for(const s of [-1,1])line(bx+s*r,by+2,bx+s*(r-1),by-6,white);
     for(const s of [-1,1]){
-     const u=bx+s*r;
-     line(u,by+2,u-s*3,by+4,gold);dot(u,by+1,white);
+     const a=bx+s*r*.8,b=by-s*r*.45;
+     stamp(shard,a,b,.6*s,-.8*s);dot(a-s*2,b-s*4,palette.p);
+    }
+   }else{
+    // The cleric's offensive cast falls in a fan of hot gold splinters.
+    if(q<.5)ember(bx,by,Math.round(4-5*q));
+    for(const s of [-1,1])for(let i=0;i<2;i++){
+     const a=bx+s*r*(i?.48:1),b=by-r*(i?1:.4)+q*q*12;
+     blob(a,b,1,edge);dot(a,b,gold);dot(a,b-1,white);dot(a-s,b+1,gold);
+     if(q<.55)dot(a-s,b+2,white);
     }
    }
   }
@@ -5775,7 +5777,8 @@ const CrownCourt=(()=>{
  // Only the static scenery is reused. Terrain, soldiers and telegraphs are live.
  let cached;
  function paint(ctx,width,height,grid,corner,level){
-  const key=[width,height,grid.clientWidth,grid.clientHeight,grid.offsetTop,level].join('/');
+  const compact=grid.hasAttribute('data-compact'),cols=compact?7:9,rows=compact?8:10;
+  const key=[compact,width,height,grid.clientWidth,grid.clientHeight,grid.offsetTop,level].join('/');
   ctx.imageSmoothingEnabled=false;
   if(cached?.key===key){ctx.drawImage(cached.tile,0,0,width,height);return}
   const zoom=Math.max(1,Math.round(height/248));
@@ -5786,7 +5789,7 @@ const CrownCourt=(()=>{
   const point=(i,j)=>{
    const [a,b]=corner(i,j);return [Math.round(w/2+(a/100-.5)*gw),Math.round(top+b*gh/100)];
   };
-  const unit=Math.min(gw/9,gh/10),wall=Math.max(4,Math.round(Math.min((w-gw)*.23,unit*.45)));
+  const unit=Math.min(gw/cols,gh/rows),wall=Math.max(4,Math.round(Math.min((w-gw)*.23,unit*.45)));
   const [x0,y0]=point(0,0),[x1,y1]=point(9,10);
   const spread=point(9,0)[0]-x0;
   const palettes=[
@@ -5823,11 +5826,12 @@ const CrownCourt=(()=>{
   }
   for(const side of [-1,1])block(w/2+side*gate-4,y0-12,9,13,true);
   rect(x0-wall,y0,spread+2*wall,y1-y0+wall,ink);
-  for(let j=0;j<10;j++)for(let i=0;i<9;i++){
-   const [x,y]=point(i,j),[right,end]=point(i+1,j+1);
-   const pal=palettes[j<2?0:j<5?1:j<8?2:3],color=pal[Math.floor(rnd()*3)];
+  const joint=(i,j)=>point(i*9/cols,j*10/rows);
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+   const [x,y]=joint(i,j),[right,end]=joint(i+1,j+1);
+   const pal=palettes[j<2?0:j<rows/2?1:j<rows-2?2:3],color=pal[Math.floor(rnd()*3)];
    for(let b=y;b<end;b++){
-    const pos=(b-y)/(end-y),L=Math.round(x+(point(i,j+1)[0]-x)*pos),R=Math.round(right+(point(i+1,j)[0]-right)*(1-pos));
+    const pos=(b-y)/(end-y),L=Math.round(x+(joint(i,j+1)[0]-x)*pos),R=Math.round(right+(joint(i+1,j)[0]-right)*(1-pos));
     rect(L,b,R-L,1,pal[4]);
     if(b>y)rect(L+1,b,R-L-1,1,b===y+1?pal[3]:color);
    }
@@ -5898,7 +5902,7 @@ const CrownCourt=(()=>{
 const CrownMini=(()=>{
  function sync(){
   const lab=$('lab');
-  const grid=$('labGrid'),cell=grid.querySelector('button');
+  const grid=$('labGrid'),cell=grid.querySelector('button:not([hidden])');
   const box=cell?.getBoundingClientRect();
   const scale=box?Math.max(1,Math.round(Math.min(box.width,box.height*1.2)/28)):1;
   grid.style.setProperty('--actor',28*scale+'px');
@@ -6695,6 +6699,7 @@ const Tactical=(()=>{
   사:[90,9,3,4,'사제 · 공격과 인접 20 회복 교대'],
   공:[92,12,4,4,'공간술사 · 같은 열 후열을 앞 빈칸으로 당김']
  };
+ const reachFor=(role,compact,secret=false)=>role==='궁'?(secret?3:compact?5:6):stats[role][2];
  const upgrades={
   검:'처치 뒤 첫 공격에도 가속 유지',골:'개전 3초간 양옆 아군 밀기·당기기 면역',
   방:'뒤 대각선도 보호 · 총 전가 한도 최대 체력 60%',창:'정면 3칸 관통',
@@ -6768,14 +6773,14 @@ const Tactical=(()=>{
   const zone=field?.begin?.(team,enemy);
   if(zone){team=zone.allies;enemy=zone.foes}
   const units=[...team,...enemy].map((unit,id)=>{
-   const [health,attack,range,delay]=stats[unit.role];
+   const [health,attack,,delay]=stats[unit.role];
+   const range=reachFor(unit.role,field?.compact,unit.secret);
    const percent=100+bonus(unit.count);
    const max=Math.round(health*13*(percent+(unit.vitality||0))/1000);
    const power=Math.round(attack*(percent+(unit.force||0))/100);
    const actor={...unit,id,max,hp:max,power,range,delay,dir:unit.side?9:-9,ready:delay,uses:0,run:0,heal:true,enhanced:unit.count>=3};
    if(unit.secret&&unit.role==='골')actor.hp=actor.max=Math.round(max*.85);
    if(unit.secret&&unit.role==='궁'){
-    actor.range=3;
     actor.moonHaste=row(unit.pos)===6;
    }
    if(unit.shield)actor.barrier=Math.round(actor.max*unit.shield/100);
@@ -7106,7 +7111,7 @@ const Tactical=(()=>{
   }
   return {pulls,roster:formation(pulls.flat(),withCounts)};
  }
- return {simulate,effectsOf,damageAt,dist,stats,upgrades,upgrade,bonus,enemyCount,trials,parse,label,pool,draw,formation,scenario,capacity};
+ return {reachFor,simulate,effectsOf,damageAt,dist,stats,upgrades,upgrade,bonus,enemyCount,trials,parse,label,pool,draw,formation,scenario,capacity};
 })();
 if(typeof module!=='undefined')module.exports=Tactical;
 
@@ -7267,8 +7272,8 @@ const Campaign=((Drum,Tactical)=>class Campaign {
  relicTargets(id=this.relic){
   return this.team.filter(u=>{
    if(id==='wall')return u.pos<63;
-   if(id==='bow')return u.pos>=72;
-   if(id==='wing')return u.pos%9<2||u.pos%9>6;
+   if(id==='bow')return u.pos>=(this.compact?63:72);
+   if(id==='wing')return this.compact?u.pos%9<=2||u.pos%9>=6:u.pos%9<2||u.pos%9>6;
    if(id==='forge')return this.strength(u)>=3;
    if(id==='guild')return this.guildRoles.includes(u.role);
    return false;
@@ -7324,7 +7329,7 @@ const Campaign=((Drum,Tactical)=>class Campaign {
    return Array.from({length:90},(_,i)=>i).filter(pos=>counts[pos%9]>=2);
   }
   return Array.from({length:45},(_,i)=>45+i).filter(pos=>{
-   const flank=pos%9<2||pos%9>6;
+   const flank=this.compact?pos%9<=2||pos%9>=6:pos%9<2||pos%9>6;
    if(this.pattern==='중앙 돌파')return !flank;
    if(this.pattern==='전선 압박')return pos<63;
    return flank;
@@ -8257,6 +8262,7 @@ const Coast=(()=>{
    for(const u of alive())if(!u.side&&positions.includes(u.pos))activeHits.push([u,amount,source,undefined,type]);
   }
   function warn(tick,source,positions,delay,type,amount){
+   if(field.compact)positions=positions.filter(field.inside);
    pending.push({due:tick+delay,source,positions,amount,type});
    // UI-only metadata stays out of the saved replay.
    for(const pos of positions)events.push(Object.defineProperty(
@@ -8354,7 +8360,7 @@ const Coast=(()=>{
    const top=Object.keys(totals).sort((a,b)=>totals[b]-totals[a])[0];
    return {events,hint:top&&top!=='attack'?field.kind:'attack'};
   }
-  return {allies,foes,blocked:[],init,pulse,strike,impact,report};
+  return {allies,foes,blocked:field.blocked,init,pulse,strike,impact,report};
  }
  return {make};
 })();
@@ -8365,9 +8371,26 @@ const Fields=(()=>{
  const row=p=>Math.floor(p/9),col=p=>p%9;
  const distance=(p,q)=>Math.max(Math.abs(row(p)-row(q)),Math.abs(col(p)-col(q)));
  const cells=Array.from({length:90},(_,i)=>i);
+ // Keep the original stride for saved formations and replay event IDs.
+ const inside=p=>p>=10&&p<=79&&p%9>=1&&p%9<=7;
+ const boundary=cells.filter(p=>!inside(p));
+ function compact(field){
+  field.compact=true;
+  field.inside=inside;
+  field.blocked=[...boundary,...field.blocked.filter(inside)];
+  field.danger=field.danger.filter(inside);
+  return field;
+ }
  const coreSites=[11,15];
  const tuning={bridge:10,fog:7.25,cores:-16,mirror:20};
  function encounter(enemy,field){
+  if(field.compact){
+   // Give the gate guard a clear front lane and split support across both wings.
+   const layout=field.code.startsWith('c00')?{방:40,창:30,사:32,폭:24,궁:11}:
+    field.kind==='cores'?{암:29,기:33}:null;
+   if(field.code.startsWith('c31'))enemy=enemy.map(u=>row(u.pos)===4?{...u,pos:u.pos-9}:u);
+   if(layout)enemy=enemy.map(u=>({...u,pos:layout[u.role]??u.pos}));
+  }
   if(field.kind!=='bridge')return prepare(enemy,field);
   const support={골:30,창:31,궁:22,폭:12,기:32};
   return prepare(enemy.map(u=>({...u,pos:support[u.role]??u.pos,count:u.role==='폭'?3:u.count})),field);
@@ -8511,6 +8534,7 @@ const Fields=(()=>{
    if(a&&b){[a.pos,b.pos]=[b.pos,a.pos];slots.set(a.pos,a);slots.set(b.pos,b);emit(tick,'swap',0,a)}
   };
   const warn=(tick,type,tiles,source,damage)=>{
+   if(field.compact)tiles=tiles.filter(inside);
    const warnings=tiles.map(pos=>Object.defineProperty(
     {tick,type:'warning',pos,id:source.id,amount:0,until:tick+8},'threat',{value:{type,damage}}));
    events.push(...warnings);
@@ -8624,7 +8648,7 @@ const Fields=(()=>{
    fogAt:p=>['c211','c212','c221'].includes(code)&&mist.has(p),
    altarAt:p=>field.kind==='altar'&&(code[2]==='0'||phase===3)&&altars.includes(p)};
  }
- return {make,stage,prepare,encounter,tuning};
+ return {inside,compact,make,stage,prepare,encounter,tuning};
 })();
 if(typeof module!=='undefined')module.exports=Fields;
 
@@ -8633,7 +8657,8 @@ const FourthPact=(()=>{
  const col=p=>p%9,row=p=>Math.floor(p/9);
  function add(field,chapter){
   const kind=['tide','powder','altar','fog'][chapter];
-  const area=Array.from({length:90},(_,p)=>p).filter(p=>
+  const board=Array.from({length:90},(_,p)=>p).filter(p=>!field.compact||field.inside(p));
+  const area=board.filter(p=>
    chapter===0?[2,6].includes(col(p)):chapter===1?false:chapter===2?p===40:row(p)===4||row(p)===5);
   const cells=new Set(area);
   const begin=field.begin;
@@ -8646,7 +8671,7 @@ const FourthPact=(()=>{
      if(tick%28===1){
       const target=live.filter(u=>!u.side).sort((a,b)=>b.range-a.range||(a.tileOrder??a.id)-(b.tileOrder??b.id))[0];
       if(!target)return;
-      pending=Array.from({length:90},(_,p)=>p).filter(p=>Math.abs(col(p)-col(target.pos))+Math.abs(row(p)-row(target.pos))<=1);
+      pending=board.filter(p=>Math.abs(col(p)-col(target.pos))+Math.abs(row(p)-row(target.pos))<=1);
       for(const pos of pending)events.push(Object.defineProperty(
        {tick,type:'warning',pos,until:tick+8,amount:0,id:target.id},'threat',{value:{type:'powder',damage:18}}));
      }else if(tick%28===9){
@@ -8990,9 +9015,9 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   static bossScale=[null,{hp:115,attack:105},{hp:150,attack:124},{hp:220,attack:160}];
   static changes={c000:-2,c001:-6,c020:-7,c021:-7,c200:-2,c220:3,c300:-10,c301:-3,c302:-4,c312:-3,c320:-2,c321:-2};
   static ritualWard=8;
-  static start(seed,previous=null,pact=0,roles=[],ritual=false,wardEarned=false,seriesVersion=0){
+  static start(seed,previous=null,pact=0,roles=[],ritual=false,wardEarned=false,seriesVersion=0,compact=false){
    const focus=roles.length>=3?Array.from(Expedition.roles).find(role=>!roles.includes(role))||null:null;
-   return new Expedition(seed,0,[],null,{seriesVersion,focusSupport:true,pact,variants:Variants.start(previous,seed>>>0),focus,expanded:roles.length>=6,ritual,wardEarned});
+   return new Expedition(seed,0,[],null,{compact,seriesVersion,focusSupport:true,pact,variants:Variants.start(previous,seed>>>0),focus,expanded:roles.length>=6,ritual,wardEarned});
   }
   static get roles(){return (typeof module==='undefined'?Tactical:require('./tactical')).pool(9)}
   static get extra(){return (typeof module==='undefined'?RelicPowers:require('./relic-powers')).ids}
@@ -9025,6 +9050,8 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    if(!Number.isInteger(this.burstFrom)||this.burstFrom<0||this.burstFrom>12)throw Error('Invalid jackpot version');
    shop.start(this,this.past.at(-1)?.stock);
    this.manual=!!state?.manual;
+   this.compact=state?.compact??false;
+   if(typeof this.compact!=='boolean')throw Error('Invalid board');
    if(this.manual&&carried)this.bench.push(...this.team.splice(0));
    this.machine.shakeVersion=1;
    this.trainingLedger=state?.trainingLedger;
@@ -9087,11 +9114,17 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    const context={rank:this.pact,damage:this.barrageDamage,danger:this.danger};
    const field={...(chapter<2?Coast.make:Fields.stage)(chapter,level,index,context),coreHP:chapter===2&&level===2?(index?72:77):undefined,firstSweep:chapter===2&&level===2&&!index?13:16,firstBeam:chapter===2&&level===2&&!index?32:28,code};
    if(this.bossCurve&&level===2&&chapter>0)field.bossScale=Expedition.bossScale[chapter];
+   if(this.compact)Fields.compact(field);
    if(this.pact!==4)return field;
    const pact=typeof module==='undefined'?FourthPact:require('./fourth-pact');
    return pact.add(field,chapter);
   }
-  get danger(){return this.chapter>=2?[]:super.danger}
+  get danger(){
+   if(this.chapter>=2)return [];
+   const danger=super.danger;
+   if(!this.compact)return danger;
+   return danger.filter(Fields.inside);
+  }
   get adjustment(){
    const field=this.field;
    return (Expedition.tuning[field.kind]||0)+(Expedition.changes[field.code]||0)+(this.pact>=3?2:0);
@@ -9102,7 +9135,7 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   configureField(){
    const field=this.field;
    if(!field)return;
-   if(this.chapter>=2)this.enemy=Fields.encounter(this.enemy,field);
+   if(this.compact||this.chapter>=2)this.enemy=Fields.encounter(this.enemy,field);
    this.blocked=field.blocked;
    if(this.manual){
     this.bench.push(...this.team.filter(unit=>this.blocked.includes(unit.pos)));
@@ -9149,7 +9182,7 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   }
   save(){
    const {pact,variants,expanded,focus,ritual,retryUsed,bossCurve,burstFrom}=this;
-   return JSON.stringify({...JSON.parse(super.save()),expedition:{...(this.seriesVersion?{seriesVersion:this.seriesVersion,focusSupport:this.focusSupport}:{}),forgeFrom:this.forgeFrom,burstFrom,...(this.counter!=='troops'?{counter:this.counter}:{}),pact,variants,expanded,focus,ritual,retryUsed,bossCurve,shakeVersion:this.machine.shakeVersion,...(this.wardEarned?{wardEarned:true}:{})}});
+   return JSON.stringify({...JSON.parse(super.save()),expedition:{...(this.compact?{compact:true}:{}),...(this.seriesVersion?{seriesVersion:this.seriesVersion,focusSupport:this.focusSupport}:{}),forgeFrom:this.forgeFrom,burstFrom,...(this.counter!=='troops'?{counter:this.counter}:{}),pact,variants,expanded,focus,ritual,retryUsed,bossCurve,shakeVersion:this.machine.shakeVersion,...(this.wardEarned?{wardEarned:true}:{})}});
   }
   static restore(raw){
    const data=JSON.parse(raw);
@@ -9351,7 +9384,7 @@ const FieldView=(()=>{
    for(const pos of field.danger)mark(pos,kind);
   if(field.extra)for(const pos of field.extra.area)if(!tiles.has(pos))mark(pos,field.extra.kind);
   if(!finished)for(const e of events)if(e.type==='warning'&&e.tick<=tick&&tick<e.until)overlays.push([e.pos,['c320','c321'].includes(field.code)?'bolt':'warning']);
-  return [...tiles,...overlays];
+  return [...tiles,...overlays].filter(([p])=>!field.compact||field.inside(p));
  }
  // Keep internal seams quiet. Rows never wrap around the edge of the board.
  function edges(area,pos){
@@ -9485,10 +9518,11 @@ function fieldInspector({grid,cells,describe,targets}){
   let pos=focus;
   if(pointer){
    const y=(pointer.y-rect.top)/rect.height;
-   const {row,col}=Arena.unproject((pointer.x-rect.left)/rect.width,y);
+   const {row,col}=Arena.unproject((pointer.x-rect.left)/rect.width,y,grid.hasAttribute('data-compact'));
    if(!(row>=0&&row<10&&col>=0&&col<9))return hide();
    pos=Math.floor(row)*9+Math.floor(col);
   }
+  if(cells[pos]?.hidden)return hide();
   const rows=describe(pos,tick);
   if(!rows.length)return hide();
   const next=pos+'|'+rows.join('|');
@@ -9745,18 +9779,20 @@ const Rampart=(()=>{
    block(x,-1.15+i*.29,x+.22,-.85+i*.29,-.12,.22);
   const base=quad(0,0,9,10);
   fill(base,wash(P(0,0),P(0,10),light,slate));
-  for(let j=0;j<10;j++)for(let i=0;i<9;i++){
-   const q=quad(i,j,i+1,j+1);
+  const compact=grid.hasAttribute('data-compact'),cols=compact?7:9,rows=compact?8:10;
+  const joint=(x,y)=>P(x*9/cols,y*10/rows);
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+   const q=[joint(i,j),joint(i+1,j),joint(i+1,j+1),joint(i,j+1)];
    fill(q,sample()>.44?'#fff5e610':'#171e2b13');
    line([q[3],q[0],q[1]],'#29273380',Math.max(.7,unit*.026));
-   line([P(i+.03,j+.04),P(i+.95,j+.04)],'#ffe9c350',Math.max(.5,unit*.022));
+   line([joint(i+.03,j+.04),joint(i+.95,j+.04)],'#ffe9c350',Math.max(.5,unit*.022));
    for(let k=0;k<13;k++){
     const x=i+.07+sample()*.76,y=j+.09+sample()*.8;
-    line([P(x,y),P(x+sample()*.14,y)],sample()>.48?'#141b2623':'#fff0d51c',unit*(.01+sample()*.035));
+    line([joint(x,y),joint(x+sample()*.14,y)],sample()>.48?'#141b2623':'#fff0d51c',unit*(.01+sample()*.035));
    }
    if(sample()<.23){
     const a=i+.1+sample()*.6;
-    line([P(a,j),P(a+.12,j+.15),P(a+.07,j+.22),P(a+.23,j+.34)],'#26243566',unit*.023);
+    line([joint(a,j),joint(a+.12,j+.15),joint(a+.07,j+.22),joint(a+.23,j+.34)],'#26243566',unit*.023);
    }
   }
   // Worn inlay across the centre, underneath all targeting information.
@@ -9853,9 +9889,12 @@ const Arena=(()=>{
  ];
  const far=.90;
  const widthAt=y=>far+(1-far)*y;
- function unproject(x,y){
+ function tileCorner(file,rank,compact){
+  return compact?corner((file-1)*9/7,(rank-1)*10/8):corner(file,rank);
+ }
+ function unproject(x,y,compact=false){
   const scale=widthAt(y);
-  return {row:10*y/scale,col:4.5+9*(x-.5)/scale};
+  return {row:(compact?1:0)+(compact?8:10)*y/scale,col:4.5+(compact?7:9)*(x-.5)/scale};
  }
  function corner(file,rank){
   const scale=far/(1-(1-far)*rank/10);
@@ -9911,15 +9950,17 @@ const Arena=(()=>{
   // The deck shares the placement projection, including its full ten ranks.
   polygon(floor.map(([x,y])=>[x,y+8*unit]),p.dark);
   polygon(floor,p.stone);
-  for(let rank=0;rank<10;rank++)for(let file=0;file<9;file++){
+  const compact=grid.hasAttribute('data-compact'),cols=compact?7:9,rows=compact?8:10;
+  const joint=(x,y)=>point(x*9/cols,y*10/rows);
+  for(let rank=0;rank<rows;rank++)for(let file=0;file<cols;file++){
    const inset=.035;
-   polygon([[file+inset,rank+inset],[file+1-inset,rank+inset],[file+1-inset,rank+1-inset],[file+inset,rank+1-inset]].map(([x,y])=>point(x,y)),p.tile+Math.round(18+noise(file,rank)*60).toString(16).padStart(2,'0'));
+   polygon([[file+inset,rank+inset],[file+1-inset,rank+inset],[file+1-inset,rank+1-inset],[file+inset,rank+1-inset]].map(([x,y])=>joint(x,y)),p.tile+Math.round(18+noise(file,rank)*60).toString(16).padStart(2,'0'));
    for(let fleck=0;fleck<12;fleck++){
-    const q=point(file+.08+noise(file*13+fleck,rank)*.84,rank+.08+noise(rank*19+fleck,file)*.84);
+    const q=joint(file+.08+noise(file*13+fleck,rank)*.84,rank+.08+noise(rank*19+fleck,file)*.84);
     rect(q[0],q[1],unit*(1+noise(file+fleck,rank)*3),unit,fleck%2?p.edge+'20':p.deep+'30');
    }
    if(noise(file,rank)>.55){
-    const a=point(file+.12+noise(file,rank+2)*.4,rank+.06),b=point(file+.24+noise(file,rank+2)*.4,rank+.06);
+    const a=joint(file+.12+noise(file,rank+2)*.4,rank+.06),b=joint(file+.24+noise(file,rank+2)*.4,rank+.06);
     rect(a[0],a[1],b[0]-a[0],unit,p.edge+'42');
    }
   }
@@ -10029,15 +10070,17 @@ const Arena=(()=>{
   // Projected masonry keeps the same nine files and ten ranks as placement.
   polygon(floor.map(([x,y])=>[x,y+7*unit]),p.dark);
   polygon(floor,p.ground);
-  for(let rank=0;rank<10;rank++)for(let file=0;file<9;file++){
+  const compact=grid.hasAttribute('data-compact'),cols=compact?7:9,rows=compact?8:10;
+  const joint=(x,y)=>point(x*9/cols,y*10/rows);
+  for(let rank=0;rank<rows;rank++)for(let file=0;file<cols;file++){
    const inset=.025;
-   polygon([[file+inset,rank+inset],[file+1-inset,rank+inset],[file+1-inset,rank+1-inset],[file+inset,rank+1-inset]].map(([x,y])=>point(x,y)),p.tile+Math.round(18+noise(file+11,rank)*35).toString(16).padStart(2,'0'));
+   polygon([[file+inset,rank+inset],[file+1-inset,rank+inset],[file+1-inset,rank+1-inset],[file+inset,rank+1-inset]].map(([x,y])=>joint(x,y)),p.tile+Math.round(18+noise(file+11,rank)*35).toString(16).padStart(2,'0'));
    if(noise(file,rank)>.36){
-    const a=point(file+.13,rank+.13+noise(rank,file)*.65);
-    rect(a[0],a[1],Math.max(unit,(point(file+.49,rank)[0]-a[0])*.55),unit,rank%2?p.seam+'28':p.dark+'30');
+    const a=joint(file+.13,rank+.13+noise(rank,file)*.65);
+    rect(a[0],a[1],Math.max(unit,(joint(file+.49,rank)[0]-a[0])*.55),unit,rank%2?p.seam+'28':p.dark+'30');
    }
    if(noise(file+9,rank)>.7){
-    const a=point(file+.67,rank+.31),b=point(file+.67,rank+.57);
+    const a=joint(file+.67,rank+.31),b=joint(file+.67,rank+.57);
     rect(a[0],a[1],unit,b[1]-a[1],p.dark+'26');
    }
   }
@@ -10119,6 +10162,8 @@ const Arena=(()=>{
   const request=++vistaRequest;
   const scene=$('scenery'),grid=$('labGrid');
   const width=scene.clientWidth,height=scene.clientHeight;
+  // Maintain square-ish cells even when the play area is very wide.
+  grid.style.maxWidth=grid.hasAttribute('data-compact')?Math.floor(grid.clientHeight*1.04)+'px':'';
   if(!width||!height)return;
   const w=scene.width=Math.round(width),h=scene.height=Math.round(height);
   const c=scene.getContext('2d');
@@ -10290,7 +10335,7 @@ const Arena=(()=>{
   c.restore();
 
  }
- return {ready,corner,unproject,render};
+ return {ready,corner,tileCorner,unproject,render};
 })();
 
 // Expedition decisions and records share a modal so the board stays usable
@@ -10502,10 +10547,10 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   open(L("병종 도감","Unit Codex","兵种图鉴","兵種圖鑑"),L("두 장부터 직접 합성합니다. 세 장이면 고유 능력이 강화되고 여섯 장에서 최대치에 도달합니다.","Merge from two cards. Unique abilities improve at three cards and reach their maximum at six.","两张起可手动合成。三张强化专属能力，六张达到上限。","兩張起可手動合成。三張強化專屬能力，六張達到上限。"));
   codexSlots();
   if(getCodex?.())line(L("계승한 병종을 5장 이상 합성하고 보스를 쓰러뜨리면 한 종을 새깁니다. 최종전에서는 출전한 미등록 3성 이상 중 한 종을 고릅니다.","Merge a carried class to at least five cards and beat a boss to inscribe it once per campaign. After the final victory, pick one unmarked class deployed at three stars or higher.","将继承兵种合成至五张以上并击败首领，每次远征可收录一种。最终战胜利后，可从上阵的三星及以上未收录兵种中再选一种。","將繼承兵種合成至五張以上並擊敗首領，每次遠征可收錄一種。最終戰勝利後，可從上陣的三星及以上未收錄兵種中再選一種。"));
-  for(const [role,[health,attack,range,delay,info]] of Object.entries(Tactical.stats)){
+  for(const [role,[health,attack,,delay,info]] of Object.entries(Tactical.stats)){
    const unit=run.owned.find(u=>u.role===role);
    option(role,codexName(role)+'  ×'+(unit?.count||0),term(info.split(' · ')[1]),portrait(role),()=>{
-    open(codexName(role),L("기본 체력 ","Base HP ","基础生命 ","基礎生命 ")+Math.round(health*1.3)+L(" · 공격 "," · ATK "," · 攻击 "," · 攻擊 ")+attack+L(" · 사거리 "," · Range "," · 射程 "," · 射程 ")+range+' · '+delay/4+L("초","s","秒","秒"));
+    open(codexName(role),L("기본 체력 ","Base HP ","基础生命 ","基礎生命 ")+Math.round(health*1.3)+L(" · 공격 "," · ATK "," · 攻击 "," · 攻擊 ")+attack+L(" · 사거리 "," · Range "," · 射程 "," · 射程 ")+Tactical.reachFor(role,getRun()?.compact)+' · '+delay/4+L("초","s","秒","秒"));
     heroDetail(role);
     line(term(info.split(' · ')[1]));
     line(L("3장 강화","3-card upgrade","3张强化","3張強化"),'h3');line(term(Tactical.upgrade(role,getRun()?.field)));
@@ -10916,6 +10961,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   const run=getRun();
   line(L("중앙 돌파 · 3초 포격 직전","Center Breakthrough · Before the 3s barrage","中央突破 · 3秒炮击前","中央突破 · 3秒炮擊前"),'h3');
   const map=document.createElement('div');map.className='impact-map';
+  if(run.compact)map.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';
   const zone=new Set(run.danger);
   // The boss locks the tiles before units act on tick 12.
   const occupants=new Map();
@@ -10924,6 +10970,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
    if(hp>0&&!u.side)occupants.set(pos,u);
   });
   for(let pos=45;pos<90;pos++){
+   if(run.compact&&!Fields.inside(pos))continue;
    const cell=document.createElement('span'),unit=occupants.get(pos);
    cell.dataset.cell=Tactical.label(pos);
    if(zone.has(pos))cell.className='in-range';
@@ -11294,7 +11341,7 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   if(group.id==='#labGrid'){
    const cells=Array.from(document.querySelectorAll('#labGrid button')),index=cells.indexOf(active);
    const x=index%9,y=Math.floor(index/9),dx=direction==='left'?-1:direction==='right'?1:0,dy=direction==='up'?-1:direction==='down'?1:0;
-   if(x+dx>=0&&x+dx<9&&y+dy>=0&&y+dy<10)focus(cells[index+dx+dy*9]);
+   if(x+dx>=0&&x+dx<9&&y+dy>=0&&y+dy<10&&!cells[index+dx+dy*9].hidden)focus(cells[index+dx+dy*9]);
    return;
   }
   const box=controlRect(active),x=box.x+box.width/2,y=box.y+box.height/2;
@@ -12070,7 +12117,9 @@ const CrownStory=(()=>{
  const rearRoles=new Set(['궁','폭','사','공']);
  // Show how a front-line ally can complete the Lancer's thrust.
  function coverTile(run,unit){
-  if(!['검','골','방'].includes(unit?.role))return;
+  const guards=['검','골','방'];
+  const fallback=run.compact&&unit?.role==='사'&&!run.owned.some(u=>guards.includes(u.role));
+  if(!fallback&&!guards.includes(unit?.role))return;
   const tile=run.team.find(u=>u.role==='창')?.pos-9;
   if(tile>=45&&!run.team.some(u=>u.pos===tile)&&!run.blocked?.includes(tile))return tile;
  }
@@ -12103,7 +12152,7 @@ const CrownStory=(()=>{
   const cover=coverTile(run,selected),rear=!moon&&rearRoles.has(selected.role),occupied=new Set([...run.team,...run.enemy].map(u=>u.pos));
   cells.forEach((button,pos)=>{
    const row=Math.floor(pos/9);
-   const inZone=cover!=null?pos===cover:moon||selected.role==='창'?row===6:rear?row>=8:row<=6;
+   const inZone=cover!=null?pos===cover:moon||selected.role==='창'?row===6:rear?row>=(run.compact?7:8):row<=6;
    if(pos<45||run.blocked?.includes(pos)||!inZone)return;
    button.dataset.storyZone=rear?'rear':'front';
    if(occupied.has(pos))return;
@@ -12202,7 +12251,7 @@ const CrownStory=(()=>{
    if(selected&&run.bench.includes(selected))return step('reserve',L('제가 누구를 대신할까요?','Who should I relieve?','让我替换谁？','讓我替換誰？'),L('교대할 아군을 고르세요.','Pick a deployed ally to swap with this reserve.','选择一名上场的友军与替补交换。','選擇一名上場的友軍與替補交換。'));
    if(guide&&opening&&coins===9&&run.team.length<2&&run.bench.length){
     const next=['창','궁'].map(role=>run.bench.find(u=>u.role===role)).find(Boolean)||run.bench[0];
-    const misplaced=run.team.find(u=>u.role==='궁'?u.pos<72:u.role==='창'&&Math.floor(u.pos/9)!==6);
+    const misplaced=run.team.find(u=>u.role==='궁'?u.pos<(run.compact?63:72):u.role==='창'&&Math.floor(u.pos/9)!==6);
     return step('roster',misplaced?L('괜찮아요. 놓은 병사도 눌러 옮길 수 있어요.','You can select a placed guard to move them anytime.','已部署的守军也可以选中后移动。','已部署的守軍也可以選中後移動。'):L('먼저 두 병사로 성문을 지켜요.','First, place two guards to defend the gate.','先部署两名守军保卫城门。','先部署兩名守軍保衛城門。'),selectCard(next,run),'#bench .pick[data-recruit-role="'+next.role+'"]');
    }
    if(guide&&opening&&!coins&&run.vacancies){
@@ -12268,14 +12317,17 @@ const CrownStory=(()=>{
   }
  }
  function start(){
-  const run=Expedition.start(77,null,0,[],false,false,2);
+  const run=Expedition.start(77,null,0,[],false,false,2,true);
+  // Use the regular warning encounter. The suicide wave removes the spear target on tick one.
+  run.variants.stageVariants[1]=0;
+  run.configureField();
   run.story=true;
   return run;
  }
  return {title,reward,update,start,guiding,toggle,fused,removed,paint};
 })();
 
-function tutorialRun(){return Expedition.start(1789)}
+function tutorialRun(){return Expedition.start(1789,null,0,[],false,false,0,true)}
 
 function createTutorial({getRun,getSelected,getMode,getOutcome,onExit}){
  const lab=document.getElementById('lab');
@@ -13132,7 +13184,7 @@ const SeriesUI=(()=>{
  let honors=Medals.read(),profile=Progress.read(),lastReceipt=null;
  const growth=()=>NEW_FIELDS&&NEW_DRUM||!!mainRun?.variants;
  let earned=0,settled=false,codex=Inscriptions.fresh();
- const newCampaign=(seed,pact=0,ritual=false)=>NEW_DRUM&&NEW_FIELDS?Expedition.start(seed,mainRun?.variants,pact,codex.roles,ritual,mainRun?.nextWard,1):NEW_DRUM?new CapsuleVoyage(seed):new Voyage(seed);
+ const newCampaign=(seed,pact=0,ritual=false)=>NEW_DRUM&&NEW_FIELDS?Expedition.start(seed,mainRun?.variants,pact,codex.roles,ritual,mainRun?.nextWard,1,true):NEW_DRUM?new CapsuleVoyage(seed):new Voyage(seed);
  const getCodex=()=>run?.boosts?codex:null;
  const finalCandidates=()=>Inscriptions.candidates(run,codex);
  function inscribe(role){
@@ -13305,19 +13357,27 @@ const SeriesUI=(()=>{
  let drag=null,ignoreClick=null;
  // Project the grid edges first. Each button spans the visible tile and
  // the upright sprite shares its foot position with the tile center.
- const {corner}=Arena;
- const tiles=Array.from({length:90},(_,pos)=>{
+ let tiles,compactBoard;
+ function projectBoard(compact){
+  if(compact===compactBoard)return;
+  compactBoard=compact;
+  grid.toggleAttribute('data-compact',compact);
+  tiles=Array.from({length:90},(_,pos)=>{
   const file=pos%9,rank=Math.floor(pos/9);
-  const points=[[0,0],[1,0],[1,1],[0,1]].map(([x,y])=>corner(file+x,rank+y));
+  const points=[[0,0],[1,0],[1,1],[0,1]].map(([x,y])=>Arena.tileCorner(file+x,rank+y,compact));
   const left=Math.min(points[0][0],points[3][0]),top=points[0][1];
   const width=Math.max(points[1][0],points[2][0])-left,height=points[2][1]-top;
   const clip='polygon('+points.map(([x,y])=>(x-left)*100/width+'% '+(y-top)*100/height+'%').join(',')+')';
   return {left,top,width,height,clip,points};
  });
- const cells=Array.from({length:90},(_,pos)=>{
-  const button=document.createElement('button');
+ cells.forEach((button,pos)=>{
+  button.disabled=button.hidden=compact&&!Fields.inside(pos);
   const {left,top,width,height,clip}=tiles[pos];
   button.style.cssText='left:'+left+'%;top:'+top+'%;width:'+width+'%;height:'+height+'%;--tile:'+clip;
+ });
+ }
+ const cells=Array.from({length:90},(_,pos)=>{
+  const button=document.createElement('button');
   button.onclick=()=>select(pos);
   grid.append(button);
   button.dataset.coord=label(pos);
@@ -13354,7 +13414,7 @@ const SeriesUI=(()=>{
    if(frame)rows.unshift(...liveEffects(frame[i]));
    const hp=frame?Math.ceil(frame[i].hp)+'/'+actor.max+' HP · ':'';
    rows.unshift((actor.side?L('적군','Enemy','敌军','敵軍'):L('아군','Ally','友军','友軍'))+' · '+unitName(actor),
-    hp+L('사거리','Range','射程','射程')+' '+(special&&actor.role==='궁'?3:stats[actor.role][2])+' · '+ability);
+    hp+L('사거리','Range','射程','射程')+' '+(Tactical.reachFor(actor.role,run.compact,!!special))+' · '+ability);
   }
   if(!rows.length)rows.push(plan&&pos>=45?L('아군 배치 구역','Ally deployment','我军部署区','我軍部署區'):L('일반 지형','Open ground','普通地形','普通地形'));
   return rows;
@@ -13477,7 +13537,7 @@ const SeriesUI=(()=>{
   if(archer){
    for(const foe of run.enemy){
     const distance=Tactical.dist(pos,foe.pos);
-    if(distance>stats['궁'][2])continue;
+    if(distance>Tactical.reachFor('궁',run.compact,!!secretFor('궁',0)))continue;
     mark(foe.pos,distance>=4?'bonus':'near');
     if(distance>=4)bonus++;
    }
@@ -14398,6 +14458,7 @@ const SeriesUI=(()=>{
    summary:[L("피해 기여도","Damage dealt","伤害贡献","傷害貢獻"),L("상위 ","Top ","前 ","前 ")+ranks.length+L("명",ranks.length===1?" unit":" units","人","人")],foot});
  }
  function controls(state){
+  projectBoard(!!run.compact);
   battleFeedback.clear();
   clearCursorPreview();
   clearDrag();
@@ -14604,19 +14665,17 @@ const SeriesUI=(()=>{
  function tracksFor({frames,units}){
   return units.map((unit,id)=>{
    const moves=[],attacks=[];
-   let available=0,facing=unit.side?1:3;
+   let available=0;
    for(let i=1;i<frames.length;i++){
     const {pos,action}=frames[i][id],from=frames[i-1][id].pos;
     if(pos!==from){
      const leap=i===1||Math.abs(from%9-pos%9)>1||Math.abs(Math.floor(from/9)-Math.floor(pos/9))>1;
      const start=Math.max(available,i-(leap?1:unit.delay));
-     facing=EclipseGame.heading(from,pos,facing);
-     moves.push({from,pos,start,end:i,leap,facing});
+     moves.push({from,pos,start,end:i,leap});
      available=i;
     }
     if(action){
-     facing=EclipseGame.heading(pos,action.aim,facing);
-     attacks.push({...action,time:i,facing});
+     attacks.push({...action,time:i,from:pos});
      available=i;
     }
    }
@@ -14652,11 +14711,17 @@ const SeriesUI=(()=>{
   }
   const previous=outcome.frames[Math.max(0,Math.floor(time)-1)];
   // Offset alternating rows within the same tile on short landscape displays.
-  const stagger=innerWidth>=560&&innerHeight<=360;
+  const stagger=!run.compact&&innerWidth>=560&&innerHeight<=360;
   function lane(pos){
    const pt=point(pos),t=tiles[pos];
    if(stagger)pt.x+=(Math.floor(pos/9)%2?1:-1)*Math.min(pt.size*.46,w*t.width/108*.205);
    return pt;
+  }
+  function direction(event,side){
+   const idle=side?1:3;
+   if(!event)return idle;
+   const a=lane(event.from),b=lane(event.aim??event.pos);
+   return EclipseGame.headingXY(b.x-a.x,b.y-a.y,idle);
   }
   const effects=mode==='play'&&!reduced.matches;
   for(const {unit,id,moves,attacks} of tracks){
@@ -14672,7 +14737,7 @@ const SeriesUI=(()=>{
    let dir=unit.side?-1:1,lift=0,progress;
    const lastMove=moves.findLast(m=>m.end<=time),lastAttack=attacks.findLast(a=>a.time<=time);
    const last=(lastMove?.end??-1)>(lastAttack?.time??-1)?lastMove:lastAttack;
-   const facing=(move||attack||last)?.facing??(unit.side?1:3);
+   const facing=direction(move||attack||last,unit.side);
    if(move){
     const a=lane(move.from),b=lane(move.pos),u=(time-move.start)/(move.end-move.start);
     const f=move.leap?u*u*(3-2*u):u;
@@ -14703,17 +14768,20 @@ const SeriesUI=(()=>{
    }
    // Keep the impact on the struck tile for 220 ms at 1×. Recovery
    // can overlap the next stride without locking the actor to the tile.
-   if(effects&&!unit.core&&lastAttack&&time-lastAttack.time<.88){
-    const to=lane(lastAttack.aim);
-    strikes.push({id,tick:lastAttack.time,aim:lastAttack.aim,x,y:y-lift,tx:to.x,ty:to.y,size,progress:(1.24+(time-lastAttack.time)*.48/.88)/1.72,
-     facing:lastAttack.facing,role:unit.role,side:unit.side,rank:Math.min(3,unit.count||1),
-     boss:unit.boss,secret:!!unit.secret,heal:lastAttack.type==='heal'});
+   function strike(event,t){
+    const to=lane(event.aim),origin=lane(event.from);
+    const spell='궁폭공사'.includes(unit.role);
+    // Keep the launch point fixed while the caster recovers or starts walking.
+    const fixed=spell&&t>=.40||event!==attack;
+    const facing=direction(event,unit.side);
+    const fx={id,tick:event.time,aim:event.aim,x:fixed?origin.x:x,y:fixed?origin.y:y-lift,
+     tx:to.x,ty:to.y,size,progress:t,facing,role:unit.role,side:unit.side,rank:Math.min(3,unit.count||1),
+     boss:unit.boss,secret:!!unit.secret,heal:event.type==='heal'};
+    strikes.push(EclipseGame.attach(fx));
    }
-   if(mode==='play'&&row===2&&!unit.core&&(!effects||attack.time>time)){
-    const to=lane(attack.aim);
-    strikes.push({id,tick:attack.time,aim:attack.aim,x,y:y-lift,tx:to.x,ty:to.y,size,progress,facing,role:unit.role,side:unit.side,
-     rank:Math.min(3,unit.count||1),boss:unit.boss,secret:!!unit.secret,heal:attack.type==='heal'});
-   }
+   if(effects&&!unit.core&&lastAttack&&time-lastAttack.time<.88)
+    strike(lastAttack,(1.24+(time-lastAttack.time)*.48/.88)/1.72);
+   if(mode==='play'&&row===2&&!unit.core&&(!effects||attack.time>time))strike(attack,progress);
    actors.push({id,role:unit.role,x,y,size,dir,lift,change,hp:state.hp/unit.max,side:unit.side,
     boss:unit.boss,count:unit.count,core:unit.core,recoil:effects&&change<0&&time%1<.65?Math.sin(Math.PI*(time%1)/.65)*size*.075:0,sprite:unit.core?null:EclipseGame.battle(unit,phase,row,Math.min(3,unit.count||1),time,facing,progress)||spriteFor(unit.role,phase,row,unit.side,unit.boss,unit.count)});
   }
@@ -14725,12 +14793,6 @@ const SeriesUI=(()=>{
   EclipseGame.spaceImpacts(strikes,ratio);
   function accents(ground){
    c.save();
-   if(!ground){
-    // Exclude the eye line from passing projectiles, including bystanders.
-    c.beginPath();c.rect(0,0,w,h);
-    for(const {left,right,top,bottom} of faces)c.rect(left,top,right-left,bottom-top);
-    c.clip('evenodd');
-   }
    for(const fx of strikes){
     if(ground!==(fx.role==='골'))continue;
     const spell='궁폭공사'.includes(fx.role);
