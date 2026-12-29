@@ -2172,7 +2172,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
   inset:5px 7px auto auto;width:auto;height:var(--samples);display:flex;gap:2px;align-items:stretch
  }
  #lab[data-series] #pressRail #jackpot{display:flex;align-items:center;justify-content:center;min-width:47px}
- #lab[data-series] #pressRail #jackpot b{display:none}
+ #lab[data-series] .recruit #pressRail #jackpot b{display:none}
  #lab[data-series] #pressRail #jackpot span{margin:0}
  #lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])) #drawLab{
   grid-area:1/1;grid-template:minmax(0,1fr) var(--action)/minmax(0,1fr);gap:3px;width:100%;height:100%;padding:0
@@ -2370,6 +2370,59 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab[data-series] .recruit:has(#scanTitle) .fusion-receipt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
  #lab[data-series] .recruit:has(#scanTitle) .fusion-receipt>span>span{display:none}
 }
+
+/* Card labels stay readable throughout the reveal, even on a 40px row. */
+@media(prefers-reduced-motion:no-preference){
+ #lab[data-series] .deck .pick.arrived{animation:cardArrival .42s ease-out}
+ #lab[data-series] .deck .card.roll-ready .fuse:enabled{animation:upgradeReady .44s ease-out}
+ @keyframes cardArrival{
+  from{box-shadow:inset 0 0 0 2px #ffe6a0,inset 0 0 18px #ffae3159}
+ }
+ @keyframes upgradeReady{
+  0%,28%{box-shadow:inset 0 0 0 2px #fff0aa,inset 0 0 14px #ffb74760}
+ }
+}
+
+/* Empty formation uses the two pennants. Leave the notch below the HP bar,
+   regardless of whether the cabinet is tall or short. */
+#lab[data-series] .recruit:has(#command[hidden]) #duel .banner{
+ clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 14px),0 100%);
+ padding-bottom:21px
+}
+@media(min-width:701px),(min-width:560px) and (orientation:landscape){
+ #lab[data-series][data-mode=plan] .layout .recruit:has(#duel:not([hidden])):has(#command[hidden]){
+  display:grid;grid-template: minmax(0,1fr) clamp(44px,7dvh,82px) auto / minmax(0,1fr);gap:5px;padding:12px
+ }
+ #lab[data-series] .recruit:has(#duel:not([hidden])):has(#command[hidden]) #phase{display:none}
+ #lab[data-series] .recruit:has(#command[hidden]) #duel{grid-area:1/1;height:100%}
+ #lab[data-series][data-mode=plan] .layout .recruit:has(#duel:not([hidden])):has(#command[hidden]) #labInfo{
+  grid-area:2/1;position:static;width:100%;max-height:100%;align-self:center;line-height:1.25;overflow:auto
+ }
+ #lab[data-series] .layout .recruit:has(#duel:not([hidden])):has(#command[hidden]) #drawTray{
+  grid-area:2/1;position:static;align-self:center;width:100%;max-height:100%
+ }
+ #lab[data-series] .recruit:has(#duel:not([hidden])):has(#command[hidden]) .actions{grid-area:3/1}
+}
+@media(max-width:999px),(max-height:639px){
+ #lab[data-series] .layout .recruit #rollStatus #jackpot span{gap:3px}
+ #lab[data-series] .recruit #jackpot span i{width:4px;height:4px;animation:none}
+ #lab[data-series] .recruit #jackpot span i.hot{background:#ffe397;box-shadow:0 0 0 1px #724220}
+ #lab[data-series] .layout .recruit #rollStatus #jackpot[data-ready=true]{background:#79361e;box-shadow:inset 0 0 0 1px #ffc55f;animation:none}
+ #lab[data-series] .layout .recruit #drawTray[data-size="3"]>span{
+  display:flex;gap:3px;align-items:center;justify-content:center;height:100%;padding:0 1px
+ }
+ #lab[data-series] .layout .recruit #drawTray[data-size="3"] canvas{
+  flex:none;width:calc(var(--tray) - 2px);height:calc(var(--tray) - 2px);max-width:none;object-fit:contain
+ }
+}
+#lab[data-series] .recruit:has(#command[hidden]) #homeIcon:empty{
+ display:grid;place-items:center;color:#ace7fa
+}
+#lab[data-series] .recruit:has(#command[hidden]) #homeIcon:empty:before{
+ content:"";width:44%;max-width:94px;aspect-ratio:1;max-height:85%;
+ background:currentColor;clip-path:polygon(50% 0,93% 14%,87% 66%,72% 85%,50% 100%,28% 85%,13% 66%,7% 14%,50% 0,50% 9%,16% 21%,21% 62%,34% 78%,50% 89%,66% 78%,79% 62%,84% 21%,50% 9%)
+}
+#lab[data-series] #homeIcon:empty ~ #homeHp:before{width:0}
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
