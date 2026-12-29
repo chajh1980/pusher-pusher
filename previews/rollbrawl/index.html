@@ -1998,6 +1998,103 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab[data-mode=draw] .recruit :is(#drawRest,#drawCost){visibility:hidden}
 }
 
+#lab #seriesStrip:not([hidden]){
+ position:absolute;z-index:4;inset:calc(11px + var(--lift,0px) + var(--status,0px) + var(--counts,0px)) 13px auto;
+ display:grid;grid-template-columns:1.2fr 1fr 1fr .65fr;height:var(--samples,64px);gap:4px;
+}
+#lab #seriesStrip button{
+ --accent:#ffad76;display:flex;align-items:center;justify-content:center;flex-direction:column;
+ min-width:0;min-height:0;padding:1px 2px;gap:1px;border:1px solid #43596a;border-radius:5px;
+ background:#102334eb;color:#c3d4df;font:600 clamp(11px,1.5dvh,16px)/1.2 system-ui;clip-path:none;
+ box-shadow:inset 0 -3px #07151e;text-shadow:0 1px 2px #03121c;opacity:1;
+}
+#lab #seriesStrip #series1{--accent:#76f4c1}
+#lab #seriesStrip #series2{--accent:#ffce6f}
+#lab #seriesStrip #viewShelf{color:#ffdf8b;background:#312539;white-space:nowrap}
+#lab #seriesStrip button:is(:hover,:focus-visible,[data-deck-focus]){border-color:#fff4c9;box-shadow:inset 0 0 0 1px #fff4c9}
+#lab #seriesStrip button[aria-pressed=true]{
+ color:var(--accent);border-color:var(--accent);
+ background:linear-gradient(#14222e,#345168);box-shadow:inset 0 -3px var(--accent);
+}
+#seriesStrip button span{display:flex;width:100%;height:65%;align-items:end;justify-content:center}
+#seriesStrip canvas{width:32%;height:100%;margin-inline:-3%;object-fit:contain;image-rendering:pixelated}
+#seriesStrip canvas.found{filter:drop-shadow(0 0 3px #ffdf8c99)}
+#seriesStrip button:not([aria-pressed=true]) span{opacity:.75}
+#lab .card[data-secret] .pick{box-shadow:inset 0 0 0 2px #ffc571;background-color:#352845}
+#lab #drawTray [data-discovery]{color:#ffda82}
+#lab #drawTray [data-discovery]:before{content:'+';color:#8bfbe2;font-weight:900}
+#lab #drawTray [data-discovery=secret]:before{content:'✦';color:#ffc557}
+#details .series-shelf{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;background:#101928;padding:9px;border-radius:6px;margin:6px 0}
+#details .series-shelf :is(h3,p){width:100%;margin:2px 0}
+#details .series-shelf span{flex:1;display:grid;justify-items:center;text-align:center;font:600 13px system-ui;color:#ffdf93}
+#details .series-shelf canvas{width:min(13vw,78px);image-rendering:pixelated}
+#details .series-shelf .missing canvas{filter:brightness(.3) grayscale(1)}
+#details .series-shelf .missing{color:#a1adb9}
+@media(min-width:1000px) and (min-height:640px){
+ #lab .layout .recruit:has(#duel[hidden]):has(#seriesStrip:not([hidden])){
+  --samples:clamp(56px,8.6dvh,88px);padding-top:calc(16px + var(--lift) + var(--status) + var(--counts) + var(--samples));
+ }
+}
+@media(min-width:701px) and (max-width:999px),(min-width:701px) and (max-height:639px),(min-width:560px) and (max-width:700px) and (orientation:landscape){
+ #lab .layout .recruit #seriesStrip:not([hidden]){
+  inset:30px auto 46px 8px;width:27%;height:auto;grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr)) 25px;gap:2px
+ }
+ #lab .layout .recruit:has(#seriesStrip:not([hidden])) #labMachine{width:71%;justify-self:end}
+ #lab .layout .recruit:has(#seriesStrip:not([hidden])) #drawTray{left:30%}
+ #lab #seriesStrip button{font-size:11px}
+ #lab #seriesStrip button span{height:calc(100% - 14px)}
+}
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab .layout .recruit #seriesStrip:not([hidden]){inset:auto 10px 6px 10px;height:29px;gap:3px;grid-template-columns:1fr 1.2fr 1fr .85fr}
+ #lab .layout .recruit #seriesStrip button span{display:none}
+ #lab .layout .recruit:has(#seriesStrip:not([hidden])) #drawTray{bottom:36px;pointer-events:none}
+}
+#lab[data-mode=draw] #seriesStrip{pointer-events:none;visibility:hidden}
+#lab .recruit:has(#seriesStrip:not([hidden])) #drawTray:empty{background:none;box-shadow:none}
+#lab .recruit:has(#seriesStrip:not([hidden])) #drawTray:empty:after{display:none}
+@media(max-width:999px),(max-height:639px){
+ #lab .recruit:has(#seriesStrip:not([hidden])) #rollStatus #pressRail:not([hidden]){
+  top:5px;left:35px;width:auto;height:23px;display:flex;gap:3px;align-items:stretch
+ }
+ #lab .recruit:has(#seriesStrip:not([hidden])) #pressRail #jackpot{display:flex;align-items:center;justify-content:center;min-width:46px}
+ #lab .recruit:has(#seriesStrip:not([hidden])) #pressRail #jackpot b{display:none}
+ #lab .recruit:has(#seriesStrip:not([hidden])) #pressRail #jackpot span{margin:0}
+ #lab .recruit:has(#seriesStrip:not([hidden])) #pressRail #voucher{min-width:35px}
+ #lab .recruit:has(#seriesStrip:not([hidden])) #drumEnergy span{display:none}
+}
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab[data-cabinet] .layout,#lab .layout:has(#seriesStrip:not([hidden])){grid-template-rows:clamp(145px,21dvh,215px) minmax(0,1fr)}
+ #lab .layout .recruit:has(#duel[hidden]):has(#seriesStrip:not([hidden])){padding-bottom:65px}
+ #lab .layout .recruit:has(#seriesStrip:not([hidden])) #drawTray{bottom:37px;left:12px;right:12px}
+ #lab .layout .recruit:has(#seriesStrip:not([hidden])) #drawTray b{display:inline;font-size:11px}
+ #lab .layout .recruit:has(#seriesStrip:not([hidden])) #drawTray:is(.dense,[data-size="4"]) b{display:none}
+ #lab .layout .recruit #seriesStrip:not([hidden]){height:30px}
+ #lab .layout .recruit #seriesStrip button span{display:flex;max-width:28px}
+ #lab .layout .recruit #seriesStrip button{flex-direction:row;gap:0}
+ #lab .layout .recruit #seriesStrip canvas{display:none}
+ #lab .layout .recruit #seriesStrip canvas:first-child{display:block;width:100%;height:25px}
+ #lab .layout .recruit #seriesStrip button{font-size:clamp(10px,2.8vw,13px)}
+}
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab:has(#seriesStrip:not([hidden])) #story:not([hidden]){min-height:94px}
+}
+@media(min-width:560px) and (max-height:550px){
+ #lab:has(#story:not([hidden])) .layout .recruit:has(#seriesStrip:not([hidden])) #seriesStrip{inset:29px auto 44px 8px}
+}
+.troop-roll .recruit-drop:has(canvas[data-secret]):is([data-phase=open],[data-phase=land]){
+ --light:#ffd079;filter:drop-shadow(0 0 8px #ffc552aa)
+}
+.troop-roll .recruit-drop:has(canvas[data-secret]) span{color:#ffeb9e}
+@media(min-width:1000px) and (min-height:640px){
+ #lab[data-mode=draw] .layout .recruit:has(#seriesStrip:not([hidden])):has(#duel[hidden]){
+  --counts:clamp(22px,3dvh,32px);
+  padding-top:calc(16px + var(--lift) + var(--status) + var(--counts) + var(--samples))
+ }
+ #lab .layout .recruit:has(#seriesStrip:not([hidden])):has(#drawTray:not([hidden])) #labMachine{
+  height:calc(100% - var(--tray) - 7px);max-height:none
+ }
+}
+
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
 @media(min-width:1050px) and (min-height:670px){
@@ -2044,6 +2141,7 @@ body.front-boot,body.front-visible{background-image:none}.front-boot .workshop,.
 <div id="pressRail" hidden><button id="jackpot" hidden></button><button id="voucher" hidden></button><div id="poolMix"></div></div>
 <button id="claw" aria-controls="clawChoices" aria-expanded="false" hidden aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 1v6M9 7h6v4H9zM9 10l-6 5 4 7 2-4m6-8 6 5-4 7-2-4M12 11v6"/></svg><span></span></button>
 </div>
+<div id="seriesStrip" role="group" aria-label="Series" hidden></div>
 <button id="drawLab" disabled><canvas id="labMachine" width="300" height="360" aria-hidden="true"></canvas><span id="drawCost">Recruit once</span></button>
 <button id="drawRest" disabled>Draw three</button>
 <div id="drawTray" aria-hidden="true" hidden></div>
@@ -2673,12 +2771,17 @@ const colors={
  x:'511936',X:'902139',H:'c43343',O:'ff6245',U2:'eaa46a'
 };
 const rgb=Object.fromEntries(Object.entries(colors).map(([k,v])=>[k,parseInt(v,16)]));
-function raster(id,rank=3,mode=0,f=0,dir=0){
+function raster(id,rank=3,mode=0,f=0,dir=0,secret=false){
+ const dye=secret&&({
+  0:{B:'l',S:'q',I:'A',W:'L',N:'o',r:'X',R:'H',G:'R',y:'O',Y:'p'},
+  5:{i:'l',J:'q',K:'A',P:'E',Z:'W',g:'Q',G:'L',y:'W'},
+  2:{F:'c',M:'C',D:'G',U:'Y',i:'n',J:'l',K:'q',P:'A',Z:'L',C:'g',T:'y',E:'Y'}
+ })[id];
  const profile=dir%2===0,back=dir===3,left=dir===2;
  const pixels=new Uint32Array(W*H);let overflow=0;
  const put=(x,y,c)=>{x=X+(left?-1:1)*Math.round(x);y=Y-Math.round(y);
   if(x<=1||x>=W-2||y<=1||y>=H-2){overflow++;return}
-  pixels[y*W+x]=rgb[c]||0;
+  pixels[y*W+x]=rgb[dye?.[c]||c]||0;
  };
  function line(c,x,y,u,v,t=1){
   const n=Math.max(1,Math.abs(u-x),Math.abs(v-y)),r=t>>1;
@@ -3373,6 +3476,28 @@ function raster(id,rank=3,mode=0,f=0,dir=0){
  else if(id<2&&!profile)axialHuman(id===1);
  else if(id===3&&profile)profilePriest();
  else [sword,spear,golem,priest][id]();
+ if(secret){
+  // Draw on the source pixel grid before outlining, in all four directions.
+  if(id===0){
+   const x=profile?(act?[3,0,-4,-1,10,12,10,7,5,4][a]:run?8:high?4:mid?1:0):0;
+   const y=52+breath-(act?[0,2,4,2,4,6,5,3,1,0][a]:run||high?2:0);
+   for(const d of [-1,1]){
+    poly('o',x+d*5,y,x+d*15,y+7,x+d*18,y+19,x+d*10,y+12,x+d*3,y+7);
+    line('H',x+d*6,y+6,x+d*14,y+11,3);line('V',x+d*14,y+11,x+d*17,y+17);
+   }
+  }else if(id===5){
+   const x=profile?(act?[0,-1,-3,-4,5,9,6,3,1,0][a]:run?3:0):0,y=61+breath-(act?[0,1,3,5,2,1,2,3,1,0][a]:0);
+   for(let i=-6;i<=6;i++)line('E',x+i,y+Math.round(i*i/7),x+i,y+3+Math.round(i*i/14));
+   star(x,y+8,3,'W');
+  }else if(id===2){
+   const x=act?[0,-1,-3,2,8,8,5,4,1,0][a]:0,y=(high?37:mid?34:30)+(act?[0,-3,-5,2,0,-6,-4,0,2,0][a]:breath*(high?2:1));
+   for(const d of [-1,1]){
+    const u=x+d*22,v=y+20+wave;
+    poly('g',u-5,v,u,v+10,u+5,v,u,v-9);poly('Y',u-3,v,u,v+8,u+2,v,u,v-5);
+   }
+   ring('Y',x,y+1,8,2);star(x,y+1,5,'W');
+  }
+ }
  const out=pixels.slice();
  for(let i=0;i<pixels.length;i++)if(pixels[i])for(const j of [-W,1,W,-1])if(!pixels[i+j])out[i+j]=rgb.o;
  return {pixels:out,W,H,X,Y,overflow};
@@ -3386,10 +3511,10 @@ const EclipseGame=(()=>{
  const troops={검:0,창:1,골:2,방:4,궁:5,폭:6,기:7,공:8,사:9,암:10},bosses={사:3,공:11,창:12,골:13};
  const frames=[[0,2,5,6],[0,2,4,6],[0,3,5,7]];
  const cache=new Map();
- function image(id,rank,row,pose,facing,side){
-  const key=[id,rank,row,pose,facing,side].join('/');
+ function image(id,rank,row,pose,facing,side,secret=false){
+  const key=[id,rank,row,pose,facing,side,secret].join('/');
   if(cache.has(key))return cache.get(key);
-  const {W,H,X,Y,pixels}=Eclipse.raster(id,rank,row,pose,facing);
+  const {W,H,X,Y,pixels}=Eclipse.raster(id,rank,row,pose,facing,secret);
   let x0=W,y0=H,x1=0,y1=0;
   for(let i=0;i<pixels.length;i++)if(pixels[i]){
    const x=i%W,y=Math.floor(i/W);
@@ -3415,7 +3540,7 @@ const EclipseGame=(()=>{
  function portrait(canvas,role,frame,row,side,boss,rank){
   const id=(boss?bosses:troops)[role];if(id==null)return false;
   const facing=id<2||[5,6,7,10].includes(id)?(side?2:0):1;
-  const sprite=image(id,boss?3:rank,row,frames[row][frame],facing,+!!side);
+  const sprite=image(id,boss?3:rank,row,frames[row][frame],facing,+!!side,canvas.dataset.secret==='true');
   const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   const scale=Math.min((w-6)/sprite.width,(h-6)/sprite.height);
   const dw=Math.round(sprite.width*scale),dh=Math.round(sprite.height*scale);
@@ -3436,7 +3561,7 @@ const EclipseGame=(()=>{
   // follow their own clocks so a series of steps never resets the feet.
   const pose=row===2?[.1,.24,.41,.59,.69,.78,.83,.89,.95].filter(v=>progress>=v).length:
    Math.floor(time*(row===1?(id===2?3.8:5.6):1.8)+unit.id*2)%8;
-  const sprite=image(id,boss?3:rank,row,pose,facing,+!!side);
+  const sprite=image(id,boss?3:rank,row,pose,facing,+!!side,!!unit.secret);
   Object.assign(sprite.dataset,{role,side,frame,row,rank});
   if(boss)sprite.dataset.boss='true';
   return sprite;
@@ -5199,6 +5324,8 @@ const Astrolabe=(()=>{
  const ink='#1b3040',sun='#ffe2a0',white='#fff7cd',aqua='#6df8df';
  const enamel={
   troops:['#ff9273','#d85a49','#9f3b3b','#78c1c3','#295466'],
+  forest:['#98ffcb','#3db58e','#136155','#62bc99','#183f4b'],
+  ruins:['#ffcb78','#b8804b','#784d3b','#8e90c8','#343956'],
   relics:['#cbb3ff','#8a75c9','#554779','#bba6dc','#504d7a'],
   parts:['#ffcb73','#e7923f','#ab5a32','#f1bc8f','#885950']
  };
@@ -5257,7 +5384,7 @@ const Astrolabe=(()=>{
   const ratio=Math.min(2,window.devicePixelRatio||1);
   const width=Math.round(w*ratio),height=Math.round(h*ratio);
   if(el.width!==width||el.height!==height){el.width=width;el.height=height}
-  const view=frame(el),{scale,left,top}=view,key=m.cabinet||'troops';
+  const view=frame(el),{scale,left,top}=view,key=m.cabinet||['troops','forest','ruins'][m.series]||'troops';
   if(!cached||cached.width!==width||cached.height!==height||cached.key!==key){
    const layer=document.createElement('canvas');layer.width=width;layer.height=height;
    const ctx=layer.getContext('2d');ctx.setTransform(scale,0,0,scale,-left*scale,-top*scale);
@@ -5269,9 +5396,9 @@ const Astrolabe=(()=>{
   for(const b of m.balls){
    const x=150+b.x*.5,y=134.5+b.y*.5,r=b.r*.5;
    if(b.prize){HallUI.token(c,b.prize,x,y,r);continue}
-   const rare=[6,7].includes(capsulePrize(b));
+   const rare=b.sealed?b.secret:[6,7].includes(capsulePrize(b));
    if(rare)glow(c,x,y,2*r,'#ffce6380');
-   capsule(c,b,x,y,r,b.a);
+   capsule(c,b.sealed&&b.card>=0?{...b,card:b.secret?6:[0,1,4,5,8,9][b.id%6]}:b,x,y,r,b.a);
    if(rare)star(c,x-r*.5,y-r*.6,2+2*Math.sin(t*3+b.id),white);
   }
   c.restore();
@@ -6018,9 +6145,18 @@ const Tactical=(()=>{
    const max=Math.round(health*13*(percent+(unit.vitality||0))/1000);
    const power=Math.round(attack*(percent+(unit.force||0))/100);
    const actor={...unit,id,max,hp:max,power,range,delay,dir:unit.side?9:-9,ready:delay,uses:0,run:0,heal:true,enhanced:unit.count>=3};
-   if(unit.shield)actor.barrier=Math.round(max*unit.shield/100);
+   if(unit.secret&&unit.role==='골')actor.hp=actor.max=Math.round(max*.85);
+   if(unit.secret&&unit.role==='궁'){
+    actor.range=3;
+    actor.moonHaste=row(unit.pos)===6;
+   }
+   if(unit.shield)actor.barrier=Math.round(actor.max*unit.shield/100);
    return actor;
   });
+  for(const guardian of units)if(guardian.secret&&guardian.role==='골'){
+   for(const friend of units)if(friend.side===guardian.side&&row(friend.pos)===row(guardian.pos)&&Math.abs(friend.pos-guardian.pos)===1)
+    friend.barrier=(friend.barrier||0)+Math.round(guardian.max*.18);
+  }
   zone?.init(units);
   if(field?.bossScale){
    const boss=units.find(u=>u.side&&u.boss);
@@ -6222,6 +6358,11 @@ const Tactical=(()=>{
     if(record)unit.action={type:'attack',aim:target.pos};
     let damage=unit.power,charged=false;
     if(unit.role==='검'){
+     if(unit.secret){
+      // 12% slower attacks, paid as whole ticks with fractional carry.
+      unit.lag=(unit.lag||0)+(unit.last===target.id||unit.carry?3:4)*12;
+      if(unit.lag>=88){unit.ready++;unit.lag-=88}
+     }
      if(unit.carry)enhancement(unit,'carry-haste');
      if(unit.last===target.id||unit.carry){unit.ready--;unit.uses++}
      unit.carry=false;
@@ -6240,8 +6381,17 @@ const Tactical=(()=>{
      enhancement(unit,'vanguard-rush');
     }
     let victims=line.length?line:[target];
-    if(unit.role==='궁'&&distance(target)>=4){
-     damage=Math.round(damage*1.3);unit.uses++;
+    if(unit.secret&&unit.role==='검'){
+     const flank=foes.find(v=>row(v.pos)===row(target.pos)&&Math.abs(v.pos-target.pos)===1);
+     if(flank){victims.push(flank);unit.uses++}
+    }
+    if(unit.moonHaste){
+     unit.moonCredit=(unit.moonCredit||0)+unit.delay;
+     unit.ready-=Math.floor(unit.moonCredit/5);unit.moonCredit%=5;
+    }
+    if(unit.role==='궁'&&(unit.secret?distance(target)===3:distance(target)>=4)){
+     if(!unit.secret)damage=Math.round(damage*1.3);
+     unit.uses++;
      if(unit.enhanced){
       const extra=foes.find(other=>other!==target&&dist(other.pos,target.pos)<=1);
       if(extra)victims.push(extra);
@@ -6260,6 +6410,7 @@ const Tactical=(()=>{
     if(record&&unit.side&&unit.role==='폭'&&!unit.firstBlast)unit.firstBlast=victims.map(v=>v.role);
     for(const victim of victims){
      let amount=unit.role==='궁'&&victim!==target?unit.power:damage;
+     if(unit.secret&&unit.role==='검'&&victim!==target)amount=Math.round(unit.power*.45);
      if(powers)amount=powers.strike(unit,victim,amount,tick);
      if(zone)amount=zone.strike(tick,unit,victim,amount,hits);
      const guard=victim.guard;
@@ -6844,7 +6995,75 @@ const Voyage=((Campaign,Tactical)=>{
 })(...(typeof module==='undefined'?[Campaign,Tactical]:[require('./campaign'),require('./tactical')]));
 if(typeof module!=='undefined')module.exports=Voyage;
 
+// A series owns a physical drum. Only the wallet, energy and recruitment log are shared.
+const Series=(()=>{
+ const pools=['검방기창','궁사암','골공폭'],rare='검궁골';
+ function stock(run,Drum,roles){
+  run.activeSeries=0;
+  run.drums=pools.map((pool,i)=>{
+   const seed=(run.seed+Math.imul(i,0x7f4a7c15)+Math.imul(run.level,0x3193a85d))>>>0;
+   const drum=new Drum(seed);
+   Object.assign(drum,{shakeVersion:1,mod:run.gear,series:i});
+   // The first story draw is the authored Lancer and Archer lesson.
+   const lesson=run.seriesVersion===2&&!run.chapter&&!run.level&&!i;
+   const pair=lesson?new Drum(seed).pull().map(b=>b.id):[];
+   const candidates=[];
+   for(const b of drum.balls){
+    b.sealed=true;
+    const x=run.capsuleRandom(),kind=run.capsuleRandom();
+    let role=pool[Math.floor(x*pool.length)];
+    if(pool.includes(run.focus)&&x*pool.length%1<.15/(pool.length-1))role=run.focus;
+    b.card=kind<[.52,.35,.31][run.level]?roles.indexOf(role):
+      run.capsuleRandom()<[1,.625,.60][run.level]?-1:-2;
+    b.boost=((b.id^seed)&1)?'haste':'shield';
+    if(pair.includes(b.id))b.card=roles.indexOf('궁창'[pair.indexOf(b.id)]);
+    else candidates.push({b,order:run.capsuleRandom()});
+   }
+   if(!run.specials.includes(rare[i]))for(const {b} of candidates.sort((a,b)=>a.order-b.order).slice(0,2)){
+    b.secret=true;b.card=roles.indexOf(rare[i]);
+   }
+   return drum;
+  });
+  run.machine=run.drums[0];
+ }
+ function choose(run,i){
+  if(!run.drums?.[i]||!run.coins||run.activeSeries===i)return false;
+  const log=run.log[run.level];
+  if(log.at(-1)?.startsWith('series:'))log.pop();
+  const previous=log.findLast(action=>action.startsWith('series:'))||'series:0';
+  if(previous!=='series:'+i)log.push('series:'+i);
+  run.machine.scanned=run.peek;
+  run.machine=run.drums[i];run.activeSeries=i;run.peek=run.machine.scanned||null;
+  return true;
+ }
+ function award(run,b,roles){
+  const pool=pools[run.activeSeries],role=roles[b.card];
+  const absent=Array.from(roles).filter(r=>!run.owned.some(u=>u.role===r));
+  const opening=!run.level&&run.owned.length<5;
+  if(b.secret&&!run.specials.includes(role)){
+   run.specials+=role;
+   for(const other of run.machine.balls)other.secret=false;
+   run.reveals.push({id:b.id,role,secret:true});
+   // Awaken an already owned class in place without consuming a guaranteed slot.
+   if(!opening||absent.includes(role))return;
+  }
+  let result=role;
+  if(opening&&run.owned.length===4&&absent.includes(run.focus))result=run.focus;
+  else if(opening&&(!role||!absent.includes(role))||role&&!b.newBall&&run.owned.length<run.limit&&!absent.includes(role)){
+   const local=absent.filter(r=>pool.includes(r)),options=local.length?local:absent;
+   result=options[Math.floor(run.capsuleRandom()*options.length)];
+  }
+  if(result){
+   b.card=roles.indexOf(result);
+   run.reveals.push({role:result,support:!pool.includes(result)});
+  }
+ }
+ return {pools,rare,stock,choose,award};
+})();
+if(typeof module!=='undefined')module.exports=Series;
+
 const CapsuleVoyage=((Voyage,Drum,Tactical)=>{
+ const series=typeof module==='undefined'?Series:require('./series');
  const roles=Tactical.pool(9);
  class CapsuleVoyage extends Voyage {
   constructor(seed,chapter=0,past=[],carried=null){
@@ -6870,7 +7089,9 @@ const CapsuleVoyage=((Voyage,Drum,Tactical)=>{
    this.boosts={shield:0,haste:0};this.replaced=false;this.overflow=false;this.discarded=false;
    this.labelCapsules();
   }
+  chooseSeries(i){return series.choose(this,i)}
   labelCapsules(){
+   if(this.seriesVersion)return series.stock(this,Drum,roles);
    const carry=roles.indexOf(this.carried?.unit.role),wave=this.level;
    const focus=roles.indexOf(this.focus);
    for(const b of this.machine.balls){
@@ -6897,21 +7118,24 @@ const CapsuleVoyage=((Voyage,Drum,Tactical)=>{
     balls:this.machine.balls.map(b=>({...b})),onDrop:b=>ids.push(b.id)
    });
    const copy=Object.assign(Object.create(CapsuleVoyage.prototype),this,{
-    machine,team:this.team.map(u=>({...u})),bench:this.bench.map(u=>({...u})),
+    machine,reveals:[],team:this.team.map(u=>({...u})),bench:this.bench.map(u=>({...u})),
     boosts:{...this.boosts},log:this.log.map(events=>events.slice())
    });
    const seen=[];
    while(seen.length<4&&copy.coins&&machine.balls.length){
     const before=ids.length,results=copy.pull();
     if(!results.length)break;
-    seen.push(...results.map((role,i)=>({id:ids[before+i],role})));
+    results.forEach((role,i)=>{
+     const id=ids[before+i];
+     seen.push({id,role,...(this.seriesVersion?{secret:copy.reveals.some(d=>d.secret&&d.id===id)}:{})});
+    });
    }
    return seen.slice(0,4);
   }
   canDiscard(id,targetRole=null){
    if(!Number.isInteger(id)||!this.coins||!this.peek||this.energy<2||this.machine.balls.length<2||
     !this.scanBalls().some(b=>b.id===id))return false;
-   if(this.level===1&&!this.replaced)return roles.includes(targetRole)&&
+   if(!this.seriesVersion&&this.level===1&&!this.replaced)return roles.includes(targetRole)&&
     this.forecast().slice(10).some(b=>b.card!==roles.indexOf(targetRole));
    return targetRole===null;
   }
@@ -6921,6 +7145,7 @@ const CapsuleVoyage=((Voyage,Drum,Tactical)=>{
   get spins(){return this.log[this.level].filter(e=>e==='pull'||e.startsWith('claw:')).length}
   get clawCost(){return 2}
   clawTargets(){
+   if(this.seriesVersion)return [];
    if(!this.coins||this.energy<this.clawCost||!this.log[this.level].includes('pull')||
      this.log[this.level].some(e=>e.startsWith('claw:'))||
      this.gear==='double'&&(this.spins+1)%3===0)return [];
@@ -6946,13 +7171,15 @@ const CapsuleVoyage=((Voyage,Drum,Tactical)=>{
    return this.awardCapsules([ball]);
   }
   intervene(action){
+   if(this.seriesVersion&&/^series:[012]$/.test(action))return this.chooseSeries(Number(action.at(-1)));
+   if(this.seriesVersion&&String(action).startsWith('replace:'))return false;
    if(typeof action==='string'&&/^claw:[1-9]\d*$/.test(action))return this.grab(Number(action.slice(5))).length===1;
    if(String(action).startsWith('discard:')){
     const match=/^discard:(\d+):([^:]*)$/.exec(action);
     if(!match)return false;
     const id=Number(match[1]),targetRole=match[2]||null;
     if(!this.canDiscard(id,targetRole))return false;
-    if(this.level===1&&!this.replaced){
+    if(!this.seriesVersion&&this.level===1&&!this.replaced){
      const target=roles.indexOf(targetRole);
      const pick=this.forecast().slice(10).filter(b=>b.card!==target)
       .sort((a,b)=>Number(a.card<0)-Number(b.card<0))[0];
@@ -6993,18 +7220,19 @@ const CapsuleVoyage=((Voyage,Drum,Tactical)=>{
   awardCapsules(balls){
    return balls.map(b=>{
     const missing=()=>Array.from(roles).filter(role=>!this.owned.some(u=>u.role===role));
-    if(this.level===0&&this.owned.length<5&&(b.card<0||this.owned.some(u=>u.role===roles[b.card]))){
+    if(this.seriesVersion)series.award(this,b,roles);
+    else if(this.level===0&&this.owned.length<5&&(b.card<0||this.owned.some(u=>u.role===roles[b.card]))){
      const absent=missing(),pick=absent[Math.floor(this.capsuleRandom()*absent.length)];
      b.card=roles.indexOf(absent.includes(this.focus)?this.focus:pick);b.newBall=false;
     }
-    if(this.focus&&!this.level&&this.owned.length===4&&!this.owned.some(u=>u.role===this.focus))b.card=roles.indexOf(this.focus);
+    if(!this.seriesVersion&&this.focus&&!this.level&&this.owned.length===4&&!this.owned.some(u=>u.role===this.focus))b.card=roles.indexOf(this.focus);
     if(b.card<0){
      if(b.card===-2)return 'blank';
      if(this.boosts[b.boost]===3)this.overflow=true;
      this.boosts[b.boost]=Math.min(3,this.boosts[b.boost]+1);return b.boost;
     }
     let role=roles[b.card];
-    if(this.owned.length<this.limit&&this.owned.some(u=>u.role===role)&&!b.newBall){
+    if(!this.seriesVersion&&this.owned.length<this.limit&&this.owned.some(u=>u.role===role)&&!b.newBall){
      const absent=missing();role=absent[Math.floor(this.capsuleRandom()*absent.length)];
     }
     const existing=this.owned.find(u=>u.role===role);
@@ -8124,9 +8352,9 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   static bossScale=[null,{hp:115,attack:105},{hp:150,attack:124},{hp:220,attack:160}];
   static changes={c000:-2,c001:-6,c020:-7,c021:-7,c200:-2,c220:3,c300:-10,c301:-3,c302:-4,c312:-3,c320:-2,c321:-2};
   static ritualWard=8;
-  static start(seed,previous=null,pact=0,roles=[],ritual=false,wardEarned=false){
+  static start(seed,previous=null,pact=0,roles=[],ritual=false,wardEarned=false,seriesVersion=0){
    const focus=roles.length>=3?Array.from(Expedition.roles).find(role=>!roles.includes(role))||null:null;
-   return new Expedition(seed,0,[],null,{pact,variants:Variants.start(previous,seed>>>0),focus,expanded:roles.length>=6,ritual,wardEarned});
+   return new Expedition(seed,0,[],null,{seriesVersion,pact,variants:Variants.start(previous,seed>>>0),focus,expanded:roles.length>=6,ritual,wardEarned});
   }
   static get roles(){return (typeof module==='undefined'?Tactical:require('./tactical')).pool(9)}
   static get extra(){return (typeof module==='undefined'?RelicPowers:require('./relic-powers')).ids}
@@ -8144,10 +8372,12 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    return choices.map(id=>held.has(id)&&spare.length?spare.splice(pick%spare.length,1)[0]:id);
   }
   setFocus(role){
-   if(this.chapter||this.level||this.log[0].length||!Array.from(Expedition.roles).includes(role))return false;
+   if(this.chapter||this.level||this.log[0].some(e=>!e.startsWith('series:'))||!Array.from(Expedition.roles).includes(role))return false;
    this.focus=role;
    this.capsuleState=(this.seed^0xfacde857)>>>0;
+   const active=this.activeSeries;
    this.labelCapsules();
+   if(active)this.chooseSeries(active);
    return true;
   }
   constructor(seed,chapter=0,past=[],carried=null,state){
@@ -8169,6 +8399,14 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
    if([this.expanded,this.ritual,this.retryUsed,this.wardEarned].some(v=>typeof v!=='boolean')||
      this.ritual&&(!this.expanded||this.pact!==3))throw Error('Invalid milestone');
    if(!chapter&&state?.focus!=null&&!this.setFocus(state.focus))throw Error('Invalid focus');
+   if(state?.seriesVersion){
+    if(![1,2].includes(state.seriesVersion))throw Error('Unknown series');
+    this.seriesVersion=state.seriesVersion;
+    this.specials=this.past.at(-1)?.specials||'';
+    this.reveals=[];
+    this.capsuleState=(this.seed^0xfacde857)>>>0;
+    this.labelCapsules();
+   }
    this.variants=state?Variants.read(state.variants):Variants.start(null,this.routeSeed);
    if(!validRank(this.pact)||!this.variants)throw Error('Invalid campaign rules');
    this.configureField();
@@ -8180,6 +8418,7 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   applyBoosts(allies){
    super.applyBoosts(allies);
    shop.apply(this,allies);
+   if(this.seriesVersion)for(const unit of allies)unit.secret=this.specials.includes(unit.role);
    if(this.ritualShield)for(const unit of allies)unit.shield+=this.ritualShield;
    if(this.trainingLedger)for(const unit of allies){
     const tier=this.trainingLedger.levels[unit.role];
@@ -8265,12 +8504,12 @@ const Expedition=((CapsuleVoyage,Variants,Coast,Fields)=>{
   }
   carryForward(role){
    const next=super.carryForward(role);
-   if(next)Object.assign(next.past.at(-1),{stock:this.stock,reserve:shop.reserve(this),forge:this.forge});
+   if(next)Object.assign(next.past.at(-1),{...(this.seriesVersion?{specials:this.specials}:{}),stock:this.stock,reserve:shop.reserve(this),forge:this.forge});
    return next&&new Expedition(this.routeSeed,next.chapter,next.past,next.carried,this);
   }
   save(){
    const {pact,variants,expanded,focus,ritual,retryUsed,bossCurve,burstFrom}=this;
-   return JSON.stringify({...JSON.parse(super.save()),expedition:{forgeFrom:this.forgeFrom,burstFrom,...(this.counter!=='troops'?{counter:this.counter}:{}),pact,variants,expanded,focus,ritual,retryUsed,bossCurve,shakeVersion:this.machine.shakeVersion,...(this.wardEarned?{wardEarned:true}:{})}});
+   return JSON.stringify({...JSON.parse(super.save()),expedition:{...(this.seriesVersion?{seriesVersion:this.seriesVersion}:{}),forgeFrom:this.forgeFrom,burstFrom,...(this.counter!=='troops'?{counter:this.counter}:{}),pact,variants,expanded,focus,ritual,retryUsed,bossCurve,shakeVersion:this.machine.shakeVersion,...(this.wardEarned?{wardEarned:true}:{})}});
   }
   static restore(raw){
    const data=JSON.parse(raw);
@@ -9246,7 +9485,7 @@ const Arena=(()=>{
 
 // Expedition decisions and records share a modal so the board stays usable
 // on narrow phones. None of these views run a second combat simulation.
-function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,intervene,scanCue,getGuide,setGuide,campaignMode=false,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,trainingOptions,pactLimit,getLastReceipt,getReceipt,getCodex,finalCandidates,inscribe,getHonors,focusRole,showTitle}){
+function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,intervene,scanCue,getGuide,setGuide,campaignMode=false,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,trainingOptions,pactLimit,getLastReceipt,getReceipt,getCodex,finalCandidates,inscribe,getHonors,focusRole,showTitle,shelf}){
  const layer=$('layer'),choices=$('choices'),details=$('details');
  const places=[
   {name:L("왕가의 성문","Royal Gate","王城之门","王城之門"),note:L("잿불 왕관이 깨진 밤, 성문 아래 서약의 성물이 깨어났습니다. 봉인된 병사를 불러 왕도로 향하세요.","When the Ember Crown shattered, an oath relic awoke beneath the gate. Summon sealed soldiers and march to the capital.","余烬王冠破碎之夜，城门下的誓约圣物苏醒了。召唤封印的士兵，进军王都。","餘燼王冠破碎之夜，城門下的誓約聖物甦醒了。召喚封印的士兵，進軍王都。")},
@@ -9528,8 +9767,9 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   option('back',L("수첩으로","Back to Journal","返回手册","返回手冊"),L("원정 현황 보기","View expedition status","查看远征状态","查看遠征狀態"),'reset',book);
  }
  function guide(){
-   open(L("원정 방법","How to Play","远征指南","遠征指南"),getRun().stock?L("첫 승리 후 기계 세 대를 한 지갑으로 씁니다. 병종 1, 유물 3, 개조 2코인입니다.","After the first win, share 10 coins across three machines. Troops cost 1, relics 3 and mods 2.","首胜后，三台机器共用10枚金币。招募1枚，遗物3枚，改装2枚。","首勝後，三台機器共用10枚金幣。招募1枚，遺物3枚，改裝2枚。"):L("매 전투 10코인으로 병사를 모집합니다. 한 번에 여러 알이 나와도 1코인입니다. 다 쓰면 전투를 시작할 수 있습니다.","Recruit with 10 coins each battle. Even multiple capsules cost only 1 coin per spin. Spend all coins to start battle.","每场战斗用10枚金币招募。一次掉出多颗胶囊也只花1枚。花完金币后即可开战。","每場戰鬥用10枚金幣招募。一次掉出多顆膠囊也只花1枚。花完金幣後即可開戰。"));
-   if(getRun().stock){
+   if(getRun().seriesVersion)open(L('원정 방법','How to Play','远征指南','遠征指南'),L('시리즈 선택 후 뽑기','Choose a series by its guards (C / L3). Each turn costs one shared coin. After the first victory, LB / RB cycles all five drums. Relics cost three coins and shards use item tickets.','按守军选择系列（C / L3），每次消耗一枚共享金币。首胜后 LB / RB 可切换五台机器。遗物消耗三枚金币，碎片使用装备券。','按守軍選擇系列（C / L3），每次消耗一枚共享金幣。首勝後 LB / RB 可切換五台機器。遺物消耗三枚金幣，碎片使用裝備券。'));
+   else open(L("원정 방법","How to Play","远征指南","遠征指南"),getRun().stock?L("첫 승리 후 기계 세 대를 한 지갑으로 씁니다. 병종 1, 유물 3, 개조 2코인입니다.","After the first win, share 10 coins across three machines. Troops cost 1, relics 3 and mods 2.","首胜后，三台机器共用10枚金币。招募1枚，遗物3枚，改装2枚。","首勝後，三台機器共用10枚金幣。招募1枚，遺物3枚，改裝2枚。"):L("매 전투 10코인으로 병사를 모집합니다. 한 번에 여러 알이 나와도 1코인입니다. 다 쓰면 전투를 시작할 수 있습니다.","Recruit with 10 coins each battle. Even multiple capsules cost only 1 coin per spin. Spend all coins to start battle.","每场战斗用10枚金币招募。一次掉出多颗胶囊也只花1枚。花完金币后即可开战。","每場戰鬥用10枚金幣招募。一次掉出多顆膠囊也只花1枚。花完金幣後即可開戰。"));
+   if(getRun().stock&&!getRun().seriesVersion){
     line(L('병종 5종부터 이월하거나 유물과 개조를 뽑으세요. 전투 전에는 이월을 취소할 수 있습니다.','With 5 classes, draw relics or mods, or use Save & deploy to keep coins for the next battle. Reopen before fighting to spend them.','集齐5个兵种后可抽取遗物、改装或存钱布阵。开战前可继续抽取。','集齊5個兵種後可抽取遺物、改裝或存錢布陣。開戰前可繼續抽取。'));
     line(L('유물과 장갑판은 원정 동안 유지됩니다. 태엽 1개와 추가 기력 2까지 이월합니다.','Relics stack. Equip plates by class in Kit. Both last this expedition. Keep up to 1 spring and 2 bonus energy for the next battle.','遗物可叠加。在库存中为兵种装备甲片，两者都持续整次远征。可保留1个发条和2点额外能量。','遺物可疊加。在庫存中為兵種裝備甲片，兩者都持續整次遠征。可保留1個發條和2點額外能量。'));
     if(document.body.dataset.input==='pad')line(L('기계 선택 중 LB/RB 기계 · LT/RT 영역','While shopping, LB/RB switch machines and LT/RT move between areas.','抽取时 LB/RB 切换机器，LT/RT 切换区域。','抽取時 LB/RB 切換機器，LT/RT 切換區域。'));
@@ -9538,7 +9778,8 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
    if(document.body.dataset.input==='keys')line(L("방향키 이동　Enter 선택　Esc 취소　Q·E 영역 전환　Page Up·Down 스크롤","Arrows: move · Enter: select · Esc: cancel · Q/E: area · Page Up/Down: scroll","方向键：移动 · Enter：选择 · Esc：取消 · Q/E：切换区域 · Page Up/Down：滚动","方向鍵：移動 · Enter：選擇 · Esc：取消 · Q/E：切換區域 · Page Up/Down：捲動"));
    if(getCodex?.()){
     line(L("기력 3칸","3 Energy","3点能量","3點能量"),'h3');
-    line(L("투시 1로 최대 4알을 봅니다. 섞기 1로 순서를 바꾸거나 제거 2로 한 알을 고릅니다. 지역 2전의 첫 제거는 통 안의 다른 한 알을 지정 병종으로 바꿉니다.","Scan (1) reveals up to four capsules. Shuffle (1) reorders them. Remove (2) discards one. In each region’s second battle, the first troop removal also changes a later capsule to a class you choose.","透视（1）预览最多四颗。洗牌（1）改变顺序。移除（2）丢弃一颗。每个地区第二战在招募机首次移除时，还会把后面一颗换成指定兵种。","透視（1）預覽最多四顆。洗牌（1）改變順序。移除（2）丟棄一顆。每個地區第二戰在招募機首次移除時，還會把後面一顆換成指定兵種。"));
+    if(getRun().seriesVersion)line(L('투시 1 · 섞기 1 · 제거 2','Scan (1) shows up to four capsule types. ✦ marks a secret. Shuffle (1) reorders the drum. Remove (2) discards a scanned capsule.','透视（1）显示最多四颗的类型，✦ 表示隐藏。洗牌（1）重排顺序，移除（2）丢弃一颗。','透視（1）顯示最多四顆的類型，✦ 表示隱藏。洗牌（1）重排順序，移除（2）丟棄一顆。'));
+    else line(L("투시 1로 최대 4알을 봅니다. 섞기 1로 순서를 바꾸거나 제거 2로 한 알을 고릅니다. 지역 2전의 첫 제거는 통 안의 다른 한 알을 지정 병종으로 바꿉니다.","Scan (1) reveals up to four capsules. Shuffle (1) reorders them. Remove (2) discards one. In each region’s second battle, the first troop removal also changes a later capsule to a class you choose.","透视（1）预览最多四颗。洗牌（1）改变顺序。移除（2）丢弃一颗。每个地区第二战在招募机首次移除时，还会把后面一颗换成指定兵种。","透視（1）預覽最多四顆。洗牌（1）改變順序。移除（2）丟棄一顆。每個地區第二戰在招募機首次移除時，還會把後面一顆換成指定兵種。"));
     line(L("이번 전투에서 보호막은 한 알당 최대 체력의 3%, 가속은 첫 5초간 5%입니다. 각각 3회까지 쌓이며 빈알은 효과가 없습니다.","Each Ward grants a shield worth 3% of max HP. Each Haste speeds actions by 5% for five seconds. Both stack three times and expire after battle. Empty shells give nothing.","每颗护盾提供生命上限3%的护盾，每颗加速使前5秒行动加快5%。各叠加至三层，战后清除。空壳无效果。","每顆護盾提供生命上限3%的護盾，每顆加速使前5秒行動加快5%。各疊加至三層，戰後清除。空殼無效果。"));
    }else{
    line(L("일반 원정","Normal Expedition","普通远征","普通遠征"),'h3');line(L("적의 기본 체력과 공격력이 ","Enemy base HP and ATK reduced by ","敌方基础生命与攻击降低","敵方基礎生命與攻擊降低")+Campaign.normalRelief+L("% 낮습니다. 패배하거나 비기면 결과의 짧은 안내를 보고 재배치하세요. 병력은 그대로 유지됩니다.","%. After a defeat or draw, use the result hints to reposition. You keep all soldiers.","%。失败或平局后可参考提示重新布阵，保留全部兵力。","%。失敗或平局後可參考提示重新布陣，保留全部兵力。"));
@@ -9637,6 +9878,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   line(L("보유 전훈 · ","Total merit · ","战功总计 · ","戰功總計 · ")+(getMerit?.()??0));
   const last=getLastReceipt?.();
   if(last?.total)line(L('지난 원정 · ','Last expedition · ','上次远征 · ','上次遠征 · ')+receiptLine(last));
+  if(run.seriesVersion)option('shelf',SeriesUI.title,'','star',shelf);
   trainingEntry();
   if(run.variants)milestones();
   if(run.region==='isles'&&run.level===2)line(tideRule());
@@ -9975,9 +10217,9 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
    for(const ball of balls){
     const targets=Object.keys(Tactical.stats).filter(role=>run.canDiscard(ball.id,role));
     const cue=scanCue?.(ball.id);
-    const name=codexName(ball.role);
+    const name=run.seriesVersion?(balls.indexOf(ball)+1)+' · '+SeriesUI.scan(ball):codexName(ball.role);
     const label=cue==='merge'?'+ '+name:cue==='empty'?'× '+name:cue==='full'?'= '+name+' MAX':name;
-    const button=option('discard-'+ball.id,label,'',portrait(ball.role),()=>{
+    const button=option('discard-'+ball.id,label,'',run.seriesVersion?'reset':portrait(ball.role),()=>{
      if(targets.length){
       open(L('치환 목표','Replacement Class','置换目标','置換目標'),L('기력 2 · ','2 energy · ','2点能量 · ','2點能量 · ')+label+L(' 제거 후 통 중층 1알을 치환합니다.',' will be removed. Choose a class for one capsule in the middle of the drum.','将被移除。选择桶中层一颗胶囊的新兵种。','將被移除。選擇桶中層一顆膠囊的新兵種。'));
       layer.dataset.deckAutofocus='choices';
@@ -10003,8 +10245,8 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
  return {open,line,option,close,book,remove,reward,report,cause,archive,tactics,confirmRun,gear,relic,placeName:()=>trialsText(getRun())};
 }
 
-function recruitmentSequence({free=false,accents=null,destination=null,drops,frames,grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,onOpen,onDone,reduced}){
- const groups=[...new Set(drops)].map(role=>({role,count:drops.filter(r=>r===role).length}));
+function recruitmentSequence({free=false,accents=null,destination=null,drops,awakened=[],frames,grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,onOpen,onDone,reduced}){
+ const groups=[...new Set([...awakened,...drops])].map(role=>({role,count:drops.filter(r=>r===role).length}));
  const cabinet=$('labMachine'),ctx=cabinet.getContext('2d');
  const layer=document.createElement('div');layer.id='recruitFx';layer.setAttribute('aria-hidden','true');
  layer.dataset.phase='spin';document.body.append(layer);
@@ -10016,7 +10258,7 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,fra
   if(accents)node.dataset.accent=accents.get(group.role)||'normal';
   node.dataset.role=group.role;node.dataset.count=group.count;node.dataset.phase='spin';
   const shell=document.createElement('canvas');shell.width=shell.height=160;
-  const figure=portrait(group.role),badge=document.createElement('b');badge.textContent='×'+group.count;
+  const figure=portrait(group.role),badge=document.createElement('b');badge.textContent=group.count?'×'+group.count:'✦';
   const label=document.createElement('span');label.textContent=roleName(group.role);
   node.append(shell,figure,badge,label);layer.append(node);
   return {...group,node,shell,figure,badge,opened:false};
@@ -10364,6 +10606,7 @@ function connectGamepad(press){
   if(!aiming&&!cue){
    if($('lab').hasAttribute('data-inspecting'))items.splice(0,items.length,'↔ ↕',L('칸','Tile','格子','格子'),kind==='pad'?'LB RB':'Q E',L('병사','Unit','单位','單位'),kind==='pad'?'B':'Esc',L('복귀','Return','返回','返回'));
    else{
+    if(!$('seriesStrip').hidden)items.push(kind==='pad'?'L3':'C',L('시리즈','Series','系列','系列'));
     if(!$('claw').hidden&&!$('claw').disabled)items.splice(-2,2,kind==='pad'?'L3':'C',L('집게','Claw','抓取','抓取'));
     items.push(kind==='pad'?'R3':'I',L('정보','Inspect','查看','查看'));
    }
@@ -10900,8 +11143,11 @@ const LessonFocus=(()=>{
     for(const other of lab.querySelectorAll('#bench .pick'))windowAt(box(other),1,.45);
    }
    if(['reinforce','summon','last','company'].includes(step))windowAt(rect('#labMachine'),1,.78);
+   if(['company','reinforce','last','scan','remove'].includes(step)){
+    windowAt(rect('#seriesStrip'),2);windowAt(rect('#drawTray'),2);
+   }
    if(['hook','grab'].includes(step)){
-    for(const id of ['claw','clawTitle','clawChoices','clawAim','drawTray'])windowAt(rect('#'+id),2);
+    for(const id of ['seriesStrip','claw','clawTitle','clawChoices','clawAim','drawTray'])windowAt(rect('#'+id),2);
    }
    if(['hook','company','scan','remove'].includes(step)){
     windowAt(rect('#drawCost'),2,.65);windowAt(rect('#drawRest'),2,.65);
@@ -11014,6 +11260,7 @@ const CrownStory=(()=>{
   return L(role+' 카드를 고르세요.','Select the '+role+' card.','选择'+role+'卡牌。','選擇'+role+'卡牌。');
  }
  function roleTip(unit,run){
+  if(run.specials?.includes(unit.role))return unit.role==='궁'?L('둘째 줄에서 공속 +25%','Start in row two for +25% attack speed.','第二排出战攻速+25%。','第二排出戰攻速+25%。'):SeriesUI.secrets[unit.role][1];
   if(coverTile(run,unit)!=null)return L('창병 앞에 세우면 뒤에서 창을 찌를 수 있어요.','Stand in front of the Lancer so he can strike past you.','站在长枪兵前面，他就能隔着你突刺。','站在長槍兵前面，他就能隔著你突刺。');
   if(unit.role==='창')return L('둘째 줄에서 적을 마주 보세요. 앞칸은 아군 자리예요.','Face a raider from row two. Leave a tile for an ally.','站在第二排正对敌人，前面留一格给友军。','站在第二排正對敵人，前面留一格給友軍。');
   if(unit.role==='궁')return L('후열을 권해요. 궁수는 거리 4 이상에서 피해 +30%예요.','Try the rear rows: archers deal +30% damage at range 4+.','推荐后排：弓手在距离4格以上时伤害+30%。','推薦後排：弓手在距離4格以上時傷害+30%。');
@@ -11030,10 +11277,11 @@ const CrownStory=(()=>{
   });
   if(!guiding(run)||run.level||!selected||selected.side||lab.dataset.mode!=='plan')return;
   lab.dataset.storyPlacement='true';
-  const cover=coverTile(run,selected),rear=rearRoles.has(selected.role),occupied=new Set([...run.team,...run.enemy].map(u=>u.pos));
+  const moon=selected.role==='궁'&&run.specials?.includes('궁');
+  const cover=coverTile(run,selected),rear=!moon&&rearRoles.has(selected.role),occupied=new Set([...run.team,...run.enemy].map(u=>u.pos));
   cells.forEach((button,pos)=>{
    const row=Math.floor(pos/9);
-   const inZone=cover!=null?pos===cover:selected.role==='창'?row===6:rear?row>=8:row<=6;
+   const inZone=cover!=null?pos===cover:moon||selected.role==='창'?row===6:rear?row>=8:row<=6;
    if(pos<45||run.blocked?.includes(pos)||!inZone)return;
    button.dataset.storyZone=rear?'rear':'front';
    if(occupied.has(pos))return;
@@ -11119,7 +11367,7 @@ const CrownStory=(()=>{
     if(opening&&guide){
      const archer=outcome.units.find(u=>!u.side&&u.role==='궁');
      const lancer=outcome.units.find(u=>!u.side&&u.role==='창');
-     const result=archer&&lancer?L('성문 방어 성공! 장거리 사격 '+archer.uses+'회 · 창 찌르기 '+lancer.uses+'회','Gate held! Long shots ×'+archer.uses+'  ·  Spear thrusts ×'+lancer.uses,'城门守住了！远射 ×'+archer.uses+' · 突刺 ×'+lancer.uses,'城門守住了！遠射 ×'+archer.uses+' · 突刺 ×'+lancer.uses):L('성문을 지켰어요!','The gate holds!','城门守住了！','城門守住了！');
+     const result=archer&&!archer.secret&&lancer?L('성문 방어 성공! 장거리 사격 '+archer.uses+'회 · 창 찌르기 '+lancer.uses+'회','Gate held! Long shots ×'+archer.uses+'  ·  Spear thrusts ×'+lancer.uses,'城门守住了！远射 ×'+archer.uses+' · 突刺 ×'+lancer.uses,'城門守住了！遠射 ×'+archer.uses+' · 突刺 ×'+lancer.uses):L('성문을 지켰어요!','The gate holds!','城门守住了！','城門守住了！');
      return step('victory',result,run.practice?L('원정을 그대로 이어갈 수 있어요.','Your expedition is ready to resume.','可继续原有远征。','可繼續原有遠征。'):next[level],'#goLab');
     }
     return step('victory',reward(run),next[level],'#goLab');
@@ -11151,10 +11399,11 @@ const CrownStory=(()=>{
     L('기력 2로 원치 않는 알을 하나 제거하거나 바로 계속 뽑으세요.','Remove one unwanted capsule for 2 energy, or keep recruiting.','花2点能量「移除」一颗不想要的胶囊，或继续招募。','花2點能量「移除」一顆不想要的膠囊，或繼續招募。'),'#remove');
    if(opening&&coins===10)return step('summon',L('성문을 지키고, 네 봉화를 다시 밝혀 주세요!','Defend the gate. Relight all four beacons!','守住城门，重新点亮四座烽火台！','守住城門，重新點亮四座烽火臺！'),L('1회 뽑기 → 병사 배치 → 자동 전투로 붉은 적을 막아요.','Recruit once → place guards → battle the red raiders automatically.','招募一次 → 部署守军 → 自动迎战红色敌军。','招募一次 → 部署守軍 → 自動迎戰紅色敵軍。'),'#drawLab');
    if(coins===1)return step('last',L('마지막 동전이에요.','One last coin, Captain.','最后一枚金币了。','最後一枚金幣了。'),L('1회 뽑기를 눌러 전투 준비를 마치세요.','Press Recruit once to finish recruiting.','点击「招募一次」完成招募。','點擊「招募一次」完成招募。'),'#drawLab');
-   if(opening&&coins&&run.clawTargets().length)return step('hook',L('집게로 한 명을 구할 수 있어요!','Use the claw to choose one guard.','用抓钩救出一名你选的守军！','用抓鉤救出一名你選的守軍！'),L('집게를 열거나 계속 뽑으세요.','Open Claw or keep recruiting.','打开抓取或继续招募。','打開抓取或繼續招募。'),'#claw');
+   if(opening&&coins&&run.seriesVersion)return step('company',L('세 기계가 동전을 공유해요.','Three drums share your coins.','三台机器共用金币。','三台機器共用金幣。'),L('견본을 누르고 뽑으세요.','Pick a series by its guards, then recruit.','按守军选择系列，再招募。','按守軍選擇系列，再招募。'),'#drawRest');
+   if(opening&&coins&&!run.variants&&run.clawTargets().length)return step('hook',L('집게로 한 명을 구할 수 있어요!','Use the claw to choose one guard.','用抓钩救出一名你选的守军！','用抓鉤救出一名你選的守軍！'),L('집게를 열거나 계속 뽑으세요.','Open Claw or keep recruiting.','打开抓取或继续招募。','打開抓取或繼續招募。'),'#claw');
    if(opening&&coins)return step('company',L('동료들이 아래에서 기다려요.','Our guards are waiting below.','守军正在下方待命。','守軍正在下方待命。'),L('한 번에 1~3명씩 모집하세요.','Recruit one at a time or draw up to three.','单次招募或一次抽取最多三名守军。','單次招募或一次抽取最多三名守軍。'),'#drawRest');
    if(level===1&&coins===10)return step('reinforce',L('성벽으로! 지난 전투의 병사들도 함께예요.','To the wall! Our guards are still with us.','去城墙！上一战的守军还在。','去城牆！上一戰的守軍還在。'),L('병종과 유물은 코인으로, 아이템은 뽑기권으로 얻어요.','Coins buy troops or relics. Use tickets for items.','金币招募或抽遗物，装备需用券。','金幣招募或抽遺物，裝備需用券。'),'#drawLab');
-   if(level===1&&coins&&run.clawTargets().length)return step('hook',L('이번에는 필요한 병사를 골라 볼까요?','Choose the guard your formation needs.','这次选一名阵型需要的守军吧。','這次選一名陣型需要的守軍吧。'),L('집게를 열거나 계속 뽑으세요.','Open Claw or keep recruiting.','打开抓取或继续招募。','打開抓取或繼續招募。'),'#claw');
+   if(level===1&&coins&&!run.variants&&run.clawTargets().length)return step('hook',L('이번에는 필요한 병사를 골라 볼까요?','Choose the guard your formation needs.','这次选一名阵型需要的守军吧。','這次選一名陣型需要的守軍吧。'),L('집게를 열거나 계속 뽑으세요.','Open Claw or keep recruiting.','打开抓取或继续招募。','打開抓取或繼續招募。'),'#claw');
    if(level===1&&coins)return step('company',dialogue,L('더 모집하거나 배치를 살펴보세요.','Recruit more, or review your formation.','继续招募，或查看阵型。','繼續招募，或查看陣型。'),'#drawRest');
    if(level===2&&coins){
     const last=run.log[level].at(-1);
@@ -11194,7 +11443,7 @@ const CrownStory=(()=>{
   }
  }
  function start(){
-  const run=Expedition.start(77);
+  const run=Expedition.start(77,null,0,[],false,false,2);
   run.story=true;
   return run;
  }
@@ -11574,10 +11823,10 @@ const BattleFeedback=(()=>{
   view.closest('.battleLab').append(condition);
   let timer,chipTimer;
   function clear(){clearTimeout(timer);clearTimeout(chipTimer);layer.replaceChildren();condition.hidden=true}
-  function hint(unit,count,field){
+  function hint(unit,count,field,moon=false){
    const skill=unit&&!unit.side&&count>=3?skillFor(unit.role,field):null;
    condition.hidden=!skill;
-   if(skill){condition.dataset.role=unit.role;condition.textContent='◆ '+text(skill[1].slice(1))}
+   if(skill){condition.dataset.role=unit.role;condition.textContent='◆ '+(moon?L('거리 3에서 갈래 화살','Split shot at range 3','距离3格时分箭','距離3格時分箭'):text(skill[1].slice(1)))}
    else delete condition.dataset.role;
   }
   function align(){
@@ -11938,6 +12187,72 @@ const HallUI=(()=>{
  return {render,init,sheet,token,portrait,name,effect,ticketName,jackpot,claim};
 })();
 
+const SeriesUI=(()=>{
+ const names=[L('기사단','Knights','骑士团','騎士團'),L('달빛 숲','Moonwood','月光林','月光林'),L('고대 유적','Ruins','古遗迹','古遺跡')];
+ const title=L('진열장','Collection','收藏柜','收藏櫃');
+ const secrets={
+  검:[L('흑기사','Dark Knight','黑骑士','黑騎士'),L('공속 −12% · 옆 적 하나에 45%','−12% attack speed. Cleaves one foe beside the target for 45% ATK.','攻速−12%，横斩目标身旁一敌，造成45%攻击伤害。','攻速−12%，橫斬目標身旁一敵，造成45%攻擊傷害。')],
+  궁:[L('달빛 사냥꾼','Moon Hunter','月猎手','月獵手'),L('사거리 3 · 2열 공속 +25%','Range 3, no distance bonus. Start in row 2 for +25% attack speed. At ★★★, splits shots at range 3.','射程3，无远射加成。第二排出战攻速+25%。三星在3格时分箭。','射程3，無遠射加成。第二排出戰攻速+25%。三星在3格時分箭。')],
+  골:[L('고대 수호자','Ancient Guardian','古代守卫','古代守衛'),L('체력 −15% · 양옆에 보호막 18%','−15% HP. Neighbors on the left and right start with a shield worth 18% of this guardian’s HP.','生命−15%。开场为左右友军提供自身生命18%的护盾。','生命−15%。開場為左右友軍提供自身生命18%的護盾。')]
+ };
+ const support=L('지원병','Support','援军','援軍');
+ function scan(b){
+  if(b.secret)return '✦ '+L('시크릿','Secret','隐藏','隱藏');
+  return b.role==='blank'?L('빈 알','Empty','空壳','空殼'):['haste','shield'].includes(b.role)?L('강화','Boost','增益','增益'):L('병종','Troop','兵种','兵種');
+ }
+ function collect(old,run){
+  const list=new Set(Array.isArray(old)?old.filter(key=>Array.from(Tactical.pool(9)).includes(key)||['*검','*궁','*골'].includes(key)):[]);
+  if(run?.seriesVersion){
+   for(const unit of run.owned)list.add(unit.role);
+   for(const role of run.specials)list.add('*'+role);
+  }
+  return [...list];
+ }
+ function create({portrait,roleName,change,shelf}){
+  const strip=$('seriesStrip');
+  const buttons=Series.pools.map((pool,i)=>{
+   const btn=document.createElement('button'),figures=document.createElement('span'),label=document.createElement('b');
+   btn.id='series'+i;btn.dataset.series=i;
+   label.textContent=names[i];
+   btn.title=names[i]+' · '+Array.from(pool,roleName).join(' / ')+' + ✦';
+   btn.setAttribute('aria-label',btn.title);
+   for(const role of pool)figures.append(portrait(role,0,0,0,false,1,false));
+   btn.append(figures,label);btn.onclick=()=>change(i);
+   strip.append(btn);return btn;
+  });
+  const book=document.createElement('button');
+  book.id='viewShelf';book.title=title;book.setAttribute('aria-label',title);book.onclick=shelf;
+  strip.append(book);
+  return (run,show,locked,list)=>{
+   strip.hidden=!show;
+   if(!show)return;
+   buttons.forEach((btn,i)=>{
+    btn.setAttribute('aria-pressed',String(i===run.activeSeries));btn.disabled=locked;
+    for(const c of btn.querySelectorAll('canvas'))c.classList.toggle('found',list.includes(c.dataset.role));
+   });
+   book.disabled=locked;book.textContent='✦ '+list.length+'/13';
+  };
+ }
+ function shelf(journal,list,portrait,roleName){
+  journal.open(title+'  '+list.length+'/13',L('첫 다섯 병종까지 지원병이 합류합니다.','The first five classes are distinct. Support arrives from other drums if needed. Secrets merge with their base class. Only the collection carries into a new expedition.','首五种兵种不重复，不足时由其他机器增援。隐藏角色与原兵种合成。新远征只保留收藏记录。','首五種兵種不重複，不足時由其他機器增援。隱藏角色與原兵種合成。新遠征只保留收藏記錄。'));
+  Series.pools.forEach((pool,i)=>{
+   const role=Series.rare[i],found=list.includes('*'+role);
+   const section=journal.line('','section');section.className='series-shelf';
+   const header=document.createElement('h3');header.textContent=names[i];section.append(header);
+   for(const r of pool+'*'){
+    const secret=r==='*',known=secret?found:list.includes(r),tile=document.createElement('span');
+    const canvas=portrait(secret?role:r,0,0,0,false,1,secret);
+    if(!known)tile.className='missing';
+    tile.append(canvas,secret?found?secrets[role][0]:'✦ ???':roleName(r));section.append(tile);
+   }
+   const note=document.createElement('p');
+   note.textContent='✦ '+roleName(role)+' · '+secrets[role][1];section.append(note);
+  });
+  journal.option('shelf-back',L('수첩','Journal','手册','手冊'),'','flag',journal.book);
+ }
+ return {names,secrets,support,scan,create,shelf,collect,title};
+})();
+
 ;(()=>{
  const {stats,bonus,label}=Tactical;
  const info=$('labInfo'),go=$('goLab'),view=$('battleView');
@@ -11981,10 +12296,11 @@ const HallUI=(()=>{
  let exitLesson=null;
  const scriptedTraining=()=>training&&!exitLesson;
  let mainRun,legacySlot,legacyDone=false,lastSave=null,storageLocked=false;
+ let collection=[];
  let honors=Medals.read(),profile=Progress.read(),lastReceipt=null;
  const growth=()=>NEW_FIELDS&&NEW_DRUM||!!mainRun?.variants;
  let earned=0,settled=false,codex=Inscriptions.fresh();
- const newCampaign=(seed,pact=0,ritual=false)=>NEW_DRUM&&NEW_FIELDS?Expedition.start(seed,mainRun?.variants,pact,codex.roles,ritual,mainRun?.nextWard):NEW_DRUM?new CapsuleVoyage(seed):new Voyage(seed);
+ const newCampaign=(seed,pact=0,ritual=false)=>NEW_DRUM&&NEW_FIELDS?Expedition.start(seed,mainRun?.variants,pact,codex.roles,ritual,mainRun?.nextWard,1):NEW_DRUM?new CapsuleVoyage(seed):new Voyage(seed);
  const getCodex=()=>run?.boosts?codex:null;
  const finalCandidates=()=>Inscriptions.candidates(run,codex);
  function inscribe(role){
@@ -12024,7 +12340,7 @@ const HallUI=(()=>{
   try{return LegacyExpeditions.summary(localStorage).merit}catch{return 0}
  }
  function canTrain(){
-  return !training&&(sessionActive||lastSave!==null)&&run?.main&&!!run.variants&&mode==='plan'&&run.chapter===0&&run.level===0&&run.coins===10&&!run.log[0].length;
+  return !training&&(sessionActive||lastSave!==null)&&run?.main&&!!run.variants&&mode==='plan'&&run.chapter===0&&run.level===0&&run.coins===10&&!run.log[0].some(e=>!e.startsWith('series:'));
  }
  function canSwitch(){
   return !training&&(sessionActive||lastSave!==null)&&(canTrain()||!!run?.ritual&&mode==='plan'&&!settled&&run.history.length===run.level);
@@ -12067,10 +12383,11 @@ const HallUI=(()=>{
   if(storageLocked||localStorage.getItem(mainKey)!==lastSave)throw Error('Save unavailable or changed');
   const state=ledger||(growth()?Progress.update(profile,total,book,next,paid,settled):null);
   next.manual=true;
-  const raw=JSON.stringify({...JSON.parse(next.save()),...(next.story?{story:1}:{}),earned:state?.earned??total,settled:paid,
+  const shelf=SeriesUI.collect(collection,next);
+  const raw=JSON.stringify({...JSON.parse(next.save()),collection:shelf,...(next.story?{story:1}:{}),earned:state?.earned??total,settled:paid,
    ...(previous?.total?{previousReceipt:previous}:{}),...(state?{merit:state.merit,receipt:state.receipt,honors}:{}),...(next.boosts?{codex:book}:{})});
   if(raw!==lastSave)localStorage.setItem(mainKey,raw);
-  lastSave=raw;codex=book;earned=state?.earned??total;settled=paid;mainRun=next;
+  collection=shelf;lastSave=raw;codex=book;earned=state?.earned??total;settled=paid;mainRun=next;
   if(state){
    profile=state;
    if(next.variants)next.trainingLedger=state.merit;
@@ -12119,7 +12436,9 @@ const HallUI=(()=>{
  const roleName=role=>bonusNames[role]||term(stats[role][4].split(' · ')[0]);
  const appearanceRank=unit=>Math.max(1,Math.min(3,unit?strength(unit)||1:1));
  const roleRank=(role,side=0)=>appearanceRank((side?run.enemy:run.owned).find(unit=>unit.role===role));
- function portrait(role,frame=0,row=0,side=0,boss=false,rank=1){
+ const secretFor=(role,side=0)=>!side&&run?.specials?.includes(role)?SeriesUI.secrets[role]:null;
+ const allyName=role=>secretFor(role)?.[0]||roleName(role);
+ function portrait(role,frame=0,row=0,side=0,boss=false,rank=1,secret=!!secretFor(role,side)){
   const canvas=document.createElement('canvas');
   canvas.width=canvas.height=bonusNames[role]?80:88;
   canvas.setAttribute('aria-hidden','true');
@@ -12128,6 +12447,7 @@ const HallUI=(()=>{
   canvas.dataset.frame=String(frame);
   canvas.dataset.row=String(row);
   canvas.dataset.rank=String(Math.max(1,Math.min(3,rank||1)));
+  if(secret)canvas.dataset.secret='true';
   if(boss)canvas.dataset.boss='true';
   if(bonusNames[role])drawCapsuleIcon(canvas.getContext('2d'),role,40,40,80);
   else Heroes.draw(canvas,role,frame,row,side,boss,rank);
@@ -12140,7 +12460,7 @@ const HallUI=(()=>{
  const regionClear=()=>run.main&&run.chapter<3&&run.level===2;
  const attackName=()=>special()?term(run.pattern):isles()?L("해일","Tidal wave","海啸","海嘯"):L("성채 포격","Citadel barrage","要塞炮击","要塞砲擊");
  const targetLabel=()=>special()?' · '+attackName():isles()?L(" 해일 예상"," · Wave target"," · 预计海啸"," · 預計海嘯"):L(" 포격 예상"," · Barrage target"," · 预计炮击"," · 預計砲擊");
- const unitName=unit=>!isBoss(unit)?roleName(unit.role):
+ const unitName=unit=>!isBoss(unit)?secretFor(unit.role,unit.side)?.[0]||roleName(unit.role):
   run.region==='mist'?L("천공 기관장","Sky Engineer","天空机关长","天空機關長"):
   run.region==='temple'?L("천륜의 대사제","High Priest","天轮大祭司","天輪大祭司"):isles()?L("조수왕","Tide King","潮汐王","潮汐王"):roleName(unit.role);
  const noWaveTargets=()=>L("해일 표적 없음","No columns targeted","海啸未锁定任何列","海嘯未鎖定任何列");
@@ -12193,12 +12513,13 @@ const HallUI=(()=>{
    if(cell.dataset.recentCasualty)rows.push(L('직전 첫 전사','First fallen last battle','上场首位阵亡','上場首位陣亡'));
   }
   if(actor&&!actor.core){
-   const ability=term(stats[actor.role][4]).split(' · ').at(-1);
-   if(!isBoss(actor)&&(plan?strength(actor):actor.count)>=3)rows.unshift('★★★ · '+term(Tactical.upgrade(actor.role,field)));
+   const special=secretFor(actor.role,actor.side);
+   const ability=special?.[1]||term(stats[actor.role][4]).split(' · ').at(-1);
+   if(!(special&&actor.role==='궁')&&!isBoss(actor)&&(plan?strength(actor):actor.count)>=3)rows.unshift('★★★ · '+term(Tactical.upgrade(actor.role,field)));
    if(frame)rows.unshift(...liveEffects(frame[i]));
    const hp=frame?Math.ceil(frame[i].hp)+'/'+actor.max+' HP · ':'';
    rows.unshift((actor.side?L('적군','Enemy','敌军','敵軍'):L('아군','Ally','友军','友軍'))+' · '+unitName(actor),
-    hp+L('사거리','Range','射程','射程')+' '+stats[actor.role][2]+' · '+ability);
+    hp+L('사거리','Range','射程','射程')+' '+(special&&actor.role==='궁'?3:stats[actor.role][2])+' · '+ability);
   }
   if(!rows.length)rows.push(plan&&pos>=45?L('아군 배치 구역','Ally deployment','我军部署区','我軍部署區'):L('일반 지형','Open ground','普通地形','普通地形'));
   return rows;
@@ -12546,8 +12867,9 @@ const HallUI=(()=>{
    const unit=run.owned.find(u=>u.role===role);
    const ready=unit&&canFuse(unit);
    const item=document.createElement('span'),name=document.createElement('b'),amount=document.createElement('strong');
-   name.textContent=roleName(role);
-   amount.textContent='×'+count;
+   name.textContent=allyName(role);
+   if(lastDraw.labels?.has(role))item.dataset.discovery=lastDraw.labels.get(role).startsWith('✦')?'secret':'support';
+   amount.textContent=count?'×'+count:'✦';
    if(count===1)amount.className='single';
    item.dataset.role=role;
    if(ready){
@@ -12556,7 +12878,7 @@ const HallUI=(()=>{
     tag.textContent=L('합성','Fuse','合成','合成');
     item.append(tag);
    }
-   item.title=name.textContent+' '+amount.textContent+(ready?' · '+item.firstChild.textContent:'');
+   item.title=(lastDraw.labels?.get(role)||name.textContent)+' '+amount.textContent+(ready?' · '+item.firstChild.textContent:'');
    item.prepend(portrait(role,0,0,0,false,appearanceRank(unit)),name,amount);
    entries.push(item);
   }
@@ -12565,12 +12887,23 @@ const HallUI=(()=>{
   tray.replaceChildren(...entries);
  }
  const glass=$('labMachine');
+ const shelf=()=>SeriesUI.shelf(journal,collection,portrait,roleName);
+ function changeSeries(i){
+  if(mode!=='plan'||!$('layer').hidden||$('seriesStrip').hidden||$('series0').disabled)return;
+  if(run.chooseSeries(i)){lastDraw=null;plan();showMachine();sound('slot_tick',.1,.8)}
+ }
+ const renderSeries=SeriesUI.create({portrait,roleName,change:changeSeries,shelf});
  let scanCues=[];
  function scanLine(balls){
   // Use the award order, including opening replacements and multi-ball pulls.
   const counts=new Map(run.owned.map(u=>[u.role,u.count]));
   const boosts={...run.boosts};
   const line=document.createElement('span');
+  if(run.seriesVersion){
+   line.textContent=balls.map(SeriesUI.scan).join(' · ');
+   scanCues=balls.map(b=>({id:b.id,cue:b.role==='blank'?'empty':b.secret?'secret':''}));
+   return line;
+  }
   scanCues=balls.map(({role,id},i)=>{
    const count=counts.get(role)||0;
    let cue='';
@@ -12711,7 +13044,7 @@ const HallUI=(()=>{
   return Math.min(3,run.coins);
  }
  function updateClaw(){
-  const button=$('claw'),off=alternate()||scriptedTraining()||!!placingPair()||!run.clawTargets||!run.coins||mode!=='plan';
+  const button=$('claw'),off=!!run.seriesVersion||!!run.variants||alternate()||scriptedTraining()||!!placingPair()||!run.clawTargets||!run.coins||mode!=='plan';
   button.hidden=off;
   const aiming=!!clawAim;
   $('clawAim').hidden=!aiming;
@@ -12934,16 +13267,18 @@ const HallUI=(()=>{
   $('fuseAll').disabled=!ready.length;
   $('growthInfo').textContent=!combat&&ready.length?L("합성 가능 ","Ready to fuse: ","可合成：","可合成：")+ready.length+L("종",ready.length===1?" type":" types","种","種"):'';
   for(const unit of owned){
-   const reserve=bench.includes(unit),count=visibleCount(unit),name=roleName(unit.role);
+   const reserve=bench.includes(unit),count=visibleCount(unit),name=allyName(unit.role);
    const card=document.createElement('div');
    card.className=reserve?'card reserve':'card';
    card.dataset.offerRole=unit.role;
+   if(secretFor(unit.role))card.dataset.secret='true';
    if(run.recruitOrder)card.style.order=run.recruitOrder.indexOf(unit.role)-run.recruitOrder.length;
    const button=document.createElement('button');
    button.className='pick';
    button.dataset.recruitRole=unit.role;
    cardUnits.set(button,unit);
    button.title=name+' · '+(reserve?L("교체 대기","Reserve","替补待命","替補待命"):L("출전","Deployed","出战","出戰"));
+   if(secretFor(unit.role))button.title+=' · '+secretFor(unit.role)[1];
    button.style.setProperty('--tint',palettes[keys.indexOf(artByRole[unit.role])][2]);
    const caption=document.createElement('span');
    caption.textContent=name;
@@ -13002,7 +13337,7 @@ const HallUI=(()=>{
     const active=strength(unit);
     combine.textContent=visibleCanFuse(unit,count)?L("합성","Fuse","合成","合成")+(count>=3&&active<3?' ★★★':''):
      active>1?(active>=3?'★★★ ':'')+'+'+bonus(active)+'%':'1 / 2';
-    if(active>=3)combine.title=term(Tactical.upgrade(unit.role,run.field));
+    if(active>=3)combine.title=unit.role==='궁'&&secretFor('궁')?secretFor('궁')[1]:term(Tactical.upgrade(unit.role,run.field));
     combine.onclick=()=>fuse([unit]);
     card.append(combine);
    }
@@ -13294,6 +13629,13 @@ const HallUI=(()=>{
   teachPair();
   CrownStory.update(run,state,selected,outcome);
   HallUI.render(run,mode,training,clawAim);
+  const seriesOpen=run.seriesVersion&&!alternate()&&!scriptedTraining()&&(state==='draw'?!$('seriesStrip').hidden:plan&&recruiting&&!placingPair());
+  const lesson=CrownStory.guiding(run)&&!run.level&&run.coins===10;
+  if(state==='draw')$('seriesStrip').inert=true;
+  else{
+   $('seriesStrip').inert=false;
+   renderSeries(run,seriesOpen,lesson,collection);
+  }
   Arena.render(run.level,run.region);
   const terrain=$('terrainNotice');
   terrain.textContent='';
@@ -13337,7 +13679,7 @@ const HallUI=(()=>{
   board(focus,threat);
   CrownStory.paint(run,selected,cells);
   FieldView.opening(run.field,cells,outcome);
-  battleFeedback.hint(selected,selected?strength(selected):0,run.field);
+  battleFeedback.hint(selected,selected?strength(selected):0,run.field,selected?.role==='궁'&&!!secretFor('궁',selected.side));
   FieldView.preview(run.field,cells,run.peek&&!alternate()&&run.coins?null:$('fieldNote'));
   inspector.paint(0,true);
   info.scrollTop=0;
@@ -13346,6 +13688,7 @@ const HallUI=(()=>{
   info.classList.remove('last-fall');
   if(selected){
    info.textContent=(isles()||special())&&isBoss(selected)?unitName(selected):bench.includes(selected)?roleName(selected.role)+L(" · 교체 대기"," · Reserve"," · 替补待命"," · 替補待命"):term(stats[selected.role][4]);
+   if(secretFor(selected.role,selected.side)){info.textContent=secretFor(selected.role).join(' · ');return}
    const last=previousResult();
    if(!selected.side&&last?.role===selected.role){
     info.classList.add('last-fall');
@@ -13364,7 +13707,7 @@ const HallUI=(()=>{
  const cache=new Map();
  function spriteFor(role,frame,row,side,boss,rank){
   rank=Math.max(1,Math.min(3,rank||1));
-  const key=[role,frame,row,side,!!boss,rank].join(':');
+  const key=[role,frame,row,side,!!boss,rank,!!secretFor(role,side)].join(':');
   if(!cache.has(key))cache.set(key,portrait(role,frame,row,side,boss,rank));
   if(cache.size>768)cache.delete(cache.keys().next().value);
   return cache.get(key);
@@ -13744,7 +14087,7 @@ const HallUI=(()=>{
   run.counter=event.split(':')[0];
   const frames=[],rack=Hall.cabinet(run,run.counter);
   const drops=Hall.transact(run,event,m=>{
-   if(!reduced.matches)frames.push({singleGate:m.singleGate,cabinet:m.cabinet,balls:m.balls.map(b=>({...b})),spin:m.spin,open:m.open,mod:m.mod});
+   if(!reduced.matches)frames.push({series:m.series,singleGate:m.singleGate,cabinet:m.cabinet,balls:m.balls.map(b=>({...b})),spin:m.spin,open:m.open,mod:m.mod});
   });
   if(!drops)return;
   selected=null;save();controls('draw');sound(rack.drum.singleGate?'slot_tick':'coin_clink_1');
@@ -13765,8 +14108,9 @@ const HallUI=(()=>{
   recruitmentCounts=new Map(run.owned.map(unit=>[unit.role,unit.count||1]));
   roster();
   const drops=[],frames=[],extraRoles=new Set();
+  if(run.seriesVersion)run.reveals=[];
   const capture=m=>{
-   if(!reduced.matches)frames.push({singleGate:m.singleGate,cabinet:m.cabinet,balls:m.balls.map(b=>({...b})),spin:m.spin,open:m.open,mod:m.mod});
+   if(!reduced.matches)frames.push({series:m.series,singleGate:m.singleGate,cabinet:m.cabinet,balls:m.balls.map(b=>({...b})),spin:m.spin,open:m.open,mod:m.mod});
   };
   if(bonus){
    const extra=Hall.transact(run,bonus);
@@ -13778,6 +14122,12 @@ const HallUI=(()=>{
    for(const role of batch.slice(1))extraRoles.add(role);
    drops.push(...batch);
   }
+  const labels=new Map();
+  for(const d of run.reveals||[]){
+   if(d.secret)labels.set(d.role,'✦ '+allyName(d.role));
+   else if(d.support)labels.set(d.role,SeriesUI.support+' · '+allyName(d.role));
+  }
+  const awakened=(run.reveals||[]).filter(d=>d.secret&&!drops.includes(d.role)).map(d=>d.role);
   // Grade the actual roll, before the opening animation updates the visible counts.
   const accents=new Map();
   for(const role of new Set(drops)){
@@ -13790,7 +14140,7 @@ const HallUI=(()=>{
   $('recruitStatus').textContent='';info.textContent='';
   sound(bonus?'ui_upgrade':'coin_clink_1');
   const epoch=++recruitmentEpoch;
-  cancelRecruitment=recruitmentSequence({free:!!bonus,drops,frames,grip,single:!!bonus||n===1,machine:run.machine,preview:run.preview,portrait,artByRole,roleName,reduced,accents,
+  cancelRecruitment=recruitmentSequence({free:!!bonus,drops,awakened,frames,grip,single:!!bonus||n===1,machine:run.machine,preview:run.preview,portrait,artByRole,roleName:r=>labels.get(r)||allyName(r),reduced,accents,
    onOpen(role,count){
     if(epoch!==recruitmentEpoch)return;
     if(bonusNames[role])return;
@@ -13802,9 +14152,9 @@ const HallUI=(()=>{
    onDone(skipped){
     if(epoch!==recruitmentEpoch)return;
     cancelRecruitment=null;
-    const groups=new Map();
+    const groups=new Map(awakened.map(role=>[role,0]));
     for(const role of drops)groups.set(role,(groups.get(role)||0)+1);
-    lastDraw={run,level:run.level,groups};
+    lastDraw={run,level:run.level,groups,labels};
     recruitmentCounts=null;plan();showMachine();
     if(!skipped)highlight(drops);
     if(bonus&&!run.coins&&['keys','pad'].includes(document.body.dataset.input)){
@@ -13815,7 +14165,7 @@ const HallUI=(()=>{
      const card=document.querySelector('.armyLab .card[data-offer-role="'+role+'"]');
      if(card?.querySelector('.fuse:enabled'))card.classList.add('roll-ready');
     }
-    $('recruitStatus').textContent=[...groups].map(([role,count])=>bonusNames[role]?roleName(role)+' ×'+count:roleName(role)+' '+count+L("명 획득"," recruited","人加入","人加入")).join(' · ');
+    $('recruitStatus').textContent=[...groups].map(([role,count])=>!count?labels.get(role):bonusNames[role]?roleName(role)+' ×'+count:(labels.get(role)||allyName(role))+' '+count+L("명 획득"," recruited","人加入","人加入")).join(' · ');
     if(skipped)sound('slot_tick',.16);
     else if(ready.length)sound('ui_upgrade',.29,1.18);
     else if(accents.size)sound('slot_win',.22,1.14);
@@ -13893,7 +14243,7 @@ const HallUI=(()=>{
   selected=null;plan();showMachine();
   if(preview){
    const removed=preview.find(ball=>ball.id===Number(action.split(':')[1]));
-   if(removed)CrownStory.removed(roleName(removed.role),preview.length);
+   if(removed)CrownStory.removed(run.seriesVersion?SeriesUI.scan(removed):roleName(removed.role),preview.length);
   }
   if(lane!==undefined&&(action==='scan'||action==='shake'))openClaw(lane);
   if(action.startsWith('discard:')&&action.split(':')[2]){
@@ -13939,7 +14289,7 @@ const HallUI=(()=>{
  }
  const journal=expeditionJournal({showTitle:() => frontDoor?.title(),getRun:()=>run,portrait,roleName,startRun,intervene,
   scanCue:id=>scanCues.find(b=>b.id===id)?.cue,
-  campaignMode:true,getLastReceipt:()=>lastReceipt,getHonors:()=>honors,focusRole,trainingOptions,pactLimit,getReceipt:()=>growth()?profile.receipt:null,getCodex,finalCandidates,inscribe,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,
+  campaignMode:true,shelf,getLastReceipt:()=>lastReceipt,getHonors:()=>honors,focusRole,trainingOptions,pactLimit,getReceipt:()=>growth()?profile.receipt:null,getCodex,finalCandidates,inscribe,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,
   getGuide:()=>guideSetting,setGuide,
   next:reward=>{
    if(mode==='result'&&run.chooseReward(reward)){
@@ -13992,6 +14342,11 @@ const HallUI=(()=>{
     if(data.capsuleVersion!==undefined&&data.capsuleVersion!==1)throw Error('Unknown drum version');
     mainRun=data.expedition!==undefined?Expedition.restore(lastSave):data.capsuleVersion===1?CapsuleVoyage.restore(lastSave):Voyage.restore(lastSave);
     if(data.story===1&&mainRun.variants)mainRun.story=true;
+    if(mainRun.variants&&!mainRun.seriesVersion&&!mainRun.chapter&&!mainRun.level&&!mainRun.log[0].length){
+     data.expedition.seriesVersion=mainRun.story?2:1;
+     mainRun=Expedition.restore(JSON.stringify(data));mainRun.story=data.story===1;
+    }
+    collection=SeriesUI.collect(data.collection,mainRun);
     codex=Inscriptions.read(data.codex);earned=data.earned;settled=data.settled;
     honors=Medals.read(data.honors);
     profile={...Progress.read(data),initialized:!!data.merit};
@@ -14062,9 +14417,21 @@ const HallUI=(()=>{
    if(frontDoor?.press(action))return true;
    if(!clawAim&&$('layer').hidden&&inspector.press(action))return true;
    if(['nextCabinet','prevCabinet'].includes(action)){
-    changeCabinet(Hall.names[(Hall.names.indexOf(run.counter)+(action==='nextCabinet'?1:2))%3]);return true;
+    const step=action==='nextCabinet'?1:-1;
+    if(run.seriesVersion&&mode==='plan'&&$('layer').hidden&&run.coins){
+     const index=run.counter==='troops'?run.activeSeries:Hall.names.indexOf(run.counter)+2;
+     const next=(index+step+5)%5;
+     if(next<3){
+      if(next!==run.activeSeries){run.chooseSeries(next);lastDraw=null}
+      changeCabinet('troops');
+     }else changeCabinet(Hall.names[next-2]);
+     const focus=next<3?$('series'+next):$('cabinets').querySelector('[aria-pressed=true]');
+     focus?.focus({preventScroll:true});
+    }else changeCabinet(Hall.names[(Hall.names.indexOf(run.counter)+step+3)%3]);
+    return true;
    }
    if(action==='claw'&&!clawAim){
+    if(run.seriesVersion){changeSeries((run.activeSeries+1)%3);return true}
     if(mode==='plan'&&$('layer').hidden&&!$('claw').hidden&&!$('claw').disabled)openClaw();
     return true;
    }
