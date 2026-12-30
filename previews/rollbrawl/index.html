@@ -2923,6 +2923,9 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 @media(min-width:560px) and (max-width:999px) and (orientation:landscape){
  #lab[data-series][data-mode=plan] .armyLab{gap:2px}
  #lab[data-series][data-mode=plan] .armyLab[data-layout=single] .card .pick>canvas{align-self:start;margin-top:1px}
+ /* Paint the deployed stripe behind the portrait in a two-row hand. */
+ #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card:not(.reserve) .pick{isolation:isolate}
+ #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card:not(.reserve) .pick:after{z-index:-1}
 }
 @supports (zoom:calc(100vw / 1560px)){
  @media(min-width:1700px) and (min-height:1100px){
@@ -2954,8 +2957,12 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 
 /* On the 568px two-row rail, the 16px portrait and its marks get separate columns. */
 @media(min-width:560px) and (max-width:660px) and (max-height:400px) and (orientation:landscape){
+ #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card{
+  /* Keep the bottom edge square so it doesn't cut the portrait or badge. */
+  clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% 100%,0 100%)
+ }
  #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card .pick>canvas{
-  justify-self:start;margin-left:-1px
+  justify-self:start
  }
  #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card .pick span .worn-item{
   left:auto;right:1px;bottom:0
@@ -2971,7 +2978,8 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
   right:calc(var(--fusion-rail) + 1px)
  }
  #lab[data-series][data-mode=plan] .deck .armyLab:not([data-layout=single]) .card:not(.reserve) .pick:before{
-  top:1px;bottom:auto;left:1px
+  /* Extend the deployed underline up the edge, clear of the name. */
+  top:auto;bottom:0;left:-1px;width:1px;height:16px;clip-path:none
  }
  #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card .codex-mark.lit{
   top:1px;bottom:auto;left:1px
