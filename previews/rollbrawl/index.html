@@ -1829,6 +1829,8 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab .orders:has(#hallStrip:not([hidden])) #kit{order:0;margin:0}
  #lab :is(#hallStrip,#cabinets) button{font-size:12px}
  #lab #hallStrip #hallItems span{display:none}
+ #lab #hallStrip #hallItems[data-pair] span{display:inline}
+ #lab #hallStrip #hallItems[data-pair]>svg:first-child{display:none}
  #lab #cabinets button>svg{display:none}
  #lab #hallInfo{font-size:11px;inset:auto 10px 54px;gap:2px 6px;padding:2px 3px}
 }
@@ -13668,7 +13670,7 @@ const HallUI=(()=>{
   jack.setAttribute('aria-label',jackpotLabel+' '+charge+'/5 · '+jack.title);
   voucher.hidden=!f.troops||(!dock&&run.counter!=='troops');
   voucher.innerHTML='<b>'+L('병종권 사용','Use troop ticket','使用招募券','使用招募券')+'</b><span>'+
-   icon('troopTicket',15)+(dock?'':L('병종권','Troop','招募券','招募券'))+'</span> ×'+f.troops;
+   icon('troopTicket',15)+(dock?L('무료','Free','免费','免費'):L('병종권','Troop','招募券','招募券'))+'</span> ×'+f.troops;
   voucher.title=voucher.querySelector('b').textContent+' ×'+f.troops;
   voucher.setAttribute('aria-label',voucher.title);
   mix.hidden=dock||run.counter!=='troops';
@@ -13705,15 +13707,19 @@ const HallUI=(()=>{
  function inventory(run,journal,roleName,figure,act){
   const f=run.forge,{open,option,line}=journal;
   const wearer=item=>item.role?roleName(item.role):L('미장착','Unequipped','未装备','未裝備');
+  function recipe(i,j,direct=false){
+   const item=f.items[i],other=f.items[j],result=Foundry.pair(item.kind,other.kind);
+   const ingredients=name(item.kind)+' + '+name(other.kind)+(direct?'':' ('+wearer(other)+')');
+   option(direct?'forge-pair':'join-'+j,forgeLabel+' · '+name(result),ingredients+' → '+effect(result),portrait(result),()=>{
+    if(act('join:'+i+':'+j))inspect(f.items.indexOf(item));
+   });
+  }
   function inspect(i){
    const item=f.items[i],id=item.kind;
    open(name(id)+' · '+wearer(item),effect(id));
    if(Foundry.pieces.includes(id))f.items.forEach((other,j)=>{
     if(i===j||!Foundry.pieces.includes(other.kind))return;
-    const result=Foundry.pair(id,other.kind);
-    option('join-'+j,forgeLabel+' · '+name(result),name(id)+' + '+name(other.kind)+' ('+wearer(other)+') → '+effect(result),portrait(result),()=>{
-     if(act('join:'+i+':'+j))inspect(f.items.indexOf(item));
-    });
+    recipe(i,j);
    });
    if(item.role)option('unequip',L('장비 해제','Unequip','卸下','卸下'),wearer(item),portrait(id),()=>act('wear:'+i+':-'));
    for(const u of run.owned){
@@ -13726,6 +13732,9 @@ const HallUI=(()=>{
   }
   if(f.saved)line('✦ '+savedLabel);
   if(f.parts||f.troops)line(ticketName('parts')+' ×'+f.parts+'   ·   '+ticketName('troops')+' ×'+f.troops);
+  // Only skip the first shard selection when no wearer or recipe is ambiguous.
+  const shards=f.items.flatMap((item,i)=>Foundry.pieces.includes(item.kind)?[i]:[]);
+  if(!run.attempts&&shards.length===2&&shards.every(i=>!f.items[i].role))recipe(...shards,true);
   if(!run.coins&&!run.stock.bank&&!run.attempts&&f.parts)
    option('use-ticket',ticketName('parts')+' ×'+f.parts,L('조각 한 개 뽑기','Draw one shard','抽取一个碎片','抽取一個碎片'),'ticket',()=>act('parts:draw'));
   f.items.forEach((item,i)=>{
@@ -13770,6 +13779,7 @@ const HallUI=(()=>{
   items.classList.toggle('fit',!!canFit);
   if(modern){
    const pair=!run.attempts&&f.items.filter(i=>Foundry.pieces.includes(i.kind)).length>=2;
+   items.toggleAttribute('data-pair',pair);
    const available=!run.attempts&&(f.items.some(i=>!i.role)||pair||!run.coins&&f.parts);
    items.innerHTML=icon('forge',18)+'<span>'+forgeLabel+(pair?' ✦':'')+'</span>'+(f.items.length?' ×'+f.items.length:'')+(!run.coins&&f.parts?' '+icon('ticket',16)+f.parts:'');
    items.classList.toggle('fit',!!available);
