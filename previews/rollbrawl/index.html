@@ -1407,6 +1407,21 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 #lab[data-mode=play] #cmdTitle .casualty-divider{display:none}
 #lab[data-mode=play] #cmdTitle .casualty-divider + span{display:block}
+/* The battlefield shows the same field notice; keep the unique command cues. */
+@media(max-width:1040px){
+ #lab[data-mode=plan] #command[data-shared-notice] #cmdSub{display:none}
+}
+/* Formation links and their full details remain in the bottom Links control. */
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab[data-mode=plan] #cmdLinks{display:none}
+}
+@media(min-width:560px) and (max-width:650px) and (max-height:550px){
+ #lab[data-mode=plan] #cmdLinks{display:none}
+ #lab[data-mode=plan] #cmdTitle{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.1}
+}
+@media(max-width:559px) and (max-height:550px) and (orientation:portrait){
+ #lab[data-mode=plan] .recruit:has(#command:not([hidden])) #loadout{max-height:22px;white-space:normal;overflow-wrap:anywhere}
+}
 @media(min-width:560px) and (max-height:550px) and (orientation:landscape){
  /* The roster already shows survivors. Size the report by its actual space:
     legacy saves and the story strip leave far less height than free play. */
@@ -2807,6 +2822,32 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 @container (max-width: 49px){
  #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick>span[data-short="✦Knight"]:after{content:"Knight";letter-spacing:-.2px}
  #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick>span[data-short="✦Ancient"]:after{content:"Ancient";letter-spacing:-.4px}
+}
+
+/* On the 568px two-row rail, the 16px portrait and its marks get separate columns. */
+@media(min-width:560px) and (max-width:660px) and (max-height:400px) and (orientation:landscape){
+ #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card .pick>canvas{
+  justify-self:start;margin-left:-1px
+ }
+ #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card .pick span .worn-item{
+  left:auto;right:1px;bottom:0
+ }
+ #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card .pick:has(.fused-bonus) span .worn-item{
+  right:calc(var(--fusion-rail) + 1px)
+ }
+ #lab[data-series][data-mode=plan] .deck .armyLab:not([data-layout=single]) .card .pick b,
+ #lab[data-series][data-mode=plan] .deck .armyLab:not([data-layout=single]) .card .pick:has(.fused-bonus) b{
+  top:12px;bottom:auto;right:1px;height:8px;line-height:8px
+ }
+ #lab[data-series][data-mode=plan] .deck .armyLab:not([data-layout=single]) .card .pick:has(.fused-bonus) b{
+  right:calc(var(--fusion-rail) + 1px)
+ }
+ #lab[data-series][data-mode=plan] .deck .armyLab:not([data-layout=single]) .card:not(.reserve) .pick:before{
+  top:1px;bottom:auto;left:1px
+ }
+ #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card .codex-mark.lit{
+  top:1px;bottom:auto;left:1px
+ }
 }
 
 /* Hard, stepped bevels share the bronze and blue-black ramps of the vault. */
@@ -14967,6 +15008,7 @@ const SeriesUI=(()=>{
   if(data?.event){if(panel.dataset.event!==data.event)panel.dataset.event=data.event}
   else delete panel.dataset.event;
   panel.toggleAttribute('data-blast',!!data?.blast);
+  panel.toggleAttribute('data-shared-notice',!!data?.sharedNotice);
   if(!data){
    for(const id of ['cmdIcon','cmdTitle','cmdSub','cmdSummary','cmdFaces','cmdLinks','cmdRanks','cmdFoot'])$(id).replaceChildren();
    commandParts.clear();return;
@@ -15043,7 +15085,7 @@ const SeriesUI=(()=>{
   if(run.field&&(!run.relic||run.chapter>=2)){
    const code=run.field.code;
    command({role:enemy?.role||run.enemy[0].role,side:1,boss:!!run.relic,
-    title:StageText.name(code),sub:StageText.notice(code),faces:run.enemy.map(u=>u.role),faceSide:1,
+    title:StageText.name(code),sub:StageText.notice(code),sharedNotice:!run.field.extra,faces:run.enemy.map(u=>u.role),faceSide:1,
     summary:[L('적군','Enemies','敌军','敵軍'),String(run.enemy.length)],links:links.map(term),
     foot:previous?.foot||[]});
    return;
