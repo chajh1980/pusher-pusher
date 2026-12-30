@@ -2756,7 +2756,8 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab[data-series] .armyLab:not([data-layout=single]) .card .live-effects[data-more]:after{
   width:clamp(9px,1.55dvh,12px);height:clamp(9px,1.55dvh,12px);font-size:8px;line-height:1
  }
- #lab[data-series] .armyLab:not([data-layout=single]) .card:has(.vital) .pick>canvas{padding-left:12px}
+ #lab[data-series] .armyLab .card:has(.vital) .pick>canvas{padding-left:14px}
+ #lab[data-series] .armyLab .card:has(>.worn-item) .pick>canvas{padding-right:12px}
  #lab[data-series] .armyLab{--name-size:clamp(9px,2.68vw,12px)}
  #lab[data-series] .armyLab[data-layout=single]{--name-size:clamp(10px,2.89vw,14px)}
  #lab[data-series] .deck #reserveSize{font-size:10px;padding-left:4px;margin-left:2px}
@@ -2787,6 +2788,51 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 #lab[data-series] .armyLab[data-layout=single] .card .live-effects{
  flex-direction:column;gap:0;top:calc(var(--name-size) * 1.22 + 4px)
+}
+
+/* Combat equipment sits opposite the effects, outside the name and health bar. */
+#lab[data-series] .card>.worn-item{
+ position:absolute;z-index:1;pointer-events:none;right:2px;top:2px;
+ width:clamp(9px,1.1vw,14px);height:auto;aspect-ratio:1
+}
+#lab[data-series] .armyLab[data-layout=single] .card>.worn-item{top:calc(var(--name-size) * 1.22 + 5px)}
+#lab[data-series] .card.fallen>.worn-item{filter:grayscale(.95);opacity:.56}
+@media(min-width:701px),(min-width:560px) and (orientation:landscape){
+ #lab[data-series] .armyLab:not([data-layout=single]) .card>.worn-item{
+  top:49%;transform:translateY(-50%);max-height:27%
+ }
+ #lab[data-series] .armyLab:not([data-layout=single]) .card .live-effects{height:calc(33% - 1px)}
+ #lab[data-series] .armyLab:not([data-layout=single]) .live-effects :is(i,svg),
+ #lab[data-series] .armyLab:not([data-layout=single]) .live-effects[data-more]:after{max-height:100%}
+ #lab[data-series] .armyLab:not([data-layout=single]) .card:has(>.worn-item) .live-effects{
+  right:calc(clamp(9px,1.1vw,14px) + 4px)
+ }
+ #lab[data-series] .armyLab:not([data-layout=single]) .card:has(.vital) .pick>span{
+  padding:0 1px;line-height:1.16
+ }
+ @container (max-width:105px){
+  .armyLab:not([data-layout=single]) .card[data-secret]:has(.vital) .pick span[data-short]{
+   --full-name:0px;--short-name:var(--name-size)
+  }
+ }
+}
+@media(min-width:560px) and (orientation:landscape) and (max-height:500px){
+ #lab[data-series] .armyLab:not([data-layout=single]) .card:has(.vital) .pick>span{
+  line-height:1.1;align-self:start;margin-top:-1px
+ }
+ #lab[data-series] .armyLab:not([data-layout=single]) .card .live-effects{top:37%;height:calc(30% - 1px)}
+ #lab[data-series] .armyLab:not([data-layout=single]) .card>.worn-item{top:51%;max-height:25%}
+}
+@media(min-width:1000px) and (min-height:640px){
+ #lab[data-series] .armyLab:not([data-layout=single]) .card:has(.vital) .pick>span{
+  --name-size:clamp(11px,min(9.2cqi,1.85dvh),15px)
+ }
+ /* Only the longest name needs the full width of a two-row card. */
+ #lab[data-series] .armyLab:not([data-layout=single]) .card:has(.vital) .pick>span[data-short="✦Ancient"]{grid-area:1/1/2/-1}
+ #lab[data-series] .armyLab:not([data-layout=single]) .card:has(.vital) .pick:has([data-short="✦Ancient"])>canvas{grid-row:2/-1}
+ #lab[data-series] .armyLab .card:has(.vital) .pick>span[data-short="✦Ancient"]{
+  --name-size:clamp(10px,9.5cqi,17px)
+ }
 }
 
 /* A completed bonus is part of the troop's selection surface. */
@@ -15160,7 +15206,9 @@ const SeriesUI=(()=>{
     const detail=HallUI.name(worn.kind)+' · '+HallUI.effect(worn.kind);
     button.title+=' · '+detail;
     button.setAttribute('aria-label',button.getAttribute('aria-label')+' · '+detail);
-    const badge=HallUI.portrait(worn.kind);badge.className='worn-item';caption.prepend(badge);
+    const badge=HallUI.portrait(worn.kind);badge.className='worn-item';
+    if(series&&combat)card.append(badge);
+    else caption.prepend(badge);
    }
    if(!combat&&run.stock?.armored.includes(unit.role)){
     const effect=L('장갑판 · 체력 +12%','Plate · +12% HP','甲片 · 生命 +12%','甲片 · 生命 +12%');
