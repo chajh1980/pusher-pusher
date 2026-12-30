@@ -744,7 +744,7 @@ html:lang(en) :is(.pick span,.slot span){white-space:normal;line-height:1.1;text
 #labGrid button[data-mist]:before{box-shadow:inset 0 0 12px 4px #9be4e986}
 #labGrid button.danger .figure,#labGrid button[data-terrain] .figure{z-index:1}
 
-#tileInfo{position:fixed;pointer-events:none;z-index:14;max-width:min(22em,calc(100vw - 16px));padding:.78em 1em;background:linear-gradient(120deg,#1b3039,#101424);border:1px solid #dea955;box-shadow:0 0 0 2px #18121c,0 6px 20px #05051399;border-radius:6px;font:500 clamp(14px,1.46vmin,30px)/1.36 system-ui;color:#f7edda;text-wrap:pretty;overflow-wrap:anywhere}
+#tileInfo{position:fixed;pointer-events:none;z-index:14;box-sizing:border-box;max-width:min(22em,calc(100vw - 16px));padding:.78em 1em;background:linear-gradient(120deg,#1b3039,#101424);border:1px solid #dea955;box-shadow:0 0 0 2px #18121c,0 6px 20px #05051399;border-radius:6px;font:500 clamp(14px,1.46vmin,30px)/1.36 system-ui;color:#f7edda;text-wrap:pretty;overflow-wrap:anywhere}
 #tileInfo strong{font:700 1.09em/1.28 var(--display);color:#ffdc85}
 #tileInfo p{margin:.35em 0 0;border-top:1px solid #ffffff24;padding-top:.32em}
 #tileFocus{position:absolute;pointer-events:none;background:#ffd47025;box-shadow:inset 0 0 0 3px #ffde8e;z-index:4}
@@ -758,6 +758,9 @@ html:lang(en) :is(.pick span,.slot span){white-space:normal;line-height:1.1;text
 
 #tileInfo.compact{padding:.55em .7em;line-height:1.22}
 #tileInfo.compact p{margin:.16em 0 0;padding-top:.16em}
+#tileInfo.micro{padding:4px 6px;font-size:11px;line-height:1.15}
+#tileInfo.micro p{margin:2px 0 0;padding-top:2px}
+#tileInfo.micro i{width:12px;height:12px;font-size:10px}
 #tileInfo p:has(i){display:flex;align-items:baseline;gap:.5em}
 #tileInfo i,.live-effects i{display:inline-grid;place-items:center;flex:none;align-self:flex-start;font:bold 14px/1 system-ui;color:#b7fff2;background:#10313a;border:1px solid #78cdbf;border-radius:4px;width:18px;height:18px}
 @media(max-height:540px){.live-effects{gap:0;top:0;left:0}.live-effects i,.live-effects svg{font-size:9px;width:12px;height:12px}}
@@ -854,6 +857,8 @@ body.front-visible #lab{display:none}
 
 .battle-feedback-layer{position:absolute;inset:-6% -4%;width:108%;height:112%;pointer-events:none;z-index:4;overflow:hidden}
 .enhancement-chip{position:absolute;display:flex;align-items:center;gap:5px;padding:3px 6px;border:1px solid var(--proc-color);background:var(--ink);color:var(--proc-color);box-shadow:2px 2px #080a16;font:14px/18px system-ui,sans-serif;white-space:nowrap;text-shadow:none}
+.enhancement-chip.narrow{box-sizing:border-box;display:block;padding:2px;font:10px/11px system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.enhancement-chip.narrow .proc-icon{width:8px;height:8px;margin:0 auto 1px}
 .proc-icon{display:block;width:10px;height:10px;flex:none;background:currentColor;clip-path:polygon(40% 0,70% 0,60% 40%,100% 40%,30% 100%,40% 60%,0 60%)}
 .proc-icon.protection{clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
 .enhancement-condition{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);max-width:98%;padding:4px 7px;background:var(--ink);border:1px solid #b49356;color:#ffe0a0;font:14px/20px system-ui,sans-serif;white-space:nowrap;overflow-x:auto;z-index:4;text-shadow:none}
@@ -2789,6 +2794,21 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick:has(.fused-bonus) b{right:calc(var(--fusion-rail) + 1px)}
 }
 
+/* Reserve room for fusion controls on the smallest landscape deck. */
+@media(min-width:560px) and (max-width:700px) and (orientation:landscape){
+ #lab[data-series] .deck .orders .squad{min-width:0;flex:1;gap:2px}
+ #lab[data-series] .deck .orders .squad:has(#reserveSize){gap:1px}
+ #lab[data-series] .deck .orders .squad #reserveSize{flex:none;width:min-content;font-size:10px;white-space:normal;line-height:12px;margin-left:1px;padding-left:2px}
+ #lab[data-series][data-mode=plan] .deck .orders .squad #teamSize{font-size:12px}
+ #lab[data-series] .deck .orders .squad svg{width:12px}
+ #lab[data-series][data-mode=plan] .deck .orders #tactics{padding-inline:3px}
+ #lab[data-series] .deck .orders #fuseAll:not([hidden]){flex:none;margin-left:0}
+}
+@container (max-width: 49px){
+ #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick>span[data-short="✦Knight"]:after{content:"Knight";letter-spacing:-.2px}
+ #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick>span[data-short="✦Ancient"]:after{content:"Ancient";letter-spacing:-.4px}
+}
+
 /* Hard, stepped bevels share the bronze and blue-black ramps of the vault. */
 body:not(.front-visible,.front-boot):has(#lab[data-region]){background:#110f20}
 #lab[data-region]{
@@ -2915,10 +2935,24 @@ body:not(.front-visible,.front-boot):has(#lab[data-region]){background:#110f20}
  #lab[data-series] .battleLab:has(#labGrid[data-side-notes]) :is(#fieldNote,#boons){max-width:calc((100% - min(94%,96.72cqh)) / 2 - 10px);white-space:normal}
  #lab[data-series] .battleLab:has(#labGrid[data-side-notes]) #fieldNote{left:auto;right:4px;transform:none}
  #lab[data-series] .battleLab:has(#labGrid[data-side-notes]) #boons{left:4px}
+ #lab[data-series]:lang(zh) .battleLab:has(#labGrid[data-side-notes]) :is(#fieldNote,#boons){word-break:normal}
  #lab #labGrid button.boss:after{bottom:calc(2% + var(--actor,28px) + 7px);font-size:9px;padding:1px 2px}
  #lab #labGrid[data-shallow] .figure{translate:0 var(--formation-shift-y,0px)}
  #lab #labGrid[data-shallow] .figure i{height:2px}
  #lab #labGrid[data-shallow] button.boss:after{content:'♛';left:calc(50% + var(--bar,16px) / 2 + 3px);transform:none;bottom:calc(2% + var(--actor,28px) - 7px - var(--formation-shift-y,0px));font-size:10px;padding:0 1px}
+}
+
+/* Narrow courts keep their guide in the unused margins beside the tiles. */
+@media(max-width:360px) and (max-height:640px) and (orientation:portrait), (min-width:560px) and (max-width:700px) and (max-height:375px) and (orientation:landscape), (min-width:761px) and (max-width:830px) and (max-height:375px) and (orientation:landscape){
+ #lab[data-series] .battleLab{--court-width:min(calc(100% - 104px),max(209px,104cqh))}
+ #lab[data-series] .battleLab #labGrid[data-compact]{top:18px;height:calc(100% - 20px);width:var(--court-width);max-width:none!important}
+ #lab[data-series] .battleLab:has(#labGrid[data-compact]) :is(#boons,#fieldNote){
+  top:3px;max-width:calc((100% - var(--court-width)) / 2 - 3px);height:auto;max-height:none;
+  white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none;font-size:10px;line-height:1.1;transform:none;padding:2px;
+ }
+ #lab[data-series] .battleLab:has(#labGrid[data-compact]) #boons{left:3px;right:auto}
+ #lab[data-series] .battleLab:has(#labGrid[data-compact]) #fieldNote{right:3px;left:auto}
+ #lab[data-series] .battleLab #labGrid[data-compact] .figure i{bottom:calc(2% + var(--actor,28px) - 1px)}
 }
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
@@ -9628,7 +9662,7 @@ if(typeof module!=='undefined')module.exports=Expedition;
 // Short encounter copy. A cause is shown only when its recorded tag fits this stage.
 const StageText=(()=>{
  const rows={
-  c000:[['잿불 화약고','Ember Powder Store','余烬火药库','餘燼火藥庫'],['폭발 예정 구역이 먼저 표시됩니다.','Blast zones are marked before detonation.','爆炸区域会提前标出。','爆炸區域會提前標出。'],['예고된 폭발이 아군을 덮쳤습니다.','The marked blast struck your troops.','预告的爆炸击中了我军。','預告的爆炸擊中了我軍。'],['powder']],
+  c000:[['잿불 화약고','Ember Powder Store','余烬火药库','餘燼火藥庫'],['폭발 예정 구역이 먼저 표시됩니다.','Blast zones light up first.','爆炸区域会提前标出。','爆炸區域會提前標出。'],['예고된 폭발이 아군을 덮쳤습니다.','The marked blast struck your troops.','预告的爆炸击中了我军。','預告的爆炸擊中了我軍。'],['powder']],
   c001:[['엇갈린 도화선','Crossed Fuses','交错引线','交錯引線'],['도화선의 폭발 구역이 번갈아 표시됩니다.','Fuse blast zones alternate.','引线爆炸区域交替标出。','引線爆炸區域交替標出。'],['도화선 폭발이 아군을 덮쳤습니다.','A fuse blast struck your troops.','引线爆炸击中了我军。','引線爆炸擊中了我軍。'],['powder']],
   c002:[['화약 수레','Powder Carts','火药车队','火藥車隊'],['화약병이 접근하면 폭발합니다.','Powder carriers explode at close range.','火药兵靠近后会爆炸。','火藥兵靠近後會爆炸。'],['접근한 화약병이 폭발했습니다.','An approaching powder carrier exploded.','靠近的火药兵爆炸了。','靠近的火藥兵爆炸了。'],['powder']],
   c010:[['성벽 그림자','Wall Shadows','城墙暗影','城牆暗影'],['적 도약병이 후방으로 뛰어듭니다.','Enemy raiders leap toward the rear.','敌方突袭兵会跃向后方。','敵方突襲兵會躍向後方。'],['도약병의 후방 침투를 막지 못했습니다.','Raiders reached your rear line.','突袭兵攻入了我军后方。','突襲兵攻入了我軍後方。'],['leap']],
@@ -9636,12 +9670,12 @@ const StageText=(()=>{
   c012:[['화차의 엄호','Fire Cart Cover','火炮掩护','火砲掩護'],['도약병 뒤에서 포격이 예고됩니다.','Shells are marked behind the raiders.','突袭兵身后会预告炮击。','突襲兵身後會預告砲擊。'],['예고된 포격이 아군을 덮쳤습니다.','The marked shelling struck your troops.','预告的炮击击中了我军。','預告的砲擊擊中了我軍。'],['shell']],
   c020:[['성채 포문','Citadel Guns','要塞炮门','要塞砲門'],['성채 포격 구역이 타격 전에 표시됩니다.','Citadel shelling is marked before impact.','要塞炮击区域会提前标出。','要塞砲擊區域會提前標出。'],['성채 포격이 아군을 덮쳤습니다.','Citadel shelling struck your troops.','要塞炮击击中了我军。','要塞砲擊擊中了我軍。'],['shell']],
   c021:[['교차 포문','Crossfire Guns','交叉炮门','交叉砲門'],['성채가 두 구역을 함께 겨눕니다.','The citadel marks two zones at once.','要塞会同时瞄准两处区域。','要塞會同時瞄準兩處區域。'],['교차 포격이 아군을 덮쳤습니다.','Crossfire shelling struck your troops.','交叉炮击击中了我军。','交叉砲擊擊中了我軍。'],['shell']],
-  c100:[['썰물 모래톱','Ebbing Shoals','退潮沙洲','退潮沙洲'],['잠긴 물길이 번갈아 이동을 늦춥니다.','Flooded lanes take turns slowing movement.','被淹的水道会交替减缓移动。','淹水的水道會交替減緩移動。'],['침수된 물길에서 발이 묶였습니다.','Flooded lanes slowed your troops.','我军在被淹的水道中受阻。','我軍在淹水的水道中受阻。'],['tide']],
-  c101:[['밀물 앞마당','Rising Tidefront','涨潮前庭','漲潮前庭'],['앞쪽 물길이 이동을 늦춥니다.','The forward flooded lanes slow movement.','前方水道会减缓移动。','前方水道會減緩移動。'],['앞쪽 물길에서 발이 묶였습니다.','The forward flood slowed your troops.','前方水道阻碍了我军。','前方水道阻礙了我軍。'],['tide']],
-  c102:[['소용돌이 길','Whirling Channel','旋流航道','旋流航道'],['가운데 물살이 병사를 옆으로 밉니다.','The middle current pushes troops sideways.','中央水流会将士兵推向两侧。','中央水流會將士兵推向兩側。'],['물살이 아군의 위치를 흔들었습니다.','The current displaced your troops.','水流打乱了我军站位。','水流打亂了我軍站位。'],['current']],
-  c110:[['산호 약탈단','Coral Raiders','珊瑚掠夺者','珊瑚掠奪者'],['적 선봉이 아군을 밀어냅니다.','Enemy vanguards push your troops back.','敌方先锋会击退我军。','敵方先鋒會擊退我軍。'],['적의 밀치기로 전열이 밀렸습니다.','Enemy pushes broke your front line.','敌方击退打散了我军前线。','敵方擊退打散了我軍前線。'],['knockback']],
+  c100:[['썰물 모래톱','Ebbing Shoals','退潮沙洲','退潮沙洲'],['잠긴 물길이 번갈아 이동을 늦춥니다.','Flooded lanes take turns slowing troops.','被淹的水道会交替减缓移动。','淹水的水道會交替減緩移動。'],['침수된 물길에서 발이 묶였습니다.','Flooded lanes slowed your troops.','我军在被淹的水道中受阻。','我軍在淹水的水道中受阻。'],['tide']],
+  c101:[['밀물 앞마당','Rising Tidefront','涨潮前庭','漲潮前庭'],['앞쪽 물길이 이동을 늦춥니다.','Flooded front lanes slow troops.','前方水道会减缓移动。','前方水道會減緩移動。'],['앞쪽 물길에서 발이 묶였습니다.','The forward flood slowed your troops.','前方水道阻碍了我军。','前方水道阻礙了我軍。'],['tide']],
+  c102:[['소용돌이 길','Whirling Channel','旋流航道','旋流航道'],['가운데 물살이 병사를 옆으로 밉니다.','The middle current pushes troops to the side.','中央水流会将士兵推向两侧。','中央水流會將士兵推向兩側。'],['물살이 아군의 위치를 흔들었습니다.','The current displaced your troops.','水流打乱了我军站位。','水流打亂了我軍站位。'],['current']],
+  c110:[['산호 약탈단','Coral Raiders','珊瑚掠夺者','珊瑚掠奪者'],['적 선봉이 아군을 밀어냅니다.','Enemy front units push your troops back.','敌方先锋会击退我军。','敵方先鋒會擊退我軍。'],['적의 밀치기로 전열이 밀렸습니다.','Enemy pushes broke your front line.','敌方击退打散了我军前线。','敵方擊退打散了我軍前線。'],['knockback']],
   c111:[['좁혀 오는 갑판','Closing Deck','收拢甲板','收攏甲板'],['물살이 아군을 가운데로 압축합니다.','The current presses troops toward the middle.','水流会将我军推向中央。','水流會將我軍推向中央。'],['압축된 진형이 적 공격에 노출됐습니다.','The compressed formation took enemy fire.','收拢的阵形暴露在敌军攻击下。','收攏的陣形暴露在敵軍攻擊下。'],['compress']],
-  c112:[['조류 사수','Tidal Marksmen','潮汐射手','潮汐射手'],['적 사수의 물길 공격이 강해집니다.','Enemy marksmen hit harder in the tidal lane.','敌方射手在潮道中的攻击更强。','敵方射手在潮道中的攻擊更強。'],['조류 사수의 공격이 피해를 키웠습니다.','Tidal marksmen dealt extra damage.','潮汐射手造成了额外伤害。','潮汐射手造成了額外傷害。'],['volley']],
+  c112:[['조류 사수','Tidal Marksmen','潮汐射手','潮汐射手'],['적 사수의 물길 공격이 강해집니다.','Enemy archers hit harder in the tidal lane.','敌方射手在潮道中的攻击更强。','敵方射手在潮道中的攻擊更強。'],['조류 사수의 공격이 피해를 키웠습니다.','Tidal marksmen dealt extra damage.','潮汐射手造成了额外伤害。','潮汐射手造成了額外傷害。'],['volley']],
   c120:[['조수왕의 전당','Tide Lord Hall','潮王殿','潮王殿'],['같은 물길에 모인 아군에게 해일이 예고됩니다.','A wave is marked where your troops cluster.','海浪会瞄准聚集在同一水道的我军。','海浪會瞄準聚集在同一水道的我軍。'],['해일이 남아 있던 아군을 덮쳤습니다.','The wave struck troops still in its path.','海浪击中了仍在水道中的我军。','海浪擊中了仍在水道中的我軍。'],['barrage','wave']],
   c121:[['역류의 전당','Undertow Hall','逆流殿','逆流殿'],['해일 뒤에도 병력이 많은 물길을 다시 겨눕니다.','After the first wave, the busiest lane is marked again.','首波海浪后，兵力最多的水道会再次被瞄准。','首波海浪後，兵力最多的水道會再次被瞄準。'],['재조준된 역류가 아군을 덮쳤습니다.','The retargeted undertow struck your troops.','重新瞄准的逆流击中了我军。','重新瞄準的逆流擊中了我軍。'],['undertow']],
   c200:[['구름 외길','Cloud Pass','云端隘路','雲端隘路'],['가운데 좁은 길만 통과할 수 있습니다.','Only the narrow middle passage is open.','只有中央狭窄通道可通行。','只有中央狹窄通道可通行。'],['좁은 길목에서 아군 피해가 집중됐습니다.','Your troops took concentrated damage in the pass.','我军在狭道中集中受创。','我軍在狹道中集中受創。'],['bridge']],
@@ -9657,8 +9691,8 @@ const StageText=(()=>{
   c302:[['저주의 제단','Cursed Altar','诅咒祭坛','詛咒祭壇'],['제단의 힘에는 체력 소모가 따릅니다.','Altar power drains its holder’s health.','祭坛力量会消耗占据者的生命。','祭壇力量會消耗佔據者的生命。'],['제단의 저주가 아군 체력을 깎았습니다.','The altar curse drained your troops.','祭坛诅咒削减了我军生命。','祭壇詛咒削減了我軍生命。'],['curse']],
   c310:[['거울 장막','Mirror Veil','镜面帷幕','鏡面帷幕'],['거울이 공격을 반사하고 전열을 바꿉니다.','The mirror reflects attacks and swaps front units.','镜面会反弹攻击并交换前排士兵。','鏡面會反彈攻擊並交換前排士兵。'],['반사된 공격이 아군에게 돌아왔습니다.','Reflected damage struck your troops.','反弹伤害击中了我军。','反彈傷害擊中了我軍。'],['reflect']],
   c311:[['뒤집힌 거울','Inverted Mirror','倒转之镜','倒轉之鏡'],['양쪽 전열의 병사가 자리를 바꿉니다.','The front units on both sides swap places.','双方前排士兵会交换位置。','雙方前排士兵會交換位置。'],['자리 바뀐 전열이 적 공격에 노출됐습니다.','The swapped front line took enemy fire.','换位后的前排暴露在敌军攻击下。','換位後的前排暴露在敵軍攻擊下。'],['swap']],
-  c312:[['황금 석상실','Golden Statue Hall','黄金石像厅','黃金石像廳'],['반사 구역과 적 사제의 회복이 함께 작동합니다.','Reflective ground and enemy healing both activate.','反射地带与敌方祭司治疗同时生效。','反射地帶與敵方祭司治療同時生效。'],['적 사제의 회복이 전투를 끌었습니다.','Enemy healing prolonged the fight.','敌方祭司的治疗延长了战斗。','敵方祭司的治療延長了戰鬥。'],['statue-heal']],
-  c320:[['천륜 의식','Celestial Rite','天轮仪式','天輪儀式'],['수장의 공격은 단계마다 바뀌며 예고됩니다.','Lightning strikes the marked area. The pattern changes each phase.','雷击会落在标记区域。每阶段范围都会改变。','雷擊會落在標記區域。每階段範圍都會改變。'],['예고된 낙뢰가 아군을 덮쳤습니다.','Marked lightning struck your troops.','预告的落雷击中了我军。','預告的落雷擊中了我軍。'],['lightning']],
+  c312:[['황금 석상실','Golden Statue Hall','黄金石像厅','黃金石像廳'],['반사 구역과 적 사제의 회복이 함께 작동합니다.','Ground reflects hits as enemy priests heal.','反射地带与敌方祭司治疗同时生效。','反射地帶與敵方祭司治療同時生效。'],['적 사제의 회복이 전투를 끌었습니다.','Enemy healing prolonged the fight.','敌方祭司的治疗延长了战斗。','敵方祭司的治療延長了戰鬥。'],['statue-heal']],
+  c320:[['천륜 의식','Celestial Rite','天轮仪式','天輪儀式'],['수장의 공격은 단계마다 바뀌며 예고됩니다.','Bolts hit marked areas. The pattern shifts each phase.','雷击会落在标记区域。每阶段范围都会改变。','雷擊會落在標記區域。每階段範圍都會改變。'],['예고된 낙뢰가 아군을 덮쳤습니다.','Marked lightning struck your troops.','预告的落雷击中了我军。','預告的落雷擊中了我軍。'],['lightning']],
   c321:[['역전 천륜','Reversed Celestial Rite','逆转天轮','逆轉天輪'],['제단이 이동하고 마지막 단계에 봉인이 예고됩니다.','The altar moves; a seal is marked in the last phase.','祭坛会移动，最后阶段会预告封印。','祭壇會移動，最後階段會預告封印。'],['봉인이 아군의 행동을 늦췄습니다.','The seal delayed your troops.','封印延缓了我军行动。','封印延緩了我軍行動。'],['seal']]
  };
  const codeTags=new Set(['c000','c001','c002','c010','c011','c100','c101','c102']);
@@ -9963,7 +9997,7 @@ function fieldInspector({grid,cells,describe,targets}){
   const dock=play&&panel.width>=230&&panel.height>=350;
   lab.toggleAttribute('data-docked',dock);
   tip.style.width=dock?panel.width-22+'px':'';
-  tip.classList.toggle('compact',false);
+  tip.classList.remove('compact','micro');
   if(dock){
    const top=lab.querySelector('#duel').getBoundingClientRect().bottom+7;
    const bottom=lab.querySelector('#labInfo').getBoundingClientRect().top-6;
@@ -9974,6 +10008,8 @@ function fieldInspector({grid,cells,describe,targets}){
   }
   if(lab.dataset.mode==='plan'){
    const gap=8,margin=8;
+   const controls=[...lab.querySelectorAll('#goLab,#drawLab,#drawCost,#drawRest')]
+    .filter(el=>!el.hidden).map(el=>el.getBoundingClientRect()).filter(b=>b.width&&b.height);
    const obstacles=[...lab.querySelectorAll('.deck,.chapter,#fieldNote,#lessonReach,#goLab,#drawLab,#drawCost,#drawRest,#kit')]
     .filter(el=>!el.hidden).map(el=>Object.assign(el.getBoundingClientRect(),{priority:el.matches('#goLab,#drawLab,#drawCost,#drawRest,#fieldNote,#lessonReach')?100:1})).filter(b=>b.width&&b.height);
    const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -9986,10 +10022,14 @@ function fieldInspector({grid,cells,describe,targets}){
     {left:margin,right:innerWidth-margin,top:rect.bottom+gap,bottom:innerHeight-margin},
     {left:margin,right:rect.left-gap,top:margin,bottom:innerHeight-margin,side:true,fallback:true}
    );
+   for(const control of controls)regions.push({
+    left:margin,right:control.left-gap,top:margin,bottom:rect.top-gap,micro:true
+   });
    const candidates=[];
-   for(const area of regions)for(const compact of [false,true]){
+   for(const area of regions)for(const compact of area.micro?['micro']:[false,true]){
     if(area.right-area.left<90||area.bottom-area.top<30)continue;
-    tip.classList.toggle('compact',compact);
+    tip.classList.toggle('compact',compact===true);
+    tip.classList.toggle('micro',compact==='micro');
     tip.style.width=Math.min(308,area.right-area.left)+'px';
     const w=tip.offsetWidth,h=tip.offsetHeight;
     if(h>area.bottom-area.top)continue;
@@ -10004,10 +10044,11 @@ function fieldInspector({grid,cells,describe,targets}){
    candidates.sort((a,b)=>a.score-b.score);
    if(candidates.length){
     const best=candidates[0];
-    tip.classList.toggle('compact',best.compact);
+    tip.classList.toggle('compact',best.compact===true);
+    tip.classList.toggle('micro',best.compact==='micro');
     Object.assign(tip.style,{left:best.left+'px',top:best.top+'px',width:best.width});return;
    }
-   tip.style.width='';tip.classList.remove('compact');
+   tip.style.width='';tip.classList.remove('compact','micro');
   }
   const w=tip.offsetWidth,h=tip.offsetHeight;
   let left=r.right+13;
@@ -13215,9 +13256,11 @@ const BattleFeedback=(()=>{
    const layerRect=layer.getBoundingClientRect();
    const host=view.closest('.battleLab');
    const compact=h<280&&host.querySelector('#labGrid[data-compact]');
-   const bounds=compact&&host.getBoundingClientRect();
-   const minX=compact?Math.ceil((bounds.left-layerRect.left)/zoom)+10:3;
-   const maxX=compact?Math.floor((bounds.right-layerRect.left)/zoom)-10:w-3;
+   const bounds=host.getBoundingClientRect();
+   const minX=compact?Math.ceil((bounds.left-layerRect.left)/zoom)+3:3;
+   const maxX=compact?Math.floor((bounds.right-layerRect.left)/zoom)-3:w-3;
+   const minY=Math.max(3,Math.ceil((bounds.top-layerRect.top)/zoom)+3);
+   const maxY=Math.min(h-3,Math.floor((bounds.bottom-layerRect.top)/zoom)-3);
    layer.style.overflow=compact?'visible':'';
    for(const el of view.closest('.battleLab').querySelectorAll('#fieldNote:not([hidden]),#boons:not([hidden]),#inscribed:not([hidden])')){
     const r=el.getBoundingClientRect();occupied.push({left:(r.left-layerRect.left)/zoom,right:(r.right-layerRect.left)/zoom,top:(r.top-layerRect.top)/zoom,bottom:(r.bottom-layerRect.top)/zoom});
@@ -13244,6 +13287,10 @@ const BattleFeedback=(()=>{
     if(!reduced&&progress<.2)chip.style.borderColor='#fff8df';
     const glyph=document.createElement('i');glyph.className=skill[2]?'proc-icon protection':'proc-icon strike';
     const label=document.createElement('span');label.textContent=text(skill[0]);chip.append(glyph,label);layer.append(chip);
+    const gutterWidth=compact?Math.min(-minX,maxX-w):0;
+    if(gutterWidth>=38&&gutterWidth<chip.offsetWidth){
+     chip.classList.add('narrow');chip.style.width=Math.floor(gutterWidth)+'px';
+    }
     const cw=chip.offsetWidth,ch=chip.offsetHeight;
     // Project the desired position onto nearby free edges, preserving the
     // caster's horizontal alignment even when space above it is occupied.
@@ -13252,14 +13299,14 @@ const BattleFeedback=(()=>{
     const targetX=gutter?(x<w/2?minX:maxX-cw):x-cw/2;
     const targetY=gutter?y-lift-size/2-ch/2:y-lift-size-ch-4;
     const fitX=l=>Math.max(minX,Math.min(maxX-cw,Math.round(l)));
-    const fitY=t=>Math.max(3,Math.min(h-ch-3,Math.round(t)));
+    const fitY=t=>Math.max(minY,Math.min(maxY-ch,Math.round(t)));
     let left=fitX(targetX),top=fitY(targetY),best=Infinity;
     function place(rects){
-     const rows=new Set([top,3,h-ch-3]);
+     const rows=new Set([top,minY,maxY-ch]);
      for(const b of rects){rows.add(Math.floor(b.top-ch-3));rows.add(Math.ceil(b.bottom+3))}
      for(const t of rows){
       const dy=(t-targetY)**2;
-      if(t<3||t+ch>h-3||dy>=best)continue;
+      if(t<minY||t+ch>maxY||dy>=best)continue;
       const obstacles=rects.filter(b=>t<b.bottom+3&&t+ch+3>b.top);
       const tryX=l=>{
        const cost=dy+2*(l-targetX)**2;
@@ -14794,6 +14841,7 @@ const SeriesUI=(()=>{
    const caption=document.createElement('span');
    caption.textContent=name;
    if(series&&Lang.code==='en'&&shortNames[name])caption.dataset.short=shortNames[name];
+   if(series&&Lang.code.startsWith('zh')&&secretFor(unit.role)&&unit.role==='골')caption.dataset.short=Lang.code==='zh-Hans'?'古卫':'古衛';
    button.append(portrait(unit.role,0,0,0,false,appearanceRank(unit)),caption);
    markCodex(button,unit.role);
    if(count>1){
@@ -15512,16 +15560,38 @@ const SeriesUI=(()=>{
      // Keep the number near the hit tile. The battle report still shows damage in a crowd.
      const m=c.measureText(label),side=x<w/2?-1:1;
      const gap=size*.42+m.width/2+3;
-     const spot=[[0,0],[side*gap,0],[-side*gap,0],[0,-size*.8],[0,size*.72],
-      [side*gap,-size*.42],[side*gap,size*.42],[-side*gap,-size*.42],[-side*gap,size*.42]].some(([dx,dy])=>{
-      px=Math.round(x+dx);py=Math.round(y-size*.46+font*.35+dy);
+     const baseY=y-size*.46+font*.35;
+     let cellX,cellY;
+     function placeNumber(dx,dy,nearby=false){
+      px=Math.round(x+dx);py=Math.round(baseY+dy);
       const left=px-m.actualBoundingBoxLeft-2,right=px+m.actualBoundingBoxRight+2;
       const top=py-m.actualBoundingBoxAscent-2,bottom=py+m.actualBoundingBoxDescent+2;
       if(left<1||right>w-1||top<1||bottom>h-1)return false;
       if(occupied.some(b=>left<b.right&&right>b.left&&top<b.bottom&&bottom>b.top))return false;
+      if(nearby){
+       // Use the rounded draw position so the fallback never exceeds one tile.
+       if(((px-x)/cellX)**2+((py-baseY)/cellY)**2>1)return false;
+       // A number closer to a different soldier's head could read as their damage.
+       const own=(px-x)**2+(py-(y-size*.5))**2;
+       if(actors.some(a=>frame[a.id].pos!==hit.pos&&
+        (px-a.x)**2+(py-(a.y-a.lift-a.size*.5))**2<own))return false;
+      }
       occupied.push({left,right,top,bottom});
       return true;
-     });
+     }
+     let spot=[[0,0],[side*gap,0],[-side*gap,0],[0,-size*.8],[0,size*.72],
+      [side*gap,-size*.42],[side*gap,size*.42],[-side*gap,-size*.42],[-side*gap,size*.42]]
+      .some(([dx,dy])=>placeNumber(dx,dy));
+     if(!spot){
+      cellX=w*tiles[hit.pos].width/108;cellY=h*tiles[hit.pos].height/112;
+      const choices=[];
+      for(let row=-12;row<=12;row++)for(let col=-12;col<=12;col++){
+       const distance=(col/12)**2+(row/12)**2;
+       if(distance<=1)choices.push({dx:col*cellX/12,dy:row*cellY/12,distance});
+      }
+      choices.sort((a,b)=>a.distance-b.distance);
+      spot=choices.some(({dx,dy})=>placeNumber(dx,dy,true));
+     }
      if(!spot)continue;
     }
     c.strokeText(label,px,py);c.fillText(label,px,py);
