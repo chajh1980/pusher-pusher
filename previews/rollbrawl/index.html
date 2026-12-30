@@ -1354,7 +1354,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 @media(max-width:700px) and (orientation:portrait),(max-width:559px){
  #lab{grid-template-columns:minmax(0,1fr)}
  #lab nav .chapter{min-width:0;overflow:hidden}
- #lab nav #stage{overflow:hidden;text-overflow:ellipsis}
+ #lab nav #stage{min-width:0;overflow:hidden;text-overflow:ellipsis}
  #lab nav .brand{display:none}
  #lab[data-lesson=recruit]{--card:clamp(36px,6.4dvh,56px);--foot:22px}
  #lab:has(#story:not([hidden])) #story small{display:none}
@@ -1366,6 +1366,11 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab .recruit:has(#clawChoices:not([hidden])) #drawLab{grid-template-rows:1fr 35px}
  #lab .recruit:has(#clawChoices:not([hidden])) #drawCost{grid-area:2/1}
  #lab .recruit:has(#clawChoices:not([hidden])) #drawRest{height:35px}
+}
+@media(min-width:560px) and (max-width:739px) and (max-height:550px) and (orientation:landscape){
+ #lab nav .chapter{position:static;transform:none;flex:1 1 auto;max-width:none;min-width:0;overflow:hidden}
+ #lab nav #stage{min-width:0;overflow:hidden;text-overflow:ellipsis}
+ #lab nav button,#lab nav #purse{flex:none}
 }
 @media(min-width:560px) and (max-height:550px){
  #lab:has(#story:not([hidden])){grid-template-rows:auto auto minmax(0,1fr) auto;gap:3px}
@@ -2071,12 +2076,20 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 .troop-roll .recruit-drop b{
  color:var(--light);border-color:var(--light);bottom:3%;right:-3%;font-size:clamp(10px,1.5dvh,14px);padding:0 2px
 }
+.troop-roll .recruit-drop .recruit-support{display:none}
+.troop-roll .recruit-drop:is([data-phase=open],[data-phase=land]) .recruit-support{
+ display:block;position:absolute;z-index:4;top:0;left:50%;transform:translate(-50%,-100%);
+ max-width:var(--slot);padding:0 3px;border:1px solid var(--light);border-radius:3px;
+ background:#102638e8;color:var(--light);font:700 clamp(8px,calc(var(--slot) / 8),10px)/1.1 system-ui;
+ font-style:normal;white-space:nowrap;text-shadow:0 1px #000
+}
 .troop-roll:not(.icons-only) .recruit-drop:is([data-phase=open],[data-phase=land]) span{
- display:block;position:absolute;left:50%;top:100%;transform:translateX(-50%);width:var(--slot);
- text-align:center;white-space:nowrap;font:bold clamp(10px,calc(var(--slot) / 6.2),14px)/16px system-ui;letter-spacing:-.35px;
+ display:block;position:absolute;left:50%;top:100%;transform:translateX(-50%);width:calc(var(--slot) - 4px);
+ text-align:center;white-space:normal;font:bold clamp(10px,calc(var(--slot) / 6.2),14px)/14px system-ui;letter-spacing:-.35px;
  color:var(--light);border:none;padding:0;background:none;text-shadow:0 1px #000;
 }
 .troop-roll.icons-only .recruit-drop span{display:none}
+#lab .recruit.roll-controls-covered :is(#drawRest,#drawCost){visibility:hidden}
 @media(prefers-reduced-motion:no-preference){
  #lab .armyLab .card.roll-ready .fuse:enabled{animation:rollReady .44s ease-out}
  @keyframes rollReady{
@@ -2875,6 +2888,11 @@ body:not(.front-visible,.front-boot):has(#lab[data-region]){background:#110f20}
  #lab[data-series] #story[data-step=battle] :is(img,#lynPortrait){height:30px;width:34px}
  #lab[data-series] #story[data-step=battle] #storyToggle{padding:5px 8px;min-height:30px}
  #lab[data-series] #story[data-step=battle] strong{font-size:13px;line-height:1.15;margin:0}
+}
+@media(min-width:720px) and (max-width:760px) and (max-height:375px) and (orientation:landscape){
+ /* Use the small strip left between the field guide and the reserve rail. */
+ #lab[data-series] .battleLab #labGrid[data-compact]{top:13%;height:87%}
+ #lab[data-series] #labGrid[data-compact] .figure i{bottom:calc(2% + var(--actor,28px) - 1px)}
 }
 @media(max-width:700px) and (orientation:portrait){
  #lab[data-series] #story[data-step=battle] strong{font-size:14px;line-height:1.12;margin:0}
@@ -11534,7 +11552,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
  return {open,line,option,close,book,remove,reward,report,cause,archive,tactics,confirmRun,gear,relic,placeName:()=>trialsText(getRun())};
 }
 
-function recruitmentSequence({free=false,accents=null,destination=null,drops,awakened=[],frames,grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,onOpen,onDone,reduced}){
+function recruitmentSequence({free=false,accents=null,destination=null,drops,awakened=[],frames,grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,supportRoles=null,supportLabel='',onOpen,onDone,reduced}){
  const groups=[...new Set([...awakened,...drops])].map(role=>({role,count:drops.filter(r=>r===role).length}));
  const cabinet=$('labMachine'),ctx=cabinet.getContext('2d');
  const layer=document.createElement('div');layer.id='recruitFx';layer.setAttribute('aria-hidden','true');
@@ -11549,14 +11567,19 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
   const shell=document.createElement('canvas');shell.width=shell.height=160;
   const figure=portrait(group.role),badge=document.createElement('b');badge.textContent=group.count?'×'+group.count:'✦';
   const label=document.createElement('span');label.textContent=roleName(group.role);
-  node.append(shell,figure,badge,label);layer.append(node);
+  node.append(shell,figure,badge,label);
+  if(supportRoles?.has(group.role)){
+   const support=document.createElement('i');support.className='recruit-support';support.textContent=supportLabel;
+   node.append(support);
+  }
+  layer.append(node);
   return {...group,node,shell,figure,badge,opened:false};
  });
  let raf,finished=false;
  const arrivals=new Set();
  function cleanup(){
   cancelAnimationFrame(raf);reduced.removeEventListener('change',motion);
-  cabinet.style.transform='';layer.remove();
+  cabinet.style.transform='';panel?.classList.remove('roll-controls-covered');layer.remove();
  }
  function cancel(){
   if(finished)return;finished=true;cleanup();
@@ -11608,15 +11631,20 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
   const box=panel.getBoundingClientRect(),skip=$('skipReveal').getBoundingClientRect();
   const top=Math.max(skip.bottom+2,box.y+6),available=box.bottom-6-top;
   const width=box.width-12;
-  const rows=entries.length>3&&width<entries.length*88&&available>=88?2:1;
+  const rows=entries.length>3&&width<entries.length*88&&available>=152?2:1;
   const columns=Math.ceil(entries.length/rows);
   const step=Math.min(single?166:125,(width-8)/columns);
   const height=Math.min(available,rows===2?246:single?202:164);
   const slotHeight=height/rows;
-  const names=step>=58&&slotHeight>=44;
-  const size=Math.min(single?128:98,step*.79,slotHeight-(names?20:4));
+  const names=step>=58&&slotHeight>=76;
+  const size=Math.min(single?128:98,step*.79,slotHeight-(names?44:4));
   const fade=Math.max(0,(elapsed-end+105)/105);
-  layer.style.cssText='left:'+(box.x+6)+'px;top:'+(top+(available-height)*.42)+'px;width:'+width+'px;height:'+height+'px;opacity:'+Math.min(1,Math.max(0,(elapsed-115)/65),1-fade);
+  const left=box.x+6,layerTop=top+(available-height)*.42;
+  layer.style.cssText='left:'+left+'px;top:'+layerTop+'px;width:'+width+'px;height:'+height+'px;opacity:'+Math.min(1,Math.max(0,(elapsed-115)/65),1-fade);
+  if(!destination)panel.classList.toggle('roll-controls-covered',['drawRest','drawCost'].some(id=>{
+   const rect=$(id).getBoundingClientRect();
+   return rect.width&&rect.height&&rect.right>left&&rect.left<left+width&&rect.bottom>layerTop&&rect.top<layerTop+height;
+  }));
   layer.classList.toggle('icons-only',!names);
   entries.forEach((entry,index)=>{
    const t=elapsed-index*stagger,node=entry.node;
@@ -15087,6 +15115,8 @@ const SeriesUI=(()=>{
    if(plan&&run.ritualShield)$('boons').textContent+=L(' · 의례 방벽',' · Ritual ward',' · 仪式护盾',' · 儀式護盾')+' +'+run.ritualShield+'%';
   }
   $('stage').textContent=(run.pact?'◆ '+['','I','II','III','IV'][run.pact]+' · ':run.rank?'★'+run.rank+' ':'')+(run.main?(run.chapter*3+run.level+1)+'/12':run.level+1)+L("전 · "," · ","战 · ","戰 · ")+journal.placeName();
+  $('stage').title=$('stage').textContent;
+  $('stage').setAttribute('aria-label',$('stage').textContent);
   $('balance').textContent=run.coins;dockBudget();
   $('duel').hidden=recruiting||state==='draw';
   $('drawLab').hidden=!$('duel').hidden;
@@ -15662,10 +15692,11 @@ const SeriesUI=(()=>{
    drops.push(...batch);
   }
   const labels=new Map();
+  const supportRoles=new Set();
   for(const d of run.reveals||[]){
    if(d.escort)drops.push(d.role);
-   if(d.secret)labels.set(d.role,'✦ '+allyName(d.role));
-   else if(d.support)labels.set(d.role,SeriesUI.support+' · '+allyName(d.role));
+   if(d.secret){labels.set(d.role,'✦ '+allyName(d.role));supportRoles.delete(d.role)}
+   else if(d.support){labels.set(d.role,SeriesUI.support+' · '+allyName(d.role));supportRoles.add(d.role)}
   }
   const awakened=(run.reveals||[]).filter(d=>d.secret&&!drops.includes(d.role)).map(d=>d.role);
   // Grade the actual roll, before the opening animation updates the visible counts.
@@ -15680,7 +15711,7 @@ const SeriesUI=(()=>{
   $('recruitStatus').textContent='';info.textContent='';
   sound(bonus?'ui_upgrade':'coin_clink_1');
   const epoch=++recruitmentEpoch;
-  cancelRecruitment=recruitmentSequence({free:!!bonus,drops,awakened,frames,grip,single:!!bonus||n===1,machine:run.machine,preview:run.preview,portrait,artByRole,roleName:r=>labels.get(r)||allyName(r),reduced,accents,
+  cancelRecruitment=recruitmentSequence({free:!!bonus,drops,awakened,frames,grip,single:!!bonus||n===1,machine:run.machine,preview:run.preview,portrait,artByRole,roleName:r=>supportRoles.has(r)?allyName(r):labels.get(r)||allyName(r),supportRoles,supportLabel:SeriesUI.support,reduced,accents,
    onOpen(role,count){
     if(epoch!==recruitmentEpoch)return;
     if(bonusNames[role])return;
