@@ -2724,6 +2724,58 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]){--portrait:16px}
 }
 
+/* Preparation labels and equipment use separate space around the native portrait. */
+#lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick>span{
+ position:static;display:flex;justify-content:center;align-items:center;overflow:visible;line-height:max(12px,calc(var(--name-size) * 1.2));padding:0
+}
+#lab[data-series][data-mode=plan] .armyLab .card .pick span .worn-item{
+ position:absolute;left:1px;bottom:2px;width:8px;height:8px;margin:0;transform:none
+}
+#lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick b{
+ top:auto;bottom:2px;right:1px;height:auto;line-height:1;padding:0;font-size:9px
+}
+#lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card:not(.reserve) .pick:before{
+ top:auto;bottom:10px;left:1px;width:6px;height:5px
+}
+#lab[data-series][data-mode=plan] .armyLab .card .codex-mark.lit{left:8px;top:auto;bottom:2px}
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab[data-series][data-mode=plan] .deck{--foot:clamp(24px,3.4dvh,28px)}
+ #lab[data-series][data-mode=plan] .armyLab .card .pick:has(.fused-bonus) span .worn-item,
+ #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick:has(.fused-bonus) b,
+ #lab[data-series][data-mode=plan] .armyLab .card .pick:has(.fused-bonus) .codex-mark.lit{
+  bottom:calc(var(--foot) + 2px)
+ }
+ #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card:not(.reserve) .pick:has(.fused-bonus):before{
+  bottom:calc(var(--foot) + 10px)
+ }
+}
+@media(min-width:1000px) and (min-height:640px){
+ #lab[data-series][data-mode=plan]{--rail:clamp(180px,22dvh,210px)}
+ #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick>span{
+  --full-name:var(--name-size);--short-name:0px;white-space:normal;overflow-wrap:normal
+ }
+ #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]){--name-size:11px}
+ #lab[data-series][data-mode=plan] .armyLab .card .pick span .worn-item{width:12px;height:12px}
+ #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card:not(.reserve) .pick:before{bottom:16px;width:8px;height:9px}
+}
+
+@media(min-width:560px) and (max-width:999px) and (orientation:landscape){
+ #lab[data-series][data-mode=plan] .armyLab{gap:2px}
+ #lab[data-series][data-mode=plan] .armyLab[data-layout=single] .card .pick>canvas{align-self:start;margin-top:1px}
+}
+@supports (zoom:calc(100vw / 1560px)){
+ @media(min-width:1700px) and (min-height:1100px){
+  #lab[data-series][data-mode=plan] .armyLab{--portrait:calc(28px / var(--screen))}
+  #lab[data-series][data-mode=plan] .armyLab[data-layout=single]{--portrait:calc(56px / var(--screen))}
+ }
+}
+
+#lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick>span:after{line-height:inherit}
+
+@media(min-width:701px),(min-width:560px) and (orientation:landscape){
+ #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick:has(.fused-bonus) b{right:calc(var(--fusion-rail) + 1px)}
+}
+
 /* Hard, stepped bevels share the bronze and blue-black ramps of the vault. */
 body:not(.front-visible,.front-boot):has(#lab[data-region]){background:#110f20}
 #lab[data-region]{
@@ -2838,6 +2890,17 @@ body:not(.front-visible,.front-boot):has(#lab[data-region]){background:#110f20}
 @media(min-width:1000px) and (min-height:640px){
  #lab[data-series] .battleLab:has(#labGrid[data-compact]) :is(#fieldNote,#boons){top:4px;padding-block:1px}
  #lab[data-series] .battleLab #labGrid[data-compact]{top:max(13.5%,48px);height:min(82%,calc(95.5% - 48px))}
+}
+
+@media(min-width:1000px) and (min-height:640px){
+ #lab[data-series] .battleLab #labGrid[data-side-notes]{top:4%;height:93%;width:min(94%,96.72cqh);max-width:none!important}
+ #lab[data-series] .battleLab:has(#labGrid[data-side-notes]) :is(#fieldNote,#boons){max-width:calc((100% - min(94%,96.72cqh)) / 2 - 10px);white-space:normal}
+ #lab[data-series] .battleLab:has(#labGrid[data-side-notes]) #fieldNote{left:auto;right:4px;transform:none}
+ #lab[data-series] .battleLab:has(#labGrid[data-side-notes]) #boons{left:4px}
+ #lab #labGrid button.boss:after{bottom:calc(2% + var(--actor,28px) + 7px);font-size:9px;padding:1px 2px}
+ #lab #labGrid[data-shallow] .figure{translate:0 var(--formation-shift-y,0px)}
+ #lab #labGrid[data-shallow] .figure i{height:2px}
+ #lab #labGrid[data-shallow] button.boss:after{content:'♛';left:calc(50% + var(--bar,16px) / 2 + 3px);transform:none;bottom:calc(2% + var(--actor,28px) - 7px - var(--formation-shift-y,0px));font-size:10px;padding:0 1px}
 }
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
@@ -6197,17 +6260,44 @@ const CrownMini=(()=>{
  function sync(){
   const lab=$('lab');
   const grid=$('labGrid'),cell=grid.querySelector('button:not([hidden])');
+  const desktop=grid.hasAttribute('data-compact')&&matchMedia('(min-width:1000px) and (min-height:640px)').matches;
+  const battle=grid.parentElement.getBoundingClientRect();
+  grid.toggleAttribute('data-side-notes',desktop&&(battle.width-battle.height*.9672)/2>=100);
   const box=cell?.getBoundingClientRect();
-  const scale=box?Math.max(1,Math.round(Math.min(box.width,box.height*1.2)/28)):1;
-  grid.style.setProperty('--actor',28*scale+'px');
-  grid.style.setProperty('--bar',15*scale+'px');
+  const shallow=desktop&&grid.hasAttribute('data-side-notes')&&battle.height>=460&&box?.height<56;
+  const wasShallow=grid.hasAttribute('data-shallow');
+  grid.toggleAttribute('data-shallow',shallow);
+  const scale=box?(desktop?Math.max(shallow?2:1,Math.floor(box.height/28)):Math.max(1,Math.round(Math.min(box.width,box.height*1.2)/28))):1;
+  const zoom=Number(getComputedStyle(lab).zoom)||1;
+  grid.style.setProperty('--actor',28*scale/zoom+'px');
+  grid.style.setProperty('--bar',15*scale/zoom+'px');
+  const buttons=[...grid.querySelectorAll('button')];
+  if(shallow){
+   const rows=new Map();
+   for(const [pos,button] of buttons.entries()){
+    const row=Math.floor(pos/9);
+    if(!button.hidden&&!rows.has(row))rows.set(row,button.getBoundingClientRect().bottom);
+   }
+   let previous=-Infinity;
+   const targets=new Map([...rows].map(([row,bottom])=>{previous=Math.max(bottom,previous+57);return [row,previous]}));
+   const shift=Math.min(0,battle.bottom-5-Math.max(...targets.values()));
+   for(const [pos,button] of buttons.entries()){
+    const row=Math.floor(pos/9);
+    if(rows.has(row))button.style.setProperty('--formation-shift-y',(targets.get(row)-rows.get(row)+shift)/zoom+'px');
+   }
+  }else if(wasShallow){
+   for(const button of buttons)button.style.removeProperty('--formation-shift-y');
+  }
   fit(lab.querySelectorAll('#seriesStrip canvas,#drawTray canvas,.pick>canvas[data-role]'));
  }
  function fit(canvases){
   for(const canvas of canvases){
    const d=canvas.dataset;
    if(!d.role||!Tactical.stats[d.role])continue;
-   const compact=canvas.clientHeight>0&&Math.min(canvas.clientHeight,canvas.clientWidth)<28;
+   const rect=canvas.closest('.pick')?canvas.getBoundingClientRect():null;
+   const height=rect?Math.round(rect.height*10)/10:canvas.clientHeight;
+   const width=rect?Math.round(rect.width*10)/10:canvas.clientWidth;
+   const compact=height>0&&Math.min(height,width)<28;
    if(compact===!!d.mini)continue;
    if(compact)d.mini='1';else delete d.mini;
    Heroes.draw(canvas,d.role,Number(d.frame),0,Number(d.side),!!d.boss,Number(d.rank));
@@ -11677,9 +11767,21 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   return (cost&&cost.offsetWidth?cost:element).getBoundingClientRect();
  }
  function move(direction){
-  const list=groups(),active=document.activeElement;
-  const group=list.find(group=>group.items.includes(active));
-  if(!group){focus(fallback(list));return}
+  const list=groups();
+  let active=document.activeElement,group=list.find(group=>group.items.includes(active));
+  if(!group){
+   if(direction==='down'&&!modal()&&lab.dataset.mode==='plan'&&last?.id==='.recruit'&&
+    (last.key==='drawLab'||last.key==='drawRest')){
+    const draw=document.getElementById(last.key);
+    if(visible(draw)){
+     focus(draw);
+     if(document.activeElement===draw){active=draw;group=list.find(group=>group.items.includes(draw))}
+    }
+    const cards=list.find(group=>group.id==='#bench')||list.find(group=>group.id==='#labTeam');
+    if(!group&&cards){focus(preferred(cards));return}
+   }
+   if(!group){focus(fallback(list));return}
+  }
   if(group.id==='#labGrid'){
    const cells=Array.from(document.querySelectorAll('#labGrid button')),index=cells.indexOf(active);
    const x=index%9,y=Math.floor(index/9),dx=direction==='left'?-1:direction==='right'?1:0,dy=direction==='up'?-1:direction==='down'?1:0;
@@ -11718,7 +11820,11 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
    return {element,forward,score:forward+cross*3};
   }).filter(candidate=>candidate.forward>2).sort((a,b)=>a.score-b.score);
   if(candidates.length)focus(candidates[0].element);
-  else{
+  else if(group.id==='.recruit'&&direction==='down'&&
+   (active.id==='drawLab'||active.id==='drawRest')&&lab.dataset.mode==='plan'){
+   const cards=list.find(group=>group.id==='#bench')||list.find(group=>group.id==='#labTeam');
+   if(cards)focus(preferred(cards));
+  }else{
    const index=group.items.indexOf(active)+sign;
    if(group.items[index])focus(group.items[index]);
   }
@@ -14187,6 +14293,7 @@ const SeriesUI=(()=>{
    button.replaceChildren(figure);
   });
   CrownMini.sync();
+  Arena.render(run.level,run.region);
  }
  function select(pos){
   if(mode!=='plan'||run.blocked?.includes(pos))return;
@@ -15050,6 +15157,7 @@ const SeriesUI=(()=>{
    $('seriesStrip').inert=false;
    renderSeries(run,seriesOpen,lesson,collection);
   }
+  CrownMini.sync();
   Arena.render(run.level,run.region);
   const terrain=$('terrainNotice');
   terrain.textContent='';
@@ -15761,8 +15869,8 @@ const SeriesUI=(()=>{
  }).observe(glass);
  new ResizeObserver(()=>{
   if(!run)return;
-  Arena.render(run.level,run.region);
   CrownMini.sync();
+  Arena.render(run.level,run.region);
   if(mode==='result')paintBattle(outcome.frames.length-1);
  }).observe($('scenery'));
  Promise.all([Arena.ready]).then(()=>{
