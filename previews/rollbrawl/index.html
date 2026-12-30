@@ -1067,6 +1067,7 @@ nav button:disabled{opacity:.5}
 }
 #lab[data-mode=result] #cmdFoot .trigger-counts{display:flex;align-items:center;gap:3px 8px;flex-wrap:wrap;color:#ffdb8a}
 .trigger-counts>span{display:inline-flex;align-items:center;gap:2px;color:var(--ivory);white-space:nowrap}
+.trigger-counts>.trigger-tail{gap:inherit}
 .trigger-counts canvas{width:22px;height:22px;image-rendering:pixelated}
 
 #lessonReach{position:absolute;top:3%;left:50%;transform:translateX(-50%);z-index:4;background:#14292eee;color:#ffe2a3;border:1px solid #dbaa5e;border-radius:5px;padding:4px 12px;font:600 clamp(13px,1.2vw,18px)/1.25 system-ui;white-space:nowrap;pointer-events:none}
@@ -1651,7 +1652,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
   & #goLab:before{display:none}
  }
 }
-@media (max-width:700px) and (orientation:portrait), (max-width:559px), (min-width:560px) and (max-height:440px){
+@media (max-width:700px) and (orientation:portrait), (max-width:559px), (min-width:560px) and (max-height:539px){
  #lab[data-mode=result] .recruit:has(#command:not([hidden])){
   row-gap:3px;padding:8px;
   & #phase{display:none}
@@ -1685,7 +1686,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
   & #report,& .actions{grid-row:4}
  }
 }
-@media (min-width:560px) and (max-height:440px){
+@media (min-width:560px) and (max-height:539px){
  #lab[data-mode=result] .recruit:has(#command:not([hidden])){
   grid-template-rows:13px minmax(0,1fr) 28px 32px;
   & #command{grid-row:2;gap:3px;container:result-summary / size}
@@ -1699,8 +1700,30 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
   }
   & #cmdFoot{font-size:10px}
   & #cmdFoot .trigger-counts{gap:1px 4px}
+  & #command:has(.trigger-counts){gap:2px}
+  @container result-summary (height < 150px){
+   & #cmdHero:has(~ #cmdFoot .trigger-counts){min-height:32px}
+   & #cmdRanks:has(~ #cmdFoot .trigger-counts) canvas{height:18px}
+  }
   & #labInfo{grid-area:3/1/4/-1}
   & #report,& .actions{grid-row:4}
+ }
+}
+@media (min-width:701px) and (min-height:540px){
+ #lab[data-mode=result] #command:has(.trigger-counts){
+  container:result-summary / size;
+  @container result-summary (height < 270px){
+   & #cmdHero{min-height:58px;padding:3px}
+   & #cmdIcon{width:40px;flex-basis:40px;height:46px}
+   & #cmdRanks{gap:2px}
+   & #cmdRanks canvas{height:24px}
+  }
+  @container result-summary (height < 205px){
+   & #cmdSummary{display:none}
+   & #cmdHero{min-height:46px}
+   & #cmdIcon{height:36px}
+   & #cmdRanks canvas{height:20px}
+  }
  }
 }
 
@@ -15369,19 +15392,22 @@ const SeriesUI=(()=>{
   }));
   $('cmdRanks').hidden=!data.ranks?.length;
   $('cmdRanks').dataset.heading=L('누적 피해','Damage dealt','累计伤害','累計傷害');
-  part('cmdFoot',[data.foot,data.triggers],()=>{
+  part('cmdFoot',[data.foot,data.triggers,data.remaining],()=>{
    const parts=data.foot.map(span);
    if(data.triggers?.length){
     const counts=parts.at(-1);
     counts.className='trigger-counts';
-    for(const {role,n} of data.triggers.slice(0,3)){
+    for(const {role,n} of data.triggers){
      const chip=span(allyName(role)+' ×'+n);
      chip.dataset.role=role;
      counts.append(chip);
     }
-    if(data.triggers.length>3){
-     const more=data.triggers.length-3;
-     counts.append(span(L('외 '+more+'명',more+' more','另'+more+'人','另'+more+'人')));
+    if(data.remaining){
+     const more=data.remaining;
+     const tail=document.createElement('span');
+     tail.className='trigger-tail';
+     tail.append(counts.lastElementChild,span(L('외 '+more+'명',more+' more','另'+more+'人','另'+more+'人')));
+     counts.append(tail);
     }
    }
    return parts;
@@ -15447,6 +15473,10 @@ const SeriesUI=(()=>{
    foot:shownHits?[(isles()?L("해일로 전사","Fallen to wave","海啸阵亡","海嘯陣亡"):L("포격으로 전사","Fallen to barrage","炮击阵亡","砲擊陣亡")),shownHits.filter(h=>h.lethal).length+L("명",shownHits.filter(h=>h.lethal).length===1?" unit":" units","人","人")]:death?[L("첫 전사 시각","First casualty at","首次阵亡时间","首次陣亡時間"),death.tick/4+L("초","s","秒","秒")]:
     [L("직전 적 공격","Latest enemy attack","敌方上次攻击","敵方上次攻擊"),source?(source.boss?L("보스","Boss","首领","首領"):roleName(source.role)):L("아직 없음","None yet","暂无","暫無")]});
  }
+ const wideResult=matchMedia('(min-width:1280px) and (min-height:720px)');
+ wideResult.addEventListener('change',()=>{
+  if(mode==='result'&&outcome)commandResult();
+ });
  function commandResult(){
   const ranks=outcome.units.filter(u=>!u.side).sort((a,b)=>(b.damage||0)-(a.damage||0)).slice(0,3)
    .map(u=>({role:u.role,damage:u.damage||0}));
@@ -15460,9 +15490,11 @@ const SeriesUI=(()=>{
    foot.push(L('3★ 발동 ','3★ triggers ','3★ 触发 ','3★ 觸發 ')+total);
   }
   const hint=run.field&&fallen?journal.cause(fallen)+' · '+fallen.tick/4+L('초','s','秒','秒'):term(run.retryHint);
+  // Reserve the sixth slot for the remainder only when there are more than six.
+  const shown=triggers.slice(0,wideResult.matches?(triggers.length>6?5:6):3);
   command({role:fallen?.role||ranks[0]?.role,
    title:fallen?L("첫 전사 · ","First fallen · ","首位阵亡 · ","首位陣亡 · ")+allyName(fallen.role):outcome.win===null?L("무승부","Draw","平局","平局"):L("최다 피해","Top damage","最高伤害","最高傷害"),
-   sub:hint||(ranks[0]?allyName(ranks[0].role)+' · '+BattleFeedback.damageText(ranks[0].damage):L("전투 종료","Battle over","战斗结束","戰鬥結束")),retryHint:!!hint,ranks,triggers,
+   sub:hint||(ranks[0]?allyName(ranks[0].role)+' · '+BattleFeedback.damageText(ranks[0].damage):L("전투 종료","Battle over","战斗结束","戰鬥結束")),retryHint:!!hint,ranks,triggers:shown,remaining:triggers.length-shown.length,
    summary:[L("피해 기여도","Damage dealt","伤害贡献","傷害貢獻"),L("상위 ","Top ","前 ","前 ")+ranks.length+L("명",ranks.length===1?" unit":" units","人","人")],foot});
  }
  function controls(state){
