@@ -1520,6 +1520,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 .honor-sheet #details p{margin:3px 0}
 .honor-sheet #details>h3,.honor-sheet #details>p:not(.mastery-entry){grid-column:1/-1}
 .clear-sheet #sheetTitle small{display:block;margin-top:5px;color:#98ecde;font:600 15px/1.3 Gal,sans-serif}
+#sheetTitle small.merit-summary{display:block;margin-top:5px;color:var(--gold);font:600 15px/1.3 Gal,sans-serif;overflow-wrap:anywhere}
 .clear-sheet #details{padding-bottom:12px}
 #details>.ticket-reward{display:block;color:var(--gold);margin-bottom:4px}
 @media(max-height:539px),(max-width:600px){
@@ -11013,7 +11014,7 @@ const Arena=(()=>{
 
 // Expedition decisions and records share a modal so the board stays usable
 // on narrow phones. None of these views run a second combat simulation.
-function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,intervene,scanCue,getGuide,setGuide,campaignMode=false,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,trainingOptions,pactLimit,getLastReceipt,getReceipt,getCodex,finalCandidates,inscribe,getHonors,focusRole,showTitle,shelf}){
+function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,intervene,scanCue,getGuide,setGuide,campaignMode=false,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,trainingOptions,pactLimit,getLastReceipt,getReceipt,replacementMerit,getCodex,finalCandidates,inscribe,getHonors,focusRole,showTitle,shelf}){
  const layer=$('layer'),choices=$('choices'),details=$('details');
  const places=[
   {name:L("왕가의 성문","Royal Gate","王城之门","王城之門"),note:L("잿불 왕관이 깨진 밤, 성문 아래 서약의 성물이 깨어났습니다. 봉인된 병사를 불러 왕도로 향하세요.","When the Ember Crown shattered, an oath relic awoke beneath the gate. Summon sealed soldiers and march to the capital.","余烬王冠破碎之夜，城门下的誓约圣物苏醒了。召唤封印的士兵，进军王都。","餘燼王冠破碎之夜，城門下的誓約聖物甦醒了。召喚封印的士兵，進軍王都。")},
@@ -11340,9 +11341,18 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   option('back',L("수첩으로","Back to Journal","返回手册","返回手冊"),L("현재 원정 보기","View current expedition","查看当前远征","查看目前遠征"),'reset',book);
  }
  function receiptLine(r){
-  return [L('기본','Base','基础','基礎')+' '+r.base,L('보스','Boss','首领','首領')+' '+r.boss,
-   L('규약','Pact','契约','契約')+' '+r.pact,L('각인','Codex','刻印','刻印')+' '+r.inscription,
-   r.retroactive&&L('소급','Back pay','补发','補發')+' '+r.retroactive].filter(Boolean).join(' + ')+' = '+r.total;
+  return [[L('기본','Base','基础','基礎'),r.base],[L('보스','Boss','首领','首領'),r.boss],
+   [L('규약','Pact','契约','契約'),r.pact],[L('각인','Codex','刻印','刻印'),r.inscription],
+   [L('소급','Back pay','补发','補發'),r.retroactive]]
+   .filter(([,amount])=>amount).map(([name,amount])=>name+' '+amount).join(' + ');
+ }
+ function meritSummary(amount,balance,preview=false){
+  const summary=document.createElement('small');
+  summary.className='merit-summary';
+  const gain=preview?L('교체 시 전훈','Merit','重开战功','重開戰功'):L('이번 전훈','Merit earned','本次战功','本次戰功');
+  const available=preview?L('예정 잔액','New balance','重开后余额','重開後餘額'):L('사용 가능','Available','可用','可用');
+  summary.textContent=(amount==null?'':gain+' +'+amount+' · ')+available+' '+balance;
+  $('sheetTitle').append(summary);
  }
  function trainingEntry(){
   if(!getRun().variants)return;
@@ -11403,7 +11413,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   line(regionNames[run.region]+' · '+place(run.level).note);
   line(L("보유 전훈 · ","Total merit · ","战功总计 · ","戰功總計 · ")+(getMerit?.()??0));
   const last=getLastReceipt?.();
-  if(last?.total)line(L('지난 원정 · ','Last expedition · ','上次远征 · ','上次遠征 · ')+receiptLine(last));
+  if(last?.total)line(L('지난 원정 · ','Last expedition · ','上次远征 · ','上次遠征 · ')+receiptLine(last)+' = '+last.total);
   if(run.seriesVersion)option('shelf',SeriesUI.title,'','star',shelf);
   trainingEntry();
   if(run.variants)milestones();
@@ -11483,6 +11493,10 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
     return;
    }
    open(L("새 12전 원정","New Twelve-Battle Campaign","新十二战远征","新十二戰遠征"),L("현재 원정을 종료하고 네 지역의 첫 전투부터 다시 시작합니다.","End this expedition and restart at the first battle of four regions.","结束当前远征，从四个地区的第一战重新开始。","結束目前遠征，從四個地區的第一戰重新開始。"));
+   if(replacementMerit){
+    const {added,balance}=replacementMerit();
+    meritSummary(added,balance,true);
+   }
    option('reset',L("새 원정 시작","Start New Campaign","开始新远征","開始新遠征"),L("현재 원정의 승리 전훈을 정산합니다.","Settle merit earned from victories in this run.","结算本次远征获胜战功。","結算本次遠征獲勝戰功。"),'reset',()=>startRun());
    if(getRun().variants)option('story',CrownStory.title,L('왕도에서 이야기 다시 시작','Restart the story at the royal gate','从王城门前重新开始故事','從王城門前重新開始故事'),'flag',()=>startRun(0,false,true));
    pacts();
@@ -11540,9 +11554,12 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   }else codexSlots();
   if(run.story)line(CrownStory.reward(run),'strong');
   else if(final)line(L("천륜의 대사제가 물러나고 네 지역의 봉인이 다시 이어집니다.","The High Priest retreats and the seals of all four regions reconnect.","天轮大祭司退去，四地封印重新相连。","天輪大祭司退去，四地封印重新相連。"));
-  if(final&&getReceipt?.())line(receiptLine(getReceipt()));
-  if(final)line(L("완주 전훈 +110 · 현재 보유 ","Clear merit +110 · Current total ","通关战功 +110 · 当前总计 ","通關戰功 +110 · 目前總計 ")+(getMerit?.()??0));
-  else if(run.chapter===0)line(L("9인대를 이끌던 한 병종이 최대 3장을 지닌 선봉으로 새 5인대에 합류합니다. 장치는 새로 고르고, 유물은 유지됩니다.","One class from your nine-soldier company leads a new five-soldier company with up to 3 copies. Choose a new device; keep your relics.","从九人队中选择一个兵种，最多携带3张，作为新五人队的先锋。重新选择装置，保留遗物。","從九人隊中選擇一個兵種，最多攜帶3張，作為新五人隊的先鋒。重新選擇裝置，保留遺物。"));
+  if(final){
+   const receipt=getReceipt?.();
+   meritSummary(receipt?.total||null,getMerit());
+   const breakdown=receipt&&receiptLine(receipt);
+   if(breakdown)line(breakdown).className='merit-breakdown';
+  }else if(run.chapter===0)line(L("9인대를 이끌던 한 병종이 최대 3장을 지닌 선봉으로 새 5인대에 합류합니다. 장치는 새로 고르고, 유물은 유지됩니다.","One class from your nine-soldier company leads a new five-soldier company with up to 3 copies. Choose a new device; keep your relics.","从九人队中选择一个兵种，最多携带3张，作为新五人队的先锋。重新选择装置，保留遗物。","從九人隊中選擇一個兵種，最多攜帶3張，作為新五人隊的先鋒。重新選擇裝置，保留遺物。"));
   else line(L("현재 보유한 병종 하나를 다음 지역으로 이월합니다. 수량은 최대 3장으로 정규화됩니다.","Carry one owned class into the next region. Its count is capped at 3 cards.","选择一类当前拥有的兵种带往下一区域，数量上限为3张。","選擇一類目前擁有的兵種帶往下一區域，數量上限為3張。"));
   for(const region of ['crown','isles','mist','temple']){
    if(!final&&region!==run.region)continue;
@@ -16128,6 +16145,17 @@ const SeriesUI=(()=>{
   legacySlot=slot;legacyDone=false;guideSpace=false;outcome=null;selected=null;
   $('inscribed').textContent='';run=next;run.manual=true;firstReadyRoles.clear();plan();showMachine();restoreCompletion();
  }
+ // Preview and confirmation use the same calculation. Inscriptions may
+ // already have been credited during this expedition.
+ function settlement(){
+  const payment=growth()?Progress.update(profile,earned,codex,run,true,settled):null;
+  const total=payment?.earned??(earned+(settled?0:payout()));
+  return {payment,total};
+ }
+ function replacementMerit(){
+  const {total}=settlement(),added=total-earned;
+  return {added,balance:getMerit()+added};
+ }
  function startRun(pact=0,ritual=false,story=false){
   if(training||storageLocked)return;
   sessionActive=true;
@@ -16136,8 +16164,8 @@ const SeriesUI=(()=>{
   if(finalCandidates().length){journal.reward();return}
   const next=story?CrownStory.start():newCampaign(Date.now(),pact,ritual);
   try{
-   const payment=growth()?Progress.update(profile,earned,codex,run,true,settled):null;
-   storeMain(next,payment?.earned??(earned+(settled?0:payout())),false,Inscriptions.fresh(codex.roles),
+   const {payment,total}=settlement();
+   storeMain(next,total,false,Inscriptions.fresh(codex.roles),
     payment&&{...payment,receipt:Progress.empty()},payment?.receipt??null);
    lastReceipt=payment?.receipt;
   }
@@ -16236,7 +16264,7 @@ const SeriesUI=(()=>{
  }
  const journal=expeditionJournal({showTitle:() => frontDoor?.title(),getRun:()=>run,portrait,roleName,startRun,intervene,
   scanCue:id=>scanCues.find(b=>b.id===id)?.cue,
-  campaignMode:true,shelf,getLastReceipt:()=>lastReceipt,getHonors:()=>honors,focusRole,trainingOptions,pactLimit,getReceipt:()=>growth()?profile.receipt:null,getCodex,finalCandidates,inscribe,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,
+  campaignMode:true,shelf,getLastReceipt:()=>lastReceipt,getHonors:()=>honors,focusRole,trainingOptions,pactLimit,replacementMerit,getReceipt:()=>growth()?profile.receipt:{total:payout()},getCodex,finalCandidates,inscribe,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,
   getGuide:()=>guideSetting,setGuide,
   next:reward=>{
    if(mode==='result'&&run.chooseReward(reward)){
