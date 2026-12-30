@@ -2678,6 +2678,52 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #labGrid button:not(.stacked) b{left:80%;top:-26%}
 }
 
+/* Preparation portraits keep their source pixels before and after fusion. */
+#lab[data-series][data-mode=plan] .armyLab{--portrait:28px;--fusion-rail:32px}
+#lab[data-series][data-mode=plan] .armyLab .card .pick>canvas{
+ width:var(--portrait);height:var(--portrait);min-width:var(--portrait);max-width:none;max-height:none;padding:0;grid-area:2/1;align-self:center
+}
+#lab[data-series][data-mode=plan] .armyLab .card .pick{
+ grid-template:auto minmax(0,1fr)/minmax(0,1fr)
+}
+#lab[data-series][data-mode=plan] .armyLab .card .pick>span{grid-area:1/1;padding:1px 0 0;max-width:100%;white-space:nowrap}
+#lab[data-series][data-mode=plan] .armyLab .card .pick:has(.fused-bonus){grid-template:auto minmax(0,1fr) var(--foot,30px)/minmax(0,1fr)}
+#lab[data-series][data-mode=plan] .armyLab .card .pick .fused-bonus{grid-area:3/1;max-width:none;padding:0;align-self:center}
+@media(min-width:701px),(min-width:560px) and (orientation:landscape){
+ #lab[data-series][data-mode=plan] .armyLab{--portrait:16px;--name-size:10px}
+ #lab[data-series][data-mode=plan] .armyLab[data-layout=single]{--portrait:28px;--name-size:11px}
+ #lab[data-series][data-mode=plan] .armyLab .card:has(.fuse:not(:empty)){
+  grid-template:minmax(0,1fr)/minmax(0,1fr) var(--fusion-rail);gap:0
+ }
+ #lab[data-series][data-mode=plan] .deck .armyLab .card .fuse:enabled{min-width:30px;flex-direction:column;font-size:10px;gap:1px}
+ #lab[data-series][data-mode=plan] .armyLab .card .pick:has(.fused-bonus){
+  grid-template:auto minmax(0,1fr)/minmax(0,1fr);padding-right:var(--fusion-rail)
+ }
+ #lab[data-series][data-mode=plan] .armyLab .card .pick .fused-bonus{
+  position:absolute;grid-area:auto;align-self:stretch;right:0;top:0;bottom:0;width:var(--fusion-rail);display:flex;align-items:center;justify-content:center;font-size:10px;overflow-wrap:anywhere
+ }
+ #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card .pick>span{line-height:1;padding:1px 0 0}
+ #lab[data-series][data-mode=plan] .armyLab .card .pick b{top:auto;bottom:1px;right:1px;font-size:9px;padding:0}
+ #lab[data-series][data-mode=plan] .armyLab .card .pick:has(.fused-bonus) b{right:calc(var(--fusion-rail) + 1px)}
+ #lab[data-series][data-mode=plan] .armyLab .card .codex-mark.lit{top:auto;bottom:1px;left:1px;font-size:9px}
+ #lab[data-series][data-mode=plan] .armyLab .card:not(.reserve) .pick:before{top:14px;left:1px}
+}
+@media(min-width:900px) and (min-height:500px){
+ #lab[data-series][data-mode=plan] .armyLab{--portrait:28px}
+}
+@media(min-width:1000px) and (min-height:640px){
+ #lab[data-series][data-mode=plan] .armyLab{--portrait:28px;--name-size:13px;--fusion-rail:44px}
+ #lab[data-series][data-mode=plan] .deck .armyLab .card .fuse:enabled,
+ #lab[data-series][data-mode=plan] .armyLab .card .pick .fused-bonus{font-size:12px}
+ #lab[data-series][data-mode=plan] .armyLab[data-layout=single]{--portrait:56px;--name-size:15px}
+ #lab[data-series][data-mode=plan] .armyLab .card .pick>span{padding-top:3px}
+ #lab[data-series][data-mode=plan] .armyLab .card .pick b{font-size:12px}
+ #lab[data-series][data-mode=plan] .armyLab .card .codex-mark.lit{font-size:11px}
+}
+@media(max-width:360px) and (orientation:portrait){
+ #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]){--portrait:16px}
+}
+
 /* Hard, stepped bevels share the bronze and blue-black ramps of the vault. */
 body:not(.front-visible,.front-boot):has(#lab[data-region]){background:#110f20}
 #lab[data-region]{
@@ -11640,12 +11686,10 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
    if(x+dx>=0&&x+dx<9&&y+dy>=0&&y+dy<10&&!cells[index+dx+dy*9].hidden)focus(cells[index+dx+dy*9]);
    return;
   }
-  const box=controlRect(active),x=box.x+box.width/2,y=box.y+box.height/2;
   const horizontal=direction==='left'||direction==='right',sign=direction==='left'||direction==='up'?-1:1;
   // Deployed and reserve cards share a grid in recruitment order. Triggers
   // can still jump between the groups, but arrows follow adjacent cards.
   const roster=id=>id==='#labTeam'||id==='#bench';
-  const items=roster(group.id)?list.filter(g=>roster(g.id)).flatMap(g=>g.items):group.items;
   // Keep up/down between portrait and fuse even when the compact layout
   // puts them side by side. Left/right always travels between troops.
   const card=active.closest('.card');
@@ -11653,15 +11697,28 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
    const partner=card.querySelector(direction==='down'?'.fuse':'.pick');
    if(partner!==active&&visible(partner)){focus(partner);return}
   }
-  const activeCard=horizontal&&roster(group.id)?card:null;
-  const candidates=items.filter(element=>element!==active&&!activeCard?.contains(element)&&
-   !(activeCard&&element.matches('.fuse'))).map(element=>{
+  if(card&&roster(group.id)){
+   const box=card.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;
+   const candidates=list.filter(g=>roster(g.id)).flatMap(g=>g.items)
+    .filter(element=>element.matches('.pick')&&element.closest('.card')!==card)
+    .map(element=>{
+     const rect=element.closest('.card').getBoundingClientRect();
+     const dx=rect.x+rect.width/2-x,dy=rect.y+rect.height/2-y;
+     return {element,forward:(horizontal?dx:dy)*sign,
+      cross:Math.abs(horizontal?dy:dx),limit:Math.min(horizontal?box.height:box.width,horizontal?rect.height:rect.width)/2};
+    }).filter(candidate=>candidate.forward>2&&candidate.cross<candidate.limit)
+    .sort((a,b)=>a.forward-b.forward);
+   if(candidates.length)focus(candidates[0].element);
+   return;
+  }
+  const box=controlRect(active),x=box.x+box.width/2,y=box.y+box.height/2;
+  const candidates=group.items.filter(element=>element!==active).map(element=>{
    const rect=controlRect(element),dx=rect.x+rect.width/2-x,dy=rect.y+rect.height/2-y;
    const forward=(horizontal?dx:dy)*sign,cross=Math.abs(horizontal?dy:dx);
    return {element,forward,score:forward+cross*3};
   }).filter(candidate=>candidate.forward>2).sort((a,b)=>a.score-b.score);
   if(candidates.length)focus(candidates[0].element);
-  else if(!roster(group.id)){
+  else{
    const index=group.items.indexOf(active)+sign;
    if(group.items[index])focus(group.items[index]);
   }
@@ -13927,7 +13984,7 @@ const SeriesUI=(()=>{
    Math.max(Math.abs(ally.pos%9-pos%9),Math.abs(Math.floor(ally.pos/9)-Math.floor(pos/9)))===1){
    mark(ally.pos,'previewLink','active');mark(pos,'previewLink','active');
    const from=cells[pos].querySelector('.preparation-floor');
-   const toward=cells[ally.pos].querySelector('.preparation-floor');
+   const toward=cells[ally.pos]?.querySelector('.preparation-floor');
    if(!from||!toward)continue;
    const link=(floor,dx,dy)=>{
     const stroke=document.createElement('span');stroke.className='preparation-link';
