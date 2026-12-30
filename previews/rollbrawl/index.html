@@ -12221,6 +12221,25 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
    if(group.items[index])focus(group.items[index]);
   }
  }
+ function reserveTarget(){
+  const tiles=[...lab.querySelectorAll('#labGrid button')];
+  const lane=tiles.find(t=>t.matches('[data-thrust-lane].deployable'));
+  if(lane)return lane;
+  const zone=tiles.find(t=>t.matches('[data-story-zone].deployable'));
+  if(zone){
+   const center=zone.dataset.storyZone==='rear'?76:tiles[49]?.dataset.storyZone?49:58;
+   return tiles[center].matches('[data-story-zone].deployable')?tiles[center]:zone;
+  }
+  // Prefer a placement over a swap, measured in D-pad steps from the last ally.
+  const start=recentFriendly??49;
+  let nearest,distance=Infinity;
+  tiles.forEach((tile,i)=>{
+   if(!tile.matches('.deployable')||!visible(tile))return;
+   const steps=Math.abs(i%9-start%9)+Math.abs(Math.floor(i/9)-Math.floor(start/9));
+   if(steps<distance){nearest=tile;distance=steps}
+  });
+  return nearest||[tiles[start],tiles[49],...tiles].find(t=>t?.matches('.swap')&&visible(t));
+ }
  function activate(element){
   if(!visible(element))return;
   const retry=element.id==='goLab'&&lab.dataset.mode==='result'&&
@@ -12231,15 +12250,7 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   if(controlled&&(element.matches('#drawLab,#drawRest')&&!reserve||element.matches('#fuseAll,.fuse')))
    pendingFlow={origin:element,kind:element.matches('#fuseAll,.fuse')?'fuse':'draw'};
   element.click();
-  if(reserve){
-   const tiles=[...lab.querySelectorAll('#labGrid button')];
-   const zone=tiles.find(t=>t.matches('[data-story-zone].deployable'));
-   const center=zone?.dataset.storyZone==='rear'?76:tiles[49]?.dataset.storyZone?49:58;
-   const lane=tiles.find(t=>t.matches('[data-thrust-lane].deployable'));
-   focus(lane||(zone?(tiles[center].matches('[data-story-zone].deployable')?tiles[center]:zone):
-    tiles[recentFriendly]?.matches('.deployable,.swap')?tiles[recentFriendly]:
-    tiles[49]?.matches('.deployable,.swap')?tiles[49]:lab.querySelector('#labGrid .deployable,#labGrid .swap')));
-  }
+  if(reserve)focus(reserveTarget());
   if(placing)focus(lab.querySelector('button.story-cue')||
    (document.getElementById('goLab').disabled?lab.querySelector('#bench .pick'):document.getElementById('goLab')));
   if(retry&&lab.dataset.mode==='plan')focus(retryCell());
@@ -12871,6 +12882,8 @@ const LessonFocus=(()=>{
    // Keep every legal tile and all enemy range indicators available.
    windowAt(r,1,1,true);
    windowAt(rect('#formationDrill'),1,.85);
+   // Keep the selected guard's reach or recorded cause of death legible.
+   if(!training)windowAt(rect('#labInfo:is(.reserve-info,.last-fall)'),2);
    windowAt(box(dragging||find('.pick.chosen')),2);
   }else if(training){
    for(const button of lab.querySelectorAll('.tutorial-target'))windowAt(box(button),2,1,true);
@@ -13118,9 +13131,21 @@ const CrownStory=(()=>{
    }
    if(mode==='result')return step('retry',L('불씨는 아직 살아 있어요.','We still have the ember.','火种还在。','火種還在。'),L('무료로 재배치하고 다시 도전하세요.','Reposition and retry for free.','免费调整部署，再战一次。','免費調整部署，再戰一次。'),'#goLab');
    if(mode==='play')return step('battle',opening?L('성문을 지켜요!','Hold the gate, Captain!','队长，守住城门！','隊長，守住城門！'):dialogue,opening?L('자동 전투입니다. 붉은 적을 모두 쓰러뜨리면 승리합니다.','Your troops fight automatically. Defeat every red enemy to win.','士兵会自动战斗。消灭所有红色敌人即可获胜。','士兵會自動戰鬥。消滅所有紅色敵人即可獲勝。'):'');
-   if(browsing)return step('workshop',L('아이템은 뽑기권으로 얻어요.','Item tickets buy shards.','用装备券抽取碎片。','用裝備券抽取碎片。'),L('남긴 돈은 승리 후 이월됩니다.','Save coins for the next battle or spend them here.','剩余金币可带入下一战。','剩餘金幣可帶入下一戰。'));
+   if(browsing){
+    const price=Hall.price[run.counter];
+    if(run.counter==='relics')return step('workshop',
+     L('유물 뽑기 1회 · '+price+'코인','Relic draw · '+price+' coins','抽取一次遗物 · '+price+'金币','抽取一次遺物 · '+price+'金幣'),
+     L('유물 효과는 원정 끝까지 쌓입니다.','Relic effects stack until the expedition ends.','遗物效果可叠加，持续至远征结束。','遺物效果可疊加，持續至遠征結束。'));
+    if(Foundry.enabled(run))return step('workshop',
+     L('아이템권 한 장으로 조각 하나를 뽑아요.','One item ticket draws one shard.','一张装备券抽取一枚碎片。','一張裝備券抽取一枚碎片。'),
+     L('대장간에서 장착하거나 두 조각을 합치세요.','Use the Forge to equip a shard or combine two.','在锻造中装备碎片，或合成两枚碎片。','在鍛造中裝備碎片，或合成兩枚碎片。'));
+    return step('workshop',L('개조 뽑기 1회 · '+price+'코인','Mod draw · '+price+' coins','抽取一次改装 · '+price+'金币','抽取一次改裝 · '+price+'金幣'));
+   }
    if(selected&&run.team.includes(selected))return step('move',L('어디로 갈까요, 대장?','Where do you need us, Captain?','队长，要我们去哪里？','隊長，要我們去哪裡？'),guide&&!level?roleTip(selected,run):L('빈칸으로 옮기거나 아군과 교대하세요.','Move to an empty tile or swap with an ally.','可移到空位或与友军交换。','可移到空位或與友軍交換。'));
-   if(selected&&run.bench.includes(selected)&&run.vacancies)return step('place',L('아군 빈칸을 골라 주세요.','Choose an empty allied tile.','请选择己方空位。','請選擇己方空位。'),guide&&!level?roleTip(selected,run):L('아군 빈칸을 골라 주세요.','Pick an empty allied tile.','请选择己方空位。','請選擇己方空位。'));
+   if(selected&&run.bench.includes(selected)&&run.vacancies){
+    const place=L('아군 빈칸을 골라 주세요.','Choose an empty allied tile.','请选择己方空位。','請選擇己方空位。');
+    return guide&&!level?step('place',place,roleTip(selected,run)):step('place',cardName(selected,run),place);
+   }
    if(selected&&run.bench.includes(selected))return step('reserve',L('제가 누구를 대신할까요?','Who should I relieve?','让我替换谁？','讓我替換誰？'),L('교대할 아군을 고르세요.','Pick a deployed ally to swap with this reserve.','选择一名上场的友军与替补交换。','選擇一名上場的友軍與替補交換。'));
    if(guide&&opening&&coins===9&&run.team.length<2&&run.bench.length){
     const next=['창','궁'].map(role=>run.bench.find(u=>u.role===role)).find(Boolean)||run.bench[0];
