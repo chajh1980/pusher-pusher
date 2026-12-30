@@ -16274,12 +16274,13 @@ const SeriesUI=(()=>{
  new ResizeObserver(()=>{
   if(run&&mode==='plan'&&!$('drawLab').hidden)showMachine();
  }).observe(glass);
- new ResizeObserver(()=>{
+ function refreshArena(){
   if(!run)return;
   CrownMini.sync();
   Arena.render(run.level,run.region);
   if(mode==='result')paintBattle(outcome.frames.length-1);
- }).observe($('scenery'));
+ }
+ new ResizeObserver(refreshArena).observe($('scenery'));
  Promise.all([Arena.ready]).then(()=>{
   let previous;
   try{
@@ -16319,6 +16320,9 @@ const SeriesUI=(()=>{
   }
   function continueRun(){
    sessionActive=true;
+   // The title hides the board. Restore its grid and final frame together,
+   // before the first resize notification after Continue.
+   if(mode==='result')refreshArena();
    if(mode==='play'&&menuPaused&&paused)$('pause').click();
    menuPaused=false;save();
   }
