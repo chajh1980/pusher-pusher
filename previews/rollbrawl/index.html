@@ -829,6 +829,15 @@ body.front-visible #lab{display:none}
 .fd-option:focus:before,.fd-option:focus:after{opacity:1}
 .fd-option:focus small{color:#684025}
 .fd-copy,.fd-control,.fd-storage{font:500 16px/1.5 system-ui,sans-serif;color:#fff4de;margin:12px 0}
+#frontDoor[data-screen=controls] .fd-brand{display:none}
+#frontDoor[data-screen=controls] .fd-content{justify-content:center}
+#frontDoor[data-screen=controls] .fd-shade{background:linear-gradient(90deg,#0b1426e6,#0b1426b8 36%,transparent 64%)}
+.fd-control{margin:0;padding:6px 0;border-top:1px solid #ffe2a22e;text-wrap:pretty}
+.fd-control kbd{font:700 .92em system-ui,sans-serif;color:#ffdf96;white-space:nowrap}
+@media(max-width:700px){
+ #frontDoor[data-screen=controls] .fd-shade{background:#0b1426b8}
+}
+body:has(#layer:not([hidden])) #keyGuide{visibility:hidden}
 .fd-storage{font-size:14px;color:#f5e5c5}
 .fd-footer{position:absolute;left:var(--menu-inset);width:var(--menu-span);bottom:3dvh;color:#f7e3c3;font:500 14px/1.4 system-ui,sans-serif;white-space:pre;text-align:center}
 #menuBtn{font-size:22px;line-height:1;width:36px;height:36px}
@@ -11273,14 +11282,13 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   option('back',L("수첩으로","Back to Journal","返回手册","返回手冊"),L("원정 현황 보기","View expedition status","查看远征状态","查看遠征狀態"),'reset',book);
  }
  function guide(){
-   if(getRun().seriesVersion)open(L('원정 방법','How to Play','远征指南','遠征指南'),L('시리즈 선택 후 뽑기','Choose a series by its guards (C / L3). Each turn costs one shared coin. After the first victory, LB / RB cycles all five drums. Relics cost three coins and shards use item tickets.','按守军选择系列（C / L3），每次消耗一枚共享金币。首胜后 LB / RB 可切换五台机器。遗物消耗三枚金币，碎片使用装备券。','按守軍選擇系列（C / L3），每次消耗一枚共享金幣。首勝後 LB / RB 可切換五台機器。遺物消耗三枚金幣，碎片使用裝備券。'));
+   if(getRun().seriesVersion)open(L('원정 방법','How to Play','远征指南','遠征指南'),L('L3 또는 C로 시리즈 선택 후 뽑기','Choose a series by its guards (C / L3). Each turn costs one shared coin. After the first victory, choose from five drums. Relics cost three coins and shards use item tickets.','按守军选择系列（C / L3），每次消耗一枚共享金币。首胜后可切换五台机器。遗物消耗三枚金币，碎片使用装备券。','按守軍選擇系列（C / L3），每次消耗一枚共享金幣。首勝後可切換五台機器。遺物消耗三枚金幣，碎片使用裝備券。'));
    else open(L("원정 방법","How to Play","远征指南","遠征指南"),getRun().stock?L("첫 승리 후 기계 세 대를 한 지갑으로 씁니다. 병종 1, 유물 3, 개조 2코인입니다.","After the first win, share 10 coins across three machines. Troops cost 1, relics 3 and mods 2.","首胜后，三台机器共用10枚金币。招募1枚，遗物3枚，改装2枚。","首勝後，三台機器共用10枚金幣。招募1枚，遺物3枚，改裝2枚。"):L("매 전투 10코인으로 병사를 모집합니다. 한 번에 여러 알이 나와도 1코인입니다. 다 쓰면 전투를 시작할 수 있습니다.","Recruit with 10 coins each battle. Even multiple capsules cost only 1 coin per spin. Spend all coins to start battle.","每场战斗用10枚金币招募。一次掉出多颗胶囊也只花1枚。花完金币后即可开战。","每場戰鬥用10枚金幣招募。一次掉出多顆膠囊也只花1枚。花完金幣後即可開戰。"));
    if(getRun().stock&&!getRun().seriesVersion){
     line(L('병종 5종부터 이월하거나 유물과 개조를 뽑으세요. 전투 전에는 이월을 취소할 수 있습니다.','With 5 classes, draw relics or mods, or use Save & deploy to keep coins for the next battle. Reopen before fighting to spend them.','集齐5个兵种后可抽取遗物、改装或存钱布阵。开战前可继续抽取。','集齊5個兵種後可抽取遺物、改裝或存錢布陣。開戰前可繼續抽取。'));
     line(L('유물과 장갑판은 원정 동안 유지됩니다. 태엽 1개와 추가 기력 2까지 이월합니다.','Relics stack. Equip plates by class in Kit. Both last this expedition. Keep up to 1 spring and 2 bonus energy for the next battle.','遗物可叠加。在库存中为兵种装备甲片，两者都持续整次远征。可保留1个发条和2点额外能量。','遺物可疊加。在庫存中為兵種裝備甲片，兩者都持續整次遠征。可保留1個發條和2點額外能量。'));
-    if(document.body.dataset.input==='pad')line(L('기계 선택 중 LB/RB 기계 · LT/RT 영역','While shopping, LB/RB switch machines and LT/RT move between areas.','抽取时 LB/RB 切换机器，LT/RT 切换区域。','抽取時 LB/RB 切換機器，LT/RT 切換區域。'));
    }
-   if(document.body.dataset.input==='pad')line(L("십자키·왼쪽 스틱 이동　A 선택　B 취소　X 진행　Y 수첩　LB·RB 영역 전환　LT·RT 스크롤","D-pad/left stick: move · A: select · B: cancel · X: advance · Y: journal · LB/RB: area · LT/RT: scroll","方向键/左摇杆：移动 · A：选择 · B：取消 · X：继续 · Y：手册 · LB/RB：切换区域 · LT/RT：滚动","方向鍵/左搖桿：移動 · A：選擇 · B：取消 · X：繼續 · Y：手冊 · LB/RB：切換區域 · LT/RT：捲動"));
+   if(document.body.dataset.input==='pad')for(const text of expeditionControlHelp(!!getRun().seriesVersion))line(text);
    if(document.body.dataset.input==='keys')line(L("방향키 이동　Enter 선택　Esc 취소　Q·E 영역 전환　Page Up·Down 스크롤","Arrows: move · Enter: select · Esc: cancel · Q/E: area · Page Up/Down: scroll","方向键：移动 · Enter：选择 · Esc：取消 · Q/E：切换区域 · Page Up/Down：滚动","方向鍵：移動 · Enter：選擇 · Esc：取消 · Q/E：切換區域 · Page Up/Down：捲動"));
    if(getCodex?.()){
     line(L("기력 3칸","3 Energy","3点能量","3點能量"),'h3');
@@ -12172,6 +12180,18 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
  return press;
 }
 
+// Keep Controls and the journal in sync with the contextual remap in poll().
+function expeditionControlHelp(series=true){
+ return [
+  L('방향키 / 십자키 이동 · Enter / A 선택 · Esc / B 취소','Arrows / D-pad move · Enter / A select · Esc / B back','方向键 / 十字键移动 · Enter / A 选择 · Esc / B 返回','方向鍵 / 十字鍵移動 · Enter / A 選擇 · Esc / B 返回'),
+  L('X 선택·진행 · Y 수첩 · Start 메뉴','X select or advance · Y journal · Start menu','X 选择或继续 · Y 手册 · Start 菜单','X 選擇或繼續 · Y 手冊 · Start 選單'),
+  L('일반 조작 · LB/RB 또는 Q/E로 영역 이동','Normal play · LB/RB or Q/E change areas','一般操作 · LB/RB 或 Q/E 切换区域','一般操作 · LB/RB 或 Q/E 切換區域'),
+  L('기계 탭 표시 중 · LB/RB 기계 전환 · LT/RT 영역 이동','Machine tabs visible · LB/RB machines · LT/RT areas','显示机器选项卡时 · LB/RB 换机器 · LT/RT 换区域','顯示機器分頁時 · LB/RB 換機器 · LT/RT 換區域'),
+  series&&L('시리즈 탭 · L3 또는 C로 전환','Series tabs · L3 or C switches series','系列选项卡 · L3 或 C 切换系列','系列分頁 · L3 或 C 切換系列'),
+  L('R3 / I 정보 보기 · LB/RB 또는 Q/E 병사 전환','R3 / I inspect · LB/RB or Q/E cycle units','R3 / I 查看 · LB/RB 或 Q/E 切换单位','R3 / I 查看 · LB/RB 或 Q/E 切換單位'),
+  L('수첩 · LB/RB 영역 이동 · LT/RT 스크롤 · B 닫기','Journal · LB/RB areas · LT/RT scroll · B close','手册 · LB/RB 换区域 · LT/RT 滚动 · B 关闭','手冊 · LB/RB 換區域 · LT/RT 捲動 · B 關閉')
+ ].filter(Boolean);
+}
 function connectGamepad(press){
  const guide=$('keyGuide');
  function legend(){
@@ -13357,8 +13377,16 @@ function createFrontDoor(api){
   }
   if(mode==='controls'){
    page.replaceChildren();heading(L('원정을 지휘하세요','Command your expedition','指挥您的远征','指揮您的遠征'));
-   line(L('병사를 뽑고, 같은 병사 셋을 합성하세요. 적의 예고를 읽고 자유롭게 배치하세요.','Recruit troops. Merge three of a kind. Read enemy warnings and choose your formation.','招募士兵，合成三个同类。观察敌方预警，自由布阵。','招募士兵，合成三個同類。觀察敵方預警，自由佈陣。'));
-   for(const t of [L('방향키 / 패드 — 이동','Arrows / D-pad — Move','方向键 / 十字键 — 移动','方向鍵 / 十字鍵 — 移動'),L('Enter / A — 선택 · Esc / B — 취소','Enter / A — Select · Esc / B — Back','Enter / A — 选择 · Esc / B — 返回','Enter / A — 選擇 · Esc / B — 返回'),L('X — 진행 · Y — 수첩','X — Advance · Y — Journal','X — 推进 · Y — 手册','X — 推進 · Y — 手冊'),L('Q E / LB RB — 영역 · Start — 메뉴','Q E / LB RB — Area · Start — Menu','Q E / LB RB — 区域 · Start — 菜单','Q E / LB RB — 區域 · Start — 選單')])line(t,'fd-control');
+   line(L('병사를 뽑고 중복을 합성하세요. 적의 예고를 보고 직접 배치하세요.','Recruit troops and fuse duplicates. Check enemy warnings before placing your guards.','招募士兵，合成重复兵种。观察敌方预警，自由布阵。','招募士兵，合成重複兵種。觀察敵方預警，自由佈陣。'));
+   for(const text of expeditionControlHelp()){
+    const row=document.createElement('p');row.className='fd-control';
+    const parts=text.split(/\b(LB\/RB|LT\/RT|Q\/E|Start|D-pad|Enter|Esc|L3|R3|[ABCIXY])\b/);
+    parts.forEach((part,i)=>{
+     if(i%2){const key=document.createElement('kbd');key.textContent=part;row.append(key)}
+     else row.append(part);
+    });
+    page.append(row);
+   }
    button('fdBack',L('돌아가기','Back','返回','返回'),()=>show(controlsReturn));
   }
   focusFirst();
@@ -13368,6 +13396,12 @@ function createFrontDoor(api){
  function press(action){
   if(!visible)return false;
   if(screen==='intro'){skipIntro?.();return true}
+  if(screen==='controls'&&['up','down','pageUp','pageDown'].includes(action)){
+   const page=root.querySelector('.fd-page');
+   const step=action==='up'||action==='down'?48:page.clientHeight*.8;
+   page.scrollBy({top:action==='up'||action==='pageUp'?-step:step,behavior:'instant'});
+   return true;
+  }
   const items=buttons(),index=items.indexOf(document.activeElement);
   if(action==='up'||action==='down'){items[(index+(action==='up'?-1:1)+items.length)%items.length]?.focus()}
   else if(action==='left'||action==='right'){if(document.activeElement?.id==='fdVolume')volume(action==='left'?-1:1);else if(['fdSpeed','fdFast','fdLanguage'].includes(document.activeElement?.id))document.activeElement.click()}
