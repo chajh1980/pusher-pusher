@@ -11952,6 +11952,15 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   return list.flatMap(group=>group.items).find(element=>element.id==='drawLab')||
    list.flatMap(group=>group.items).find(element=>element.id==='goLab')||list[0]?.items[0];
  }
+ function inputTarget(list){
+  // Continue can return to an unfinished formation with no focused button.
+  if(document.activeElement===document.body&&!modal()&&lab.dataset.mode==='plan'&&
+   document.getElementById('balance').textContent==='0'&&document.getElementById('goLab').disabled){
+   const reserve=list.find(group=>group.id==='#bench')?.items.find(item=>item.matches('.pick'));
+   if(reserve)return reserve;
+  }
+  return fallback(list);
+ }
  function preparationTarget(includeFuse){
   return [...lab.querySelectorAll('button.story-cue'),
    document.getElementById('drawLab'),
@@ -12021,7 +12030,7 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
     const cards=list.find(group=>group.id==='#bench')||list.find(group=>group.id==='#labTeam');
     if(!group&&cards){focus(preferred(cards));return}
    }
-   if(!group){focus(fallback(list));return}
+   if(!group){focus(inputTarget(list));return}
   }
   if(group.id==='#labGrid'){
    const cells=Array.from(document.querySelectorAll('#labGrid button')),index=cells.indexOf(active);
@@ -12122,7 +12131,7 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   if(action==='book'){if(!modal())activate(document.getElementById('book'));return}
   if(action==='accept'){
    const list=groups(),active=document.activeElement;
-   activate(list.some(group=>group.items.includes(active))?active:fallback(list));
+   activate(list.some(group=>group.items.includes(active))?active:inputTarget(list));
   }
  }
  document.addEventListener('keydown',event=>{
