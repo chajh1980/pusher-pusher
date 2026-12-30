@@ -2604,6 +2604,13 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab[data-series] nav #viewShelf:not([hidden]){margin-left:auto}
  #lab[data-series] nav #viewShelf:not([hidden]) + #book{margin-left:0}
 }
+/* The machine button spans the tray. Reading a card here must not spend a coin. */
+#lab[data-series][data-mode=plan] .layout .recruit:has(#duel[hidden]) #labInfo.reserve-info{
+ pointer-events:auto;white-space:pre-line
+}
+#lab[data-series][data-mode=plan] .layout .recruit:has(#seriesStrip:not([hidden])):has(#duel[hidden]):has(#scanTitle,#hallInfo:not([hidden])) #labInfo.reserve-info{
+ visibility:visible;bottom:calc(var(--receipt-y) + var(--tray) + 3px);z-index:4
+}
 /* A simultaneous scan owns the tray. Temporarily replace the pool totals with the fusion receipt. */
 @media(min-width:1000px) and (min-height:640px){
  #lab[data-series] .layout .recruit:has(#seriesStrip:not([hidden])):has(#scanTitle):has(.fusion-receipt) #poolMix{visibility:hidden}
@@ -15414,6 +15421,19 @@ const SeriesUI=(()=>{
   });
   $('cmdFoot').hidden=!data.foot.length;
  }
+ function shortAbility(role,secret){
+  if(secret){
+   if(role==='검')return L('옆 적 하나에 45% 추가타','Cleaves a nearby foe for 45% ATK','横斩相邻一敌，造成45%攻击伤害','橫斬相鄰一敵，造成45%攻擊傷害');
+   if(role==='궁')return L('둘째 줄 출전 시 공속 +25%','Row 2 start: +25% attack speed','第二排出战攻速+25%','第二排出戰攻速+25%');
+   return L('양옆에 체력 18% 보호막','Shields both sides for 18% HP','左右友军获得自身生命18%的护盾','左右友軍獲得自身生命18%的護盾');
+  }
+  if(Lang.code!=='en')return term(stats[role][4]).split(' · ').at(-1);
+  return {
+   검:'Faster hits on the same target',골:'Immovable for the first 3s',방:'Takes 40% for allies behind',창:'Pierces 2 cells ahead',
+   기:'Charge 2 cells to stun',궁:'+30% damage at range 4+',폭:'Cross-shaped blast',암:'Leaps to the enemy back line',
+   사:'Heals an adjacent ally for 20',공:'Pulls a rear enemy forward'
+  }[role];
+ }
  function previousResult(){
   const last=run.field&&run.battles[run.level]?.at(-1);
   if(!last||last.win)return null;
@@ -15423,7 +15443,7 @@ const SeriesUI=(()=>{
   if(!death||!stats[death.role])return null;
   const cause=journal.cause(death);
   const detail=cause+' · '+death.tick/4+L('초','s','秒','秒');
-  return {role:death.role,detail,foot:[L('직전 첫 전사','First fallen','上局首亡','上局首亡'),recordedName(death.role,last)+' ← '+detail]};
+  return {role:death.role,foot:[L('직전 첫 전사','First fallen','上局首亡','上局首亡'),recordedName(death.role,last)+' ← '+detail]};
  }
  function commandPlan(predicted,links=run.links,comparison=''){
   if(run.coins||!outcome){command(null);return}
@@ -15680,20 +15700,17 @@ const SeriesUI=(()=>{
   info.scrollTop=0;
   info.textContent='';
   updateTutorial();
-  info.classList.remove('last-fall');
+  info.classList.remove('last-fall','reserve-info');
   if(selected){
-   info.textContent=(isles()||special())&&isBoss(selected)?unitName(selected):bench.includes(selected)?allyName(selected.role)+L(" · 교체 대기"," · Reserve"," · 替补待命"," · 替補待命"):term(stats[selected.role][4]);
-   if(secretFor(selected.role,selected.side)){info.textContent=secretFor(selected.role).join(' · ');return}
-   const last=previousResult();
-   if(!selected.side&&last?.role===selected.role){
-    info.classList.add('last-fall');
-    const brief={
-     검:'Faster hits on the same target',골:'Immovable for the first 3s',방:'Absorbs 40% for allies behind',창:'Pierces 2 cells ahead',
-     기:'Charge 2 cells to stun',궁:'+30% damage at range 4+',폭:'Cross-shaped blast',암:'Leaps to the enemy back line',
-     사:'Alternates attacks and heals',공:'Pulls a rear enemy forward'
-    };
-    const ability=info.textContent.split(' · ').at(-1);
-    info.textContent=L('직전 첫 전사 · ','First fallen · ','上局首亡 · ','上局首亡 · ')+last.detail+'\n'+L(ability,brief[selected.role],ability,ability);
+   const {role,side}=selected,secret=secretFor(role,side);
+   const last=!side&&previousResult(),fallen=last?.role===role;
+   if(fallen||bench.includes(selected)){
+    const range=L('사거리','Range','射程','射程')+' '+Tactical.reachFor(role,run.compact,!!secret);
+    const title=fallen?last.foot[1]:allyName(role)+' · '+range;
+    info.classList.add(fallen?'last-fall':'reserve-info');
+    info.textContent=title+'\n'+shortAbility(role,secret);
+   }else{
+    info.textContent=secret?secret.join(' · '):(isles()||special())&&isBoss(selected)?unitName(selected):term(stats[role][4]);
    }
   }
  }
@@ -16058,7 +16075,7 @@ const SeriesUI=(()=>{
   const lossTip=outcome.win===false&&run.field&&!training;
   const shortBarrage=run.field&&outcome.barrage&&run.chapter<2;
   const ready=fusionLessonLocked()?0:run.owned.filter(u=>run.canFuse(u)).length;
-  info.classList.remove('last-fall');
+  info.classList.remove('last-fall','reserve-info');
   info.textContent=lossTip?tick/4+L('초','s','秒','秒')+(ready?' · '+L('미합성 '+ready+'종',ready+(ready===1?' fusion ready':' fusions ready'),ready+'种可合成',ready+'種可合成'):''):
    shortBarrage?tick/4+L('초','s','秒','秒')+' · '+attackName()+' ×'+outcome.barrage.length:
    verdict+' · '+tick/4+L("초","s","秒","秒")+
