@@ -12008,6 +12008,13 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   if(list.some(group=>group.items.includes(active))){
    clearMark();active.setAttribute('data-deck-focus','');remember(active,list);return;
   }
+  // If the opener disappeared, prefer a unit to an unrelated menu or bulk draw.
+  if(opened&&!modal()&&lab.dataset.mode==='plan'){
+   const pick=list.flatMap(group=>group.items).find(item=>item.matches('.pick'));
+   if(pick&&!visible(document.getElementById('drawLab'))&&!visible(document.getElementById('goLab'))){
+    focus(pick);return;
+   }
+  }
   const group=list.find(group=>group.id===last?.id);
   focus(group?(group.items.find(element=>key(element)===last.key)||preferred(group)):fallback(list));
  }
@@ -12136,7 +12143,12 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
    else if(!modal())activate([lab.querySelector('button.story-cue'),lab.querySelector('#lab:has(#goLab:disabled:not([hidden])) #bench .pick'),...['goLab','drawRest','drawLab'].map(id=>document.getElementById(id))].find(visible));
    return;
   }
-  if(action==='book'){if(!modal())activate(document.getElementById('book'));return}
+  if(action==='book'){
+   const book=document.getElementById('book');
+   // The journal records the focused element on open. Y must leave it in place.
+   if(!modal()&&visible(book))book.click();
+   return;
+  }
   if(action==='accept'){
    const list=groups(),active=document.activeElement;
    activate(list.some(group=>group.items.includes(active))?active:inputTarget(list));
