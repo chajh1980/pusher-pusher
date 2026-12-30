@@ -683,7 +683,7 @@ html:lang(en) :is(.pick span,.slot span){white-space:normal;line-height:1.1;text
 #lab .pick,#lab .pick canvas{opacity:1}
 #lab .pick:disabled,#lab .pick.tutorial-unavailable{filter:none;border-color:#a28a64;cursor:default}
 
-.codex-hero .codex-collectible{width:100%;max-width:200px;max-height:300px;aspect-ratio:2/3;object-fit:contain;border:3px solid #dbab59;box-shadow:0 0 0 3px #594027,0 6px 20px #100b18;border-radius:8px}
+.codex-hero .codex-collectible{background:radial-gradient(#99663170,#251f24);box-shadow:0 0 0 2px #dbab59,0 0 0 5px #594027,0 6px 20px #100b18}
 .codex-progression{display:flex;justify-content:center;gap:20px;max-width:100%}
 .codex-progression>span{display:grid;justify-items:center;gap:4px;color:#e9c77f}
 .codex-hero .codex-progression canvas{width:64px;height:64px;object-fit:contain}
@@ -696,10 +696,14 @@ html:lang(en) :is(.pick span,.slot span){white-space:normal;line-height:1.1;text
 .codex-hero>canvas{width:112px;height:112px}
 .codex-hero figcaption{grid-column:2;align-self:end}
 .codex-hero .codex-progression{grid-column:2;align-self:start;align-items:end;gap:14px}
-.codex-hero .codex-progression>span:nth-child(1) canvas{width:48px;height:48px}
-.codex-hero .codex-progression>span:nth-child(2) canvas{width:60px;height:60px}
-.codex-hero .codex-progression>span:nth-child(3) canvas{width:76px;height:76px}
-@media(max-width:600px){.codex-hero{grid-template-columns:minmax(90px,135px) minmax(0,1fr);gap:8px;padding:10px}.codex-hero strong{font-size:16px}.codex-hero .codex-progression{gap:4px}.codex-hero .codex-progression canvas{max-width:42px;max-height:48px}.codex-hero .codex-epithet{font-size:11px}}
+.codex-hero .codex-progression canvas{width:56px;height:56px}
+@media(max-width:600px){
+ .codex-hero{grid-template-columns:84px minmax(0,1fr);gap:12px;padding:14px}
+ .codex-hero>canvas{grid-row:1;width:84px;height:84px}
+ .codex-hero strong{font-size:16px}
+ .codex-hero .codex-progression{grid-column:1/-1;gap:12px}
+ .codex-hero .codex-epithet{font-size:11px}
+}
 
 #labGrid button[data-terrain="bridge"]:before{
  background:repeating-linear-gradient(120deg,#19121f,#19121f 9px,#352838 9px,#352838 14px);
@@ -1439,8 +1443,8 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  .sheet:has([data-choice="honors"]) #details{margin-bottom:12px}
  .sheet:has(.codex-hero) #details{font-size:16px}
  .sheet:has(.codex-hero) #details p{font-size:16px;margin:6px 0}
- .sheet .codex-hero>canvas{width:176px;height:176px}
- .sheet .codex-hero .codex-progression>span:nth-child(n) canvas{width:88px;height:88px}
+ .sheet .codex-hero>canvas{width:168px;height:168px}
+ .sheet .codex-hero .codex-progression canvas{width:84px;height:84px}
  .sheet .codex-hero .codex-progression{gap:26px}
  .clear-sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,34%);gap:10px 24px}
  .clear-sheet #sheetTitle{grid-column:1/-1;margin-bottom:0}
@@ -1461,6 +1465,29 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 .honor-sheet #details p{margin:3px 0}
 .honor-sheet #details>h3,.honor-sheet #details>p:not(.mastery-entry){grid-column:1/-1}
 .clear-sheet #details{padding-bottom:12px}
+#details>.ticket-reward{display:block;color:var(--gold);margin-bottom:4px}
+@media(max-height:539px),(max-width:600px){
+ .sheet.carry-sheet{display:flex;flex-direction:column}
+ .carry-sheet #sheetTitle{order:-4}
+ .carry-sheet #details{display:contents}
+ .carry-sheet #details>p:first-child{order:-3;margin:0 0 6px}
+ .carry-sheet #choices{order:-2}
+ .carry-sheet #carryDetail{order:-1}
+}
+@media(min-width:660px) and (max-height:539px){
+ .sheet:has([data-choice="wide"]){padding:12px 16px}
+ .sheet:has([data-choice="wide"]) #sheetTitle{margin-bottom:4px}
+ .sheet:has([data-choice="wide"]) #details p{margin:4px 0}
+ .sheet:has(.ticket-reward) #details{margin-bottom:6px}
+ .sheet.carry-sheet{width:min(840px,100%);padding:10px 14px}
+ .carry-sheet #sheetTitle{font-size:20px;margin-bottom:3px}
+ .carry-sheet #details>p:first-child{line-height:18px;margin-bottom:5px}
+ .carry-sheet #choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+ .carry-sheet #choices button{grid-template-columns:32px minmax(0,1fr);padding:4px 8px;gap:0 6px;line-height:16px;font-size:14px}
+ .carry-sheet #choices canvas{width:28px;height:28px}
+ .carry-sheet #choices small{font-size:12px;line-height:16px}
+ .carry-sheet #carryDetail{min-height:18px;margin:6px 0 0;line-height:18px;color:#ffdfa4}
+}
 @media(min-width:940px){
  .sheet.honor-sheet{width:min(940px,95vw)}
  .honor-sheet #details{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -2070,7 +2097,8 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 #details .series-shelf{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;background:var(--well);padding:9px;box-shadow:var(--keyline);border-radius:2px;margin:6px 0}
 #details .series-shelf :is(h3,p){width:100%;margin:2px 0}
 #details .series-shelf span{flex:1;display:grid;justify-items:center;text-align:center;font:600 13px system-ui;color:var(--paper)}
-#details .series-shelf canvas{width:min(13vw,78px);image-rendering:pixelated}
+#details .series-shelf canvas{width:56px;image-rendering:pixelated}
+@media(max-width:419px){#details .series-shelf canvas{width:28px}}
 #details .series-shelf .missing canvas{filter:brightness(.3) grayscale(1)}
 #details .series-shelf .missing{color:#a1adb9}
 @media(min-width:1000px) and (min-height:640px){
@@ -10739,10 +10767,9 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   const hero=document.createElement('figure'),caption=document.createElement('figcaption');
   hero.className='codex-hero';hero.dataset.role=role;
   const registered=!!getCodex?.()?.roles.includes(role);
-  const artId={검:'sword',방:'guard',창:'lance',기:'rider',궁:'archer',폭:'bomb',암:'blade',사:'cleric',공:'rift',골:'golem'}[role];
-  const art=registered&&typeof ILLUMINATIONS!=='undefined'&&ILLUMINATIONS['card-'+artId];
-  const face=art?document.createElement('img'):portrait(role),title=document.createElement('strong'),realm=document.createElement('span'),motto=document.createElement('span');
-  if(art){face.onerror=()=>{const fallback=portrait(role);fallback.className='codex-collectible';fallback.setAttribute('role','img');fallback.setAttribute('aria-label',name);face.replaceWith(fallback)};face.src=art;face.alt=name;face.className='codex-collectible';hero.dataset.registered='true'}
+  const face=portrait(role,0,0,0,false,registered?3:1,false);
+  const title=document.createElement('strong'),realm=document.createElement('span'),motto=document.createElement('span');
+  if(registered){face.className='codex-collectible';hero.dataset.registered='true'}
   face.removeAttribute('aria-hidden');face.setAttribute('role','img');face.setAttribute('aria-label',name);
   title.textContent=name;
   realm.className='codex-faction';realm.textContent=faction;
@@ -10750,7 +10777,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   const progression=document.createElement('div');progression.className='codex-progression';
   for(let rank=1;rank<=3;rank++){
    const step=document.createElement('span'),stars=document.createElement('b');
-   const pixel=portrait(role,0,0,0,false,rank);stars.textContent='★'.repeat(rank);
+   const pixel=portrait(role,0,0,0,false,rank,false);stars.textContent='★'.repeat(rank);
    step.append(pixel,stars);progression.append(step);
   }
   caption.append(realm,title,motto);hero.append(face,caption,progression);details.prepend(hero);
@@ -11069,8 +11096,6 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   open(final?L("12전 완주","Twelve Battles Cleared","十二战通关","十二戰通關"):L("지역 돌파","Region Cleared","地区突破","地區突破"),regionNames[run.region]+L(" · "," · "," · "," · ")+(final?L("원정 결산","Campaign Settlement","远征结算","遠征結算"):L("계승 병종 선택","Choose a Carryover Class","选择继承兵种","選擇繼承兵種")));
   layer.dataset.deckAutofocus='choices';
   codexSlots();
-  if(Foundry.enabled(run)&&run.level<2&&run.chapter*3+run.level+1>=run.forgeFrom)
-   line('✦ '+HallUI.ticketName(Foundry.ticket(run.routeSeed,2*run.chapter+run.level))+' +1','strong');
   if(run.story)line(CrownStory.reward(run),'strong');
   else if(final)line(L("천륜의 대사제가 물러나고 네 지역의 봉인이 다시 이어집니다.","The High Priest retreats and the seals of all four regions reconnect.","天轮大祭司退去，四地封印重新相连。","天輪大祭司退去，四地封印重新相連。"));
   if(final&&getReceipt?.())line(receiptLine(getReceipt()));
@@ -11140,7 +11165,7 @@ function expeditionJournal({getRun,portrait,roleName,startRun,switchRegion,next,
   open(run.level?L("유물 선택","Choose a Relic","选择遗物","選擇遺物"):L("장치 선택","Choose a Device","选择装置","選擇裝置"),run.field?place(run.level+1).name+' · '+place(run.level+1).note:run.level?place(2).name+' · '+term(run.pattern)+' · '+(isles()?tideRule():L("3초 뒤 포격 ","Barrage at 3s: ","3秒后炮击：","3秒後炮擊：")+run.barrageDamage):place(1).name+' · '+place(1).note+L(" 장치는 남은 두 전투에 적용됩니다."," The device lasts for both remaining battles.","装置在剩余两战生效。","裝置在剩餘兩戰生效。"));
   layer.dataset.deckAutofocus='choices';
   if(Foundry.enabled(run)&&run.level<2&&run.chapter*3+run.level+1>=run.forgeFrom)
-   line('✦ '+HallUI.ticketName(Foundry.ticket(run.routeSeed,2*run.chapter+run.level))+' +1','strong');
+   line('✦ '+HallUI.ticketName(Foundry.ticket(run.routeSeed,2*run.chapter+run.level))+' +1','strong').className='ticket-reward';
   if(run.story)line(CrownStory.reward(run),'strong');
   if(run.level)layer.firstElementChild.classList.add('relic-sheet');
   for(const key of keys){
