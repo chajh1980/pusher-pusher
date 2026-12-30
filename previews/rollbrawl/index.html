@@ -13017,7 +13017,19 @@ const BattleFeedback=(()=>{
   }
   return {attach:()=>view.closest('.battleLab').append(layer),clear,hint,paint,result};
  }
- return {create,active,fatal,skills,skillFor};
+ // The beam locks its lane before movement on the impact tick.
+ // Compare recorded damage with deployment, not the post-hit sprite position.
+ function firstBeamEntries(field,fight){
+  if(field?.code!=='c221'||fight.win!==false)return 0;
+  const lanes=new Set(field.sites.map(pos=>pos%9)),entered=new Set();
+  for(const e of fight.field.events){
+   if(e.type!=='beam'||e.tick!==field.firstSweep||!(e.amount>0))continue;
+   const start=fight.frames[0][e.id];
+   if(start&&fight.units[e.id]?.side===0&&!lanes.has(start.pos%9))entered.add(e.id);
+  }
+  return entered.size;
+ }
+ return {create,active,fatal,skills,skillFor,firstBeamEntries};
 })();
 
 const HallUI=(()=>{
@@ -15197,6 +15209,9 @@ const SeriesUI=(()=>{
    shortBarrage?tick/4+L('초','s','秒','秒')+' · '+attackName()+' ×'+outcome.barrage.length:
    verdict+' · '+tick/4+L("초","s","秒","秒")+
    (outcome.barrage&&!(activeTerrain&&run.chapter>=2)?' · '+attackName()+': '+outcome.barrage.length+L("명",outcome.barrage.length===1?" unit":" units","人","人"):'');
+  const entered=lossTip?BattleFeedback.firstBeamEntries(run.field,outcome):0;
+  if(entered)info.append('\n'+L('첫 광선에 '+entered+'명 진입',entered+(entered===1?' ally':' allies')+' moved into the first beam',
+   entered+'名友军移入首轮光束',entered+'名友軍移入首輪光束'));
  }
  function play(){
   if(mode==='plan'){outcome=run.fight();if(outcome){
