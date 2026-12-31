@@ -3372,6 +3372,22 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
 #layer .clear-sheet > :is(#sheetTitle,#choices,#details){flex-shrink:0}
 #layer .sheet.clear-sheet{width:min(940px,100%)}
 
+/* Keep stage, carryover, region and merit on distinct lines in the journal. */
+#layer .sheet:has([data-choice=honors]){width:min(940px,100%)}
+#layer .sheet:has([data-choice=honors]) #details p{display:block;margin:3px 0}
+#layer #details .unlock-track{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--court-gold);margin-block:8px}
+#layer #details .journal-route{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:6px;
+ list-style:none;padding:0;margin:0 0 14px
+}
+#layer #details .journal-route li{
+ background:var(--court-well);border-left:3px solid #624b4c;padding:6px 10px;
+ color:var(--court-muted);overflow-wrap:anywhere
+}
+#layer #details .journal-route strong{display:block;color:var(--court-copy)}
+#layer #details .journal-route [aria-current]{border-color:#ffd47e;background:#393047}
+#layer #details .journal-route [aria-current] strong{color:var(--court-gold)}
+
 /* Live cabinet inventory. Reserve the corners for the remaining secret seals. */
 #lab[data-series] #seriesStrip button{position:relative;container-type:inline-size}
 #lab[data-series] #seriesStrip button span{align-items:center;min-height:0}
@@ -3399,6 +3415,7 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
  box-shadow:inset 0 0 0 1px #d3a85d,inset 0 0 0 4px #19141a,inset 0 0 0 5px #86603c
 }
 #recruitFx.recruit-heroes .recruit-drop[data-phase=eject] canvas:first-child{visibility:hidden}
+#recruitFx.recruit-heroes .recruit-drop canvas:first-child{z-index:auto}
 #recruitFx.recruit-heroes [data-accent=bright]{--light:#b3eaff}
 #recruitFx.recruit-heroes [data-awaken]{--light:#ffdb71}
 #recruitFx.recruit-heroes .recruit-drop:is([data-accent=bright],[data-awaken]):is([data-phase=open],[data-phase=land]):before{
@@ -3434,8 +3451,8 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
  #lab[data-series][data-mode] .deck .armyLab[data-layout=single] .card:has(.vital) .pick>canvas{width:28px;height:28px;padding:0}
 }
 
-/* Reveal replaces the jackpot action, not the drum inventory or lesson. */
-#lab[data-mode=draw] #rollStatus #jackpot{visibility:hidden}
+/* Reserve the disabled controls’ space under Reveal. */
+#lab[data-mode=draw] #rollStatus :is(#jackpot,#voucher){visibility:hidden}
 #lab[data-series][data-mode=draw] #seriesStrip,
 #lab[data-series][data-mode=draw] .recruit > #cabinets{visibility:visible;pointer-events:none}
 @media(max-width:999px),(max-height:639px){
@@ -3456,12 +3473,48 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
  #lab[data-series][data-lesson=fusion] #story strong{font-size:14px;line-height:1.15;margin:0}
  #lab[data-series][data-lesson=fusion] #story p{font-size:12px;line-height:1.2}
  #lab[data-series][data-lesson=fusion] .deck:has(#guideHint[hidden]){padding-top:6px}
- #lab[data-series][data-lesson=fusion] .deck .armyLab[data-layout=single]{height:88px}
+ /* Reserve two rows before the sixth class arrives. Keep the name above
+    the portrait and the manual fusion control beside it on dense rows. */
+ #lab[data-series][data-lesson=fusion] .deck .armyLab{height:115px}
+ #lab[data-series][data-lesson=fusion]:is([data-mode=plan],[data-mode=draw]) .armyLab[data-layout=eight]{--portrait:28px}
+ #lab[data-series][data-lesson=fusion]:is([data-mode=plan],[data-mode=draw]) .armyLab:not([data-layout=single]){
+  --fusion-rail:30px;--name-size:11px
+ }
+ #lab[data-series][data-lesson=fusion] .armyLab:not([data-layout=single]) .card:has(.fuse:not(:empty)){
+  grid-template:minmax(0,1fr)/minmax(0,1fr)
+ }
+ #lab[data-series][data-lesson=fusion] .armyLab:not([data-layout=single]) .card .fuse:not(:empty){
+  position:absolute;bottom:2px;right:1px;width:var(--fusion-rail);height:33px;font-size:9px;flex-direction:column;gap:1px
+ }
+ #lab[data-series][data-lesson=fusion]:is([data-mode=plan],[data-mode=draw]) .armyLab:not([data-layout=single]) .card .pick:has(.fused-bonus){
+  grid-template-rows:auto minmax(0,1fr)
+ }
+ #lab[data-series][data-lesson=fusion] .armyLab:not([data-layout=single]) .card .pick .fused-bonus{
+  position:absolute;bottom:2px;right:1px;width:var(--fusion-rail);height:33px;font-size:10px;grid-area:auto
+ }
+ #lab[data-series][data-lesson=fusion] .armyLab:not([data-layout=single]) .card:has(.fuse:not(:empty),.fused-bonus) .pick>canvas{
+  margin-right:var(--fusion-rail)
+ }
+ #lab[data-series][data-lesson=fusion] .deck .armyLab:not([data-layout=single]) .card:has(.fuse:not(:empty),.fused-bonus) .pick b{
+  right:calc(var(--fusion-rail) + 1px);bottom:1px
+ }
  #lab[data-series][data-lesson=fusion] .battleLab #labGrid[data-compact]{
-  top:29px;height:calc(100% - 35px);width:min(88%,calc(104cqh - 36px));max-width:none!important
+  --headroom:clamp(29px,100cqh - 220px,52px);
+  top:var(--headroom);height:calc(100% - var(--headroom) - 6px);
+  width:min(88%,calc((100cqh - var(--headroom) - 6px) * 1.04));max-width:none!important
  }
  #lab[data-series][data-lesson=fusion] .battleLab:has(#labGrid[data-compact]) #fieldNote{
   top:2px;max-width:96%;font-size:11px;line-height:1.2;padding-block:1px
+ }
+}
+@media(max-height:690px) and (orientation:portrait){
+ #lab[data-series][data-lesson=fusion] .battleLab{--court-width:min(56vw,calc((100cqh - 27px) * 1.4))}
+ #lab[data-series][data-lesson=fusion] .battleLab #labGrid[data-compact]{
+  top:23px;height:calc(100% - 27px);width:var(--court-width)
+ }
+ #lab[data-series][data-lesson=fusion] .battleLab:has(#labGrid[data-compact]) #fieldNote{
+  max-width:calc((100% - var(--court-width)) / 2 - 9px);
+  left:auto;right:4px;transform:none;white-space:normal;overflow-wrap:anywhere;height:auto;max-height:none
  }
 }
 
@@ -11374,7 +11427,7 @@ const Arena=(()=>{
 
 // Expedition decisions and records share a modal so the board stays usable
 // on narrow phones. None of these views run a second combat simulation.
-function expeditionJournal({getRun,portrait,roleName,allyName=roleName,recordedName=roleName,startRun,switchRegion,next,intervene,scanCue,getGuide,setGuide,campaignMode=false,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,trainingOptions,pactLimit,getLastReceipt,getReceipt,replacementMerit,getCodex,finalCandidates,inscribe,getHonors,focusRole,showTitle,shelf}){
+function expeditionJournal({getRun,portrait,roleName,allyName=roleName,recordedName=roleName,startRun,switchRegion,next,intervene,scanCue,getGuide,setGuide,campaignMode=false,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,trainingOptions,pactLimit,getLastReceipt,getReceipt,replacementMerit,getCodex,finalCandidates,inscribe,getHonors,focusRole,showTitle,shelf,collectionSize}){
  const layer=$('layer'),choices=$('choices'),details=$('details');
  const places=[
   {name:L("왕가의 성문","Royal Gate","王城之门","王城之門"),note:L("잿불 왕관이 깨진 밤, 성문 아래 서약의 성물이 깨어났습니다. 봉인된 병사를 불러 왕도로 향하세요.","When the Ember Crown shattered, an oath relic awoke beneath the gate. Summon sealed soldiers and march to the capital.","余烬王冠破碎之夜，城门下的誓约圣物苏醒了。召唤封印的士兵，进军王都。","餘燼王冠破碎之夜，城門下的誓約聖物甦醒了。召喚封印的士兵，進軍王都。")},
@@ -11754,7 +11807,11 @@ function expeditionJournal({getRun,portrait,roleName,allyName=roleName,recordedN
    });
   }
   const unlocks=[[3,focusName],[6,L('유물 8종','8 more relics','8种新遗物','8種新遺物')],[10,ritualName]];
-  line(unlocks.map(([at,name])=>(n>=at?'★ ':'☆ ')+at+' · '+name).join('   '));
+  const list=line('','div');list.className='unlock-track';
+  for(const [at,name] of unlocks){
+   const step=document.createElement('span');step.textContent=(n>=at?'★ ':'☆ ')+at+' · '+name;
+   list.append(step);
+  }
  }
  function pacts(){
   if(getCodex?.()?.roles.length===10)option('ritual',ritualName,L('규약 III · 전투 사이 무료 인장 전환','Pact III · switch seals between battles','契约 III · 战斗间免费切换印记','契約 III · 戰鬥間免費切換印記'),'star',()=>startRun(3,true));
@@ -11777,7 +11834,7 @@ function expeditionJournal({getRun,portrait,roleName,allyName=roleName,recordedN
   line(L("보유 전훈 · ","Total merit · ","战功总计 · ","戰功總計 · ")+(getMerit?.()??0));
   const last=getLastReceipt?.();
   if(last?.total)line(L('지난 원정 · ','Last expedition · ','上次远征 · ','上次遠征 · ')+receiptLine(last)+' = '+last.total);
-  if(run.seriesVersion)option('shelf',SeriesUI.title,'','star',shelf);
+  if(run.seriesVersion)option('shelf',SeriesUI.title,collectionSize()+'/13','star',shelf);
   trainingEntry();
   if(run.variants)milestones();
   if(run.region==='isles'&&run.level===2)line(tideRule());
@@ -11786,10 +11843,15 @@ function expeditionJournal({getRun,portrait,roleName,allyName=roleName,recordedN
   if(isMain){
    for(const id of run.activeRelics)if(id!==run.relic)line(relicInfo(id).slice(0,2).join(' · '));
    line(L("원정 경로","Campaign Route","远征路线","遠征路線"),'h3');
+   const route=line('','ol');route.className='journal-route';
    for(const region of ['crown','isles','mist','temple']){
     const entry=(run.past||[]).find(item=>item.region===region);
     const history=region===run.region?run.history:entry?.history;
-    line(regionNames[region]+' · '+(history?.length?history.length+L("/3전 승리","/3 wins","/3战获胜","/3戰獲勝"):L("아직 기록 없음","No wins yet","暂无胜场","暫無勝場"))+(entry?.role?L(" · 계승 "," · Carried "," · 继承 "," · 繼承 ")+pastName(entry.role,entry):''));
+    const item=document.createElement('li'),title=document.createElement('strong');
+    title.textContent=regionNames[region];
+    if(region===run.region)item.setAttribute('aria-current','step');
+    item.append(title,(history?.length?history.length+L("/3전 승리","/3 wins","/3战获胜","/3戰獲勝"):L("아직 기록 없음","No wins yet","暂无胜场","暫無勝場"))+(entry?.role?L(" · 계승 "," · Carried "," · 继承 "," · 繼承 ")+pastName(entry.role,entry):''));
+    route.append(item);
    }
   }
   option('language',L('언어','Language','语言','語言'),'English · 简体中文 · 繁體中文','help',()=>{
@@ -12385,9 +12447,14 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
     }
    }
   }
-  // The trail spans two stacking contexts. Keep the text plane in front,
-  // including captions added by onOpen when the roster changes rows.
-  for(const label of document.querySelectorAll('#recruitFx .recruit-drop span, .armyLab .pick>span, .armyLab .pick>b')){
+  // The flight layer crosses both panels. Keep revealed figures, badges and
+  // captions in front even if a later duplicate travels to the same slot.
+  for(const {figure,opened} of entries){
+   if(!opened)continue;
+   const r=figure.getBoundingClientRect();
+   c.clearRect(Math.floor(r.left),Math.floor(r.top),Math.ceil(r.width)+1,Math.ceil(r.height)+1);
+  }
+  for(const label of document.querySelectorAll('#recruitFx .recruit-drop :is(span,b,.recruit-support), .armyLab .pick>span, .armyLab .pick>b')){
    const r=label.getBoundingClientRect();
    if(r.width)c.clearRect(Math.floor(r.left)-1,Math.floor(r.top)-2,Math.ceil(r.width)+3,Math.ceil(r.height)+4);
   }
@@ -13341,7 +13408,7 @@ const CrownStory=(()=>{
  const chapters=[
   [
    L('대장! 대사제가 왕관을 깨뜨리고 우릴 가뒀어요!','Captain! The High Priest broke the Crown and sealed us inside!','队长！大祭司击碎了王冠，把我们封在了里面！','隊長！大祭司擊碎了王冠，把我們封在了裡面！'),
-   L('성벽 위에 습격대예요! 후열을 노리고 있어요.','Raiders on the wall! They’re after our back line!','袭击者登上城墙了！他们盯上了我们的后排！','襲擊者登上城牆了！他們盯上了我們的後排！'),
+   L('성벽 위에 습격대예요! 후열을 노리고 있어요.','Raiders target our back line!','袭击者登上城墙了！他们盯上了我们的后排！','襲擊者登上城牆了！他們盯上了我們的後排！'),
    L('저 포문 뒤에 첫 봉화가 있어요. 제가 불씨를 가져갈게요.','The first beacon is behind those guns. I’ll carry the ember.','第一座烽火台就在炮门后面。火种交给我。','第一座烽火臺就在砲門後面。火種交給我。')
   ],[
    L('군도에서 답신이 왔어요. 바닷물에 젖은 화살 한 발이에요.','A single arrow came back from the Isles. The fletching is soaked.','群岛射来一支回信的箭，箭羽浸透了海水。','群島射來一支回信的箭，箭羽浸透了海水。'),
@@ -16830,7 +16897,7 @@ const SeriesUI=(()=>{
  }
  const journal=expeditionJournal({showTitle:() => frontDoor?.title(),getRun:()=>run,portrait,roleName,allyName,recordedName,startRun,intervene,
   scanCue:id=>scanCues.find(b=>b.id===id)?.cue,
-  campaignMode:true,shelf,getLastReceipt:()=>lastReceipt,getHonors:()=>honors,focusRole,trainingOptions,pactLimit,replacementMerit,getReceipt:()=>growth()?profile.receipt:{total:payout()},getCodex,finalCandidates,inscribe,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,
+  campaignMode:true,shelf,collectionSize:()=>collection.length,getLastReceipt:()=>lastReceipt,getHonors:()=>honors,focusRole,trainingOptions,pactLimit,replacementMerit,getReceipt:()=>growth()?profile.receipt:{total:payout()},getCodex,finalCandidates,inscribe,getLegacy,getMerit,resumeLegacy,endLegacy,carryForward,returnMain,
   getGuide:()=>guideSetting,setGuide,
   next:reward=>{
    if(mode==='result'&&run.chooseReward(reward)){
