@@ -814,8 +814,8 @@ body.front-visible #lab{display:none}
 .fd-content{position:relative;margin-left:var(--menu-inset);width:var(--menu-span);height:100%;display:flex;flex-direction:column;align-items:center;padding:9dvh 0 8dvh}
 .fd-brand{width:100%;flex:none;text-align:center;color:#ffe3a5;margin:0 0 5dvh;filter:drop-shadow(0 2px 3px #170d0d99)}
 .fd-brand>svg:first-child{display:block;width:48%;margin:0 auto -1.5%}
-.fd-wordmark{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 2px #6b3f23) drop-shadow(0 3px #261d1d);font:700 71px Georgia,"Times New Roman",serif;letter-spacing:-2px}
-.fd-subtitle{margin:1.3% auto 0;display:flex;align-items:center;justify-content:center;gap:1em;color:#fff0c6;font:600 clamp(14px,2.1dvh,22px)/1.3 Georgia,serif;letter-spacing:.33em;white-space:nowrap}
+.fd-wordmark{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 2px #6b3f23) drop-shadow(0 3px #261d1d);font:400 71px Gal,system-ui,sans-serif;letter-spacing:-2px}
+.fd-subtitle{margin:1.3% auto 0;display:flex;align-items:center;justify-content:center;gap:1em;color:#fff0c6;font:600 clamp(14px,2.1dvh,22px)/1.3 var(--display);letter-spacing:.33em;white-space:nowrap}
 .fd-subtitle:before,.fd-subtitle:after{content:"";width:18%;height:1px;background:linear-gradient(90deg,transparent,#edc785)}
 .fd-subtitle:after{transform:scaleX(-1)}
 .fd-page{width:92%;min-height:0;padding:0 6px 6px;overflow:auto;scrollbar-color:#bca377 transparent;scrollbar-width:thin;overscroll-behavior:contain}
@@ -863,6 +863,47 @@ body:has(#layer:not([hidden])) #keyGuide{visibility:hidden}
  .fd-brand>svg:first-child,.fd-footer{display:none}
  .fd-option,.fd-option:has(svg){min-height:36px;font-size:16px;padding-block:5px}
  .fd-option small{font-size:12px}
+}
+
+/* The same cut brass frame is used by the journal and the front-door menu. */
+#frontDoor{font-family:var(--court-body);--display:Gal,system-ui,sans-serif}
+.fd-page{padding:12px;background:#211c2ee8;box-shadow:var(--court-frame);border-radius:0}
+.fd-option{font-family:var(--court-body);font-weight:600;border-bottom:1px solid #8b624344}
+.fd-option small,.fd-copy,.fd-control,.fd-storage,.fd-footer,.fd-control kbd{font-family:var(--court-body)}
+.fd-option svg{stroke-linecap:square;stroke-linejoin:miter}
+.fd-option:before{inset:2px 0;background:#e6b86e;box-shadow:inset 0 3px #fff0b6,inset 0 -4px #9b5736;clip-path:var(--cut)}
+.fd-option:focus:before,.fd-option:focus:after{opacity:1}
+.fd-page h2{padding:5px 8px 12px;margin-bottom:8px;border-bottom:2px solid #8c6044;font-family:var(--display);line-height:1.4}
+.fd-storage{padding:4px 8px;margin:8px 0 2px;color:#cfc1b7;font-size:12px}
+.fd-copy,.fd-control{padding-inline:8px;overflow-wrap:anywhere}
+.fd-footer{white-space:normal}
+body.front-visible.front-overlay #lab{display:grid;visibility:visible}
+body.front-overlay #frontDoor{background:#100d1bd9;display:grid;place-items:center;padding:14px;--menu-span:min(620px,100%);--menu-inset:0}
+body.front-overlay #frontDoor :is(.fd-art,.fd-shade,.fd-brand,.fd-footer){display:none}
+body.front-overlay #frontDoor .fd-content{width:var(--menu-span);height:auto;max-height:calc(100dvh - 28px);padding:0;margin:0;min-height:0}
+body.front-overlay #frontDoor .fd-page{width:100%;padding:24px;background:var(--court-panel);scrollbar-gutter:stable;scroll-padding:12px}
+body.front-overlay #frontDoor .fd-option{min-height:50px;font-size:17px;padding-block:10px}
+body.front-overlay #frontDoor .fd-option:has(svg){min-height:62px}
+body.front-overlay #frontDoor .fd-option small{font-size:14px;line-height:1.4}
+body.front-overlay #frontDoor .fd-page h2{font-size:23px;color:var(--court-gold);margin-right:0}
+@media(max-width:700px){
+ .fd-page{width:100%}
+ .fd-option:has(svg){padding-left:17%;font-size:18px}
+ .fd-option svg{left:6%;width:7%}
+ .fd-option small{font-size:13px}
+ body.front-overlay #frontDoor .fd-page{padding:20px 16px}
+ body.front-overlay #frontDoor .fd-page h2{font-size:20px}
+}
+@media(max-height:450px){
+ .fd-page{padding:10px}
+ .fd-content{padding-bottom:10px}
+ .fd-brand{margin-bottom:10px}
+ body.front-overlay #frontDoor{padding:8px}
+ body.front-overlay #frontDoor .fd-content{max-height:calc(100dvh - 16px)}
+ body.front-overlay #frontDoor .fd-page{padding:14px 18px}
+ body.front-overlay #frontDoor .fd-option,body.front-overlay #frontDoor .fd-option:has(svg){min-height:40px;font-size:15px;padding-block:7px}
+ body.front-overlay #frontDoor .fd-option small{font-size:12px}
+ body.front-overlay #frontDoor .fd-page h2{font-size:19px;padding-bottom:8px}
 }
 
 .battle-feedback-layer{position:absolute;inset:-6% -4%;width:108%;height:112%;pointer-events:none;z-index:4;overflow:hidden}
@@ -1227,6 +1268,25 @@ body:has(#layer:not([hidden])) #storyPointer,body.front-visible #storyPointer{di
 #labGrid [data-thrust-lane] .story-tile-hint{background:#fff;opacity:1;transform:scale(1.6);bottom:24%}
 #lab[data-story-placement] #labGrid [data-thrust-lane][data-story-zone]:before{background:#288c85da;box-shadow:inset 0 0 0 3px #bcfff2}
 #labGrid .story-tile-hint[data-kind=rear]{background:#c4fff4;clip-path:polygon(0 20%,50% 50%,100% 20%,100% 40%,50% 70%,0 40%,0 60%,50% 90%,100% 60%,100% 80%,50% 100%,0 80%)}
+
+/* Keep the formation example separate from the actual field and card controls. */
+#lab[data-lesson] #formationDrill:not([hidden]){grid-template-rows:auto minmax(0,150px) auto;align-content:center;gap:12px;padding:12px}
+#lab[data-lesson] #formationDrill .drill-line{width:100%;height:100%;max-width:360px;max-height:150px;aspect-ratio:2.6}
+#lab[data-lesson] #formationDrill[data-role="창"] canvas{width:30%;left:0;max-height:90%}
+#lab[data-lesson] #formationDrill[data-role="창"] canvas:nth-child(2){left:35%}
+#lab[data-lesson] #formationDrill[data-role="창"] canvas:nth-child(3){left:70%}
+#lab[data-lesson] #formationDrill[data-role="창"] i{left:18%;width:62%;top:55%}
+@media(max-width:700px),(max-height:550px){
+ #lab[data-lesson] #formationDrill:not([hidden]){grid-template-rows:auto minmax(0,1fr) auto;gap:2px;padding:3px}
+ #lab[data-lesson] #formationDrill .drill-line{max-width:260px}
+}
+
+@media(max-width:700px) and (orientation:portrait){
+ #lab[data-series][data-lesson=recruit]:has(#seriesStrip) #story[data-step]:not([hidden]){height:82px;min-height:82px;gap:5px}
+ #lab[data-series][data-lesson=recruit] #story img{width:40px;height:52px}
+ #lab[data-series][data-lesson=recruit] #story strong{font-size:15px;line-height:1.2}
+ #lab[data-series][data-lesson=recruit] #story p{font-size:13px;line-height:1.25}
+}
 
 #lab #clawChoices:not([hidden]){gap:6px;padding:5px;border-color:#a98655;background:linear-gradient(135deg,#3c293a,#171c2c);box-shadow:0 4px 8px #080c16aa}
 #lab #clawChoices button{position:relative;min-height:108px;padding:6px 3px 5px;grid-template-rows:36px auto 1fr auto;gap:3px;align-content:start;border:1px solid #8a7256;border-radius:5px;background:radial-gradient(ellipse at 50% 15%,#555273,#222536 72%);box-shadow:inset 0 0 0 2px #121a2680,0 2px 2px #090e18;animation:clawCardEnter .24s both;animation-delay:calc(var(--pick-order)*45ms);transition:border-color .14s,background .14s,box-shadow .14s}
@@ -2919,104 +2979,104 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 
 /* Preparation portraits keep their source pixels before and after fusion. */
-#lab[data-series][data-mode=plan] .armyLab{--portrait:28px;--fusion-rail:32px}
-#lab[data-series][data-mode=plan] .armyLab .card .pick>canvas{
+#lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab{--portrait:28px;--fusion-rail:32px}
+#lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick>canvas{
  width:var(--portrait);height:var(--portrait);min-width:var(--portrait);max-width:none;max-height:none;padding:0;grid-area:2/1;align-self:center
 }
-#lab[data-series][data-mode=plan] .armyLab .card .pick{
+#lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick{
  grid-template:auto minmax(0,1fr)/minmax(0,1fr)
 }
-#lab[data-series][data-mode=plan] .armyLab .card .pick>span{grid-area:1/1;padding:1px 0 0;max-width:100%;white-space:nowrap}
-#lab[data-series][data-mode=plan] .armyLab .card .pick:has(.fused-bonus){grid-template:auto minmax(0,1fr) var(--foot,30px)/minmax(0,1fr)}
-#lab[data-series][data-mode=plan] .armyLab .card .pick .fused-bonus{grid-area:3/1;max-width:none;padding:0;align-self:center}
+#lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick>span{grid-area:1/1;padding:1px 0 0;max-width:100%;white-space:nowrap}
+#lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick:has(.fused-bonus){grid-template:auto minmax(0,1fr) var(--foot,30px)/minmax(0,1fr)}
+#lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick .fused-bonus{grid-area:3/1;max-width:none;padding:0;align-self:center}
 @media(min-width:701px),(min-width:560px) and (orientation:landscape){
- #lab[data-series][data-mode=plan] .armyLab{--portrait:16px;--name-size:10px}
- #lab[data-series][data-mode=plan] .armyLab[data-layout=single]{--portrait:28px;--name-size:11px}
- #lab[data-series][data-mode=plan] .armyLab .card:has(.fuse:not(:empty)){
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab{--portrait:16px;--name-size:10px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab[data-layout=single]{--portrait:28px;--name-size:11px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card:has(.fuse:not(:empty)){
   grid-template:minmax(0,1fr)/minmax(0,1fr) var(--fusion-rail);gap:0
  }
- #lab[data-series][data-mode=plan] .deck .armyLab .card .fuse:enabled{min-width:30px;flex-direction:column;font-size:10px;gap:1px}
- #lab[data-series][data-mode=plan] .armyLab .card .pick:has(.fused-bonus){
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab .card .fuse:enabled{min-width:30px;flex-direction:column;font-size:10px;gap:1px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick:has(.fused-bonus){
   grid-template:auto minmax(0,1fr)/minmax(0,1fr);padding-right:var(--fusion-rail)
  }
- #lab[data-series][data-mode=plan] .armyLab .card .pick .fused-bonus{
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick .fused-bonus{
   position:absolute;grid-area:auto;align-self:stretch;right:0;top:0;bottom:0;width:var(--fusion-rail);display:flex;align-items:center;justify-content:center;font-size:10px;overflow-wrap:anywhere
  }
- #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card .pick>span{line-height:1;padding:1px 0 0}
- #lab[data-series][data-mode=plan] .armyLab .card .pick b{top:auto;bottom:1px;right:1px;font-size:9px;padding:0}
- #lab[data-series][data-mode=plan] .armyLab .card .pick:has(.fused-bonus) b{right:calc(var(--fusion-rail) + 1px)}
- #lab[data-series][data-mode=plan] .armyLab .card .codex-mark.lit{top:auto;bottom:1px;left:1px;font-size:9px}
- #lab[data-series][data-mode=plan] .armyLab .card:not(.reserve) .pick:before{top:14px;left:1px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab:not([data-layout=single]) .card .pick>span{line-height:1;padding:1px 0 0}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick b{top:auto;bottom:1px;right:1px;font-size:9px;padding:0}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick:has(.fused-bonus) b{right:calc(var(--fusion-rail) + 1px)}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .codex-mark.lit{top:auto;bottom:1px;left:1px;font-size:9px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card:not(.reserve) .pick:before{top:14px;left:1px}
 }
 @media(min-width:900px) and (min-height:500px){
- #lab[data-series][data-mode=plan] .armyLab{--portrait:28px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab{--portrait:28px}
 }
 @media(min-width:1000px) and (min-height:640px){
- #lab[data-series][data-mode=plan] .armyLab{--portrait:28px;--name-size:13px;--fusion-rail:44px}
- #lab[data-series][data-mode=plan] .deck .armyLab .card .fuse:enabled,
- #lab[data-series][data-mode=plan] .armyLab .card .pick .fused-bonus{font-size:12px}
- #lab[data-series][data-mode=plan] .armyLab[data-layout=single]{--portrait:56px;--name-size:15px}
- #lab[data-series][data-mode=plan] .armyLab .card .pick>span{padding-top:3px}
- #lab[data-series][data-mode=plan] .armyLab .card .pick b{font-size:12px}
- #lab[data-series][data-mode=plan] .armyLab .card .codex-mark.lit{font-size:11px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab{--portrait:28px;--name-size:13px;--fusion-rail:44px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab .card .fuse:enabled,
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick .fused-bonus{font-size:12px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab[data-layout=single]{--portrait:56px;--name-size:15px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick>span{padding-top:3px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick b{font-size:12px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .codex-mark.lit{font-size:11px}
 }
 @media(max-width:360px) and (orientation:portrait){
- #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]){--portrait:16px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab:not([data-layout=single]){--portrait:16px}
 }
 
 /* Preparation labels and equipment use separate space around the native portrait. */
-#lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick>span{
+#lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card .pick>span{
  position:static;display:flex;justify-content:center;align-items:center;overflow:visible;line-height:max(12px,calc(var(--name-size) * 1.2));padding:0
 }
-#lab[data-series][data-mode=plan] .armyLab .card .pick span .worn-item{
+#lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick span .worn-item{
  position:absolute;left:1px;bottom:2px;width:8px;height:8px;margin:0;transform:none
 }
-#lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick b{
+#lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card .pick b{
  top:auto;bottom:2px;right:1px;height:auto;line-height:1;padding:0;font-size:9px
 }
-#lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card:not(.reserve) .pick:before{
+#lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card:not(.reserve) .pick:before{
  top:auto;bottom:10px;left:1px;width:6px;height:5px
 }
-#lab[data-series][data-mode=plan] .armyLab .card .codex-mark.lit{left:8px;top:auto;bottom:2px}
+#lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .codex-mark.lit{left:8px;top:auto;bottom:2px}
 @media(max-width:700px) and (orientation:portrait),(max-width:559px){
- #lab[data-series][data-mode=plan] .deck{--foot:clamp(24px,3.4dvh,28px)}
- #lab[data-series][data-mode=plan] .armyLab .card .pick:has(.fused-bonus) span .worn-item,
- #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick:has(.fused-bonus) b,
- #lab[data-series][data-mode=plan] .armyLab .card .pick:has(.fused-bonus) .codex-mark.lit{
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck{--foot:clamp(24px,3.4dvh,28px)}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick:has(.fused-bonus) span .worn-item,
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card .pick:has(.fused-bonus) b,
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick:has(.fused-bonus) .codex-mark.lit{
   bottom:calc(var(--foot) + 2px)
  }
- #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card:not(.reserve) .pick:has(.fused-bonus):before{
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card:not(.reserve) .pick:has(.fused-bonus):before{
   bottom:calc(var(--foot) + 10px)
  }
 }
 @media(min-width:1000px) and (min-height:640px){
- #lab[data-series][data-mode=plan]{--rail:clamp(180px,22dvh,210px)}
- #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick>span{
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]){--rail:clamp(180px,22dvh,210px)}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card .pick>span{
   --full-name:var(--name-size);--short-name:0px;white-space:normal;overflow-wrap:normal
  }
- #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]){--name-size:11px}
- #lab[data-series][data-mode=plan] .armyLab .card .pick span .worn-item{width:12px;height:12px}
- #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card:not(.reserve) .pick:before{bottom:16px;width:8px;height:9px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab:not([data-layout=single]){--name-size:11px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick span .worn-item{width:12px;height:12px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card:not(.reserve) .pick:before{bottom:16px;width:8px;height:9px}
 }
 
 @media(min-width:560px) and (max-width:999px) and (orientation:landscape){
- #lab[data-series][data-mode=plan] .armyLab{gap:2px}
- #lab[data-series][data-mode=plan] .armyLab[data-layout=single] .card .pick>canvas{align-self:start;margin-top:1px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab{gap:2px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab[data-layout=single] .card .pick>canvas{align-self:start;margin-top:1px}
  /* Paint the deployed stripe behind the portrait in a two-row hand. */
- #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card:not(.reserve) .pick{isolation:isolate}
- #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card:not(.reserve) .pick:after{z-index:-1}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab:not([data-layout=single]) .card:not(.reserve) .pick{isolation:isolate}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab:not([data-layout=single]) .card:not(.reserve) .pick:after{z-index:-1}
 }
 @supports (zoom:calc(100vw / 1560px)){
  @media(min-width:1700px) and (min-height:1100px){
-  #lab[data-series][data-mode=plan] .armyLab{--portrait:calc(28px / var(--screen))}
-  #lab[data-series][data-mode=plan] .armyLab[data-layout=single]{--portrait:calc(56px / var(--screen))}
+  #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab{--portrait:calc(28px / var(--screen))}
+  #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab[data-layout=single]{--portrait:calc(56px / var(--screen))}
  }
 }
 
-#lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick>span:after{line-height:inherit}
+#lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card .pick>span:after{line-height:inherit}
 
 @media(min-width:701px),(min-width:560px) and (orientation:landscape){
- #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick:has(.fused-bonus) b{right:calc(var(--fusion-rail) + 1px)}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card .pick:has(.fused-bonus) b{right:calc(var(--fusion-rail) + 1px)}
 }
 
 /* Reserve room for fusion controls on the smallest landscape deck. */
@@ -3024,43 +3084,43 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab[data-series] .deck .orders .squad{min-width:0;flex:1;gap:2px}
  #lab[data-series] .deck .orders .squad:has(#reserveSize){gap:1px}
  #lab[data-series] .deck .orders .squad #reserveSize{flex:none;width:min-content;font-size:10px;white-space:normal;line-height:12px;margin-left:1px;padding-left:2px}
- #lab[data-series][data-mode=plan] .deck .orders .squad #teamSize{font-size:12px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .orders .squad #teamSize{font-size:12px}
  #lab[data-series] .deck .orders .squad svg{width:12px}
- #lab[data-series][data-mode=plan] .deck .orders #tactics{padding-inline:3px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .orders #tactics{padding-inline:3px}
  #lab[data-series] .deck .orders #fuseAll:not([hidden]){flex:none;margin-left:0}
 }
 @container (max-width: 49px){
- #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick>span[data-short="✦Knight"]:after{content:"Knight";letter-spacing:-.2px}
- #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .pick>span[data-short="✦Ancient"]:after{content:"Ancient";letter-spacing:-.4px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card .pick>span[data-short="✦Knight"]:after{content:"Knight";letter-spacing:-.2px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card .pick>span[data-short="✦Ancient"]:after{content:"Ancient";letter-spacing:-.4px}
 }
 
 /* On the 568px two-row rail, the 16px portrait and its marks get separate columns. */
 @media(min-width:560px) and (max-width:660px) and (max-height:400px) and (orientation:landscape){
- #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card{
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab:not([data-layout=single]) .card{
   /* Keep the bottom edge square so it doesn't cut the portrait or badge. */
   clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% 100%,0 100%)
  }
- #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card .pick>canvas{
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab:not([data-layout=single]) .card .pick>canvas{
   justify-self:start
  }
- #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card .pick span .worn-item{
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab:not([data-layout=single]) .card .pick span .worn-item{
   left:auto;right:1px;bottom:0
  }
- #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card .pick:has(.fused-bonus) span .worn-item{
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab:not([data-layout=single]) .card .pick:has(.fused-bonus) span .worn-item{
   right:calc(var(--fusion-rail) + 1px)
  }
- #lab[data-series][data-mode=plan] .deck .armyLab:not([data-layout=single]) .card .pick b,
- #lab[data-series][data-mode=plan] .deck .armyLab:not([data-layout=single]) .card .pick:has(.fused-bonus) b{
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick b,
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick:has(.fused-bonus) b{
   top:12px;bottom:auto;right:1px;height:8px;line-height:8px
  }
- #lab[data-series][data-mode=plan] .deck .armyLab:not([data-layout=single]) .card .pick:has(.fused-bonus) b{
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick:has(.fused-bonus) b{
   right:calc(var(--fusion-rail) + 1px)
  }
- #lab[data-series][data-mode=plan] .deck .armyLab:not([data-layout=single]) .card:not(.reserve) .pick:before{
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card:not(.reserve) .pick:before{
   /* Extend the deployed underline up the edge, clear of the name. */
   top:auto;bottom:0;left:-1px;width:1px;height:16px;clip-path:none
  }
- #lab[data-series][data-mode=plan] .armyLab:not([data-layout=single]) .card .codex-mark.lit{
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab:not([data-layout=single]) .card .codex-mark.lit{
   top:1px;bottom:auto;left:1px
  }
 }
@@ -3209,6 +3269,168 @@ body:not(.front-visible,.front-boot):has(#lab[data-region]){background:#110f20}
  #lab[data-series] .battleLab:has(#labGrid[data-compact]) #boons{left:3px;right:auto}
  #lab[data-series] .battleLab:has(#labGrid[data-compact]) #fieldNote{right:3px;left:auto}
  #lab[data-series] .battleLab #labGrid[data-compact] .figure i{bottom:calc(2% + var(--actor,28px) - 1px)}
+}
+
+/* Shared type and brasswork for menus, ledgers and expedition rewards. */
+:root{
+ --display:Gal,system-ui,sans-serif;
+ --court-body:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --court-ink:#151222;--court-panel:#282338;--court-well:#1d1a2c;
+ --court-edge:#9d6849;--court-gold:#ffda8c;--court-copy:#eee3ce;--court-muted:#c7b9b5;
+ --court-frame:inset 0 0 0 2px #171321,inset 0 0 0 4px #b47c50,inset 0 0 0 6px #4d3540,inset 0 8px #e3ac6d,inset 0 -8px #674136;
+ --court-key:inset 0 2px #65516a,inset 0 4px #40364f,inset 2px 0 #56445d,inset -2px 0 #21192e,inset 0 -3px #171320;
+}
+html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
+#lab :is(.brand,.heading,#stage,.squad),#layer :is(h2,h3),#frontDoor :is(h2,.fd-subtitle){font-family:var(--display);font-weight:400}
+#layer{
+ background:#100d1bd9;padding:14px;--panel:var(--court-panel);--well:var(--court-well);--rule:var(--court-edge);
+ --gold:var(--court-gold);--paper:var(--court-copy);--ivory:var(--court-copy);--steel:#393047;
+ font-family:var(--court-body);text-shadow:0 1px #100d1c;
+}
+#layer .sheet{
+ width:min(740px,100%);max-height:calc(100dvh - 28px);padding:28px;
+ border:0;border-radius:0;background:var(--court-panel);box-shadow:var(--court-frame),0 8px #0c0a16aa;
+ scrollbar-color:#b38a60 #1b1629;scrollbar-width:thin;scrollbar-gutter:stable;scroll-padding:18px;
+}
+#layer #sheetTitle{
+ min-height:36px;margin:0 42px 18px 0;padding:0 0 14px;
+ font:400 clamp(20px,2.2vw,26px)/1.45 var(--display);color:var(--court-gold);overflow-wrap:anywhere;
+ border-bottom:2px solid #715144;text-shadow:0 2px #110e1d;
+}
+#layer #sheetTitle:after{content:"";display:block;width:28px;height:3px;background:var(--court-gold);position:relative;top:17px}
+#layer #details{font:400 15px/1.55 var(--court-body);color:var(--court-copy);min-width:0}
+#layer #details p{font:inherit;line-height:1.55;margin:8px 0 14px;color:var(--court-copy);overflow-wrap:anywhere}
+#layer #details h3{font:400 16px/1.5 var(--display);color:var(--court-gold);margin:20px 0 8px}
+#layer #choices{gap:10px;min-width:0}
+#layer #choices button{
+ min-height:58px;padding:12px 14px;gap:3px 14px;border:1px solid #715146;border-radius:0;
+ color:var(--court-gold);background:#332c43;box-shadow:var(--court-key);
+ font:600 15px/1.4 var(--court-body);text-shadow:0 1px #110d1b;overflow-wrap:anywhere;
+}
+#layer #choices :is(strong,small){min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal}
+#layer #choices strong{font-weight:650}
+#layer #choices small{font:400 14px/1.5 var(--court-body);color:var(--court-copy)}
+#layer #choices button>svg{color:#edbf78;stroke-linecap:square;stroke-linejoin:miter;filter:drop-shadow(0 2px #14101e)}
+#layer #choices button:enabled:is(:hover,:focus-visible){filter:none;background:#4a3c50;color:#ffedb6;border-color:#d3a26a}
+#layer #choices button:focus-visible{outline:2px solid #ffecad;outline-offset:-4px}
+#layer #choices button:enabled:active{background:#252134;box-shadow:inset 0 3px #151122}
+#layer #choices button:disabled{color:#a399a6;background:#252132;box-shadow:inset 0 2px #392f44;border-color:#4b3b4b}
+#layer #choices button:disabled small{color:#b9afbc}
+#layer #choices button[aria-current=true]{background:#304645;color:#ffe4a6;box-shadow:inset 0 2px #6e8b75,inset 0 -3px #152a2d}
+#layer #closeSheet{top:18px;right:18px;width:34px;height:34px;padding:0;border:1px solid #97704f;background:#3c3046;box-shadow:var(--court-key);clip-path:var(--cut);font:400 25px/1 var(--court-body);color:var(--court-gold)}
+#layer #closeSheet:focus-visible{outline:2px solid #fff0b7;outline-offset:-4px}
+#layer .record{background:var(--court-well);border-color:#684a42;color:var(--court-copy);font:400 14px/1.5 var(--court-body);gap:12px;flex-wrap:wrap}
+#layer .codex-hero{background:#201c2e;border:1px solid #846047;box-shadow:inset 0 2px #3f3347;border-radius:0}
+#layer .codex-hero :is(strong,.codex-faction){font-family:var(--display);color:var(--court-gold)}
+#layer .codex-hero .codex-epithet{font:400 14px/1.5 var(--court-body);color:var(--court-muted)}
+#layer #choices .relic-status{font:400 12px/1.5 var(--court-body);color:var(--court-muted);border-top-color:#755447}
+#layer #choices .relic-status>span:first-child{color:#b1e0cf}
+#layer :is(#sheetTitle small,#sheetTitle small.merit-summary){font:600 14px/1.5 var(--court-body)}
+#layer .sheet:has([data-choice^="barracks-filter-"]){width:min(940px,100%)}
+#layer #choices button[data-choice^="barracks-filter-"]{font-size:13px;min-height:42px;padding:8px}
+#layer #choices button[data-choice^="barracks-role-"]{gap:3px 8px;padding:10px}
+#layer #choices [data-choice^="barracks-role-"] small{font-size:12px;line-height:1.45}
+@media(min-width:800px) and (min-height:500px){
+ #layer .sheet:has([data-choice="wide"]),#layer .sheet.relic-sheet{width:min(880px,100%)}
+ #layer .sheet:has([data-choice="wide"]) #choices,#layer .relic-sheet #choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ #layer .sheet:has([data-choice="wide"]) #choices button{grid-template-columns:minmax(0,1fr);align-content:start;justify-items:start;padding:18px;gap:12px;min-height:190px}
+ #layer .sheet:has([data-choice="wide"]) #choices :is(svg,canvas){grid-row:auto;width:42px;height:42px}
+ #layer .sheet:has([data-choice="wide"]) #choices small{grid-column:auto}
+}
+@media(max-width:600px){
+ #layer{padding:10px}
+ #layer .sheet{padding:22px 18px;max-height:calc(100dvh - 20px)}
+ #layer #sheetTitle{font-size:20px;margin-bottom:14px;padding-bottom:10px}
+ #layer #sheetTitle:after{top:13px}
+ #layer #closeSheet{top:16px;right:16px}
+ #layer #details{font-size:14px}
+ #layer #choices button{padding:11px 10px;gap:2px 10px;font-size:14px;min-height:56px}
+ #layer #choices small{font-size:13px}
+ #layer .sheet #choices:has([data-choice^="barracks-filter-"]){grid-template-columns:repeat(6,minmax(0,1fr))}
+ #layer .sheet #choices button[data-choice^="barracks-filter-"]{grid-column:span 2}
+ #layer .sheet #choices button[data-choice^="barracks-role-"]{grid-column:span 3}
+}
+@media(max-height:450px){
+ #layer{padding:8px}
+ #layer .sheet{max-height:calc(100dvh - 16px);padding:18px 20px}
+ #layer #sheetTitle{font-size:19px;min-height:28px;margin-bottom:12px;padding-bottom:8px}
+ #layer #sheetTitle:after{top:11px}
+ #layer #details{font-size:13px}
+ #layer #details p{margin:6px 0 10px}
+ #layer #choices{gap:6px}
+ #layer #choices button{min-height:44px;padding:8px 10px;font-size:14px}
+ #layer #choices small{font-size:12px}
+ #layer #closeSheet{top:13px;right:16px}
+}
+#layer .sheet:has(.codex-hero){width:min(860px,100%)}
+#layer .codex-hero strong{overflow-wrap:anywhere}
+#layer #choices small:is(:lang(zh-Hans),:lang(zh-Hant)){line-break:strict;padding-inline-end:1em}
+/* In a short viewport the settlement scrolls as a whole. Compressing the
+   heading independently puts the first action on top of the merit receipt. */
+#layer .clear-sheet > :is(#sheetTitle,#choices,#details){flex-shrink:0}
+#layer .sheet.clear-sheet{width:min(940px,100%)}
+
+/* Live cabinet inventory. Reserve the corners for the remaining secret seals. */
+#lab[data-series] #seriesStrip button{position:relative;container-type:inline-size}
+#lab[data-series] #seriesStrip button span{align-items:center;min-height:0}
+#lab[data-series] #seriesStrip button i{
+ display:grid;place-items:center;position:relative;height:100%;width:30%;min-width:0;margin-inline:-3%;
+}
+#lab[data-series] #seriesStrip button i canvas{width:100%;height:100%;margin:0;min-height:0;object-fit:contain}
+#lab[data-series] #seriesStrip i[data-owned]:after{
+ content:'';position:absolute;bottom:0;left:24%;width:52%;height:2px;background:#83dbc0;box-shadow:0 1px #10242e
+}
+#lab[data-series] #seriesStrip i[data-one-away]:after{
+ height:5px;background:#76ffcb;clip-path:polygon(0 65%,36% 65%,50% 0,64% 65%,100% 65%,100% 100%,0 100%)
+}
+#lab[data-series] #seriesStrip em{
+ position:absolute;top:1px;right:1px;color:#ffd067;font:800 clamp(8px,10cqw,12px)/.93 system-ui;
+ writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-1px;text-shadow:0 1px 2px #0f0a16,1px 0 #0f0a16
+}
+#lab[data-series] .recruit:has(#command:not([hidden])) #drawTray{display:none}
+#lab[data-series] #drawTray:empty:before{content:none}
+#musterTrail{position:fixed;inset:0;z-index:31;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+#recruitFx.recruit-heroes{
+ background:linear-gradient(90deg,#12142288,transparent 14% 86%,#12142288),
+ radial-gradient(ellipse,#263546 15%,#141822f5 79%);
+ clip-path:polygon(0 10px,10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px));
+ box-shadow:inset 0 0 0 1px #d3a85d,inset 0 0 0 4px #19141a,inset 0 0 0 5px #86603c
+}
+#recruitFx.recruit-heroes .recruit-drop[data-phase=eject] canvas:first-child{visibility:hidden}
+#recruitFx.recruit-heroes [data-accent=bright]{--light:#b3eaff}
+#recruitFx.recruit-heroes [data-awaken]{--light:#ffdb71}
+#recruitFx.recruit-heroes .recruit-drop:is([data-accent=bright],[data-awaken]):is([data-phase=open],[data-phase=land]):before{
+ background:radial-gradient(ellipse,var(--light),transparent 65%),repeating-conic-gradient(var(--light) 0deg 4deg,transparent 5deg 30deg);
+ mask-image:radial-gradient(#000 15%,transparent 71%);opacity:.8
+}
+#recruitFx.recruit-heroes .recruit-drop[data-awaken]:is([data-phase=open],[data-phase=land]):before{
+ inset:-19%;opacity:1;animation:seal-burst 5s linear infinite
+}
+@keyframes seal-burst{to{transform:rotate(90deg)}}
+@media(prefers-reduced-motion:no-preference){
+ #lab[data-series] .deck .armyLab .pick.arrived,#boons.arrived{animation:company-join .32s ease-out}
+ @keyframes company-join{0%{box-shadow:inset 0 0 0 3px #fff2bc;filter:brightness(1.7)}40%{translate:0 -3px}100%{translate:none;filter:none}}
+}
+/* One rail and a stable guide line while the very same formation starts fighting. */
+@media(min-width:1000px) and (min-height:640px){
+ #lab[data-series]{--rail:clamp(180px,22dvh,210px)}
+ #lab[data-series][data-mode=draw] #seriesStrip{visibility:visible;opacity:.8}
+ #lab[data-series] .deck .armyLab[data-layout=single] .card .pick>span{padding-top:7px}
+ #lab[data-series] .deck .armyLab[data-layout=single] .card:has(.vital) .pick>canvas{width:56px;height:56px;padding:0}
+}
+@media(min-width:560px) and (max-height:480px) and (orientation:landscape){
+ #lab[data-series][data-lesson=recruit] #story[data-step]:not([hidden]){min-height:clamp(44px,14dvh,56px)}
+ #lab[data-series][data-lesson=recruit] #story[data-step] #lynPortrait{height:clamp(42px,13dvh,54px);width:54px}
+ #lab[data-series][data-lesson=recruit] #story[data-step] strong{font-size:14px;margin:0;line-height:1.15}
+ #lab[data-series][data-lesson=recruit] #story[data-step] #storyToggle{min-height:30px;padding:5px 8px}
+}
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab[data-series][data-lesson=recruit] .deck:has(#guideHint[hidden]){padding-top:6px}
+ #lab[data-series][data-lesson=recruit][data-mode] .deck .armyLab{height:calc(2 * var(--card) + 3px)}
+ #lab[data-series][data-mode] .deck .armyLab[data-layout=single] .card{grid-template-rows:minmax(0,1fr)}
+ #lab[data-series][data-mode] .deck .armyLab[data-layout=single] .card:has(.fuse:not(:empty),.vital){grid-template-rows:minmax(0,1fr) 29px}
+ #lab[data-series][data-mode] .deck .armyLab[data-layout=single] .card .pick>span{padding-top:4px}
+ #lab[data-series][data-mode] .deck .armyLab[data-layout=single] .card:has(.vital) .pick>canvas{width:28px;height:28px;padding:0}
 }
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
@@ -6137,8 +6359,27 @@ const StarVault=(()=>{
   for(const [y,col] of [[1,gold],[2,ochre],[3,rust],[4,umber],[base,ink],[base+1,gold],[base+2,ochre],[base+3,rust],[h-5,umber],[h-4,ochre],[h-3,rust],[h-2,umber]])rect(4,y,w-8,1,col);
   for(let x=14;x<w-13;x+=10)rect(x,5,3,1,ochre);
   for(const [r,col] of [[17,ink],[16,ochre],[15,cream],[14,rust],[13,umber],[11,gold],[10,ink],[9,gem[0]]])disk(mid,18,r,col);
-  for(const s of [-1,1])for(const t of [-1,1])line(mid+2*s,18+2*t,mid+6*s,18+6*t,ochre);
-  star(mid,18,9,gold,cream);star(mid,18,5,cream,'#ffffda');
+  // Heraldry identifies a drum even when the short layout hides its name.
+  if(key==='forest'){
+   disk(mid-1,18,7,gem[1]);disk(mid+2,16,6,gem[0]);
+   line(mid-7,17,mid-6,21,gem[2]);star(mid+3,17,3,gold,cream);
+  }else if(key==='ruins'){
+   for(let j=-7;j<=7;j++){
+    const band=Math.round((7-Math.abs(j))*.78);
+    rect(mid-band,18+j,band+1,1,gem[2]);rect(mid+1,18+j,band,1,gem[1]);
+   }
+   line(mid,14,mid,22,gem[0]);rect(mid-3,18,7,1,gem[0]);
+  }else if(key==='troops'){
+   for(let y=0;y<12;y++){
+    const half=Math.min(6,11-y);
+    rect(mid-half,13+y,half*2+1,1,gold);
+    if(y>0&&half>1)rect(mid-half+1,13+y,2*half-1,1,gem[1]);
+   }
+   rect(mid-1,14,3,9,cream);rect(mid-4,16,9,2,cream);
+  }else{
+   for(const s of [-1,1])for(const t of [-1,1])line(mid+2*s,18+2*t,mid+6*s,18+6*t,ochre);
+   star(mid,18,9,gold,cream);star(mid,18,5,cream,'#ffffda');
+  }
   for(const s of [-1,1]){
    for(const x of [mid+51*s,mid+63*s]){
     line(x,9,x,21+5*(x%2),rust);disk(x,22+5*(x%2),2,ochre);rect(x,21+5*(x%2),1,2,cream);
@@ -6565,6 +6806,7 @@ const CrownCourt=(()=>{
 
 // Small result slots use the face from the same pose as the field unit.
 const CrownMini=(()=>{
+ let field;
  function sync(){
   const lab=$('lab');
   const grid=$('labGrid'),cell=grid.querySelector('button:not([hidden])');
@@ -6572,10 +6814,10 @@ const CrownMini=(()=>{
   const battle=grid.parentElement.getBoundingClientRect();
   grid.toggleAttribute('data-side-notes',desktop&&(battle.width-battle.height*.9672)/2>=100);
   const box=cell?.getBoundingClientRect();
-  const shallow=desktop&&grid.hasAttribute('data-side-notes')&&battle.height>=460&&box?.height<56;
+  const shallow=desktop&&grid.hasAttribute('data-side-notes')&&box?.height<56;
   const wasShallow=grid.hasAttribute('data-shallow');
   grid.toggleAttribute('data-shallow',shallow);
-  const scale=box?(desktop?Math.max(shallow?2:1,Math.floor(box.height/28)):Math.max(1,Math.round(Math.min(box.width,box.height*1.2)/28))):1;
+  const scale=box?(desktop?Math.max(2,Math.round(box.height/28)):Math.max(1,Math.round(Math.min(box.width,box.height*1.2)/28))):1;
   const zoom=Number(getComputedStyle(lab).zoom)||1;
   grid.style.setProperty('--actor',28*scale/zoom+'px');
   grid.style.setProperty('--bar',15*scale/zoom+'px');
@@ -6586,16 +6828,22 @@ const CrownMini=(()=>{
     const row=Math.floor(pos/9);
     if(!button.hidden&&!rows.has(row))rows.set(row,button.getBoundingClientRect().bottom);
    }
-   let previous=-Infinity;
-   const targets=new Map([...rows].map(([row,bottom])=>{previous=Math.max(bottom,previous+57);return [row,previous]}));
-   const shift=Math.min(0,battle.bottom-5-Math.max(...targets.values()));
+   const spacing=(battle.height-72)/Math.max(1,rows.size-1);
+   const targets=new Map([...rows].map(([row],index)=>[row,battle.top+64+index*spacing]));
    for(const [pos,button] of buttons.entries()){
     const row=Math.floor(pos/9);
-    if(rows.has(row))button.style.setProperty('--formation-shift-y',(targets.get(row)-rows.get(row)+shift)/zoom+'px');
+    if(rows.has(row))button.style.setProperty('--formation-shift-y',(targets.get(row)-rows.get(row))/zoom+'px');
    }
   }else if(wasShallow){
    for(const button of buttons)button.style.removeProperty('--formation-shift-y');
   }
+  const origin=grid.getBoundingClientRect();
+  field={compact:grid.hasAttribute('data-compact'),zoom,scale,points:buttons.map(button=>{
+   const rect=button.getBoundingClientRect();
+   const shift=parseFloat(button.style.getPropertyValue('--formation-shift-y'))||0;
+   return {x:(rect.left-origin.left+rect.width/2-scale*.5)/zoom,
+    y:(rect.bottom-origin.top-rect.height*.02-scale*1.5)/zoom+shift,size:27*scale/zoom};
+  })};
   fit(lab.querySelectorAll('#seriesStrip canvas,#drawTray canvas,.pick>canvas[data-role]'));
  }
  function fit(canvases){
@@ -6617,7 +6865,8 @@ const CrownMini=(()=>{
   Heroes.draw(canvas,'궁',0,0,0,false,2);
   return canvas;
  }
- return {sync,speaker,fit};
+ function battlefield(){return field?.compact?field:null}
+ return {sync,speaker,fit,battlefield};
 })();
 
 // The glass, grab targets and chute share one physical coordinate system.
@@ -11886,7 +12135,7 @@ function expeditionJournal({getRun,portrait,roleName,allyName=roleName,recordedN
  return {open,line,option,close,book,remove,reward,report,cause,archive,tactics,confirmRun,gear,relic,placeName:()=>trialsText(getRun())};
 }
 
-function recruitmentSequence({free=false,accents=null,destination=null,drops,awakened=[],frames,grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,supportRoles=null,supportLabel='',onOpen,onDone,reduced}){
+function recruitmentSequence({free=false,accents=null,destination=null,drops,awakened=[],frames,turns=[],secrets=new Set(),readyAt=new Map(),grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,supportRoles=null,supportLabel='',onOpen,onDone,reduced}){
  const groups=[...new Set([...awakened,...drops])].map(role=>({role,count:drops.filter(r=>r===role).length}));
  const cabinet=$('labMachine'),ctx=cabinet.getContext('2d');
  const layer=document.createElement('div');layer.id='recruitFx';layer.setAttribute('aria-hidden','true');
@@ -11909,11 +12158,44 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
   layer.append(node);
   return {...group,node,shell,figure,badge,opened:false};
  });
- let raf,finished=false;
+ const troop=accents&&!destination;
+ if(troop)layer.classList.add("recruit-heroes");
+ // Keep the receipt grouped, but reveal each real pull in order, including repeat copies.
+ const beats=[];
+ const byRole=new Map(entries.map(entry=>[entry.role,entry]));
+ function schedule(entry,count){
+  const at=beats.length*195;
+  entry.at??=at;
+  const index=entry.scheduled=(entry.scheduled||0)+count;
+  const first=entry.at===at;
+  const secret=first&&secrets.has(entry.role);
+  const ready=entry.node.dataset.accent==='ready'&&index>=(readyAt.get(entry.role)||1);
+  const accent=ready?'ready':entry.node.dataset.accent==='ready'?'bright':entry.node.dataset.accent;
+  beats.push({entry,at,count,secret,accent,stop:secret||first&&accent==='bright'||ready&&!entry.hasReady});
+  entry.hasReady||=ready;
+ }
+ for(const entry of entries){
+  entry.delivered=0;
+  entry.secret=secrets.has(entry.role);
+  if(entry.secret)entry.node.dataset.awaken='';
+ }
+ if(troop){
+  for(const turn of turns){
+   turn.at=beats.length*195;
+   for(const role of turn.roles)schedule(byRole.get(role),1);
+  }
+  // An escort or in-place awakening can have no physical capsule of its own.
+  for(const entry of entries){
+   const extra=entry.count-(entry.scheduled||0);
+   if(entry.at==null||extra)schedule(entry,extra);
+  }
+  for(const {entry,at,accent} of beats)if(entry.at===at)entry.node.dataset.accent=accent;
+ }else entries.forEach((entry,index)=>entry.at=index*110);
+ let raf,finished=false,trail;
  const arrivals=new Set();
  function cleanup(){
   cancelAnimationFrame(raf);reduced.removeEventListener('change',motion);
-  cabinet.style.transform='';panel?.classList.remove('roll-controls-covered');layer.remove();
+  cabinet.style.transform='';panel?.classList.remove('roll-controls-covered');layer.remove();trail?.remove();
  }
  function cancel(){
   if(finished)return;finished=true;cleanup();
@@ -11923,7 +12205,10 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
  const paint=(m,time=0)=>paintMachine(ctx,m,time,(m.spin||0)*Math.PI*2,m.mod,0,preview);
  function finish(skipped=false){
   if(finished)return;finished=true;cleanup();
-  for(const entry of entries)if(!entry.opened){entry.opened=true;onOpen(entry.role,entry.count)}
+  for(const entry of entries)if(!entry.opened||entry.delivered<entry.count){
+   onOpen(entry.role,entry.count-entry.delivered);
+  }
+  for(const target of arrivals)target.classList.remove('arrived');
   paint(machine);onDone(skipped);
  }
  cancel.finish=()=>finish(true);
@@ -11933,20 +12218,30 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
  let last=performance.now(),elapsed=0,clock=0,ejected=false;
  const wind=grip?480:single?210:accents?260:140;
  const unseal=single?(accents?170:390):130;
- // Let the whole troop roll settle before fading. Workshop drops fly straight to inventory.
- const stagger=accents?180:110;
- const end=440+(entries.length-1)*stagger+(accents?1120:300);
+ const stagger=110;
+ const end=440+(beats.at(-1)?.at??(entries.length-1)*stagger)+(accents?1120:300);
+ if(troop){
+  trail=document.createElement('canvas');trail.id='musterTrail';trail.setAttribute('aria-hidden','true');
+  document.body.append(trail);
+ }
+ const stops=beats.filter(beat=>beat.stop);
  function timeline(ms){
   if(ms<wind)return ms*140/wind;
   if(ms<wind+170)return 140+ms-wind;
   if(ms<wind+170+unseal)return 310+(ms-wind-170)*130/unseal;
-  return 440+ms-wind-170-unseal;
+  let time=440+ms-wind-170-unseal;
+  for(const {at} of stops){
+   if(time<at+440)break;
+   time=Math.max(at+440,time-140);
+  }
+  return time;
  }
  function paintShell(entry,t){
    const c=entry.shell.getContext('2d');c.clearRect(0,0,160,160);
    const type=keys.indexOf(artByRole[entry.role]);
    const ball=destination?{type:Hall.relics.includes(entry.role)?5:3,sealed:true}:type>=0?{type,card:type,sealed:true}:
     {type:0,card:entry.role==='blank'?-2:-1,boost:entry.role==='haste'?'haste':'shield',sealed:true};
+   if(entry.secret){ball.secret=true;ball.card=6}
    if(t<310){
     capsule(c,ball,80,80,37,(t-140)/100);
     const p=(t-140)/170;c.globalAlpha=Math.sin(p*Math.PI)*.8;
@@ -11981,14 +12276,14 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
   }));
   layer.classList.toggle('icons-only',!names);
   entries.forEach((entry,index)=>{
-   const t=elapsed-index*stagger,node=entry.node;
+   const t=elapsed-entry.at,node=entry.node;
    if(t<140)return;
    node.hidden=false;
    const phase=t<310?'eject':t<440?'open':'land';
    node.dataset.phase=phase;layer.dataset.phase=phase;
    const accent=node.dataset.accent;
-   if(t>=310&&!entry.opened){
-    entry.opened=true;onOpen(entry.role,entry.count);
+   if(!troop&&t>=310&&!entry.opened){
+    entry.opened=true;entry.delivered=entry.count;onOpen(entry.role,entry.count);
     sound('slot_tick',single?.24:.15,accent==='ready'?1.47:accent==='bright'?1.06+.065*index:.9);
    }
    const bounce=Math.min(1,(t-140)/170),pop=Math.min(1,Math.max(0,t-310)/130);
@@ -11997,15 +12292,81 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
    const row=Math.floor(index/columns),inRow=Math.min(columns,entries.length-row*columns);
    const x=width/2+(index%columns-(inRow-1)/2)*step;
    const y=(row+.5)*slotHeight-(names?8:0);
+   entry.x=left+x;entry.y=layerTop+y;
    node.style.cssText='left:'+x+'px;top:'+(y+lift)+'px;width:'+size+'px;height:'+size+'px;--slot:'+step+'px;--pop:'+zoom+';transform:translate(-50%,-50%)';
    paintShell(entry,t);
   });
+  if(troop)deliver();
+ }
+ function deliver(){
+  if(trail.width!==innerWidth||trail.height!==innerHeight){
+   trail.width=innerWidth;trail.height=innerHeight;
+  }
+  const c=trail.getContext('2d');
+  c.clearRect(0,0,trail.width,trail.height);c.imageSmoothingEnabled=false;
+  const rect=cabinet.getBoundingClientRect();
+  const outlet=rect.bottom-13*Astrolabe.frame(rect).scale;
+  for(const beat of beats){
+   const {entry,at,count}=beat,t=elapsed-at;
+   if(t<140||beat.arrived)continue;
+   const {node,x,y,role,figure}=entry;
+   const {secret,accent}=beat;
+   const tint=secret?'#ffd052':accent==='ready'?'#68ffcd':accent==='bright'?'#9ee1ff':'#e2d4b8';
+   if(t<310){
+    const p=(t-140)/170;
+    const px=rect.x+rect.width/2+(x-rect.x-rect.width/2)*p;
+    const py=outlet+(y-outlet)*p-16*Math.sin(Math.PI*p);
+    const r=Math.min(22,rect.height*.14)*(.68+.32*p);
+    capsule(c,{type:0,card:secret?6:1,sealed:true,secret},px,py,r,p*4);
+    continue;
+   }
+   if(!beat.opened){
+    beat.opened=entry.opened=true;entry.delivered+=count;
+    node.dataset.accent=accent;
+    entry.badge.textContent=entry.delivered?'×'+entry.delivered:'✦';
+    node.dataset.count=entry.delivered;
+    onOpen(role,count);
+    sound(secret?'slot_win':'slot_tick',secret?.28:single?.22:.15,secret?1.28:accent==='ready'?1.47:accent==='bright'?1.12:.94);
+   }
+   if(t<440||role==='blank')continue;
+   const target=role==='shield'||role==='haste'?$('boons'):document.querySelector('.armyLab .pick[data-recruit-role="'+role+'"]');
+   const box=target?.getBoundingClientRect();
+   if(!box?.width)continue;
+   const dx=box.x+box.width*.5-x,dy=box.y+box.height*.5-y;
+   const p=Math.min(1,(t-440)/335);
+   if(p>=1){
+    beat.arrived=true;
+    if(!arrivals.has(target)){
+     arrivals.add(target);target.classList.add('arrived');
+    }
+    continue;
+   }
+   const arc=Math.min(85,Math.abs(dy)*.18+15);
+   for(let i=9;i>=0;i--){
+    const u=Math.max(0,p-i*.025),xx=Math.round(x+dx*u),yy=Math.round(y+dy*u-arc*4*u*(1-u));
+    if(i===0){
+     const size=innerWidth<800?20:28;
+     c.drawImage(figure,xx-size/2,yy-size/2,size,size);
+    }else{
+     c.fillStyle=i%3===0?'#fff8cf':tint;
+     c.fillRect(xx,yy,Math.ceil((10-i)*.7),Math.ceil((10-i)*.7));
+    }
+   }
+  }
  }
  function render(now){
   if(finished)return;
   clock+=Math.min(120,Math.max(0,now-last));last=now;elapsed=timeline(clock);
   const spin=grip?Math.max(0,Math.min(1,(clock/wind-.5)*2)):Math.min(1,elapsed/260);
-  paint(frames.length?frames[Math.min(frames.length-1,Math.floor(spin*frames.length))]:machine,elapsed/1000);
+  let frame=Math.floor(spin*frames.length);
+  if(turns.length>1){
+   const i=turns.findLastIndex(turn=>turn.at<=elapsed);
+   if(i>=0){
+    const from=turns[i-1]?.frame||0;
+    frame=from+Math.floor((turns[i].frame-from-1)*Math.min(1,(elapsed-turns[i].at)/180));
+   }
+  }
+  paint(frames.length?frames[Math.min(frames.length-1,Math.max(0,frame))]:machine,elapsed/1000);
   if(!free)Astrolabe.feed(ctx,clock/Math.min(wind,235));
   if(grip&&clock<wind)paintClaw(ctx,grip.options,grip.index,clock/wind,grip.ball);
   if(!ejected&&elapsed>=140){ejected=true;sound('melee_hit',.22)}
@@ -12028,7 +12389,7 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
    if(t<310){const p=(t-140)/170;x+=Math.sin(p*Math.PI/2)*spread;y+=landing*p-Math.sin(p*Math.PI)*(grip?0:rise);zoom=.48+.52*p}
    else{
     x+=spread;y+=landing;if(t<440)zoom=1+.09*Math.sin((t-310)/130*Math.PI);
-    if(!entry.opened){entry.opened=true;onOpen(entry.role,entry.count);sound('slot_tick',single?.28:.12,1.14)}
+    if(!entry.opened){entry.opened=true;entry.delivered=entry.count;onOpen(entry.role,entry.count);sound('slot_tick',single?.28:.12,1.14)}
     if(t>=440){
      const target=destination||(entry.role==='shield'||entry.role==='haste'?$('boons'):document.querySelector('.pick[data-recruit-role="'+entry.role+'"]'));
      const to=target?.getBoundingClientRect();
@@ -12852,7 +13213,8 @@ const LessonFocus=(()=>{
   frame=0;
   delete story.dataset.callout;
   const training=lab.classList.contains('tutorial-active');
-  if(lab.dataset.mode!=='plan'||(!active&&!training)){veil.hidden=true;return}
+  // Story guidance keeps the field, reserves and recruitment choices fully visible.
+  if(lab.dataset.mode!=='plan'||!training){veil.hidden=true;return}
   const step=training?find('#tutorial').dataset.step:story.dataset.step;
   const dragging=find('.drag-source');
   const placing=dragging||(!training&&['place','move','reserve'].includes(step))||
@@ -13166,14 +13528,14 @@ const CrownStory=(()=>{
     run.scanBalls().some(b=>b.role==='blank')?L('빈 알은 아무 효과가 없어요.','Empty capsules give us nothing.','空壳没有任何效果。','空殼沒有任何效果。'):
      L('어떤 알을 남길까요?','Which capsules shall we keep?','要留下哪些胶囊？','要留下哪些膠囊？'),
     L('기력 2로 원치 않는 알을 하나 제거하거나 바로 계속 뽑으세요.','Remove one unwanted capsule for 2 energy, or keep recruiting.','花2点能量「移除」一颗不想要的胶囊，或继续招募。','花2點能量「移除」一顆不想要的膠囊，或繼續招募。'),'#remove');
-   if(opening&&coins===10)return step('summon',L('성문을 지키고, 네 봉화를 다시 밝혀 주세요!','Defend the gate. Relight all four beacons!','守住城门，重新点亮四座烽火台！','守住城門，重新點亮四座烽火臺！'),L('1회 뽑기 → 병사 배치 → 자동 전투로 붉은 적을 막아요.','Recruit once → place guards → battle the red raiders automatically.','招募一次 → 部署守军 → 自动迎战红色敌军。','招募一次 → 部署守軍 → 自動迎戰紅色敵軍。'),'#drawLab');
+   if(opening&&coins===10)return step('summon',L('성문을 지키고, 네 봉화를 다시 밝혀 주세요!','Defend the gate. Relight all four beacons!','守住城门，重新点亮四座烽火台！','守住城門，重新點亮四座烽火臺！'),L('1회 뽑기 → 병사 배치 → 자동 전투로 붉은 적을 막아요.','Recruit once, place guards, then start battle.','招募一次 → 部署守军 → 自动迎战红色敌军。','招募一次 → 部署守軍 → 自動迎戰紅色敵軍。'),'#drawLab');
    if(coins===1)return step('last',L('마지막 동전이에요.','One last coin, Captain.','最后一枚金币了。','最後一枚金幣了。'),L('1회 뽑기를 눌러 전투 준비를 마치세요.','Press Recruit once to finish recruiting.','点击「招募一次」完成招募。','點擊「招募一次」完成招募。'),'#drawLab');
-   if(opening&&coins&&run.seriesVersion)return step('company',L('세 기계가 동전을 공유해요.','Three drums share your coins.','三台机器共用金币。','三台機器共用金幣。'),L('견본을 누르고 뽑으세요.','Pick a series by its guards, then recruit.','按守军选择系列，再招募。','按守軍選擇系列，再招募。'),'#drawRest');
+   if(opening&&coins&&run.seriesVersion)return step('company',L('세 기계가 동전을 공유해요.','Three drums share your coins.','三台机器共用金币。','三台機器共用金幣。'),L('시리즈를 바꾸거나 그대로 모집하세요. 아래 카드는 언제든 배치할 수 있어요.','Change series anytime. Recruit or place reserve cards.','可保留或切换系列再招募。下方待命卡牌可随时部署。','可保留或切換系列再招募。下方待命卡牌可隨時部署。'));
    if(opening&&coins&&!run.variants&&run.clawTargets().length)return step('hook',L('집게로 한 명을 구할 수 있어요!','Use the claw to choose one guard.','用抓钩救出一名你选的守军！','用抓鉤救出一名你選的守軍！'),L('집게를 열거나 계속 뽑으세요.','Open Claw or keep recruiting.','打开抓取或继续招募。','打開抓取或繼續招募。'),'#claw');
-   if(opening&&coins)return step('company',L('동료들이 아래에서 기다려요.','Our guards are waiting below.','守军正在下方待命。','守軍正在下方待命。'),L('한 번에 1~3명씩 모집하세요.','Recruit one at a time or draw up to three.','单次招募或一次抽取最多三名守军。','單次招募或一次抽取最多三名守軍。'),'#drawRest');
+   if(opening&&coins)return step('company',L('동료들이 아래에서 기다려요.','Our guards are waiting below.','守军正在下方待命。','守軍正在下方待命。'),L('한 번에 1~3명씩 모집하거나 아래 카드를 배치하세요.','Recruit one to three guards, or place a reserve card.','招募一至三名守军，或部署下方待命卡牌。','招募一至三名守軍，或部署下方待命卡牌。'));
    if(level===1&&coins===10)return step('reinforce',L('성벽으로! 지난 전투의 병사들도 함께예요.','To the wall! Our guards are still with us.','去城墙！上一战的守军还在。','去城牆！上一戰的守軍還在。'),L('병종과 유물은 코인으로, 아이템은 뽑기권으로 얻어요.','Coins buy troops or relics. Use tickets for items.','金币招募或抽遗物，装备需用券。','金幣招募或抽遺物，裝備需用券。'),'#drawLab');
    if(level===1&&coins&&!run.variants&&run.clawTargets().length)return step('hook',L('이번에는 필요한 병사를 골라 볼까요?','Choose the guard your formation needs.','这次选一名阵型需要的守军吧。','這次選一名陣型需要的守軍吧。'),L('집게를 열거나 계속 뽑으세요.','Open Claw or keep recruiting.','打开抓取或继续招募。','打開抓取或繼續招募。'),'#claw');
-   if(level===1&&coins)return step('company',dialogue,L('더 모집하거나 배치를 살펴보세요.','Recruit more, or review your formation.','继续招募，或查看阵型。','繼續招募，或查看陣型。'),'#drawRest');
+   if(level===1&&coins)return step('company',dialogue,L('더 모집하거나 배치를 살펴보세요.','Recruit more, or review your formation.','继续招募，或查看阵型。','繼續招募，或查看陣型。'));
    if(level===2&&coins){
     const last=run.log[level].at(-1);
     if(last==='shake'){
@@ -13188,7 +13550,7 @@ const CrownStory=(()=>{
    if(level&&run.seriesVersion&&run.owned.filter(u=>run.canFuse(u)).length===1)
     return step('fuse',L('같은 병종이 모였어요.','We have matching cards!','集齐了相同的兵种！','集齊了相同的兵種！'),L('카드의 금빛 화살표로 합성하세요.','Use the gold arrow on the card to fuse.','点击卡牌上的金色箭头合成。','點擊卡牌上的金色箭頭合成。'),'.card .fuse:enabled');
    if(level&&run.owned.some(u=>run.canFuse(u)))return step('fuse',L('같은 병종이 모였어요.','We have matching cards!','集齐了相同的兵种！','集齊了相同的兵種！'),L('전체 합성으로 강화하세요. 세 장이면 특수 행동이 열립니다.','Press Fuse all to power up matching cards. Three unlock a special move.','点击「全部合成」强化重复卡牌。三张解锁专属行动。','點擊「全部合成」強化重複卡牌。三張解鎖專屬行動。'),'#fuseAll');
-   return step('deploy',opening?L('대열이 갖춰졌어요. 성문을 지켜요!','The guard is in position. Hold the gate!','守军就位，守住城门！','守軍就位，守住城門！'):level===1?L('성벽에 적이 올랐어요!','Raiders on the wall!','敌人爬上了城墙！','敵人爬上了城牆！'):dialogue,L('전투 시작을 누르세요. 그 전에 아군을 골라 옮길 수 있습니다.','Press Start battle. To reposition first, select an ally and an empty tile.','点击「开始战斗」。也可以先选中友军，再点空位移动。','點擊「開始戰鬥」。也可以先選中友軍，再點空位移動。'),'#goLab');
+   return step('deploy',opening?L('대열이 갖춰졌어요. 성문을 지켜요!','The guard is in position. Hold the gate!','守军就位，守住城门！','守軍就位，守住城門！'):level===1?L('성벽에 적이 올랐어요!','Raiders on the wall!','敌人爬上了城墙！','敵人爬上了城牆！'):dialogue,L('전투 시작을 누르세요. 그 전에 아군을 골라 옮길 수 있습니다.','Start battle, or select a guard to reposition.','点击「开始战斗」。也可以先选中友军，再点空位移动。','點擊「開始戰鬥」。也可以先選中友軍，再點空位移動。'),'#goLab');
   }
   const {key,text,tip,selector}=cue();
   if(!panel.querySelector('#lynPortrait'))panel.prepend(CrownMini.speaker());
@@ -13461,17 +13823,13 @@ function createFrontDoor(api){
  <defs><linearGradient id="fd-letter" x2="0" y2="1"><stop stop-color="#fffbe4"/><stop offset=".46" stop-color="#fce4ad"/><stop offset=".52" stop-color="#e6b86e"/><stop offset=".93" stop-color="#ffd897"/><stop offset="1" stop-color="#a36536"/></linearGradient></defs>
  <text x="270" y="75" text-anchor="middle" textLength="521" lengthAdjust="spacingAndGlyphs" fill="url(#fd-letter)" stroke="#452b1c" stroke-width="3" paint-order="stroke"><tspan font-size="97">R</tspan>OLL<tspan font-size="97">B</tspan>RAWL</text></svg>
  <div class="fd-subtitle">${L('잿불 왕관','EMBER CROWN','余烬王冠','餘燼王冠')}</div></header>`;
+ const playSeal='<path d="M3 1h2v2h2v2h2v1h2v1h2v2h-2v1H9v1H7v2H5v2H3z"/>';
  const seals={
-  fdStory:'M3 6l5 4 4-7 4 7 5-4-2 12H5z M6 21h12 M10 14h4',
-  fdFormation:'M12 3l8 3v6q0 5-8 10-8-5-8-10V6z M8 11h8m-4-4v9',
-  fdTrain:'M5 3l3 1 11 12-3 3L4 7z M13 18l5-5m-1 5 4 4M14 7l4-4 3-1-1 4-4 4M9 15l-6 6m0-8 7 7',
-  fdNew:'M12 22V3m-7 7 7-8 7 8-7 10z M3 15l9 5 9-5 M12 7l3 4-3 4-3-4z',
-  fdContinue:'M4 19V5l10 7zm11-14 6 7-6 7',
-  fdResume:'M6 3l14 9-14 9z',
-  fdBook:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 8l4 1m6 0 4-1M5 12l4 1m6 0 4-1',
-  fdSettings:'M12 2l3 3 5 1v5l2 3-4 3-1 4-5-1-5 1-1-4-4-3 2-3V6l5-1z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
-  fdTitle:'M2 11L12 2l10 9-3 1v9H5v-9zM10 21v-7h4v7',
-  fdAbandon:'M6 5l-3 6 7-1M4 10a9 9 0 1 1 0 6',
+  fdStory:'<path d="M1 3h2v2h2v2h2V3h1V1h1v2h1v4h2V5h2V3h1v10H1zM3 14h10v2H3z"/>',
+  fdFormation:icons.shield,fdTrain:'<path d="M12 0h4v4h-2v2h-2v2h-2v2H8v2H6v2H4v2H1v-3h2v-2h2V9H3V7h2v2h2V7h2V5h2V3h1z"/>',
+  fdNew:icons.flag,fdContinue:playSeal,fdResume:playSeal,
+  fdBook:'<path d="M0 2h6v1h4V2h6v12h-6v1H6v-1H0zm2 2v8h4v1h1V5H6V4zm7 1v8h1v-1h4V4h-4v1z"/>',
+  fdSettings:icons.gear,fdTitle:'<path d="M7 0h2v2h2v2h2v2h2v2h1v2h-3v6H9v-5H7v5H3v-6H0V8h1V6h2V4h2V2h2z"/>',fdAbandon:icons.reset
  };
  root.addEventListener('pointermove',event=>{
   const item=event.target.closest('.fd-option');
@@ -13479,21 +13837,24 @@ function createFrontDoor(api){
  });
  function buttons(){return [...root.querySelectorAll('button:not(:disabled)')]}
  function focusFirst(){buttons()[0]?.focus({preventScroll:true})}
- function hide(){if(typeof setScoreRegion==='function')setScoreRegion(document.getElementById('lab').dataset.region||'crown');visible=false;root.hidden=true;root.replaceChildren();stopArt?.();stopArt=null;document.body.classList.remove('front-visible','front-boot');document.getElementById('lab').inert=false}
+ function hide(){if(typeof setScoreRegion==='function')setScoreRegion(document.getElementById('lab').dataset.region||'crown');visible=false;root.hidden=true;root.replaceChildren();stopArt?.();stopArt=null;document.body.classList.remove('front-visible','front-boot','front-overlay');document.getElementById('lab').inert=false}
  function show(mode='title'){
   if(typeof setScoreRegion==='function')setScoreRegion('title');
   screen=mode;visible=true;external=null;root.hidden=false;document.body.classList.add('front-visible');document.body.classList.remove('front-boot');document.getElementById('lab').inert=true;
   root.dataset.screen=mode;
+  const overlay=mode.startsWith('pause')||(mode==='controls'&&controlsReturn.startsWith('pause'));
+  document.body.classList.toggle('front-overlay',overlay);root.dataset.surface=overlay?'game':'title';
   if(!root.querySelector('.fd-page')){
    root.innerHTML='<canvas class="fd-art" aria-hidden="true"></canvas><div class="fd-shade"></div><div class="fd-content">'+brand+'<div class="fd-page"></div></div><footer class="fd-footer">'+L('방향키 / 패드 · Enter / A 선택','↑ ↓   Navigate     ·     Enter / A   Select','方向键移动   ·   Enter / A 选择','方向鍵移動   ·   Enter / A 選擇')+'</footer>';
-   if(typeof startTitleArt==='function')stopArt=startTitleArt(root.querySelector('canvas'));
   }
+  if(overlay){stopArt?.();stopArt=null}
+  else if(!stopArt&&typeof startTitleArt==='function')stopArt=startTitleArt(root.querySelector('canvas'));
   const page=root.querySelector('.fd-page');
   page.replaceChildren();page.scrollTop=0;
   function heading(text){const h=document.createElement('h2');h.textContent=text;page.append(h)}
   function line(text,cls='fd-copy'){const p=document.createElement('p');p.className=cls;p.textContent=text;page.append(p)}
   function button(id,label,fn,detail){const b=document.createElement('button');b.type='button';b.id=id;b.className='fd-option';
-   if(seals[id])b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="${seals[id]}"/></svg>`;
+   if(seals[id])b.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">'+seals[id]+'</svg>';
    const s=document.createElement('span');s.textContent=label;b.append(s);if(detail){const d=document.createElement('small');d.textContent=detail;b.append(d)}b.addEventListener('click',fn);page.append(b);return b}
   function game(){if(api.locked()){storageNotice();return}hide();api.continueRun()}
   function train(){hide();api.tutorial(()=>{if(api.locked())show('title');else api.continueRun()})}
@@ -14073,19 +14434,40 @@ const SeriesUI=(()=>{
    label.textContent=names[i];
    btn.title=names[i]+' · '+Array.from(pool,roleName).join(' / ')+' + ✦';
    btn.setAttribute('aria-label',btn.title);
-   for(const role of pool)figures.append(portrait(role,0,0,0,false,1,false));
-   btn.append(figures,label);btn.onclick=()=>change(i);
+   for(const role of pool){
+    const badge=document.createElement('i');
+    badge.append(portrait(role,0,0,0,false,1,false));
+    figures.append(badge);
+   }
+   const stars=document.createElement('em');
+   stars.setAttribute('aria-hidden','true');
+   btn.append(figures,label,stars);btn.onclick=()=>change(i);
    strip.append(btn);return btn;
   });
   const book=document.createElement('button');
   book.id='viewShelf';book.title=title;book.setAttribute('aria-label',title);book.onclick=shelf;
   $('book').before(book);
-  return (run,show,locked,list)=>{
+  return (run,show,locked,list,allowFusion)=>{
    book.hidden=strip.hidden=!show;
    if(!show)return;
    buttons.forEach((btn,i)=>{
     btn.setAttribute('aria-pressed',String(i===run.activeSeries&&run.counter==='troops'));btn.disabled=locked;
-    for(const c of btn.querySelectorAll('canvas'))c.classList.toggle('found',list.includes(c.dataset.role));
+    const remaining=run.drums[i].balls.filter(ball=>ball.secret).length;
+    btn.querySelector('em').textContent='✦'.repeat(remaining);
+    const description=[names[i],L('시크릿 캡슐','Secret capsules','隐藏胶囊','隱藏膠囊')+' ×'+remaining];
+    for(const c of btn.querySelectorAll('canvas')){
+     const role=c.dataset.role,unit=run.owned.find(u=>u.role===role);
+     const oneAway=unit&&allowFusion&&unit.count<6&&run.strength(unit)===unit.count;
+     c.classList.toggle('found',list.includes(role));
+     const badge=c.parentElement;
+     badge.toggleAttribute('data-owned',!!unit);
+     badge.toggleAttribute('data-one-away',!!oneAway);
+     const name=run.specials.includes(role)?secrets[role][0]:roleName(role);
+     badge.title=name+(unit?' ×'+unit.count:'')+(oneAway?' · '+L('한 장 더 모으면 합성','One more to fuse','再得一张可合成','再得一張可合成'):'');
+     description.push(badge.title);
+    }
+    btn.title=description.join(' · ');
+    btn.setAttribute('aria-label',btn.title);
    });
    book.disabled=locked;book.textContent='✦ '+list.length+'/13';
   };
@@ -14820,7 +15202,7 @@ const SeriesUI=(()=>{
   if(lastDraw&&(lastDraw.run!==run||lastDraw.level!==run.level||mode==='play'||mode==='result'))lastDraw=null;
   // Keep the same slot during the roll, but don't show the previous receipt.
   if(mode==='draw'){tray.replaceChildren();return}
-  tray.hidden=mode!=='plan'||!!clawAim||!!alternate()||!!placingPair()||(!run.coins&&!lastDraw)||scriptedTraining();
+  tray.hidden=mode!=='plan'||!!clawAim||!!alternate()||!!placingPair()||(!run.coins&&(!lastDraw||run.seriesVersion&&!$('command').hidden))||scriptedTraining();
   if(tray.hidden)return;
   if(run.peek||!lastDraw){tray.replaceChildren();return}
   const {groups}=lastDraw;
@@ -15671,7 +16053,7 @@ const SeriesUI=(()=>{
   if(state==='draw')$('seriesStrip').inert=true;
   else{
    $('seriesStrip').inert=false;
-   renderSeries(run,seriesOpen,lesson,collection);
+   renderSeries(run,seriesOpen,lesson,collection,!fusionLessonLocked()&&(run.level>0||run.owned.length>=5));
   }
   CrownMini.sync();
   Arena.render(run.level,run.region);
@@ -15794,7 +16176,8 @@ const SeriesUI=(()=>{
   banner.style.top=top>limit?'':top+'px';
  }
  function paintBattle(time,ending=false){
-  const ratio=Math.min(2,devicePixelRatio),w=view.clientWidth,h=view.clientHeight;
+  const field=CrownMini.battlefield();
+  const ratio=Math.min(2,devicePixelRatio)*(field?.zoom||1),w=view.clientWidth,h=view.clientHeight;
   if(!w||!h)return;
   if(view.width!==Math.round(w*ratio)||view.height!==Math.round(h*ratio)){
    view.width=Math.round(w*ratio);view.height=Math.round(h*ratio);
@@ -15803,8 +16186,10 @@ const SeriesUI=(()=>{
   c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,w,h);c.imageSmoothingEnabled=false;
   function point(pos){
    const t=tiles[pos];
-   return {x:w*(4+t.left+t.width*.5)/108,y:h*(6+t.top+t.height*.93)/112,
-    size:Math.min(w*t.width/108*1.12,h*t.height/112*1.075)};
+   const actor=field?.points[pos];
+   return actor?{x:actor.x-view.offsetLeft,y:actor.y-view.offsetTop,size:actor.size}:
+    {x:w*(4+t.left+t.width*.5)/108,y:h*(6+t.top+t.height*.93)/112,
+     size:Math.min(w*t.width/108*1.12,h*t.height/112*1.075)};
   }
   function ground(pos){
    return {...point(pos),corners:tiles[pos].points.map(([x,y])=>[w*(4+x)/108,h*(6+y)/112])};
@@ -15821,7 +16206,7 @@ const SeriesUI=(()=>{
   }
   const previous=outcome.frames[Math.max(0,Math.floor(time)-1)];
   // Offset alternating rows within the same tile on short landscape displays.
-  const stagger=!run.compact&&innerWidth>=560&&innerHeight<=360;
+  const stagger=!field&&!run.compact&&innerWidth>=560&&innerHeight<=360;
   function lane(pos){
    const pt=point(pos),t=tiles[pos];
    if(stagger)pt.x+=(Math.floor(pos/9)%2?1:-1)*Math.min(pt.size*.46,w*t.width/108*.205);
@@ -15871,7 +16256,7 @@ const SeriesUI=(()=>{
      x+=dx/d*peak*size*distance;y+=dy/d*peak*size*distance;
     }
    }
-   if(!unit.core){
+   if(!unit.core&&!field){
     const boost=Math.min(1.35,Math.max(1,w/h*.82));
     size*=boost*(unit.boss?1.22:1.03);
     size=27*Math.max(1,Math.round(size*ratio/27))/ratio;
@@ -15958,7 +16343,8 @@ const SeriesUI=(()=>{
    const bounds=()=>({left:left-1-radius*4.5,right:left+bar+2+extra,
     top:Math.min(top-1,badge?top+height-font-1:top-1,top+height/2-radius*1.5),
     bottom:Math.max(top+height+(badge?4:2),top+height/2+radius*1.5)});
-   const minTop=1+Math.max(1,badge?font-height+1:0,Math.ceil(radius*1.5-height/2));
+   const minTop=(field?Math.max(1,-grid.offsetTop-view.offsetTop+2):1)+
+    Math.max(1,badge?font-height+1:0,Math.ceil(radius*1.5-height/2));
    top=Math.max(head,minTop);
    const home=top,spread=Math.ceil(size*.32);
    const obstacles=bars.concat(faces.filter(face=>face.top<head+height+2&&face.bottom>head-size*.44));
@@ -16204,7 +16590,7 @@ const SeriesUI=(()=>{
   firstReadyRoles.clear();
   recruitmentCounts=new Map(run.owned.map(unit=>[unit.role,unit.count||1]));
   roster();
-  const drops=[],frames=[],extraRoles=new Set();
+  const drops=[],frames=[],extraRoles=new Set(),turns=[];
   if(run.seriesVersion)run.reveals=[];
   const capture=m=>{
    if(!reduced.matches)frames.push({series:m.series,singleGate:m.singleGate,cabinet:m.cabinet,balls:m.balls.map(b=>({...b})),spin:m.spin,open:m.open,mod:m.mod});
@@ -16216,6 +16602,7 @@ const SeriesUI=(()=>{
   }else if(grip)drops.push(...run.grab(grip.ball.id,capture));
   else for(let i=0;i<n&&run.coins;i++){
    const batch=run.pull(capture);
+   turns.push({roles:batch,frame:frames.length});
    for(const role of batch.slice(1))extraRoles.add(role);
    drops.push(...batch);
   }
@@ -16228,25 +16615,28 @@ const SeriesUI=(()=>{
   }
   const awakened=(run.reveals||[]).filter(d=>d.secret&&!drops.includes(d.role)).map(d=>d.role);
   // Grade the actual roll, before the opening animation updates the visible counts.
-  const accents=new Map();
+  const accents=new Map(),readyAt=new Map();
   for(const role of new Set(drops)){
    const unit=run.owned.find(u=>u.role===role),before=recruitmentCounts.get(role)||0;
    if(unit&&!fusionLessonLocked()&&run.canFuse(unit)&&
-      (before<=strength(unit)||before<3&&unit.count>=3))accents.set(role,'ready');
+      (before<=strength(unit)||before<3&&unit.count>=3)){
+    accents.set(role,'ready');readyAt.set(role,Math.max(1,strength(unit)+1-before));
+   }
    else if((unit&&!before)||(extraRoles.has(role)&&role!=='blank'))accents.set(role,'bright');
   }
   selected=null;save();controls('draw');
   $('recruitStatus').textContent='';info.textContent='';
   sound(bonus?'ui_upgrade':'coin_clink_1');
   const epoch=++recruitmentEpoch;
-  cancelRecruitment=recruitmentSequence({free:!!bonus,drops,awakened,frames,grip,single:!!bonus||n===1,machine:run.machine,preview:run.preview,portrait,artByRole,roleName:r=>supportRoles.has(r)?allyName(r):labels.get(r)||allyName(r),supportRoles,supportLabel:SeriesUI.support,reduced,accents,
+  cancelRecruitment=recruitmentSequence({free:!!bonus,drops,awakened,frames,grip,turns,readyAt,
+   secrets:new Set((run.reveals||[]).filter(d=>d.secret).map(d=>d.role)),single:!!bonus||n===1,machine:run.machine,preview:run.preview,portrait,artByRole,roleName:r=>supportRoles.has(r)?allyName(r):labels.get(r)||allyName(r),supportRoles,supportLabel:SeriesUI.support,reduced,accents,
    onOpen(role,count){
     if(epoch!==recruitmentEpoch)return;
     if(bonusNames[role])return;
     const before=recruitmentCounts.get(role)||0;
     recruitmentCounts.set(role,before+count);
     if(before<2&&before+count>=2&&strength(run.owned.find(unit=>unit.role===role))===1)firstReadyRoles.add(role);
-    roster();
+    roster();CrownMini.fit(document.querySelectorAll('.armyLab .pick>canvas'));
    },
    onDone(skipped){
     if(epoch!==recruitmentEpoch)return;
