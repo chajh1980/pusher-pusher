@@ -3026,7 +3026,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 
 /* Preparation labels and equipment use separate space around the native portrait. */
 #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card .pick>span{
- position:static;display:flex;justify-content:center;align-items:center;overflow:visible;line-height:max(12px,calc(var(--name-size) * 1.2));padding:0
+ position:static;display:flex;justify-content:center;align-items:center;overflow:visible;line-height:max(12px,calc(var(--name-size) * 1.2));padding:2px 0 0
 }
 #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick span .worn-item{
  position:absolute;left:1px;bottom:2px;width:8px;height:8px;margin:0;transform:none
@@ -3052,8 +3052,10 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 @media(min-width:1000px) and (min-height:640px){
  #lab[data-series]:is([data-mode=plan],[data-mode=draw]){--rail:clamp(180px,22dvh,210px)}
  #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card .pick>span{
-  --full-name:var(--name-size);--short-name:0px;white-space:normal;overflow-wrap:normal
+  --full-name:var(--name-size);--short-name:0px;white-space:normal;overflow-wrap:normal;padding-top:4px
  }
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout=single] .card .pick>span{padding-top:8px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card .pick b{font:700 12px/1 system-ui;font-variant-numeric:tabular-nums;bottom:4px;right:3px}
  #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab:not([data-layout=single]){--name-size:11px}
  #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .armyLab .card .pick span .worn-item{width:12px;height:12px}
  #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab[data-layout] .card:not(.reserve) .pick:before{bottom:16px;width:8px;height:9px}
@@ -3293,7 +3295,7 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
  scrollbar-color:#b38a60 #1b1629;scrollbar-width:thin;scrollbar-gutter:stable;scroll-padding:18px;
 }
 #layer #sheetTitle{
- min-height:36px;margin:0 42px 18px 0;padding:0 0 14px;
+ min-height:36px;margin:0 0 18px;padding:0 42px 14px 0;
  font:400 clamp(20px,2.2vw,26px)/1.45 var(--display);color:var(--court-gold);overflow-wrap:anywhere;
  border-bottom:2px solid #715144;text-shadow:0 2px #110e1d;
 }
@@ -3414,7 +3416,6 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
 /* One rail and a stable guide line while the very same formation starts fighting. */
 @media(min-width:1000px) and (min-height:640px){
  #lab[data-series]{--rail:clamp(180px,22dvh,210px)}
- #lab[data-series][data-mode=draw] #seriesStrip{visibility:visible;opacity:.8}
  #lab[data-series] .deck .armyLab[data-layout=single] .card .pick>span{padding-top:7px}
  #lab[data-series] .deck .armyLab[data-layout=single] .card:has(.vital) .pick>canvas{width:56px;height:56px;padding:0}
 }
@@ -3431,6 +3432,37 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
  #lab[data-series][data-mode] .deck .armyLab[data-layout=single] .card:has(.fuse:not(:empty),.vital){grid-template-rows:minmax(0,1fr) 29px}
  #lab[data-series][data-mode] .deck .armyLab[data-layout=single] .card .pick>span{padding-top:4px}
  #lab[data-series][data-mode] .deck .armyLab[data-layout=single] .card:has(.vital) .pick>canvas{width:28px;height:28px;padding:0}
+}
+
+/* Reveal replaces the jackpot action, not the drum inventory or lesson. */
+#lab[data-mode=draw] #rollStatus #jackpot{visibility:hidden}
+#lab[data-series][data-mode=draw] #seriesStrip,
+#lab[data-series][data-mode=draw] .recruit > #cabinets{visibility:visible;pointer-events:none}
+@media(max-width:999px),(max-height:639px){
+ #lab[data-region][data-series] .recruit:has(#seriesStrip:not([hidden])) #skipReveal{
+  top:5px;right:6px;width:41px;min-width:0;padding:0;font-size:0
+ }
+ #lab[data-region][data-series] .recruit:has(#seriesStrip:not([hidden])) #skipReveal:after{content:'▶▶';font:700 13px/1 system-ui}
+}
+#lab[data-mode=draw] #storyToggle:disabled{opacity:1;filter:none}
+@media(max-height:540px) and (orientation:landscape){
+ #lab #medals{margin-right:3px}
+}
+@media(max-width:700px) and (orientation:portrait){
+ #lab[data-series][data-lesson=fusion]:has(#seriesStrip) #story[data-step]:not([hidden]){
+  min-height:68px;padding-block:2px;gap:5px
+ }
+ #lab[data-series][data-lesson=fusion] #story img{height:52px;width:40px}
+ #lab[data-series][data-lesson=fusion] #story strong{font-size:14px;line-height:1.15;margin:0}
+ #lab[data-series][data-lesson=fusion] #story p{font-size:12px;line-height:1.2}
+ #lab[data-series][data-lesson=fusion] .deck:has(#guideHint[hidden]){padding-top:6px}
+ #lab[data-series][data-lesson=fusion] .deck .armyLab[data-layout=single]{height:88px}
+ #lab[data-series][data-lesson=fusion] .battleLab #labGrid[data-compact]{
+  top:29px;height:calc(100% - 35px);width:min(88%,calc(104cqh - 36px));max-width:none!important
+ }
+ #lab[data-series][data-lesson=fusion] .battleLab:has(#labGrid[data-compact]) #fieldNote{
+  top:2px;max-width:96%;font-size:11px;line-height:1.2;padding-block:1px
+ }
 }
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
@@ -12330,7 +12362,7 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
    }
    if(t<440||role==='blank')continue;
    const target=role==='shield'||role==='haste'?$('boons'):document.querySelector('.armyLab .pick[data-recruit-role="'+role+'"]');
-   const box=target?.getBoundingClientRect();
+   const box=(target?.querySelector('canvas')||target)?.getBoundingClientRect();
    if(!box?.width)continue;
    const dx=box.x+box.width*.5-x,dy=box.y+box.height*.5-y;
    const p=Math.min(1,(t-440)/335);
@@ -12352,6 +12384,12 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
      c.fillRect(xx,yy,Math.ceil((10-i)*.7),Math.ceil((10-i)*.7));
     }
    }
+  }
+  // The trail spans two stacking contexts. Keep the text plane in front,
+  // including captions added by onOpen when the roster changes rows.
+  for(const label of document.querySelectorAll('#recruitFx .recruit-drop span, .armyLab .pick>span, .armyLab .pick>b')){
+   const r=label.getBoundingClientRect();
+   if(r.width)c.clearRect(Math.floor(r.left)-1,Math.floor(r.top)-2,Math.ceil(r.width)+3,Math.ceil(r.height)+4);
   }
  }
  function render(now){
@@ -13459,13 +13497,14 @@ const CrownStory=(()=>{
   const {chapter,level,coins}=run;
   const aiming=!document.getElementById('clawAim').hidden;
   panel.hidden=!run.story;
-  toggleButton.hidden=panel.hidden||chapter!==0||mode==='draw'||aiming;
+  toggleButton.hidden=panel.hidden||chapter!==0||aiming;
+  toggleButton.disabled=mode==='draw';
   toggleButton.textContent=run.practice?L('연습 종료','Exit lesson','退出练习','退出練習'):skipped?L('안내 켜기','Show guide','显示引导','顯示引導'):L('안내 건너뛰기','Skip guide','跳过引导','跳過引導');
   // A saved scan and an open claw must always be usable, even after toggling help.
   const browsing=run.counter&&run.counter!=='troops'&&coins;
   if(guide&&!run.peek&&!aiming&&!browsing)lab.dataset.lesson=['recruit','fusion','tools'][level];
   else delete lab.dataset.lesson;
-  progress.hidden=!guide||mode!=='plan'||!coins||level===2||!!run.peek||aiming;
+  progress.hidden=!guide||!['plan','draw'].includes(mode)||(!coins&&mode!=='draw')||level===2||!!run.peek||aiming;
   if(!progress.hidden){
    progress.textContent=L('남은 동전 '+coins+'개',coins===1?'1 coin left':coins+' coins left','剩余 '+coins+' 枚金币','剩餘 '+coins+' 枚金幣');
    progress.style.setProperty('--spent',(10-coins)*10+'%');
@@ -14271,9 +14310,11 @@ const HallUI=(()=>{
   }
  }
  function render(run,mode,training,aim){
-  press(run,mode,training,aim);
   // Keep cabinet tabs and their row in place until the result is ready.
+  $('pressRail').inert=mode==='draw';
+  $('cabinets').inert=mode==='draw';
   if(mode==='draw')return;
+  press(run,mode,training,aim);
   const modern=Foundry.enabled(run),f=run.forge;
   const plan=mode==='plan',open=!!run.stock&&!training&&Hall.unlocked(run);
   const buying=open&&run.coins>0&&plan&&!aim;
