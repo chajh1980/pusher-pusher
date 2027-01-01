@@ -3622,7 +3622,8 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
 #lab #pressBox #kit #energy,#lab[data-series] .layout .recruit #pressBox #kit[data-eject] #scan,#lab #pressBox #drumEnergy{display:none}
 #lab[data-series][data-region] .layout #pressBox #kit button:not([hidden]){
  flex:none;min-width:0;min-height:0;width:clamp(44px,17cqw,74px);height:clamp(44px,21cqh,76px);display:grid;align-content:center;
- justify-items:center;grid-template:auto auto/1fr;gap:1px;position:relative;pointer-events:auto;
+ justify-items:center;grid-template:auto/1fr;position:relative;pointer-events:auto;
+ touch-action:manipulation;-webkit-touch-callout:none;user-select:none;
  padding:0;clip-path:none;background:none;box-shadow:none;border:none;
  color:#ffebac;font:600 clamp(9px,3.1cqw,13px)/1 var(--court-body);text-shadow:1px 1px #130b20,-1px -1px #130b20,0 0 3px #130b20
 }
@@ -3631,6 +3632,16 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
  display:block;order:-1;width:clamp(30px,min(14cqw,15cqh),59px);height:auto;image-rendering:pixelated;filter:drop-shadow(0 2px #151326)
 }
 #lab #pressBox #kit button small{position:absolute;right:0;top:2px;padding:1px 2px;background:#112031;color:#93fbd8;font-size:11px;line-height:1}
+#lab #pressBox #kit .fitting-name{
+ position:absolute;left:100%;top:50%;transform:translateY(-50%);pointer-events:none;
+ color:#ffedbf;background:#161326f5;box-shadow:0 1px #d59754;padding:4px 6px;
+ font:600 clamp(11px,4cqw,15px)/1.1 var(--court-body);white-space:nowrap;opacity:0
+}
+#lab #pressBox #kit #shake .fitting-name{left:auto;right:100%}
+#lab[data-mode=plan] #pressBox #kit button:is(:focus-visible,[data-deck-focus],[data-inspect],.story-cue) .fitting-name{opacity:1}
+@media(hover:hover){
+ #lab[data-mode=plan] #pressBox #kit button:hover .fitting-name{opacity:1}
+}
 #lab #pressBox #kit button:disabled{filter:grayscale(.95);opacity:.64}
 #lab #pressBox #kit #remove{order:-1}
 #lab #pressBox #kit button:is(:focus-visible,:hover,[data-deck-focus],.story-cue) .fitting{filter:brightness(1.18) drop-shadow(0 0 3px #ffe291)}
@@ -6717,7 +6728,32 @@ function createCrank(){
    }
    rect(8,12,13,5,ink);rect(9,13,11,3,cream);rect(9,13,11,1,'#fff');
   }
-  $(id).append(sprite);
+  const tool=$(id),name=document.createElement('span');
+  name.className='fitting-name';
+  name.append(tool.firstChild);
+  tool.prepend(name);tool.append(sprite);
+  // Touch has no hover. Holding a fitting inspects it without spending energy.
+  let timer,inspected=false;
+  function releaseHint(){
+   clearTimeout(timer);
+   tool.removeAttribute('data-inspect');
+  }
+  tool.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary)return;
+   releaseHint();inspected=false;
+   if(e.pointerType==='mouse'||box.hidden||tool.disabled)return;
+   timer=setTimeout(()=>{
+    inspected=true;
+    tool.setAttribute('data-inspect','');
+   },400);
+  });
+  for(const event of ['pointerup','pointercancel','pointerleave','lostpointercapture'])
+   tool.addEventListener(event,releaseHint);
+  tool.addEventListener('contextmenu',e=>{if(!box.hidden)e.preventDefault()});
+  tool.addEventListener('click',e=>{
+   if(!inspected||!e.detail)return;
+   inspected=false;e.preventDefault();e.stopImmediatePropagation();
+  },true);
  }
  for(const id of ['scan','shake','remove'])fitting(id);
  const gauge=document.createElement('span');gauge.id='chargeTube';kit.append(gauge);
