@@ -3388,6 +3388,46 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
 #layer #details .journal-route [aria-current]{border-color:#ffd47e;background:#393047}
 #layer #details .journal-route [aria-current] strong{color:var(--court-gold)}
 
+/* Expedition restart and the destructive-action confirmation. */
+#layer .sheet:has(:is([data-choice=reset] .merit-summary,[data-choice=commit-restart])){
+ width:min(460px,100%);padding:18px 20px 12px;background:#1b192d;scrollbar-gutter:auto;
+ box-shadow:0 0 0 2px #150f20,inset 0 0 0 2px #bd7942,inset 0 0 0 5px #422735,0 8px #100e19aa;
+}
+#layer .sheet:has([data-choice=reset] .merit-summary) #sheetTitle{
+ position:relative;isolation:isolate;display:flex;align-items:end;
+ min-height:clamp(58px,13dvh,80px);margin:-11px -13px 12px;
+ padding:6px 50px 6px 14px;font-size:clamp(18px,4vw,24px);color:#fff0c0;
+ text-shadow:2px 2px #171023,0 0 6px #150f20;
+}
+#layer #sheetTitle canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#layer #sheetTitle:has(canvas):before{content:'';position:absolute;inset:0;background:linear-gradient(transparent,#141124d9);z-index:-1}
+#layer .sheet:has(.merit-summary):has([data-choice=reset]) #sheetTitle:after,
+#layer .sheet:has([data-choice=commit-restart]) #sheetTitle:after{content:none}
+#layer .sheet:has([data-choice=reset] .merit-summary) #closeSheet{top:11px;right:11px;z-index:2;background:#201932da;border:0;box-shadow:none}
+#layer .sheet:has(:is([data-choice=reset] .merit-summary,[data-choice=commit-restart])) #details p{font-size:14px;margin:6px 0 12px;color:#ede0ca}
+#layer #choices:has([data-choice=reset] .merit-summary),#layer #choices:has([data-choice=commit-restart]){gap:6px;grid-template-columns:1fr}
+#layer #choices:has([data-choice=reset] .merit-summary) button,#layer #choices:has([data-choice=commit-restart]) button{
+ min-height:44px;display:flex;align-items:center;gap:10px;padding:8px 12px;flex-wrap:wrap;clip-path:none;
+ background:#2d2533;box-shadow:none;border:1px solid #624036;font-size:15px;color:#ffe3af
+}
+#layer #choices:has([data-choice=reset] .merit-summary) button svg,#layer #choices [data-choice=commit-restart] svg{width:22px;height:22px}
+#layer #choices:has([data-choice=reset] .merit-summary) button small{margin-left:auto;font-size:13px;color:#d5bdac}
+#layer #choices button[data-choice=reset]:has(.merit-summary){
+ background:#593528;border-color:#df9f52;box-shadow:inset 0 2px #935534,inset 0 -3px #371f29;color:#ffdc88
+}
+#layer #choices button[data-choice=reset] .merit-summary{font-weight:650;color:#fff1be}
+#layer #choices:has([data-choice=reset] .merit-summary) button[data-choice=back],
+#layer #choices:has([data-choice=commit-restart]) button[data-choice=cancel]{
+ border:none;justify-content:center;background:transparent;color:#92e2d1;font-size:15px
+}
+#layer #choices:has(:is(.merit-summary,[data-choice=commit-restart])) button:is(:hover,:focus-visible,[data-deck-focus]){
+ outline:2px solid #f7d897;outline-offset:-2px;background:#493445
+}
+@media(max-width:410px){
+ #layer #choices:has([data-choice=reset] .merit-summary) button{padding:8px;gap:5px;font-size:14px}
+ #layer #choices:has([data-choice=reset] .merit-summary) button small{font-size:12px}
+}
+
 /* Live cabinet inventory. Reserve the corners for the remaining secret seals. */
 #lab[data-series] #seriesStrip button{position:relative;container-type:inline-size}
 #lab[data-series] #seriesStrip button span{align-items:center;min-height:0}
@@ -3516,6 +3556,111 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
   max-width:calc((100% - var(--court-width)) / 2 - 9px);
   left:auto;right:4px;transform:none;white-space:normal;overflow-wrap:anywhere;height:auto;max-height:none
  }
+}
+
+/* The drum and its mechanical base share one footprint across input modes. */
+#lab[data-series] .layout .recruit:has(>#pressBox:not([hidden])):has(#duel[hidden]){
+ --base:clamp(56px,16.8dvh,104px);--tool-row:0px;--reserve:0px;--action:0px;
+ --receipt-y:9px;--bed:calc(var(--tray) + 12px);
+ grid-template:minmax(0,1fr)/minmax(0,1fr);padding-bottom:var(--bed);gap:0
+}
+#lab #pressBox:not([hidden]){
+ grid-area:1/1;position:relative;min-width:0;min-height:0;height:100%;width:100%;
+ container-type:size;display:grid;grid-template:minmax(0,1fr) min(var(--base),33%)/minmax(0,1fr)
+}
+#lab[data-series] .layout .recruit #pressBox:not([hidden]) #labMachine{
+ grid-area:1/1;width:100%;height:100%!important;max-height:none!important;min-height:0;align-self:stretch;
+ pointer-events:none;cursor:default
+}
+#lab #pressPlate{
+ --wheel:clamp(48px,min(27cqw,32cqh,var(--base) + 3px),98px);
+ grid-area:2/1;position:relative;display:grid;grid-template:100%/1fr var(--wheel) 1fr;align-items:center;justify-items:center;
+ background:repeating-linear-gradient(90deg,transparent 0 19px,#160f231f 19px 21px),linear-gradient(#533141 0 12%,#3d2836 12% 79%,#291d2d 79%);
+ margin:0 2px;box-shadow:inset 0 2px #f2ad59,inset 0 5px #95452c,inset 0 -3px #ad5933,inset 0 -5px #542c30,inset 3px 0 #ab5d36,inset -3px 0 #783634;
+ border:2px solid #140f22
+}
+#pressPlate:before,#pressPlate:after{content:"";position:absolute;top:32%;height:36%;width:3px;background:#c58648;box-shadow:3px 0 #251527;left:4%}
+#pressPlate:after{left:auto;right:4%}
+#lab[data-series] .layout #pressPlate #drawLab:not([hidden]),#lab[data-series] .layout #pressPlate #drawLab #drawCost{
+ position:relative;display:block;grid-area:1/2!important;width:var(--wheel)!important;height:var(--wheel)!important;max-height:none;
+ justify-self:center;align-self:center;inset:auto;clip-path:none;pointer-events:auto;
+ background:none;box-shadow:none;padding:0;touch-action:none;z-index:3;opacity:1;cursor:grab;
+ border:0;border-radius:50%;overflow:visible;visibility:visible
+}
+#lab #pressPlate #handwheel{width:100%;height:100%;image-rendering:pixelated;filter:drop-shadow(0 3px #140e20);pointer-events:none}
+#lab #pressPlate #drawLab:enabled:is(:hover,:focus-visible,[data-deck-focus],.story-cue) #handwheel{filter:brightness(1.18) drop-shadow(0 0 4px #f4b141)}
+#lab #pressPlate #drawLab:active #handwheel{translate:0 2px;cursor:grabbing}
+#lab[data-mode=plan] #pressPlate #drawLab:disabled #handwheel{filter:grayscale(.88)}
+#lab[data-series] .layout .recruit #pressPlate #drawRest:not([hidden]){
+ grid-area:1/1!important;place-self:center;position:relative;inset:auto;display:grid;
+ grid-template:1fr/repeat(2,1fr);width:min(74%,110px);height:clamp(40px,17cqh,56px);max-height:100%;
+ align-items:center;gap:0;padding:4px 1px 10px;border:0;clip-path:none;
+ background:none;box-shadow:none;color:#c4a895;text-shadow:0 2px #180e22;
+ font:700 clamp(12px,4.8cqw,18px)/1 var(--court-body);visibility:visible
+}
+#lab #pressPlate #drawRest:before,#lab #pressPlate #drawRest:after{
+ content:'';position:absolute;left:9%;width:82%;height:6px;bottom:16%;background:#150e20;box-shadow:0 2px #815042
+}
+#lab #pressPlate #drawRest:after{
+ display:block;animation:none;opacity:1;top:auto;right:auto;left:11%;width:28%;height:10px;bottom:calc(16% - 2px);transition:left .14s;
+ background:#e9a34c;box-shadow:inset 0 2px #ffecaa,inset 0 -3px #9a4728,0 0 0 2px #281420
+}
+#lab #pressPlate #drawRest[aria-pressed=true]:after{left:61%}
+#pressPlate #drawRest[aria-pressed=true] b:last-child,#pressPlate #drawRest[aria-pressed=false] b:first-child{color:#ffe08b}
+#pressPrice{grid-area:1/3;align-self:start;margin-top:clamp(3px,2cqh,12px);color:#ffe7a1;display:flex;align-items:center;gap:4px;font:700 clamp(11px,4.8cqw,18px)/1 var(--court-body)}
+#pressPrice svg{height:1em;width:1em}
+#chute{grid-area:1/3;width:60%;max-width:90px;height:38%;margin-top:16%;background:#100e1c;box-shadow:inset 0 -4px #3f3545,inset 0 -6px #251d30,0 0 0 2px #a96337,0 0 0 4px #241325}
+#chute:after{content:'';display:block;height:66%;box-shadow:inset 0 2px #e19958,inset 0 -3px #572936;background:#974932;transform-origin:top}
+#pressBox[data-ejecting] #chute:after{transform:scaleY(.18)}
+#lab[data-series] .layout .recruit #pressBox #kit:not([hidden]){
+ grid-area:1/1;position:relative;place-self:stretch;margin:0;inset:auto;height:auto;width:auto;
+ display:flex;justify-content:space-between;align-items:end;padding:0 4px 3px;pointer-events:none;z-index:2
+}
+#lab[data-series]:is([data-lesson=recruit],[data-lesson=fusion]) .layout .recruit #pressBox #kit:not([hidden]),
+#lab #pressBox #kit #energy,#lab[data-series] .layout .recruit #pressBox #kit[data-eject] #scan,#lab #pressBox #drumEnergy{display:none}
+#lab[data-series][data-region] .layout #pressBox #kit button:not([hidden]){
+ flex:none;min-width:0;min-height:0;width:clamp(44px,17cqw,74px);height:clamp(44px,21cqh,76px);display:grid;align-content:center;
+ justify-items:center;grid-template:auto auto/1fr;gap:1px;position:relative;pointer-events:auto;
+ padding:1px 0 2px;clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% 100%,0 100%);
+ background:#29263b;border:2px solid #a56a3f;box-shadow:inset 0 2px #584655,inset 0 -2px #161224;
+ color:#ffe1ac;font:600 clamp(9px,3.1cqw,13px)/1 var(--court-body);text-shadow:none
+}
+#lab #pressBox #kit button svg{width:clamp(18px,min(10cqw,11cqh),38px);height:clamp(18px,min(10cqw,11cqh),38px);color:#80f6e0;background:#183746;box-shadow:0 0 0 1px #926238;border-radius:50%}
+#lab #pressBox #kit button small{position:absolute;right:1px;top:4px;padding:1px;background:#142431;color:#93fbd8;font-size:11px}
+#lab #pressBox #kit button:disabled{filter:grayscale(.95);opacity:.64}
+#lab #pressBox #kit #remove{order:-1}
+#lab #pressBox #kit #remove svg{color:#ff9369}
+#lab #pressBox #kit button:is(:focus-visible,:hover,[data-deck-focus],.story-cue) svg{background:#286666;box-shadow:0 0 0 2px #ffda85}
+#chargeTube{position:absolute;left:7px;bottom:calc(clamp(44px,21cqh,76px) + 6px);display:flex;gap:2px;background:#131225;padding:2px;box-shadow:0 0 0 1px #bd7952}
+#chargeTube i{height:6px;width:clamp(9px,3.8cqw,18px);background:#453246}
+#chargeTube i.lit{background:#4bceac;box-shadow:inset 0 2px #afffef}
+#lab[data-series] .layout .recruit:has(>#pressBox:not([hidden])) #drawTray{inset:auto var(--edge) 8px;height:var(--tray);grid-area:auto}
+#lab[data-series] .layout .recruit:has(>#pressBox:not([hidden])) #fieldNote:has(#scanTitle){
+ inset:auto var(--edge) 7px;width:auto;transform:none;max-height:var(--tray);overflow:auto;
+}
+#lab[data-series] .layout .recruit:has(>#pressBox:not([hidden])) #drumEnergy{display:none}
+#lab[data-mode=draw] #pressBox button{pointer-events:none}
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab[data-series]:has(#story[hidden]) .layout:has(#pressBox:not([hidden])){grid-template-rows:clamp(179px,40.5dvh,336px) minmax(0,1fr)}
+}
+@container (max-height:205px){
+ #lab #pressPlate{--wheel:clamp(44px,31cqh,64px)}
+ #lab #pressPrice{margin-top:3px}
+ #lab #chute{margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){#lab #pressPlate #drawRest:after{transition:none}}
+#lab[data-series] .layout #pressBox #pressPlate #drawLab{place-self:center;pointer-events:auto}
+#lab #pressBox #pressPlate #drawRest:not([hidden]){background:none;box-shadow:none}
+#lab[data-lesson=recruit]:has(#story[data-step=summon]) .recruit #pressBox #pressPlate #drawRest{visibility:hidden}
+#lab[data-mode=draw] .layout .recruit #pressPlate #drawLab #drawCost{pointer-events:none}
+
+@media(max-height:550px){
+ #lab[data-series] .layout .recruit #pressPlate #drawLab:not([hidden]){translate:0 -3px}
+}
+/* Leave the grip, outlet and quantity latch free even for a long three-star skill. */
+#lab[data-series] .layout .recruit:has(>#pressBox:not([hidden])):has(#duel[hidden]):not(:has(#scanTitle)) #labInfo:has(.fusion-receipt){
+ grid-area:1/1;inset:5px 6px auto;pointer-events:none;color:#fff2d6;
+ background:#19172af5;box-shadow:0 2px #191322,inset 0 1px #f7c16a,inset 0 -1px #99603c
 }
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
@@ -6389,7 +6534,7 @@ const StarVault=(()=>{
   const start=part>0?11:0,end=part<0?11:23;
   c.drawImage(tile,0,start,23,end-start,Math.round(x-r),Math.round(y-r+start*d/23),d,Math.round(d*(end-start)/23));
  }
- function casework(w,h,key){
+ function casework(w,h,key,integrated=false){
   const tile=surface(w,h),{rect,line,disk,star}=pen(tile),rnd=random(829);
   const mid=Math.floor(w/2),base=h-23;
   const gem=({forest:['#155259','#53c295','#bcffbf'],ruins:['#482971','#9185da','#f1bfff'],
@@ -6475,6 +6620,7 @@ const StarVault=(()=>{
    for(const [r,col] of [[8,ink],[7,ochre],[6,umber],[5,gold],[4,gem[0]],[3,gem[1]]])disk(stud,h-12,r,col);
    rect(stud-2,h-14,2,2,gem[2]);
   }
+  if(integrated)return tile;
   for(const [n,col] of [[0,ink],[1,gold],[2,rust],[4,ink]])rect(mid-23+n,h-20+n,46-2*n,17-2*n,col);
   rect(mid-18,h-9,36,2,'#484157');rect(mid-18,h-7,36,1,'#736276');
   return tile;
@@ -6488,6 +6634,118 @@ const StarVault=(()=>{
  }
  return {casework,capsule,knob};
 })();
+
+// One mechanism for the three series and the ticket/relic cabinets.
+// The quantity latch has no transaction path. Only turning the handle spends.
+function createCrank(){
+ const glass=$('labMachine'),draw=$('drawLab'),cost=$('drawCost'),lever=$('drawRest'),kit=$('kit');
+ const panel=draw.closest('.recruit');
+ const box=document.createElement('div');box.id='pressBox';box.hidden=true;draw.before(box);
+ const plate=document.createElement('div');plate.id='pressPlate';
+ const chute=document.createElement('div');chute.id='chute';chute.setAttribute('aria-hidden','true');
+ const price=document.createElement('span');price.id='pressPrice';
+ const wheel=CrownPixels.surface(49,49);wheel.id='handwheel';wheel.setAttribute('aria-hidden','true');
+ const {rect,disk,line,star,c}=CrownPixels.pen(wheel);
+ const {ink,brass:[shade,rust,bronze,gold,cream]}=CrownPixels;
+ function turn(progress){
+  c.clearRect(0,0,49,49);
+  for(const [r,color] of [[24,ink],[23,rust],[22,gold],[21,cream],[20,bronze],[19,shade],[18,ink],[16,'#602638'],[14,'#a83732'],[12,'#d35136']])disk(24,24,r,color);
+  for(let i=0;i<16;i++){
+   const a=i*Math.PI/8;
+   disk(24+21*Math.cos(a),24+21*Math.sin(a),1,i%4?rust:cream);
+  }
+  for(let i=0;i<19;i++){
+   const a=3.38+i*.115;
+   disk(24+17*Math.cos(a),24+17*Math.sin(a),1,'#fff0a4');
+  }
+  for(let i=0;i<5;i++)rect(33+i,8+i,1,5-i,cream);
+  const a=progress*2*Math.PI-.52,x=Math.cos(a),y=Math.sin(a);
+  for(let j=6;j>=-5;j--){
+   const h=18-Math.max(0,Math.abs(j)-2);
+   line(24-h*x-j*y,24-h*y+j*x,24+h*x-j*y,24+h*y+j*x,
+    [ink,cream,'#fff5bf',cream,gold,gold,bronze,bronze,rust,shade,ink,ink][j+5]);
+  }
+  disk(24,24,6,rust);disk(24,24,5,cream);disk(24,24,4,'#1c565f');disk(24,24,3,'#2bb2a5');star(23,23,2,'#a5fbe2','#fff9ce');
+ }
+ turn(0);
+ const tools={
+  scan:'M2 10L5 6H15L18 10L15 14H5ZM8 8V12H12V8Z',
+  shake:'M2 6H6L14 14H18M2 14H6L8 12M12 8L14 6H18M15 3L18 6L15 9M15 11L18 14L15 17',
+  remove:'M4 4L16 16M16 4L4 16'
+ };
+ for(const [id,path] of Object.entries(tools)){
+  const tool=$(id);
+  tool.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="'+path+'"/></svg>');
+ }
+ const gauge=document.createElement('span');gauge.id='chargeTube';kit.append(gauge);
+ let initial=0,multiple=false,amount=1,drag=null,suppress=false,context='';
+ function updatePrice(){
+  amount=multiple?Number(lever.dataset.max):1;
+  lever.setAttribute('aria-pressed',String(multiple));
+  price.innerHTML=icon('coin',16)+' '+amount;
+  draw.setAttribute('aria-label',L('손잡이 돌리기','Turn handle','转动把手','轉動把手')+' ×'+amount+' · '+amount+L('코인',' coin'+(amount===1?'':'s'),'金币','金幣'));
+ }
+ function sync(run,active,rolling,alt){
+  if(!active){
+   if(!box.hidden){
+    box.hidden=true;draw.prepend(glass);box.after(draw,lever,kit);multiple=false;
+   }
+   return;
+  }
+  if(box.hidden){
+   box.hidden=false;box.append(glass,plate,kit);plate.append(lever,draw,chute,price);
+  }
+  if(rolling)return;
+  const key=[run.seed,run.chapter,run.level,run.counter,run.activeSeries,run.coins].join('/');
+  if(key!==context||lever.hidden)multiple=false;
+  context=key;
+  const max=Math.min(run.coins,3);
+  lever.dataset.max=max;
+  lever.innerHTML='<b>×1</b><b>×'+max+'</b>';
+  lever.setAttribute('aria-label',L('뽑기 수','Quantity','数量','數量')+' ×1 ↔ ×'+max);
+  if(alt){
+   if(draw.disabled)price.textContent=L('잠김','Locked','锁定','鎖定');
+   else price.innerHTML=(run.counter==='parts'&&Foundry.enabled(run)?icon('ticket',16)+' 1':icon('coin',16)+' '+Hall.price[run.counter]);
+  }else updatePrice();
+  initial=0;cost.replaceChildren(wheel);turn(0);
+  draw.title=draw.getAttribute('aria-label');
+  gauge.title=$('energy').textContent;
+  gauge.innerHTML=Array.from({length:Math.max(3,run.energy)},(_,i)=>i<run.energy?'<i class="lit"></i>':'<i></i>').join('');
+  kit.toggleAttribute('data-eject',!$('remove').hidden);
+ }
+ function toggle(){
+  if(box.hidden||lever.hidden||lever.disabled)return false;
+  multiple=!multiple;updatePrice();draw.title=draw.getAttribute('aria-label');
+  sound('slot_tick',.24,multiple?1.16:.85);
+  draw.focus({preventScroll:true});return true;
+ }
+ draw.addEventListener('pointerdown',e=>{
+  if(box.hidden||draw.disabled||!e.isPrimary||e.button!==0)return;
+  suppress=false;
+  const r=wheel.getBoundingClientRect();
+  drag={id:e.pointerId,x:r.x+r.width/2,y:r.y+r.height/2,sx:e.clientX,sy:e.clientY,angle:0,dead:r.width*.16};
+  draw.setPointerCapture(e.pointerId);
+ });
+ draw.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const d=drag;
+  const arc=(x,y)=>Math.atan2(y-d.y,x-d.x);
+  const centered=Math.min(Math.hypot(d.sx-d.x,d.sy-d.y),Math.hypot(e.clientX-d.x,e.clientY-d.y))<d.dead;
+  const angle=centered?0:arc(e.clientX,e.clientY)-arc(d.sx,d.sy);
+  const next=Math.max(0,Math.min(.75,d.angle+Math.atan2(Math.sin(angle),Math.cos(angle))/(2*Math.PI)));
+  if(Math.floor(next*12)>Math.floor(d.angle*12))sound('slot_tick',.16);
+  d.angle=next;d.sx=e.clientX;d.sy=e.clientY;turn(next);
+ });
+ function release(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const r=draw.getBoundingClientRect();
+  const radius=Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2);
+  suppress=e.type!=='pointerup'||radius>r.width*.5;
+  initial=suppress?0:drag.angle;drag=null;turn(initial);
+ }
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])draw.addEventListener(event,release);
+ return {sync,toggle,wind:p=>turn(initial+(1-initial)*p),box,amount:()=>box.hidden?1:amount,cancelled:event=>event.detail&&suppress&&!box.hidden};
+}
 
 // Scenery is drawn once at the court's native resolution, behind all live tiles.
 const CourtHorizons=(()=>{
@@ -6886,7 +7144,12 @@ const CrownCourt=(()=>{
   cached={key,tile};
   ctx.drawImage(tile,0,0,width,height);
  }
- return {paint,supports:region=>region==='crown'||Object.hasOwn(CourtHorizons,region)};
+ function banner(){
+  const strip=surface(248,44);
+  valley(pen(strip),248,108,0);
+  return strip;
+ }
+ return {paint,banner,supports:region=>region==='crown'||Object.hasOwn(CourtHorizons,region)};
 })();
 
 // Small result slots use the face from the same pose as the field unit.
@@ -7033,19 +7296,20 @@ const Astrolabe=(()=>{
   const width=Math.round(w*ratio),height=Math.round(h*ratio);
   if(el.width!==width||el.height!==height){el.width=width;el.height=height}
   const view=frame(el),{scale,left,top}=view,key=m.cabinet||['troops','forest','ruins'][m.series]||'troops';
-  const pixel=typeof StarVault!=='undefined';
-  if(!cached||cached.pixel!==pixel||cached.width!==width||cached.height!==height||cached.key!==key){
+  const pixel=typeof StarVault!=='undefined',integrated=!!el.closest('#pressBox');
+  if(!cached||cached.integrated!==integrated||cached.pixel!==pixel||cached.width!==width||cached.height!==height||cached.key!==key){
    const layer=document.createElement('canvas');layer.width=width;layer.height=height;
    const ctx=layer.getContext('2d');ctx.setTransform(scale,0,0,scale,-left*scale,-top*scale);
    if(pixel){
-    const plate=StarVault.casework(width/scale,height/scale,key);
+    const plate=StarVault.casework(width/scale,height/scale,key,integrated);
     ctx.resetTransform();ctx.imageSmoothingEnabled=false;ctx.drawImage(plate,0,0,width,height);
    }else body(ctx,key,view);
-   cached={key,width,height,layer,pixel};
+   cached={key,width,height,layer,pixel,integrated};
   }
   c.resetTransform();c.clearRect(0,0,width,height);c.drawImage(cached.layer,0,0);
   c.setTransform(scale,0,0,scale,-left*scale,-top*scale);
   c.save();c.beginPath();c.rect(left+6,top+9,288-left*2,229-top);c.clip();
+  if(integrated&&el.dataset.rattle)c.translate(Number(el.dataset.rattle)/scale,0);
   for(const b of m.balls){
    const x=150+b.x*.5,y=134.5+b.y*.5,r=b.r*.5;
    if(b.prize){HallUI.token(c,b.prize,x,y,r);continue}
@@ -7059,7 +7323,7 @@ const Astrolabe=(()=>{
    if(pixel)CrownPixels.pen(c.canvas).star(150,247,5,m.open?sun:aqua,white);
    else glow(c,150,246,19,m.open?sun:aqua);
   }
-  if(pixel)return StarVault.knob(c,angle);
+  if(pixel){if(!integrated)StarVault.knob(c,angle);return}
   c.save();c.translate(108,247);c.rotate(angle-.55);
   rings(c,0,0,[[11,ink],[9,white],[7,enamel[key][1]]]);
   plate(c,-9,-3,18,6,2,ink);box(c,-8,-2,16,4,white);c.restore();
@@ -11917,15 +12181,37 @@ function expeditionJournal({getRun,portrait,roleName,allyName=roleName,recordedN
     });
     return;
    }
-   open(L("새 12전 원정","New Twelve-Battle Campaign","新十二战远征","新十二戰遠征"),L("현재 원정을 종료하고 네 지역의 첫 전투부터 다시 시작합니다.","End this expedition and restart at the first battle of four regions.","结束当前远征，从四个地区的第一战重新开始。","結束目前遠征，從四個地區的第一戰重新開始。"));
+   const run=getRun();
+   const title=L('원정 다시 시작','Restart expedition?','重新远征？','重新遠征？');
+   open(title,L('지금 부대는 해산하고 전훈은 남습니다.','Your company will disband. You keep your merit.','当前队伍将解散，战功会保留。','目前隊伍將解散，戰功會保留。'));
+   const banner=CrownCourt.banner();
+   banner.setAttribute('aria-hidden','true');$('sheetTitle').prepend(banner);
+   const restart=option('reset',L('새 원정','New expedition','新远征','新遠征'),'','reset',()=>startRun());
    if(replacementMerit){
     const {added,balance}=replacementMerit();
-    meritSummary(added,balance,true);
+    const reward=document.createElement('small');
+    reward.className='merit-summary';
+    reward.textContent=L('전훈 ','Merit ','战功 ','戰功 ')+(added?'+'+added+' → ':'')+balance;
+    restart.append(reward);
    }
-   option('reset',L("새 원정 시작","Start New Campaign","开始新远征","開始新遠征"),L("현재 원정의 승리 전훈을 정산합니다.","Settle merit earned from victories in this run.","结算本次远征获胜战功。","結算本次遠征獲勝戰功。"),'reset',()=>startRun());
-   if(getRun().variants)option('story',CrownStory.title,L('왕도에서 이야기 다시 시작','Restart the story at the royal gate','从王城门前重新开始故事','從王城門前重新開始故事'),'flag',()=>startRun(0,false,true));
+   if(run.variants)option('story',L('이야기 다시 보기','Replay prologue','重温序章','重溫序章'),CrownStory.title,'flag',()=>startRun(0,false,true));
    pacts();
-   option('back',L("돌아가기","Back","返回","返回"),'','flag',book);
+   // Every route on this sheet replaces the same save. Require a deliberate
+   // second activation while keeping B/Escape and the safe footer available.
+   if(run.level||run.chapter||run.attempts||run.coins!==10||run.owned.length||run.energy!==3||run.log[run.level].length){
+    for(const button of choices.children){
+     const proceed=button.onclick;
+     button.onclick=()=>{
+      const label=button.querySelector('strong').textContent;
+      open(L('현재 원정을 끝낼까요?','End this expedition?','结束当前远征？','結束目前遠征？'),
+       L('현재 부대와 장비를 잃습니다.','You will lose your current troops and gear.','你会失去当前的队伍和装备。','你會失去目前的隊伍和裝備。'));
+      option('cancel',L('계속하기','Keep playing','继续游戏','繼續遊戲'),'',null,()=>{});
+      const confirm=option('commit-restart',label,'','reset',()=>{});
+      confirm.onclick=proceed;
+     };
+    }
+   }
+   option('back',L('계속하기','Keep playing','继续游戏','繼續遊戲'),'',null,()=>{});
    return;
   }
   open(L("새 원정","New Expedition","新远征","新遠征"),L("지금 편성을 정리하고 첫 전투부터 시작합니다.","Reset this formation and start from battle 1.","清空当前编队，从第1战重新开始。","清空目前編隊，從第1戰重新開始。"));
@@ -12229,7 +12515,9 @@ function expeditionJournal({getRun,portrait,roleName,allyName=roleName,recordedN
  return {open,line,option,close,book,remove,reward,report,cause,archive,tactics,confirmRun,gear,relic,placeName:()=>trialsText(getRun())};
 }
 
-function recruitmentSequence({free=false,accents=null,destination=null,drops,awakened=[],frames,turns=[],secrets=new Set(),readyAt=new Map(),grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,supportRoles=null,supportLabel='',onOpen,onDone,reduced}){
+function recruitmentSequence({crank,free=false,accents=null,destination=null,drops,awakened=[],frames,turns=[],secrets=new Set(),readyAt=new Map(),grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,supportRoles=null,supportLabel='',onOpen,onDone,reduced}){
+ const mechanical=crank&&!crank.box.hidden;
+ const interval=mechanical?410:195;
  const groups=[...new Set([...awakened,...drops])].map(role=>({role,count:drops.filter(r=>r===role).length}));
  const cabinet=$('labMachine'),ctx=cabinet.getContext('2d');
  const layer=document.createElement('div');layer.id='recruitFx';layer.setAttribute('aria-hidden','true');
@@ -12258,7 +12546,7 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
  const beats=[];
  const byRole=new Map(entries.map(entry=>[entry.role,entry]));
  function schedule(entry,count){
-  const at=beats.length*195;
+  const at=beats.length*interval;
   entry.at??=at;
   const index=entry.scheduled=(entry.scheduled||0)+count;
   const first=entry.at===at;
@@ -12275,7 +12563,7 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
  }
  if(troop){
   for(const turn of turns){
-   turn.at=beats.length*195;
+   turn.at=beats.length*interval;
    for(const role of turn.roles)schedule(byRole.get(role),1);
   }
   // An escort or in-place awakening can have no physical capsule of its own.
@@ -12289,6 +12577,10 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
  const arrivals=new Set();
  function cleanup(){
   cancelAnimationFrame(raf);reduced.removeEventListener('change',motion);
+  if(mechanical){
+   crank.wind(1);delete crank.box.dataset.ejecting;
+   delete cabinet.dataset.rattle;
+  }
   cabinet.style.transform='';panel?.classList.remove('roll-controls-covered');layer.remove();trail?.remove();
  }
  function cancel(){
@@ -12309,9 +12601,10 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
  function motion(){if(reduced.matches)finish(true)}
  reduced.addEventListener('change',motion);
  if(reduced.matches){finish(true);return cancel}
- let last=performance.now(),elapsed=0,clock=0,ejected=false;
- const wind=grip?480:single?210:accents?260:140;
- const unseal=single?(accents?170:390):130;
+ let tooth=0,last=performance.now(),elapsed=0,clock=0,ejected=false;
+ const wind=mechanical?880:grip?480:single?210:accents?260:140;
+ const flight=mechanical?330:170;
+ const unseal=mechanical?235:single?(accents?170:390):130;
  const stagger=110;
  const end=440+(beats.at(-1)?.at??(entries.length-1)*stagger)+(accents?1120:300);
  if(troop){
@@ -12321,9 +12614,9 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
  const stops=beats.filter(beat=>beat.stop);
  function timeline(ms){
   if(ms<wind)return ms*140/wind;
-  if(ms<wind+170)return 140+ms-wind;
-  if(ms<wind+170+unseal)return 310+(ms-wind-170)*130/unseal;
-  let time=440+ms-wind-170-unseal;
+  if(ms<wind+flight)return 140+(ms-wind)*170/flight;
+  if(ms<wind+flight+unseal)return 310+(ms-wind-flight)*130/unseal;
+  let time=440+ms-wind-flight-unseal;
   for(const {at} of stops){
    if(time<at+440)break;
    time=Math.max(at+440,time-140);
@@ -12364,7 +12657,7 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
   const fade=Math.max(0,(elapsed-end+105)/105);
   const left=box.x+6,layerTop=top+(available-height)*.42;
   layer.style.cssText='left:'+left+'px;top:'+layerTop+'px;width:'+width+'px;height:'+height+'px;opacity:'+Math.min(1,Math.max(0,(elapsed-115)/65),1-fade);
-  if(!destination)panel.classList.toggle('roll-controls-covered',['drawRest','drawCost'].some(id=>{
+  if(!destination&&!mechanical)panel.classList.toggle('roll-controls-covered',['drawRest','drawCost'].some(id=>{
    const rect=$(id).getBoundingClientRect();
    return rect.width&&rect.height&&rect.right>left&&rect.left<left+width&&rect.bottom>layerTop&&rect.top<layerTop+height;
   }));
@@ -12399,7 +12692,9 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
   const c=trail.getContext('2d');
   c.clearRect(0,0,trail.width,trail.height);c.imageSmoothingEnabled=false;
   const rect=cabinet.getBoundingClientRect();
-  const outlet=rect.bottom-13*Astrolabe.frame(rect).scale;
+  const port=mechanical&&$('chute').getBoundingClientRect();
+  const startX=port?port.x+port.width/2:rect.x+rect.width/2;
+  const outlet=port?port.y+port.height/2:rect.bottom-13*Astrolabe.frame(rect).scale;
   for(const beat of beats){
    const {entry,at,count}=beat,t=elapsed-at;
    if(t<140||beat.arrived)continue;
@@ -12408,7 +12703,7 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
    const tint=secret?'#ffd052':accent==='ready'?'#68ffcd':accent==='bright'?'#9ee1ff':'#e2d4b8';
    if(t<310){
     const p=(t-140)/170;
-    const px=rect.x+rect.width/2+(x-rect.x-rect.width/2)*p;
+    const px=startX+(x-startX)*p;
     const py=outlet+(y-outlet)*p-16*Math.sin(Math.PI*p);
     const r=Math.min(22,rect.height*.14)*(.68+.32*p);
     capsule(c,{type:0,card:secret?6:1,sealed:true,secret},px,py,r,p*4);
@@ -12462,7 +12757,7 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
  function render(now){
   if(finished)return;
   clock+=Math.min(120,Math.max(0,now-last));last=now;elapsed=timeline(clock);
-  const spin=grip?Math.max(0,Math.min(1,(clock/wind-.5)*2)):Math.min(1,elapsed/260);
+  const spin=grip?Math.max(0,Math.min(1,(clock/wind-.5)*2)):Math.min(1,elapsed/(mechanical?164:260));
   let frame=Math.floor(spin*frames.length);
   if(turns.length>1){
    const i=turns.findLastIndex(turn=>turn.at<=elapsed);
@@ -12472,7 +12767,17 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
    }
   }
   paint(frames.length?frames[Math.min(frames.length-1,Math.max(0,frame))]:machine,elapsed/1000);
-  if(!free)Astrolabe.feed(ctx,clock/Math.min(wind,235));
+  if(mechanical){
+   const progress=Math.min(1,clock/wind);
+   const angle=progress*progress*(3-2*progress);
+   const notch=Math.floor(angle*8);
+   if(notch>tooth){tooth=notch;sound('slot_tick',.12,.75+.08*tooth)}
+   crank.wind(angle);
+   const offset=Math.round(Math.sin(progress*Math.PI)*Math.sin(progress*48)*2);
+   cabinet.dataset.rattle=offset;
+   const ejecting=beats.length?beats.some(({at})=>elapsed-at>=122&&elapsed-at<267):elapsed>=122&&elapsed<267;
+   crank.box.toggleAttribute('data-ejecting',ejecting);
+  }else if(!free)Astrolabe.feed(ctx,clock/Math.min(wind,235));
   if(grip&&clock<wind)paintClaw(ctx,grip.options,grip.index,clock/wind,grip.ball);
   if(!ejected&&elapsed>=140){ejected=true;sound('melee_hit',.22)}
   if(accents)showTroops();else showWorkshopDrop();
@@ -12480,7 +12785,8 @@ function recruitmentSequence({free=false,accents=null,destination=null,drops,awa
  }
  function showWorkshopDrop(){
   const rect=cabinet.getBoundingClientRect(),{scale}=Astrolabe.frame(rect);
-  const origin={x:rect.x+rect.width/2,y:rect.y+rect.height-13*scale};
+  const port=mechanical&&$('chute').getBoundingClientRect();
+  const origin=port?{x:port.x+port.width/2,y:port.y+port.height/2}:{x:rect.x+rect.width/2,y:rect.y+rect.height-13*scale};
   if(grip){origin.x=rect.x+rect.width/2+grip.ball.x*.5*scale;origin.y=rect.y+31*scale}
   entries.forEach((entry,index)=>{
    const t=elapsed-index*stagger;
@@ -12527,7 +12833,7 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   const definitions=modal()?['#closeSheet','#choices']:['#lab nav','#storyToggle','.recruit','#labGrid','#kit','#hallStrip','#tactics','#fuseAll','#labTeam','#bench'];
   return definitions.map(id=>{
    const root=document.querySelector(id);
-   const items=root?Array.from(root.matches('button')?[root]:root.querySelectorAll('button')).filter(visible):[];
+   const items=root?Array.from(root.matches('button')?[root]:root.querySelectorAll('button')).filter(element=>visible(element)&&(id!=='.recruit'||!element.closest('#kit'))):[];
    return {id,items};
   }).filter(group=>group.items.length);
  }
@@ -12713,7 +13019,7 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   const reserve=element.closest('#bench')&&element.matches('.pick')||element.matches('#drawLab:has(#formationDrill:not([hidden]))');
   const placing=element.classList.contains('deployable');
   focus(element);
-  if(controlled&&(element.matches('#drawLab,#drawRest')&&!reserve||element.matches('#fuseAll,.fuse')))
+  if(controlled&&(element.matches('#drawLab,#drawRest:not(#pressPlate *)')&&!reserve||element.matches('#fuseAll,.fuse')))
    pendingFlow={origin:element,kind:element.matches('#fuseAll,.fuse')?'fuse':'draw'};
   element.click();
   if(reserve)focus(reserveTarget());
@@ -12744,7 +13050,7 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   if(['up','down','left','right'].includes(action)){move(action);return}
   if(action==='primary'){
    if(!modal()&&document.activeElement?.matches('#labGrid .deployable'))activate(document.activeElement);
-   else if(!modal())activate([lab.querySelector('button.story-cue'),lab.querySelector('#lab:has(#goLab:disabled:not([hidden])) #bench .pick'),...['goLab','drawRest','drawLab'].map(id=>document.getElementById(id))].find(visible));
+   else if(!modal())activate([lab.querySelector('button.story-cue'),lab.querySelector('#lab:has(#goLab:disabled:not([hidden])) #bench .pick'),...(!lab.querySelector('#pressBox:not([hidden])')?['goLab','drawRest','drawLab']:['goLab','drawLab']).map(id=>document.getElementById(id))].find(visible));
    return;
   }
   if(action==='book'){
@@ -12813,7 +13119,7 @@ function connectGamepad(press){
  function legend(){
   const kind=document.body.dataset.input;
   const aiming=!$('clawAim').hidden;
-  const items=aiming?['← →',L('조준','Aim','瞄准','瞄準'),kind==='pad'?'A':'Enter',L('잡기','Grab','抓取','抓取'),kind==='pad'?'B':'Esc',L('취소','Cancel','取消','取消')]:kind==='pad'?['A',L('선택','Select','选择','選擇'),'B',L('취소','Cancel','取消','取消'),'X',$('goLab').hidden?($('drawRest').hidden?L('1회 뽑기','Recruit once','招募一次','招募一次'):$('drawRest').firstChild.textContent.trim()):$('goLab').textContent,'LB RB',L('영역','Area','区域','區域')]:
+  const items=aiming?['← →',L('조준','Aim','瞄准','瞄準'),kind==='pad'?'A':'Enter',L('잡기','Grab','抓取','抓取'),kind==='pad'?'B':'Esc',L('취소','Cancel','取消','取消')]:kind==='pad'?['A',L('선택','Select','选择','選擇'),'B',L('취소','Cancel','取消','取消'),'X',$('goLab').hidden?(document.querySelector('#pressBox:not([hidden])')?$('drawLab').getAttribute('aria-label').split(' · ')[0]:$('drawRest').hidden?L('1회 뽑기','Recruit once','招募一次','招募一次'):$('drawRest').firstChild.textContent.trim()):$('goLab').textContent,'LB RB',L('영역','Area','区域','區域')]:
    [L('방향키','Arrows','方向键','方向鍵'),L('이동','Move','移动','移動'),'Enter',L('선택','Select','选择','選擇'),'Esc',L('취소','Cancel','取消','取消'),'Q E',L('영역','Area','区域','區域')];
   const cue=document.querySelector('button.story-cue');
   if(kind==='pad'&&!aiming&&cue)items[5]=cue=== $('drawLab')?L('1회 뽑기','Recruit once','招募一次','招募一次'):cue.querySelector('span')?.textContent.trim()||cue.firstChild.textContent.trim();
@@ -13634,8 +13940,8 @@ const CrownStory=(()=>{
     run.scanBalls().some(b=>b.role==='blank')?L('빈 알은 아무 효과가 없어요.','Empty capsules give us nothing.','空壳没有任何效果。','空殼沒有任何效果。'):
      L('어떤 알을 남길까요?','Which capsules shall we keep?','要留下哪些胶囊？','要留下哪些膠囊？'),
     L('기력 2로 원치 않는 알을 하나 제거하거나 바로 계속 뽑으세요.','Remove one unwanted capsule for 2 energy, or keep recruiting.','花2点能量「移除」一颗不想要的胶囊，或继续招募。','花2點能量「移除」一顆不想要的膠囊，或繼續招募。'),'#remove');
-   if(opening&&coins===10)return step('summon',L('성문을 지키고, 네 봉화를 다시 밝혀 주세요!','Defend the gate. Relight all four beacons!','守住城门，重新点亮四座烽火台！','守住城門，重新點亮四座烽火臺！'),L('1회 뽑기 → 병사 배치 → 자동 전투로 붉은 적을 막아요.','Recruit once, place guards, then start battle.','招募一次 → 部署守军 → 自动迎战红色敌军。','招募一次 → 部署守軍 → 自動迎戰紅色敵軍。'),'#drawLab');
-   if(coins===1)return step('last',L('마지막 동전이에요.','One last coin, Captain.','最后一枚金币了。','最後一枚金幣了。'),L('1회 뽑기를 눌러 전투 준비를 마치세요.','Press Recruit once to finish recruiting.','点击「招募一次」完成招募。','點擊「招募一次」完成招募。'),'#drawLab');
+   if(opening&&coins===10)return step('summon',L('성문을 지키고, 네 봉화를 다시 밝혀 주세요!','Defend the gate. Relight all four beacons!','守住城门，重新点亮四座烽火台！','守住城門，重新點亮四座烽火臺！'),L('1회 뽑기 → 병사 배치 → 자동 전투로 붉은 적을 막아요.','Turn the handle, place guards, then fight.','转动把手 → 部署守军 → 开战。','轉動把手 → 部署守軍 → 開戰。'),'#drawLab');
+   if(coins===1)return step('last',L('마지막 동전이에요.','One last coin, Captain.','最后一枚金币了。','最後一枚金幣了。'),L('1회 뽑기를 눌러 전투 준비를 마치세요.','Turn the handle for your last recruit.','转动把手完成招募。','轉動把手完成招募。'),'#drawLab');
    if(opening&&coins&&run.seriesVersion)return step('company',L('세 기계가 동전을 공유해요.','Three drums share your coins.','三台机器共用金币。','三台機器共用金幣。'),L('시리즈를 바꾸거나 그대로 모집하세요. 아래 카드는 언제든 배치할 수 있어요.','Change series anytime. Recruit or place reserve cards.','可保留或切换系列再招募。下方待命卡牌可随时部署。','可保留或切換系列再招募。下方待命卡牌可隨時部署。'));
    if(opening&&coins&&!run.variants&&run.clawTargets().length)return step('hook',L('집게로 한 명을 구할 수 있어요!','Use the claw to choose one guard.','用抓钩救出一名你选的守军！','用抓鉤救出一名你選的守軍！'),L('집게를 열거나 계속 뽑으세요.','Open Claw or keep recruiting.','打开抓取或继续招募。','打開抓取或繼續招募。'),'#claw');
    if(opening&&coins)return step('company',L('동료들이 아래에서 기다려요.','Our guards are waiting below.','守军正在下方待命。','守軍正在下方待命。'),L('한 번에 1~3명씩 모집하거나 아래 카드를 배치하세요.','Recruit one to three guards, or place a reserve card.','招募一至三名守军，或部署下方待命卡牌。','招募一至三名守軍，或部署下方待命卡牌。'));
@@ -13647,12 +13953,12 @@ const CrownStory=(()=>{
     if(last==='shake'){
      const mixed=L('통을 섞어 순서가 바뀌었어요.','The drum is shuffled. Any old preview is gone.','胶囊已打乱，原来的预览已清除。','膠囊已打亂，原來的預覽已清除。');
      if(run.energy)return step('scan',mixed,L('투시로 새 순서를 보거나 계속 뽑으세요.','Press Scan to preview the new order, or keep recruiting.','点击「透视」查看新顺序，或继续招募。','點擊「透視」查看新順序，或繼續招募。'),'#scan');
-     return step('citadel',mixed,L('기력을 다 썼어요. 계속 뽑으세요.','No energy left. Keep recruiting.','能量已用完，继续招募。','能量已用完，繼續招募。'),'#drawRest');
+     return step('citadel',mixed,L('기력을 다 썼어요. 계속 뽑으세요.','No energy left. Keep recruiting.','能量已用完，继续招募。','能量已用完，繼續招募。'),'#drawLab');
     }
-    if(run.peek)return step('citadel',L('제거에는 기력 2가 필요해요.','Remove needs 2 energy.','移除需要2点能量。','移除需要2點能量。'),L('다음 알을 확인하고 계속 뽑으세요.','Check the preview, then keep recruiting.','查看预览后继续招募。','查看預覽後繼續招募。'),'#drawRest');
+    if(run.peek)return step('citadel',L('제거에는 기력 2가 필요해요.','Remove needs 2 energy.','移除需要2点能量。','移除需要2點能量。'),L('다음 알을 확인하고 계속 뽑으세요.','Check the preview, then keep recruiting.','查看预览后继续招募。','查看預覽後繼續招募。'),'#drawLab');
     if(run.energy>=3)return step('scan',dialogue,L('기력 1로 투시해 다음 알을 확인하세요.','Press Scan to preview the next capsules for 1 energy.','点击「透视」，消耗1点能量预览胶囊。','點擊「透視」，消耗1點能量預覽膠囊。'),'#scan');
    }
-   if(level===2&&coins)return step('citadel',dialogue,L('뽑기로 수비대를 모으세요.','Recruit guards for the citadel.','继续招募召集守军。','繼續招募召集守軍。'),'#drawRest');
+   if(level===2&&coins)return step('citadel',dialogue,L('뽑기로 수비대를 모으세요.','Recruit guards for the citadel.','继续招募召集守军。','繼續招募召集守軍。'),'#drawLab');
    if(level&&run.seriesVersion&&run.owned.filter(u=>run.canFuse(u)).length===1)
     return step('fuse',L('같은 병종이 모였어요.','We have matching cards!','集齐了相同的兵种！','集齊了相同的兵種！'),L('카드의 금빛 화살표로 합성하세요.','Use the gold arrow on the card to fuse.','点击卡牌上的金色箭头合成。','點擊卡牌上的金色箭頭合成。'),'.card .fuse:enabled');
    if(level&&run.owned.some(u=>run.canFuse(u)))return step('fuse',L('같은 병종이 모였어요.','We have matching cards!','集齐了相同的兵种！','集齊了相同的兵種！'),L('전체 합성으로 강화하세요. 세 장이면 특수 행동이 열립니다.','Press Fuse all to power up matching cards. Three unlock a special move.','点击「全部合成」强化重复卡牌。三张解锁专属行动。','點擊「全部合成」強化重複卡牌。三張解鎖專屬行動。'),'#fuseAll');
@@ -14615,7 +14921,7 @@ const SeriesUI=(()=>{
   const tray=!$('seriesStrip').hidden;
   const show=(wideWorkshop.matches||tray)&&note.querySelector('#scanTitle')&&$('clawAim').hidden&&!note.hidden;
   if(show){
-   if(note.parentElement!==$('drawLab').parentElement)$('drawRest').after(note);
+   if(note.parentElement!==terrain.closest('.layout').querySelector('.recruit'))$('pressBox').before(note);
   }else if(note.parentElement!==terrain.parentElement)terrain.after(note);
   terrain.hidden=!show||!wideWorkshop.matches||!terrain.textContent;
  }
@@ -14630,6 +14936,7 @@ const SeriesUI=(()=>{
   const focus=kit.contains(document.activeElement)||tabs.contains(document.activeElement)?document.activeElement:null;
   if(wideWorkshop.matches||$('lab').hasAttribute('data-series'))$('rollStatus').before(tabs);
   else $('hallStrip').prepend(tabs);
+  if(kit.closest('#pressBox:not([hidden])')){dockScan();dockBudget();return}
   if(wideWorkshop.matches||(sideWorkshop.matches&&$('lab').hasAttribute('data-series')))document.querySelector('.recruit').after(kit);
   else $('tactics').before(kit);
   focus?.focus({preventScroll:true});
@@ -15338,7 +15645,7 @@ const SeriesUI=(()=>{
   tray.classList.toggle('dense',groups.size>4);
   tray.replaceChildren(...entries);
  }
- const glass=$('labMachine');
+ const glass=$('labMachine'),crank=createCrank();
  const shelf=()=>SeriesUI.shelf(journal,collection,portrait,roleName);
  function changeSeries(i){
   if(mode!=='plan'||!$('layer').hidden||$('seriesStrip').hidden||$('series0').disabled)return;
@@ -15393,7 +15700,7 @@ const SeriesUI=(()=>{
   }
  }
  glass.addEventListener('pointerdown',e=>{
-  if(mode!=='plan'||!run.coins||e.button!==0||!e.isPrimary||scriptedTraining())return;
+  if(!crank.box.hidden||mode!=='plan'||!run.coins||e.button!==0||!e.isPrimary||scriptedTraining())return;
   glass.setPointerCapture(e.pointerId);
   windup={id:e.pointerId,x:e.clientX,y:e.clientY,turn:0};
  });
@@ -16163,6 +16470,9 @@ const SeriesUI=(()=>{
    $('seriesStrip').inert=false;
    renderSeries(run,seriesOpen,lesson,collection,!fusionLessonLocked()&&(run.level>0||run.owned.length>=5));
   }
+  const wasActive=!crank.box.hidden;
+  crank.sync(run,!!seriesOpen,state==='draw',alternate());
+  if(wasActive&&crank.box.hidden)dockTools();
   CrownMini.sync();
   Arena.render(run.level,run.region);
   const terrain=$('terrainNotice');
@@ -16683,7 +16993,7 @@ const SeriesUI=(()=>{
   if(!drops)return;
   selected=null;save();controls('draw');sound(rack.drum.singleGate?'slot_tick':'coin_clink_1');
   const epoch=++recruitmentEpoch;
-  cancelRecruitment=recruitmentSequence({free:rack.drum.singleGate,drops,frames,single:true,machine:rack.drum,preview:null,portrait:HallUI.portrait,
+  cancelRecruitment=recruitmentSequence({crank,free:rack.drum.singleGate,drops,frames,single:true,machine:rack.drum,preview:null,portrait:HallUI.portrait,
    artByRole:{},roleName:HallUI.name,reduced,destination:$('drumMeter'),accents:wideWorkshop.matches?null:new Map(),onOpen(){},onDone(){
     if(epoch!==recruitmentEpoch)return;
     cancelRecruitment=null;plan();showMachine();
@@ -16736,7 +17046,7 @@ const SeriesUI=(()=>{
   $('recruitStatus').textContent='';info.textContent='';
   sound(bonus?'ui_upgrade':'coin_clink_1');
   const epoch=++recruitmentEpoch;
-  cancelRecruitment=recruitmentSequence({free:!!bonus,drops,awakened,frames,grip,turns,readyAt,
+  cancelRecruitment=recruitmentSequence({crank,free:!!bonus,drops,awakened,frames,grip,turns,readyAt,
    secrets:new Set((run.reveals||[]).filter(d=>d.secret).map(d=>d.role)),single:!!bonus||n===1,machine:run.machine,preview:run.preview,portrait,artByRole,roleName:r=>supportRoles.has(r)?allyName(r):labels.get(r)||allyName(r),supportRoles,supportLabel:SeriesUI.support,reduced,accents,
    onOpen(role,count){
     if(epoch!==recruitmentEpoch)return;
@@ -16832,7 +17142,8 @@ const SeriesUI=(()=>{
    const rect=glass.getBoundingClientRect();
    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)return;
   }
-  if(!clawAim)return recruit(1);
+  if(crank.cancelled(event))return;
+  if(!clawAim)return recruit(crank.amount());
   if(!event.detail)return $('grab').focus({preventScroll:true});
   const x=Astrolabe.pointer(glass,event).x*2;
   const distances=clawAim.options.map(b=>Math.abs(x-b.x));
@@ -16840,7 +17151,7 @@ const SeriesUI=(()=>{
  };
  $('skipReveal').textContent=L('열기','Reveal','揭晓','揭曉')+'  »';
  $('skipReveal').onclick=()=>cancelRecruitment?.finish();
- $('drawRest').onclick=()=>{if(!$('drawRest').hidden&&!clawAim)recruit(batchSize())};
+ $('drawRest').onclick=()=>{if(!$('drawRest').hidden&&!clawAim&&!crank.toggle())recruit(batchSize())};
  function intervene(action){
   if(mode!=='plan'||!run.coins)return;
   if(alternate())return workshopAction(run.counter+':'+action);
