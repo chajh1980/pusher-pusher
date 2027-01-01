@@ -15491,7 +15491,9 @@ const SeriesUI=(()=>{
  let run,selected,outcome,animation,mode='loading';
  let paused=false,speed=1,resumeBattle;
  let recruitmentCounts=null,cancelRecruitment=null,recruitmentEpoch=0,entryVersion=0;
+ let jackpotReveal=false,jackpotSkipUntil=0;
  function stopRecruitment(){
+  jackpotReveal=false;jackpotSkipUntil=0;
   recruitmentEpoch++;cancelRecruitment?.();cancelRecruitment=null;recruitmentCounts=null;
  }
  const firstReadyRoles=new Set();
@@ -17543,10 +17545,11 @@ const SeriesUI=(()=>{
   if(!drops)return;
   selected=null;save();controls('draw');sound(rack.drum.singleGate?'slot_tick':'coin_clink_1');
   const epoch=++recruitmentEpoch;
+  jackpotReveal=event.startsWith('parts:pick:');jackpotSkipUntil=0;
   cancelRecruitment=recruitmentSequence({crank,free:rack.drum.singleGate,drops,frames,single:true,machine:rack.drum,preview:null,portrait:HallUI.portrait,
    artByRole:{},roleName:HallUI.name,reduced,destination:$('drumMeter'),accents:wideWorkshop.matches?null:new Map(),onOpen(){},onDone(){
     if(epoch!==recruitmentEpoch)return;
-    cancelRecruitment=null;plan();showMachine();
+    cancelRecruitment=null;jackpotReveal=false;plan();showMachine();
     focusAfterReward();
     $('recruitStatus').textContent=drops.map(HallUI.name).join(' · ');sound('slot_win',.24);
    }});
@@ -17597,6 +17600,7 @@ const SeriesUI=(()=>{
   $('recruitStatus').textContent='';info.textContent='';
   sound(bonus?'ui_upgrade':'coin_clink_1');
   const epoch=++recruitmentEpoch;
+  jackpotReveal=bonus==='burst';jackpotSkipUntil=0;
   cancelRecruitment=recruitmentSequence({crank,free:!!bonus,drops,awakened,frames,grip,turns,readyAt,
    secrets:new Set((run.reveals||[]).filter(d=>d.secret).map(d=>d.role)),single:!!bonus||n===1,machine:run.machine,preview:run.preview,portrait,artByRole,roleName:r=>supportRoles.has(r)?allyName(r):labels.get(r)||allyName(r),supportRoles,supportLabel:SeriesUI.support,reduced,accents,
    onOpen(role,count){
@@ -17609,7 +17613,7 @@ const SeriesUI=(()=>{
    },
    onDone(skipped){
     if(epoch!==recruitmentEpoch)return;
-    cancelRecruitment=null;
+    cancelRecruitment=null;jackpotReveal=false;
     const groups=new Map(awakened.map(role=>[role,0]));
     for(const role of drops)groups.set(role,(groups.get(role)||0)+1);
     lastDraw={run,level:run.level,groups,labels};
@@ -17699,7 +17703,12 @@ const SeriesUI=(()=>{
   aimBy(distances.indexOf(Math.min(...distances))-clawAim.index);
  };
  $('skipReveal').textContent=L('열기','Reveal','揭晓','揭曉')+'  »';
- $('skipReveal').onclick=()=>cancelRecruitment?.finish();
+ function skipRecruitment(){
+  const protect=mode==='draw'&&jackpotReveal&&!reduced.matches;
+  cancelRecruitment?.finish();
+  if(protect&&mode==='plan')jackpotSkipUntil=performance.now()+200;
+ }
+ $('skipReveal').onclick=skipRecruitment;
  $('drawRest').onclick=()=>{if(!$('drawRest').hidden&&!clawAim&&!crank.toggle())recruit(batchSize())};
  function intervene(action){
   if(mode!=='plan'||!run.coins)return;
@@ -17909,7 +17918,9 @@ const SeriesUI=(()=>{
     if(mode==='plan'&&$('layer').hidden&&!$('claw').hidden&&!$('claw').disabled)openClaw();
     return true;
    }
-   if(mode==='draw'&&['primary','accept'].includes(action)){cancelRecruitment?.finish();return true}
+   if(mode==='draw'&&['primary','accept'].includes(action)){skipRecruitment();return true}
+   if(mode==='plan'&&performance.now()<jackpotSkipUntil&&!go.hidden&&!go.disabled&&$('layer').hidden&&!clawAim&&
+    (action==='accept'&&document.activeElement===go||action==='primary'&&!document.activeElement?.matches('#labGrid .deployable')&&!document.querySelector('button.story-cue')))return true;
    if(clawAim&&$('layer').hidden){
     if(['left','prev','up'].includes(action))aimBy(-1);
     else if(['right','next','down'].includes(action))aimBy(1);
