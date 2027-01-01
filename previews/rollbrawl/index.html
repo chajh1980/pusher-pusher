@@ -1316,6 +1316,9 @@ body:has(#layer:not([hidden])) #storyPointer,body.front-visible #storyPointer{di
  #lab[data-series][data-lesson=recruit] #story strong{font-size:15px;line-height:1.2}
  #lab[data-series][data-lesson=recruit] #story p{font-size:13px;line-height:1.25}
 }
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab[data-series]:not([data-lesson]) #story strong{line-height:1}
+}
 
 #lab #clawChoices:not([hidden]){gap:6px;padding:5px;border-color:#a98655;background:linear-gradient(135deg,#3c293a,#171c2c);box-shadow:0 4px 8px #080c16aa}
 #lab #clawChoices button{position:relative;min-height:108px;padding:6px 3px 5px;grid-template-rows:36px auto 1fr auto;gap:3px;align-content:start;border:1px solid #8a7256;border-radius:5px;background:radial-gradient(ellipse at 50% 15%,#555273,#222536 72%);box-shadow:inset 0 0 0 2px #121a2680,0 2px 2px #090e18;animation:clawCardEnter .24s both;animation-delay:calc(var(--pick-order)*45ms);transition:border-color .14s,background .14s,box-shadow .14s}
@@ -2460,6 +2463,35 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab[data-series] .recruit>#hallStrip #hallItems .forge-label svg{display:none}
 }
 
+/* Reserve space for rewards below the complete late-route loadout. */
+@media(min-width:560px) and (max-height:550px) and (orientation:landscape){
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])):has(#command:not([hidden])) #duel{height:60px}
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])) #command{margin-bottom:34px}
+}
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])):has(#loadout:not([hidden])){grid-template-rows:36px 20px auto}
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])):has(#loadout:not([hidden])) #cmdFaces canvas{height:20px}
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])) #loadout{max-height:none}
+}
+#lab[data-series] .recruit>#hallStrip button{line-height:12px}
+#lab[data-series] .recruit>#hallStrip #hallItems{gap:0}
+@media(min-width:560px) and (max-height:550px) and (orientation:landscape){
+ #lab[data-series][data-mode=plan]:has(#story:not([hidden])) .layout .recruit:has(>#hallStrip:not([hidden])):has(#command:not([hidden])) #duel{height:26px}
+ #lab[data-series][data-mode=plan]:has(#story:not([hidden])) .layout .recruit:has(>#hallStrip:not([hidden])) #command{gap:3px}
+}
+@media(max-width:999px),(max-height:639px){
+ #lab[data-series] .recruit>#hallStrip{height:30px}
+ #lab[data-series] .recruit>#hallStrip button{min-height:30px}
+ #lab[data-series] .recruit>#hallStrip #pressRail #jackpot[data-ready=true]{min-width:68px}
+}
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab[data-series] .recruit>#hallStrip{height:auto;grid-auto-rows:30px}
+}
+@media(min-width:560px) and (max-height:550px) and (orientation:landscape){
+ #lab[data-series][data-mode=plan]:has(#story:not([hidden])) .layout .recruit:has(>#hallStrip:not([hidden])) #cmdHero{min-height:36px}
+ #lab[data-series][data-mode=plan]:has(#story:not([hidden])) .layout .recruit:has(>#hallStrip:not([hidden])) #cmdIcon{width:28px;height:28px;flex-basis:28px}
+}
+
 #lab #seriesStrip:not([hidden]){
  position:absolute;z-index:4;inset:calc(11px + var(--lift,0px) + var(--status,0px) + var(--counts,0px)) 13px auto;
  display:grid;grid-template-columns:1.2fr 1fr 1fr .65fr;height:var(--samples,64px);gap:4px;
@@ -3290,7 +3322,8 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab[data-series] nav #audio{grid-column:6}
  #lab[data-series] nav #newRun{grid-column:7}
  #lab[data-series] nav button{width:36px;height:40px}
- #lab[data-series] nav .chapter #stage{font-size:12px;line-height:1.05}
+ #lab[data-series] nav .chapter #stage{font-size:12px;line-height:1}
+ #lab[data-series] nav .chapter #codexSlots.expedition-route{font-size:10px;line-height:1}
 }
 @media(max-width:359px){
  #lab[data-series] nav{grid-template-columns:32px 32px minmax(0,1fr) 40px 32px 32px 40px;gap:1px}
@@ -3299,8 +3332,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 }
 @media(max-width:360px),(max-height:650px) and (orientation:portrait){
  #lab[data-series] nav button,#lab[data-series] nav #viewShelf{height:36px}
- #lab[data-series] nav .chapter #stage{font-size:11px;line-height:1}
- #lab[data-series] nav .chapter #codexSlots.expedition-route{font-size:11px;line-height:1}
+ #lab[data-series] nav .chapter #stage{font-size:10px;line-height:1}
 }
 
 /* Hard, stepped bevels share the bronze and blue-black ramps of the vault. */
@@ -13260,6 +13292,7 @@ function recruitmentSequence({crank,free=false,accents=null,destination=null,dro
 function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=()=>false,openMenu=()=>{}}={}){
  const lab=document.getElementById('lab'),layer=document.getElementById('layer');
  const memories=new Map();
+ let backClosedAt=-Infinity;
  let controlled=false,last=null,queued=false,sheetTitle=null,recentFriendly=null,battleFriendly=null,pendingFlow=null;
  const visible=element=>!!element&&!element.disabled&&!element.closest('[hidden],[inert]')&&
   element.getClientRects().length>0&&getComputedStyle(element).visibility!=='hidden';
@@ -13479,7 +13512,11 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   pendingFlow=null;
   controlled=true;
   if(action==='back'){
-   if(modal())activate(document.getElementById('closeSheet'));
+   if(modal()){
+    activate(document.getElementById('closeSheet'));
+    if(!modal())backClosedAt=performance.now();
+   }
+   else if(performance.now()-backClosedAt<=200)return;
    else {if(!cancelSelection())openMenu();schedule()}
    return;
   }
