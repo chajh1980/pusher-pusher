@@ -819,6 +819,7 @@ body.front-visible #lab{display:none}
 .fd-subtitle:before,.fd-subtitle:after{content:"";width:18%;height:1px;background:linear-gradient(90deg,transparent,#edc785)}
 .fd-subtitle:after{transform:scaleX(-1)}
 .fd-page{width:92%;min-height:0;padding:0 6px 6px;overflow:auto;scrollbar-color:#bca377 transparent;scrollbar-width:thin;overscroll-behavior:contain}
+.fd-scrollframe{display:contents}
 .fd-page h2{font:500 clamp(19px,3dvh,28px)/1.2 var(--display);color:#ffe2a2;margin:0 0 12px}
 .fd-option{--accent:#ffdf95;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;text-align:left;min-height:clamp(42px,6.2dvh,67px);padding:8px 9% 8px 6%;margin:0;width:100%;font:500 clamp(17px,2.55dvh,25px)/1.3 var(--display);letter-spacing:.012em;color:#fff2d6;white-space:normal;border-bottom:1px solid #ffe0a134;isolation:isolate;transition:none}
 .fd-option:has(svg){padding-left:19%;min-height:clamp(53px,8.1dvh,85px);font-size:clamp(19px,2.9dvh,30px)}
@@ -925,11 +926,13 @@ body.front-overlay #frontDoor .fd-backbar{width:100%;background:var(--court-pane
  .fd-option svg{left:5%;width:7%}
  .fd-option small{font-size:11px;line-height:1.2}
  .fd-backbar{width:100%}
- #frontDoor[data-screen=controls] .fd-page{display:block;padding-bottom:24px;mask-image:linear-gradient(to bottom,transparent 20px,#000 20px calc(100% - 20px),transparent calc(100% - 20px))}
+ #frontDoor[data-screen=controls] .fd-scrollframe{display:flex;flex:1;min-height:0;width:100%;background:#211c2ef5;box-shadow:var(--court-frame)}
+ #frontDoor[data-screen=controls] .fd-page{display:block;flex:1;width:100%;padding-bottom:24px;background:transparent;box-shadow:none;mask-image:linear-gradient(to bottom,transparent 20px,#000 20px calc(100% - 20px),transparent calc(100% - 20px))}
  body.front-overlay #frontDoor .fd-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 16px 18px}
  body.front-overlay #frontDoor .fd-option,body.front-overlay #frontDoor .fd-option:has(svg){min-height:42px;padding:6px 7% 6px 16%;font-size:15px;line-height:1.2}
  body.front-overlay #frontDoor .fd-option small{font-size:11px;line-height:1.2}
  body.front-overlay #frontDoor[data-screen=controls] .fd-page{display:block;padding-bottom:24px}
+ body.front-overlay #frontDoor[data-screen=controls] .fd-scrollframe{background:var(--court-panel)}
 }
 
 .battle-feedback-layer{position:absolute;inset:-6% -4%;width:108%;height:112%;pointer-events:none;z-index:4;overflow:hidden}
@@ -1379,6 +1382,9 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 @media(prefers-reduced-motion:no-preference){
  #story[data-callout] #storyAction{transition:left .18s ease-out,top .18s ease-out}
 }
+
+/* The reserve card already carries the story cue; its arrow covers the row above. */
+#lab:has(.armyLab .story-cue) #storyPointer{display:none}
 
 /* Keep the list controls separate from class training and seal choices. */
 .sheet:has([data-choice^="barracks-"]){
@@ -1897,6 +1903,19 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 /* Keep the saved forecast off the enemy line while aiming a different draw. */
 #lab:has(#clawAim:not([hidden])) #fieldNote:has(#scanTitle){display:none}
 
+/* Fusion is optional; the gold action belongs to starting the battle. */
+#lab[data-mode] .deck .orders button#fuseAll:not([hidden]){
+ color:#d7e6e6;background:#233a43;border-color:#68868b;
+ text-shadow:none;box-shadow:inset 0 0 0 1px #68868b
+}
+#lab[data-mode] .deck .orders button#fuseAll:is(:focus-visible,[data-deck-focus]){
+ outline:2px solid #aefffa;outline-offset:-3px;box-shadow:inset 0 0 0 4px #183038
+}
+#lab[data-mode] #goLab[data-placement-pending]:disabled{
+ background:transparent;border-color:transparent;box-shadow:none;clip-path:none;
+ color:#d7e6e6;text-shadow:none;opacity:1;cursor:default
+}
+
 #lab #hallStrip,#lab #cabinets,#lab :is(#hallStrip,#cabinets) button,#cabinets small,#hallInfo span{display:flex;align-items:center;justify-content:center;gap:6px}
 #lab #hallStrip{height:100%;gap:10px;margin-right:auto}
 #lab #cabinets{height:100%;gap:3px}
@@ -2409,6 +2428,17 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab[data-series] .recruit>#hallStrip{bottom:125px}
 }
 
+/* Keep each auxiliary action readable when all three share the empty cabinet. */
+#lab #hallItems :is(.forge-label,.forge-count){display:inline-flex;align-items:center;justify-content:center;gap:2px}
+#lab #voucher .ticket-count{font:inherit;white-space:nowrap}
+#lab[data-series] .recruit>#hallStrip #hallItems{flex-direction:column;gap:1px}
+#lab[data-series] .recruit>#hallStrip #hallItems :is(.forge-label,.forge-count){display:inline-flex}
+#lab[data-series] .recruit>#hallStrip #hallItems svg{width:12px;height:12px;flex-shrink:0}
+#lab[data-series] .recruit>#hallStrip #voucher{flex:1.65;display:block}
+#lab[data-series] .recruit>#hallStrip #pressRail #voucher b{display:inline;font:inherit}
+#lab[data-series] .recruit>#hallStrip #pressRail #voucher span{display:none}
+#lab[data-series] .recruit>#hallStrip #pressRail #jackpot b{font:inherit;font-size:11px}
+
 #lab #seriesStrip:not([hidden]){
  position:absolute;z-index:4;inset:calc(11px + var(--lift,0px) + var(--status,0px) + var(--counts,0px)) 13px auto;
  display:grid;grid-template-columns:1.2fr 1fr 1fr .65fr;height:var(--samples,64px);gap:4px;
@@ -2757,7 +2787,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 
 /* Card labels stay readable throughout the reveal, even on a 40px row. */
 @media(prefers-reduced-motion:no-preference){
- #lab[data-series] .deck .pick.arrived{animation:cardArrival .42s ease-out}
+ #lab[data-series] .deck .pick.arrived:not(.brass-fused){animation:cardArrival .42s ease-out}
  #lab[data-series] .deck .card.roll-ready .fuse:enabled{animation:upgradeReady .44s ease-out}
  @keyframes cardArrival{
   from{box-shadow:inset 0 0 0 2px #ffe6a0,inset 0 0 18px #ffae3159}
@@ -3624,7 +3654,7 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
 }
 @keyframes seal-burst{to{transform:rotate(90deg)}}
 @media(prefers-reduced-motion:no-preference){
- #lab[data-series] .deck .armyLab .pick.arrived,#boons.arrived{animation:company-join .32s ease-out}
+ #lab[data-series] .deck .armyLab .pick.arrived:not(.brass-fused),#boons.arrived{animation:company-join .32s ease-out}
  @keyframes company-join{0%{box-shadow:inset 0 0 0 3px #fff2bc;filter:brightness(1.7)}40%{translate:0 -3px}100%{translate:none;filter:none}}
 }
 /* One rail and a stable guide line while the very same formation starts fighting. */
@@ -3758,6 +3788,45 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
  }
 }
 
+#lab[data-series] .armyLab .pick .fused-bonus{flex-direction:column}
+#lab[data-series] .armyLab .pick .fused-bonus>i{font:inherit;font-style:normal;white-space:nowrap}
+
+/* Dense hands reserve a name row and a separate count/upgrade row. */
+@media(min-width:560px) and (max-width:800px) and (max-height:480px) and (orientation:landscape){
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick{
+  grid-template:16px minmax(0,1fr)/16px minmax(0,1fr);padding:0 1px
+ }
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick>canvas{
+  grid-area:1/1;width:14px;height:14px;min-width:14px;align-self:center;justify-self:center;margin:0
+ }
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick>span{
+  grid-area:1/2;min-width:0;padding:0;line-height:12px;font-size:9px;font-family:system-ui;--full-name:0px;--short-name:9px
+ }
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick>span[data-short]{font-size:0}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick>span[data-short]:after{content:attr(data-short)}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick b,
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick:has(.fused-bonus) b{
+  position:static;grid-area:2/1/3/3;justify-self:start;align-self:center;height:auto;line-height:10px;font-size:0;letter-spacing:-.4px
+ }
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick .fused-bonus{
+  position:static;grid-area:2/1/3/3;justify-self:end;align-self:center;width:auto;max-width:none;font:9px/10px system-ui;white-space:nowrap;gap:0;letter-spacing:-.3px;flex-direction:row
+ }
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick .fused-bonus>i.rank-stars{display:inline;position:static;padding:0;font:9px/10px system-ui;letter-spacing:-2px}
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick .codex-mark{display:none}
+}
+
+@media(min-width:560px) and (max-width:800px) and (max-height:480px) and (orientation:landscape){
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick b:after{content:attr(data-count);font:9px/10px system-ui}
+}
+
+@media(min-width:560px) and (max-width:800px) and (max-height:480px) and (orientation:landscape){
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick span .worn-item{left:1px;right:auto;top:9px;bottom:auto;width:6px;height:6px}
+}
+
+@media(min-width:661px) and (max-width:800px) and (max-height:480px) and (orientation:landscape){
+ #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick>canvas{width:16px;height:16px;min-width:16px}
+}
+
 /* The drum and its mechanical base share one footprint across input modes. */
 #lab[data-series] .layout .recruit:has(>#pressBox:not([hidden])):has(#duel[hidden]){
  --base:clamp(56px,16.8dvh,104px);--tool-row:0px;--reserve:0px;--action:0px;
@@ -3851,6 +3920,7 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
 #lab #pressBox #kit button:is(:focus-visible,:hover,[data-deck-focus],.story-cue) .fitting{filter:brightness(1.18) drop-shadow(0 0 3px #ffe291)}
 #lab #pressBox #kit button:active .fitting{translate:0 3px}
 #lab #pressBox #kit button:is(:focus-visible,[data-deck-focus]){outline:2px solid #aefffa;outline-offset:-1px}
+#lab #pressBox #kit button.guide-target:enabled:not(:focus-visible):not([data-deck-focus]):not([data-inspect]):not(:hover){outline:2px solid #a4dbc4;outline-offset:-1px}
 #chargeTube{position:absolute;left:7px;bottom:calc(clamp(44px,21cqh,76px) + 6px);display:flex;gap:2px;background:#131225;padding:2px;box-shadow:0 0 0 1px #bd7952}
 #chargeTube i{height:6px;width:clamp(9px,3.8cqw,18px);background:#453246}
 #chargeTube i.lit{background:#4bceac;box-shadow:inset 0 2px #afffef}
@@ -13215,10 +13285,9 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   }
   return fallback(list);
  }
- function preparationTarget(includeFuse){
+ function preparationTarget(){
   return [...lab.querySelectorAll('button.story-cue'),
    document.getElementById('drawLab'),
-   ...(includeFuse?[document.getElementById('fuseAll')]:[]),
    document.getElementById('goLab'),...lab.querySelectorAll('#bench .pick')].find(visible);
  }
  function syncTabs(){
@@ -13242,7 +13311,7 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
    if(lab.dataset.mode==='draw')return;
    const flow=pendingFlow;pendingFlow=null;
    if(lab.dataset.mode==='plan'&&(flow.kind==='fuse'||!visible(flow.origin))){
-    const target=preparationTarget(flow.kind==='draw');
+    const target=preparationTarget();
     if(target){focus(target);return}
    }
   }
@@ -14612,7 +14681,7 @@ function createFrontDoor(api){
   const overlay=mode.startsWith('pause')||(mode==='controls'&&controlsReturn.startsWith('pause'))||(mode==='practice'&&practiceReturn==='pause');
   document.body.classList.toggle('front-overlay',overlay);root.dataset.surface=overlay?'game':'title';
   if(!root.querySelector('.fd-page')){
-   root.innerHTML='<canvas class="fd-art" aria-hidden="true"></canvas><div class="fd-shade"></div><div class="fd-content">'+brand+'<div class="fd-page"></div></div><footer class="fd-footer">'+L('방향키 / 패드 · Enter / A 선택','↑ ↓   Navigate     ·     Enter / A   Select','方向键移动   ·   Enter / A 选择','方向鍵移動   ·   Enter / A 選擇')+'</footer>';
+   root.innerHTML='<canvas class="fd-art" aria-hidden="true"></canvas><div class="fd-shade"></div><div class="fd-content">'+brand+'<div class="fd-scrollframe"><div class="fd-page"></div></div></div><footer class="fd-footer">'+L('방향키 / 패드 · Enter / A 선택','↑ ↓   Navigate     ·     Enter / A   Select','方向键移动   ·   Enter / A 选择','方向鍵移動   ·   Enter / A 選擇')+'</footer>';
   }
   if(overlay){stopArt?.();stopArt=null}
   else if(!stopArt&&typeof startTitleArt==='function')stopArt=startTitleArt(root.querySelector('canvas'));
@@ -14986,7 +15055,7 @@ const HallUI=(()=>{
   jack.setAttribute('aria-label',jackpotLabel+' '+charge+'/5 · '+jack.title);
   voucher.hidden=!f.troops||(!dock&&run.counter!=='troops');
   voucher.innerHTML='<b>'+L('병종권 사용','Use troop ticket','使用招募券','使用招募券')+'</b><span>'+
-   icon('troopTicket',15)+(dock?L('무료','Free','免费','免費'):L('병종권','Troop','招募券','招募券'))+'</span> ×'+f.troops;
+   icon('troopTicket',15)+L('병종권','Troop','招募券','招募券')+'</span><strong class="ticket-count"> ×'+f.troops+'</strong>';
   voucher.title=voucher.querySelector('b').textContent+' ×'+f.troops;
   voucher.setAttribute('aria-label',voucher.title);
   mix.hidden=dock||run.counter!=='troops';
@@ -15101,7 +15170,8 @@ const HallUI=(()=>{
    const pair=!run.attempts&&f.items.filter(i=>Foundry.pieces.includes(i.kind)).length>=2;
    items.toggleAttribute('data-pair',pair);
    const available=!run.attempts&&(f.items.some(i=>!i.role)||pair||!run.coins&&f.parts);
-   items.innerHTML=icon('forge',18)+'<span>'+forgeLabel+(pair?' ✦':'')+'</span>'+(f.items.length?' ×'+f.items.length:'')+(!run.coins&&f.parts?' '+icon('ticket',16)+f.parts:'');
+   items.innerHTML='<span class="forge-label">'+icon('forge',18)+forgeLabel+(pair?' ✦':'')+'</span>'+
+    '<span class="forge-count">'+(f.items.length?' ×'+f.items.length:'')+(!run.coins&&f.parts?' '+icon('ticket',16)+f.parts:'')+'</span>';
    items.classList.toggle('fit',!!available);
   }
   if(modern&&f.saved){
@@ -16450,6 +16520,7 @@ const SeriesUI=(()=>{
    if(count>1){
     const badge=document.createElement('b');
     badge.textContent='×'+count;
+    badge.dataset.count=count;
     if(strength(unit)>=3)badge.className='boosted';
     badge.title=L("보유 ","Owned: ","持有 ","持有 ")+count+L("장 · 적용 ",count===1?" copy · Active: ":" copies · Active: ","张 · 生效 ","張 · 生效 ")+strength(unit)+L("장",strength(unit)===1?" copy":" copies","张","張");
     button.append(badge);
@@ -16517,6 +16588,11 @@ const SeriesUI=(()=>{
      const progress=document.createElement('small');
      progress.className='fused-bonus';
      progress.textContent=combine.textContent;
+     if(active>=3){
+      const stars=document.createElement('i');stars.className='rank-stars';stars.textContent='★★★';
+      const value=document.createElement('i');value.className='bonus-value';value.textContent='+'+bonus(active)+'%';
+      progress.replaceChildren(stars,' ',value);
+     }
      button.title+=' · '+progress.textContent+(combine.title?' · '+combine.title:'');
      button.setAttribute('aria-label',button.getAttribute('aria-label')+' · '+progress.textContent);
      button.append(progress);
