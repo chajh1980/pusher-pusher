@@ -12221,11 +12221,11 @@ function expeditionJournal({getRun,portrait,roleName,allyName=roleName,recordedN
  $('closeSheet').onclick=back;
  layer.onclick=e=>{if(e.target===layer)back()};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!layer.hidden)back()});
- function open(title,body=''){
+ function open(title,body='',returnFocus=null){
   delete layer.dataset.deckAutofocus;
   layer.querySelectorAll('.carry-summary,.carry-scroll-cue').forEach(node=>node.remove());
   $('closeSheet').hidden=false;
-  if(layer.hidden)previous=document.activeElement;
+  if(layer.hidden)previous=returnFocus||document.activeElement;
   $('lab').inert=true;
   $('sheetTitle').textContent=title;
   layer.firstElementChild.classList.remove('relic-sheet','carry-sheet','clear-sheet','honor-sheet');
@@ -13497,7 +13497,7 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
    pendingFlow={origin:element,kind:element.matches('#fuseAll,.fuse')?'fuse':'draw'};
   element.click();
   if(reserve)focus(reserveTarget());
-  if(placing)focus(lab.querySelector('button.story-cue')||
+  if(placing&&document.activeElement?.id!=='jackpot')focus(lab.querySelector('button.story-cue')||
    (document.getElementById('goLab').disabled?lab.querySelector('#bench .pick'):document.getElementById('goLab')));
   if(retry&&lab.dataset.mode==='plan')focus(retryCell());
   if(element.closest('#labGrid'))remember(element);
@@ -15131,14 +15131,14 @@ const HallUI=(()=>{
   for(const id of Hall.choices(run))journal.option('claim-'+id,name(id),effect(id),portrait(id),()=>act('parts:claim:'+id));
   focusSheet();
  }
- function jackpot(run,journal,act){
+ function jackpot(run,journal,act,returnFocus=null){
   $('jackpot').focus({preventScroll:true});
   if(Foundry.meter(run)!==5){
    journal.open(jackpotLabel+' · '+Foundry.meter(run)+'/5',$('jackpot').title);
    journal.line(L('병종 2장 무료 또는 아이템권 한 장으로 조각 두 개 중 하나 선택','Receive two free troops or spend one item ticket to choose between two shards.','免费获得两名士兵，或使用一张装备券从两枚碎片中选择一枚。','免費獲得兩名士兵，或使用一張裝備券從兩枚碎片中選擇一枚。'));
    return;
   }
-  journal.open(jackpotLabel,L('이번 준비에서 하나만 선택','Choose one before battle','本战准备期间限选一个','本戰準備期間限選一個'));
+  journal.open(jackpotLabel,L('이번 준비에서 하나만 선택','Choose one before battle','本战准备期间限选一个','本戰準備期間限選一個'),returnFocus);
   journal.option('burst',freePair,L('코인과 뽑기권 소모 없음','Free · Keep your tickets','免费，不消耗券','免費，不消耗券'),'guild',()=>act('burst'));
   if(Foundry.canSave(run))
    journal.option('save-pick',savedLabel,L('다음 아이템권으로 두 조각 중 하나 선택','Save a choice of two for your next item ticket.','下张装备券可二选一。','下張裝備券可二選一。'),'ticket',()=>act('save-pick'));
@@ -16105,11 +16105,14 @@ const SeriesUI=(()=>{
   const {team,enemy,bench}=run;
   const target=[...team,...enemy].find(unit=>unit.pos===pos);
   const placed=selected&&!selected.side&&selected!==target&&pos>=45?selected:null;
+  let completedPlacement=false;
   if(!selected||selected.side||pos<45||selected===target){
    selected=selected===target?null:target;
   }else if(bench.includes(selected)){
    if(!target){
+    const lastVacancy=run.vacancies===1;
     if(!run.place(selected,pos))return;
+    completedPlacement=lastVacancy&&!run.vacancies;
     selected=null;sound('slot_tick',.22,1.15);
    }else{
     bench[bench.indexOf(selected)]={...target};
@@ -16120,6 +16123,10 @@ const SeriesUI=(()=>{
    selected.pos=pos;selected=null;
   }
   plan();
+  if(completedPlacement&&canDefaultJackpot()){
+   defaultJackpot=true;
+   $('jackpot').focus({preventScroll:true});
+  }
   if(placed){
    showFloor(run.team.find(unit=>unit.pos===pos),pos);
    floorPulse=setTimeout(()=>{clearFloor();showFloor(selected)},700);
@@ -17494,6 +17501,13 @@ const SeriesUI=(()=>{
   run.counter=key;selected=null;plan();showMachine();sound('slot_tick',.23);
  }
  HallUI.init(changeCabinet);
+ let defaultJackpot=false;
+ function canDefaultJackpot(){
+  const available=button=>!button.disabled&&!button.closest('[hidden],[inert]')&&button.getClientRects().length>0&&getComputedStyle(button).visibility!=='hidden';
+  return mode==='plan'&&!training&&!CrownStory.guiding(run)&&!run.attempts&&!run.coins&&!run.vacancies&&
+   Foundry.enabled(run)&&Foundry.meter(run)===5&&$('layer').hidden&&available(go)&&available($('jackpot'));
+ }
+ $('jackpot').addEventListener('blur',()=>{defaultJackpot=false});
  function focusAfterReward(){
   if(run.coins||mode!=='plan')return;
   const target=$('goLab').disabled?document.querySelector('#bench .pick:enabled'):$('goLab');
@@ -17512,7 +17526,12 @@ const SeriesUI=(()=>{
  }
  $('bankCoins').onclick=()=>workshopAction(run.stock?.bank?'resume-shop':'bank');
  $('hallItems').onclick=()=>{if(mode==='plan'&&run.stock)HallUI.sheet(run,journal,allyName,portrait,workshopAction)};
- $('jackpot').onclick=()=>{if(mode==='plan'&&!$('jackpot').disabled)HallUI.jackpot(run,journal,workshopAction)};
+ $('jackpot').onclick=()=>{
+  if(mode!=='plan'||$('jackpot').disabled)return;
+  const returnFocus=defaultJackpot&&canDefaultJackpot()?go:null;
+  defaultJackpot=false;
+  HallUI.jackpot(run,journal,workshopAction,returnFocus);
+ };
  $('voucher').onclick=()=>workshopAction('voucher');
  function buyCapsule(event=run.counter+':draw'){
   if(event==='parts:draw'&&run.forge?.saved)return HallUI.claim(run,journal,workshopAction);
