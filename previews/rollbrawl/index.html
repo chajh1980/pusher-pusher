@@ -2004,8 +2004,8 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 #lab #jackpot i{display:block;width:.58em;height:.58em;transform:rotate(45deg);background:#463731;box-shadow:0 0 0 1px #856a48}
 #lab #jackpot i.hot{background:#ffdf72;box-shadow:0 0 0 1px #fff4ca,0 0 6px #ffac36}
 #lab #pressRail #jackpot[data-ready=true]{
- color:#fff7c7;background:linear-gradient(#c56123,#751f29);border-color:#ffd677;
- box-shadow:inset 0 0 0 2px #f2ae4d
+ color:#d5fff2;background:linear-gradient(#204b50,#102b37);border-color:#72b9ac;
+ box-shadow:inset 0 0 0 1px #72b9ac55
 }
 #lab .recruit #pressRail #voucher{color:#b3fff0;border-color:#84e5cf;background:linear-gradient(#215656,#0e2831)}
 #lab #pressRail #voucher b{display:none}
@@ -2023,7 +2023,6 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 #lab #pressRail button:enabled:is(:hover,:focus-visible,[data-deck-focus]){outline:3px solid #fff2a0;outline-offset:-3px;filter:brightness(1.3)}
 #lab .pick span .worn-item{position:static;width:1.24em;height:1.24em;vertical-align:middle;margin-right:1px;transform:none}
 @media(prefers-reduced-motion:no-preference){
- #lab #jackpot[data-ready=true]{animation:pressPulse 1.35s ease-in-out infinite alternate}
  #lab #jackpot[data-ready=true] i{animation:pressLight .85s ease-out both}
  #lab #jackpot[data-ready=true] i:nth-child(2){animation-delay:.08s}
  #lab #jackpot[data-ready=true] i:nth-child(3){animation-delay:.16s}
@@ -2119,7 +2118,7 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
   display:flex;height:100%;align-items:center;justify-content:center;gap:6px;
   padding:0 8px;clip-path:none;border-radius:5px;background:#244658;box-shadow:inset 0 0 0 1px #6d96a7a3
  }
- #lab #rollStatus #pressRail #jackpot[data-ready=true]{color:#fff7c7;background:#af4328;box-shadow:inset 0 0 0 2px #ffd278}
+ #lab #rollStatus #pressRail #jackpot[data-ready=true]{color:#d5fff2;background:#173e45;box-shadow:inset 0 0 0 1px #72b9ac}
  #lab #rollStatus #pressRail #voucher{background:#155452;color:#c6fff2}
  #lab #rollStatus #pressRail #jackpot span{margin:0 2px;gap:5px}
  #lab #rollStatus #pressRail #poolMix{
@@ -2438,6 +2437,28 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
 #lab[data-series] .recruit>#hallStrip #pressRail #voucher b{display:inline;font:inherit}
 #lab[data-series] .recruit>#hallStrip #pressRail #voucher span{display:none}
 #lab[data-series] .recruit>#hallStrip #pressRail #jackpot b{font:inherit;font-size:11px}
+
+/* An unclaimed reward stays distinct from the primary battle action. */
+#lab #pressRail #jackpot .reward-badge{display:inline-block;width:14px;height:14px;flex-shrink:0;vertical-align:middle;color:#9bf4d5;margin-right:3px;shape-rendering:crispEdges}
+#lab[data-series] .recruit>#hallStrip #pressRail #jackpot[data-ready=true]{flex:1;min-width:66px;max-width:112px}
+
+#lab[data-series] .recruit>#hallStrip #hallItems{min-width:42px}
+#lab[data-series] .recruit>#hallStrip #voucher{min-width:58px}
+
+#lab[data-series] .layout .recruit #rollStatus #pressRail #jackpot[data-ready=true]{color:#d5fff2;background:#173e45;box-shadow:inset 0 0 0 1px #72b9ac}
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])):has(#duel:not([hidden])){
+  grid-template-columns:minmax(0,54fr) minmax(0,44fr)
+ }
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])) #duel{right:46%}
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])) :is(#cmdHero,#cmdFaces,#cmdRanks,#cmdLinks,#loadout){grid-column:1;min-width:0;max-width:100%}
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])) #cmdLinks{grid-row:3;justify-content:start}
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])) .actions{position:absolute;grid-area:auto;left:56%;right:10px;top:78px;bottom:auto;height:32px}
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])) #goLab{width:100%;min-width:0}
+}
+@media(min-width:560px) and (max-width:700px) and (orientation:landscape){
+ #lab[data-series] .recruit>#hallStrip #hallItems .forge-label svg{display:none}
+}
 
 #lab #seriesStrip:not([hidden]){
  position:absolute;z-index:4;inset:calc(11px + var(--lift,0px) + var(--status,0px) + var(--counts,0px)) 13px auto;
@@ -15050,7 +15071,7 @@ const HallUI=(()=>{
   rail.hidden=false;
   jack.hidden=charge<0||dock&&charge<5;
   jack.dataset.ready=String(charge===5);
-  jack.innerHTML='<b>'+jackpotLabel+'</b><span>'+Array.from({length:5},(_,i)=>'<i class="'+(i<charge?'hot':'')+'"></i>').join('')+'</span>';
+  jack.innerHTML=(charge===5?'<svg class=reward-badge aria-hidden=true viewBox="0 0 12 12"><path fill=currentColor d="M2 1h3v2h2V1h3v3h1v3h-1v4H2V7H1V4h1zm1 1v1h1V2zm5 0v1h1V2zM2 5v1h3V5zm5 0v1h3V5zM3 7v3h2V7zm4 0v3h2V7z"/></svg>':'')+'<b>'+jackpotLabel+'</b><span>'+Array.from({length:5},(_,i)=>'<i class="'+(i<charge?'hot':'')+'"></i>').join('')+'</span>';
   jack.title=L('뽑기·스캔·섞기 +1, 제거 +2 · 준비 중 한 번','Draw, scan or shuffle +1 · Remove +2 · Once per battle','抽取、扫描或洗牌 +1，移除 +2。每战一次','抽取、掃描或洗牌 +1，移除 +2。每戰一次');
   jack.setAttribute('aria-label',jackpotLabel+' '+charge+'/5 · '+jack.title);
   voucher.hidden=!f.troops||(!dock&&run.counter!=='troops');
@@ -15074,6 +15095,7 @@ const HallUI=(()=>{
   focusSheet();
  }
  function jackpot(run,journal,act){
+  $('jackpot').focus({preventScroll:true});
   if(Foundry.meter(run)!==5){
    journal.open(jackpotLabel+' · '+Foundry.meter(run)+'/5',$('jackpot').title);
    journal.line(L('병종 2장 무료 또는 아이템권 한 장으로 조각 두 개 중 하나 선택','Receive two free troops or spend one item ticket to choose between two shards.','免费获得两名士兵，或使用一张装备券从两枚碎片中选择一枚。','免費獲得兩名士兵，或使用一張裝備券從兩枚碎片中選擇一枚。'));
@@ -16414,6 +16436,7 @@ const SeriesUI=(()=>{
   if(!run.seriesVersion)selected=units.length===1&&!CrownStory.guiding(run)?units[0]:null;
   plan();
   highlight(ready.map(unit=>unit.role));
+  if(document.activeElement===document.body&&!CrownStory.guiding(run))focusAfterReward();
   if(!reduced.matches)for(const unit of ready)if(previousStrengths.get(unit.role)<3&&strength(unit)>=3){
    document.querySelector('.pick[data-recruit-role="'+unit.role+'"]')?.classList.add('brass-fused');
   }
@@ -17434,6 +17457,11 @@ const SeriesUI=(()=>{
   run.counter=key;selected=null;plan();showMachine();sound('slot_tick',.23);
  }
  HallUI.init(changeCabinet);
+ function focusAfterReward(){
+  if(run.coins||mode!=='plan')return;
+  const target=$('goLab').disabled?document.querySelector('#bench .pick:enabled'):$('goLab');
+  target?.focus({preventScroll:true});
+ }
  function workshopAction(event){
   if(mode!=='plan'||training||clawAim||!run.stock||run.attempts)return;
   if(event==='voucher'&&run.coins&&alternate())return;
@@ -17441,6 +17469,7 @@ const SeriesUI=(()=>{
   if(event==='parts:draw'||/^parts:(pick|claim):/.test(event))return buyCapsule(event);
   if(!run.intervene(event))return;
   selected=null;plan();showMachine();
+  if(event==='save-pick')focusAfterReward();
   if(event.endsWith(':shake'))shakeFeedback();
   sound(event.endsWith(':shake')?'coin_avalanche':event.startsWith('join:')?'merge_star3':'ui_upgrade',.3);return true;
  }
@@ -17462,6 +17491,7 @@ const SeriesUI=(()=>{
    artByRole:{},roleName:HallUI.name,reduced,destination:$('drumMeter'),accents:wideWorkshop.matches?null:new Map(),onOpen(){},onDone(){
     if(epoch!==recruitmentEpoch)return;
     cancelRecruitment=null;plan();showMachine();
+    focusAfterReward();
     $('recruitStatus').textContent=drops.map(HallUI.name).join(' · ');sound('slot_win',.24);
    }});
  }
@@ -17529,9 +17559,7 @@ const SeriesUI=(()=>{
     lastDraw={run,level:run.level,groups,labels};
     recruitmentCounts=null;plan();showMachine();
     if(!skipped)highlight(drops);
-    if(bonus&&!run.coins&&['keys','pad'].includes(document.body.dataset.input)){
-     document.querySelector('.armyLab .just-drawn .pick')?.focus({preventScroll:true});
-    }
+    if(bonus)focusAfterReward();
     const ready=[...accents].filter(([,kind])=>kind==='ready');
     if(!skipped)for(const [role] of ready){
      const card=document.querySelector('.armyLab .card[data-offer-role="'+role+'"]');
