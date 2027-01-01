@@ -3403,7 +3403,7 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
 #layer #sheetTitle:has(canvas):before{content:'';position:absolute;inset:0;background:linear-gradient(transparent,#141124d9);z-index:-1}
 #layer .sheet:has(.merit-summary):has([data-choice=reset]) #sheetTitle:after,
 #layer .sheet:has([data-choice=commit-restart]) #sheetTitle:after{content:none}
-#layer .sheet:has([data-choice=reset] .merit-summary) #closeSheet{top:11px;right:11px;z-index:2;background:#201932da;border:0;box-shadow:none}
+#layer .sheet:has(:is([data-choice=reset] .merit-summary,[data-choice=commit-restart])) #closeSheet{top:11px;right:11px;z-index:2;background:#201932da;border:0;box-shadow:none}
 #layer .sheet:has(:is([data-choice=reset] .merit-summary,[data-choice=commit-restart])) #details p{font-size:14px;margin:6px 0 12px;color:#ede0ca}
 #layer #choices:has([data-choice=reset] .merit-summary),#layer #choices:has([data-choice=commit-restart]){gap:6px;grid-template-columns:1fr}
 #layer #choices:has([data-choice=reset] .merit-summary) button,#layer #choices:has([data-choice=commit-restart]) button{
@@ -3427,6 +3427,8 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
  #layer #choices:has([data-choice=reset] .merit-summary) button{padding:8px;gap:5px;font-size:14px}
  #layer #choices:has([data-choice=reset] .merit-summary) button small{font-size:12px}
 }
+
+#layer #choices:has([data-choice=commit-restart]) button[data-choice=cancel]{background:#203739;border:1px solid #478a80}
 
 /* Live cabinet inventory. Reserve the corners for the remaining secret seals. */
 #lab[data-series] #seriesStrip button{position:relative;container-type:inline-size}
@@ -3593,7 +3595,7 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
 #lab[data-mode=plan] #pressPlate #drawLab:disabled #handwheel{filter:grayscale(.88)}
 #lab[data-series] .layout .recruit #pressPlate #drawRest:not([hidden]){
  grid-area:1/1!important;place-self:center;position:relative;inset:auto;display:grid;
- grid-template:1fr/repeat(2,1fr);width:min(74%,110px);height:clamp(40px,17cqh,56px);max-height:100%;
+ grid-template:1fr/repeat(2,1fr);width:min(74%,110px);height:clamp(44px,17cqh,56px);max-height:100%;
  align-items:center;gap:0;padding:4px 1px 10px;border:0;clip-path:none;
  background:none;box-shadow:none;color:#c4a895;text-shadow:0 2px #180e22;
  font:700 clamp(12px,4.8cqw,18px)/1 var(--court-body);visibility:visible
@@ -3621,22 +3623,27 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
 #lab[data-series][data-region] .layout #pressBox #kit button:not([hidden]){
  flex:none;min-width:0;min-height:0;width:clamp(44px,17cqw,74px);height:clamp(44px,21cqh,76px);display:grid;align-content:center;
  justify-items:center;grid-template:auto auto/1fr;gap:1px;position:relative;pointer-events:auto;
- padding:1px 0 2px;clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% 100%,0 100%);
- background:#29263b;border:2px solid #a56a3f;box-shadow:inset 0 2px #584655,inset 0 -2px #161224;
- color:#ffe1ac;font:600 clamp(9px,3.1cqw,13px)/1 var(--court-body);text-shadow:none
+ padding:0;clip-path:none;background:none;box-shadow:none;border:none;
+ color:#ffebac;font:600 clamp(9px,3.1cqw,13px)/1 var(--court-body);text-shadow:1px 1px #130b20,-1px -1px #130b20,0 0 3px #130b20
 }
-#lab #pressBox #kit button svg{width:clamp(18px,min(10cqw,11cqh),38px);height:clamp(18px,min(10cqw,11cqh),38px);color:#80f6e0;background:#183746;box-shadow:0 0 0 1px #926238;border-radius:50%}
-#lab #pressBox #kit button small{position:absolute;right:1px;top:4px;padding:1px;background:#142431;color:#93fbd8;font-size:11px}
+#kit .fitting{display:none}
+#lab #pressBox #kit .fitting{
+ display:block;order:-1;width:clamp(30px,min(14cqw,15cqh),59px);height:auto;image-rendering:pixelated;filter:drop-shadow(0 2px #151326)
+}
+#lab #pressBox #kit button small{position:absolute;right:0;top:2px;padding:1px 2px;background:#112031;color:#93fbd8;font-size:11px;line-height:1}
 #lab #pressBox #kit button:disabled{filter:grayscale(.95);opacity:.64}
 #lab #pressBox #kit #remove{order:-1}
-#lab #pressBox #kit #remove svg{color:#ff9369}
-#lab #pressBox #kit button:is(:focus-visible,:hover,[data-deck-focus],.story-cue) svg{background:#286666;box-shadow:0 0 0 2px #ffda85}
+#lab #pressBox #kit button:is(:focus-visible,:hover,[data-deck-focus],.story-cue) .fitting{filter:brightness(1.18) drop-shadow(0 0 3px #ffe291)}
+#lab #pressBox #kit button:active .fitting{translate:0 3px}
+#lab #pressBox #kit button:is(:focus-visible,[data-deck-focus]){outline:2px solid #aefffa;outline-offset:-1px}
 #chargeTube{position:absolute;left:7px;bottom:calc(clamp(44px,21cqh,76px) + 6px);display:flex;gap:2px;background:#131225;padding:2px;box-shadow:0 0 0 1px #bd7952}
 #chargeTube i{height:6px;width:clamp(9px,3.8cqw,18px);background:#453246}
 #chargeTube i.lit{background:#4bceac;box-shadow:inset 0 2px #afffef}
 #lab[data-series] .layout .recruit:has(>#pressBox:not([hidden])) #drawTray{inset:auto var(--edge) 8px;height:var(--tray);grid-area:auto}
 #lab[data-series] .layout .recruit:has(>#pressBox:not([hidden])) #fieldNote:has(#scanTitle){
- inset:auto var(--edge) 7px;width:auto;transform:none;max-height:var(--tray);overflow:auto;
+ grid-area:1/1;inset:5px 8px auto;width:auto;transform:none;max-height:none;height:auto;overflow:visible;
+ color:#ebfdf4;background:#101d2eee;border-inline:2px solid #69d9bd;padding:3px;pointer-events:none;
+ font:600 clamp(10px,1.5dvh,14px)/1.15 var(--court-body);text-align:center;
 }
 #lab[data-series] .layout .recruit:has(>#pressBox:not([hidden])) #drumEnergy{display:none}
 #lab[data-mode=draw] #pressBox button{pointer-events:none}
@@ -3662,6 +3669,19 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
  grid-area:1/1;inset:5px 6px auto;pointer-events:none;color:#fff2d6;
  background:#19172af5;box-shadow:0 2px #191322,inset 0 1px #f7c16a,inset 0 -1px #99603c
 }
+
+#recruitFx.recruit-heroes.floating{background:none;box-shadow:none;clip-path:none;overflow:visible}
+#lab #pressBox[data-open] #labMachine{filter:brightness(.5) saturate(.7)}
+#recruitFx.floating .recruit-drop:is([data-phase=open],[data-phase=land]) canvas:nth-child(2){
+ filter:drop-shadow(0 2px #0f0d1d) drop-shadow(0 0 3px #131020)
+}
+#recruitFx.floating:not(.icons-only) .recruit-drop:is([data-phase=open],[data-phase=land]) span{
+ width:max-content;max-width:calc(var(--slot) - 2px);padding:1px clamp(0px,calc((var(--slot) - 58px) / 3),3px);background:#171321f2;
+ font-family:var(--court-body);line-height:1.05;box-shadow:0 1px var(--light)
+}
+#lab #pressBox #kit button:disabled .fitting{filter:grayscale(.8)}
+#lab #pressBox #kit #shake .fitting{transform-origin:50% 90%}
+#lab #pressBox #kit #shake:active .fitting{transform:rotate(22deg)}
 
 #saveError{position:fixed;z-index:100;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:13px;pointer-events:none;background:#511a22;color:#ffdb9a;padding:4px 10px}
 #keyGuide{display:none}
@@ -6616,6 +6636,7 @@ const StarVault=(()=>{
    }
    const x=mid+s*43;
    for(let i=0;i<3;i++)rect(x+s*(16+i*5),h-15,2,6,rust);
+   if(integrated)continue; // Side controls occupy these two sockets.
    const stud=s<0?14:w-15;
    for(const [r,col] of [[8,ink],[7,ochre],[6,umber],[5,gold],[4,gem[0]],[3,gem[1]]])disk(stud,h-12,r,col);
    rect(stud-2,h-14,2,2,gem[2]);
@@ -6639,7 +6660,6 @@ const StarVault=(()=>{
 // The quantity latch has no transaction path. Only turning the handle spends.
 function createCrank(){
  const glass=$('labMachine'),draw=$('drawLab'),cost=$('drawCost'),lever=$('drawRest'),kit=$('kit');
- const panel=draw.closest('.recruit');
  const box=document.createElement('div');box.id='pressBox';box.hidden=true;draw.before(box);
  const plate=document.createElement('div');plate.id='pressPlate';
  const chute=document.createElement('div');chute.id='chute';chute.setAttribute('aria-hidden','true');
@@ -6668,15 +6688,38 @@ function createCrank(){
   disk(24,24,6,rust);disk(24,24,5,cream);disk(24,24,4,'#1c565f');disk(24,24,3,'#2bb2a5');star(23,23,2,'#a5fbe2','#fff9ce');
  }
  turn(0);
- const tools={
-  scan:'M2 10L5 6H15L18 10L15 14H5ZM8 8V12H12V8Z',
-  shake:'M2 6H6L14 14H18M2 14H6L8 12M12 8L14 6H18M15 3L18 6L15 9M15 11L18 14L15 17',
-  remove:'M4 4L16 16M16 4L4 16'
- };
- for(const [id,path] of Object.entries(tools)){
-  const tool=$(id);
-  tool.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="'+path+'"/></svg>');
+ // Hardware on either side of the glass shares the wheel's brass palette.
+ function fitting(id){
+  const sprite=CrownPixels.surface(29,27);
+  const {rect,line,disk,star}=CrownPixels.pen(sprite);
+  const shine='#baffed',aqua='#4bcdb9',deep='#17425a';
+  sprite.className='fitting';sprite.setAttribute('aria-hidden','true');
+  function rim(x,y,r){
+   [ink,rust,gold,bronze,shade,ink].forEach((h,i)=>disk(x,y,r-i,h));
+   rect(x-r+3,y-5,2,3,cream);rect(x-3,y-r+1,6,1,cream);
+  }
+  if(id==='shake'){
+   for(const [w,h] of [[7,ink],[5,rust],[4,bronze],[2,gold],[1,cream]])rect(14-w,8,2*w+1,16,h);
+   rect(12,8,5,15,ink);rect(4,22,21,5,ink);rect(5,23,19,2,bronze);rect(7,23,15,1,cream);
+   for(let i=-3;i<=3;i++)line(14+i,20,19+i,7,[ink,rust,gold,cream,gold,bronze,ink][i+3]);
+   disk(19,7,7,ink);disk(19,7,6,rust);disk(19,6,5,deep);disk(19,5,4,aqua);rect(16,3,4,2,shine);
+   for(let i=0;i<3;i++)rect(3+i,8+i,7-i*2,2,cream);
+   rect(5,3,3,5,gold);
+  }else if(id==='scan'){
+   for(let i=-3;i<=3;i++)line(8+i,17,2+i,24,[ink,rust,gold,cream,bronze,shade,ink][i+3]);
+   rim(16,12,12);disk(16,12,7,deep);disk(16,11,6,'#257d8b');disk(15,10,4,aqua);
+   disk(17,13,3,deep);star(13,8,3,shine,'#fff');rect(20,14,2,2,aqua);
+  }else{
+   rim(14,14,12);disk(14,14,7,'#962c39');
+   for(let i=0;i<4;i++){
+    const x=[14,23,14,5][i],y=[5,14,23,14][i];
+    disk(x,y,3,ink);disk(x,y,2,'#e35a3b');rect(x-1,y-1,3,1,'#ffc878');
+   }
+   rect(8,12,13,5,ink);rect(9,13,11,3,cream);rect(9,13,11,1,'#fff');
+  }
+  $(id).append(sprite);
  }
+ for(const id of ['scan','shake','remove'])fitting(id);
  const gauge=document.createElement('span');gauge.id='chargeTube';kit.append(gauge);
  let initial=0,multiple=false,amount=1,drag=null,suppress=false,context='';
  function updatePrice(){
@@ -6710,6 +6753,7 @@ function createCrank(){
   initial=0;cost.replaceChildren(wheel);turn(0);
   draw.title=draw.getAttribute('aria-label');
   gauge.title=$('energy').textContent;
+  gauge.setAttribute('role','img');gauge.setAttribute('aria-label',gauge.title);
   gauge.innerHTML=Array.from({length:Math.max(3,run.energy)},(_,i)=>i<run.energy?'<i class="lit"></i>':'<i></i>').join('');
   kit.toggleAttribute('data-eject',!$('remove').hidden);
  }
@@ -12517,7 +12561,8 @@ function expeditionJournal({getRun,portrait,roleName,allyName=roleName,recordedN
 
 function recruitmentSequence({crank,free=false,accents=null,destination=null,drops,awakened=[],frames,turns=[],secrets=new Set(),readyAt=new Map(),grip=null,single=false,machine,preview,portrait,artByRole,roleName=role=>role,supportRoles=null,supportLabel='',onOpen,onDone,reduced}){
  const mechanical=crank&&!crank.box.hidden;
- const interval=mechanical?410:195;
+ // Keep the first capsule slow enough to follow, then tighten the extra drops.
+ const beatTime=n=>mechanical?Math.min(2,n)*390+Math.max(0,n-2)*270:n*195;
  const groups=[...new Set([...awakened,...drops])].map(role=>({role,count:drops.filter(r=>r===role).length}));
  const cabinet=$('labMachine'),ctx=cabinet.getContext('2d');
  const layer=document.createElement('div');layer.id='recruitFx';layer.setAttribute('aria-hidden','true');
@@ -12541,12 +12586,14 @@ function recruitmentSequence({crank,free=false,accents=null,destination=null,dro
   return {...group,node,shell,figure,badge,opened:false};
  });
  const troop=accents&&!destination;
+ const floating=mechanical&&troop;
  if(troop)layer.classList.add("recruit-heroes");
+ if(floating)layer.classList.add('floating');
  // Keep the receipt grouped, but reveal each real pull in order, including repeat copies.
  const beats=[];
  const byRole=new Map(entries.map(entry=>[entry.role,entry]));
  function schedule(entry,count){
-  const at=beats.length*interval;
+  const at=beatTime(beats.length);
   entry.at??=at;
   const index=entry.scheduled=(entry.scheduled||0)+count;
   const first=entry.at===at;
@@ -12563,7 +12610,7 @@ function recruitmentSequence({crank,free=false,accents=null,destination=null,dro
  }
  if(troop){
   for(const turn of turns){
-   turn.at=beats.length*interval;
+   turn.at=beatTime(beats.length);
    for(const role of turn.roles)schedule(byRole.get(role),1);
   }
   // An escort or in-place awakening can have no physical capsule of its own.
@@ -12579,7 +12626,7 @@ function recruitmentSequence({crank,free=false,accents=null,destination=null,dro
   cancelAnimationFrame(raf);reduced.removeEventListener('change',motion);
   if(mechanical){
    crank.wind(1);delete crank.box.dataset.ejecting;
-   delete cabinet.dataset.rattle;
+   delete cabinet.dataset.rattle;delete crank.box.dataset.open;
   }
   cabinet.style.transform='';panel?.classList.remove('roll-controls-covered');layer.remove();trail?.remove();
  }
@@ -12606,7 +12653,7 @@ function recruitmentSequence({crank,free=false,accents=null,destination=null,dro
  const flight=mechanical?330:170;
  const unseal=mechanical?235:single?(accents?170:390):130;
  const stagger=110;
- const end=440+(beats.at(-1)?.at??(entries.length-1)*stagger)+(accents?1120:300);
+ const end=floating?310+beats.at(-1).at+550:440+(beats.at(-1)?.at??(entries.length-1)*stagger)+(accents?1120:300);
  if(troop){
   trail=document.createElement('canvas');trail.id='musterTrail';trail.setAttribute('aria-hidden','true');
   document.body.append(trail);
@@ -12615,6 +12662,7 @@ function recruitmentSequence({crank,free=false,accents=null,destination=null,dro
  function timeline(ms){
   if(ms<wind)return ms*140/wind;
   if(ms<wind+flight)return 140+(ms-wind)*170/flight;
+  if(floating)return 310+ms-wind-flight;
   if(ms<wind+flight+unseal)return 310+(ms-wind-flight)*130/unseal;
   let time=440+ms-wind-flight-unseal;
   for(const {at} of stops){
@@ -12645,23 +12693,28 @@ function recruitmentSequence({crank,free=false,accents=null,destination=null,dro
  }
  function showTroops(){
   const box=panel.getBoundingClientRect(),skip=$('skipReveal').getBoundingClientRect();
-  const top=Math.max(skip.bottom+2,box.y+6),available=box.bottom-6-top;
+  const windowBox=floating?cabinet.getBoundingClientRect():box;
+  const top=Math.max(skip.bottom+2,windowBox.y+2);
+  const bottom=floating?Math.min(windowBox.bottom-4,$('drawLab').getBoundingClientRect().top-2):box.bottom-6;
+  const available=bottom-top;
   const width=box.width-12;
-  const rows=entries.length>3&&width<entries.length*88&&available>=152?2:1;
+  const rows=entries.length>3&&width<entries.length*88&&available>=(floating?138:152)?2:1;
   const columns=Math.ceil(entries.length/rows);
   const step=Math.min(single?166:125,(width-8)/columns);
   const height=Math.min(available,rows===2?246:single?202:164);
   const slotHeight=height/rows;
-  const names=step>=58&&slotHeight>=76;
+  const names=step>=58&&slotHeight>=(floating?62:76);
   const size=Math.min(single?128:98,step*.79,slotHeight-(names?44:4));
-  const fade=Math.max(0,(elapsed-end+105)/105);
+  const fadeMS=floating?42:105;
+  const fade=Math.max(0,(elapsed-end+fadeMS)/fadeMS);
   const left=box.x+6,layerTop=top+(available-height)*.42;
-  layer.style.cssText='left:'+left+'px;top:'+layerTop+'px;width:'+width+'px;height:'+height+'px;opacity:'+Math.min(1,Math.max(0,(elapsed-115)/65),1-fade);
+  layer.style.cssText='left:'+left+'px;top:'+layerTop+'px;width:'+width+'px;height:'+height+'px;opacity:'+Math.min(1,floating?Number(elapsed>=310):Math.max(0,(elapsed-115)/65),1-fade);
   if(!destination&&!mechanical)panel.classList.toggle('roll-controls-covered',['drawRest','drawCost'].some(id=>{
    const rect=$(id).getBoundingClientRect();
    return rect.width&&rect.height&&rect.right>left&&rect.left<left+width&&rect.bottom>layerTop&&rect.top<layerTop+height;
   }));
   layer.classList.toggle('icons-only',!names);
+  if(floating)crank.box.toggleAttribute('data-open',elapsed>=310);
   entries.forEach((entry,index)=>{
    const t=elapsed-entry.at,node=entry.node;
    if(t<140)return;
@@ -12722,7 +12775,7 @@ function recruitmentSequence({crank,free=false,accents=null,destination=null,dro
    const box=(target?.querySelector('canvas')||target)?.getBoundingClientRect();
    if(!box?.width)continue;
    const dx=box.x+box.width*.5-x,dy=box.y+box.height*.5-y;
-   const p=Math.min(1,(t-440)/335);
+   const p=Math.min(1,(t-440)/(floating?290:335));
    if(p>=1){
     beat.arrived=true;
     if(!arrivals.has(target)){
@@ -12734,8 +12787,12 @@ function recruitmentSequence({crank,free=false,accents=null,destination=null,dro
    for(let i=9;i>=0;i--){
     const u=Math.max(0,p-i*.025),xx=Math.round(x+dx*u),yy=Math.round(y+dy*u-arc*4*u*(1-u));
     if(i===0){
-     const size=innerWidth<800?20:28;
-     c.drawImage(figure,xx-size/2,yy-size/2,size,size);
+     if(floating){
+      CrownPixels.pen(trail).star(xx,yy,7,tint,'#fff8cc');
+     }else{
+      const size=innerWidth<800?20:28;
+      c.drawImage(figure,xx-size/2,yy-size/2,size,size);
+     }
     }else{
      c.fillStyle=i%3===0?'#fff8cf':tint;
      c.fillRect(xx,yy,Math.ceil((10-i)*.7),Math.ceil((10-i)*.7));
@@ -13122,7 +13179,7 @@ function connectGamepad(press){
   const items=aiming?['← →',L('조준','Aim','瞄准','瞄準'),kind==='pad'?'A':'Enter',L('잡기','Grab','抓取','抓取'),kind==='pad'?'B':'Esc',L('취소','Cancel','取消','取消')]:kind==='pad'?['A',L('선택','Select','选择','選擇'),'B',L('취소','Cancel','取消','取消'),'X',$('goLab').hidden?(document.querySelector('#pressBox:not([hidden])')?$('drawLab').getAttribute('aria-label').split(' · ')[0]:$('drawRest').hidden?L('1회 뽑기','Recruit once','招募一次','招募一次'):$('drawRest').firstChild.textContent.trim()):$('goLab').textContent,'LB RB',L('영역','Area','区域','區域')]:
    [L('방향키','Arrows','方向键','方向鍵'),L('이동','Move','移动','移動'),'Enter',L('선택','Select','选择','選擇'),'Esc',L('취소','Cancel','取消','取消'),'Q E',L('영역','Area','区域','區域')];
   const cue=document.querySelector('button.story-cue');
-  if(kind==='pad'&&!aiming&&cue)items[5]=cue=== $('drawLab')?L('1회 뽑기','Recruit once','招募一次','招募一次'):cue.querySelector('span')?.textContent.trim()||cue.firstChild.textContent.trim();
+  if(kind==='pad'&&!aiming&&cue)items[5]=cue=== $('drawLab')?cue.getAttribute('aria-label').split(' · ')[0]:cue.querySelector('span')?.textContent.trim()||cue.firstChild.textContent.trim();
   if(kind==='pad'&&document.querySelector('#tutorial[data-step="done"]:not([hidden])'))
    items.splice(0,items.length,'A',L('원정으로 이동','Go to expedition','进入远征','進入遠征'));
   if(!aiming&&!cue){
