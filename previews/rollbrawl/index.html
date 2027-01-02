@@ -1860,6 +1860,34 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  }
 }
 
+/* Real touch targets in the compact preparation cabinet. */
+@media (max-width:700px) and (orientation:portrait), (max-width:559px){
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])) #hallStrip{
+  grid-auto-rows:minmax(44px,auto)!important
+ }
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])) #hallStrip #pressRail :is(#jackpot,#voucher){
+  height:44px;min-height:44px
+ }
+ #lab[data-series][data-mode=plan] .layout .recruit .actions #goLab:not([hidden]){
+  min-height:44px;height:44px
+ }
+}
+@media (min-width:560px) and (max-height:480px) and (orientation:landscape){
+ #lab[data-series][data-mode=plan] .layout .recruit>#hallStrip:not([hidden]){height:44px;bottom:60px}
+ #lab[data-series][data-mode=plan] .layout .recruit>#hallStrip:not([hidden]) #pressRail :is(#jackpot,#voucher){
+  height:44px;min-height:44px
+ }
+ #lab[data-series][data-mode=plan] .layout .recruit .actions #goLab:not([hidden]){
+  height:44px;min-height:44px
+ }
+ #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card:has(.fuse:not(:empty)){
+  grid-template-columns:minmax(0,1fr) 44px!important
+ }
+ #lab[data-series][data-mode=plan] .deck .armyLab[data-layout] .card .fuse:not(:empty){
+  min-width:44px;width:44px!important
+ }
+}
+
 /* The two lower rows belong to this machine. The card rail only manages troops. */
 @media(min-width:1000px) and (min-height:640px){
  #lab .layout{grid-template-columns:40% minmax(0,1fr)}
@@ -4214,6 +4242,32 @@ body:has(#layer:not([hidden])) #story{visibility:hidden}
 @media(max-width:359px){
  #lab[data-series][data-mode]:has(>#story:not([hidden])){--flow-guide:82px}
  #lab[data-series][data-mode] > #story:not([hidden]) strong{font-size:12px!important}
+}
+/* Short portrait courts reserve two readable status lines above enemy sprites. */
+@media(max-width:400px) and (max-height:700px) and (orientation:portrait){
+ #lab[data-series][data-mode]:not(:has(>#story:not([hidden]))) .battleLab #labGrid[data-compact]{
+  top:60px!important;height:calc(100% - 62px)!important
+ }
+ #lab[data-series][data-mode] .battleLab #fieldNote{
+  left:6px!important;right:6px!important;top:19px!important;
+  max-width:none!important;width:auto!important;max-height:24px!important;
+  text-align:left;overflow:hidden
+ }
+ #lab[data-series][data-mode] .battleLab #terrainNotice:not([hidden]){
+  position:absolute;top:19px;left:6px;right:6px;max-width:none;max-height:24px;overflow:hidden;
+  font-size:10px;line-height:12px;padding:2px 5px
+ }
+ #lab[data-series][data-mode] .battleLab #boons:not([hidden]){
+  top:3px!important;left:6px!important;right:6px!important;
+  width:auto!important;max-width:none!important;max-height:15px!important;
+  white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis
+ }
+}
+/* The short landscape rail uses the same clearance without changing cabinet size. */
+@media(min-width:701px) and (max-width:799px) and (max-height:380px) and (orientation:landscape){
+ #lab[data-series][data-mode]:not(:has(>#story:not([hidden]))) .battleLab #labGrid[data-compact]{
+  top:calc(13% + 8px)!important;height:calc(87% - 8px)!important
+ }
 }
 /* The two hidden system actions no longer reserve navigation columns. */
 #lab[data-series][data-mode] > nav{
@@ -16010,6 +16064,7 @@ const SeriesUI=(()=>{
  if(!['on','off','done'].includes(guideSetting))guideSetting='on';
  let guideSpace=false;
  let run,selected,outcome,animation,mode='loading';
+ let preparationOrder=null;
  let paused=false,speed=1,resumeBattle;
  let recruitmentCounts=null,cancelRecruitment=null,recruitmentEpoch=0,entryVersion=0;
  let jackpotReveal=false,jackpotSkipUntil=0;
@@ -17077,6 +17132,17 @@ const SeriesUI=(()=>{
   $('teamSize').dataset.label=L('출전 ','Deployed ','出战 ','出戰 ');
   const reserveSize=$('reserveSize'),empty=$('emptySquad'),army=$('bench').parentElement;
   const deploying=series&&mode==='plan'&&!run.coins&&run.vacancies>0;
+  // Freeze the reserve-first reading order once coin spending ends. Placement,
+  // exchange, and free rewards may change membership, but never move an
+  // existing card during this preparation.
+  if(preparationOrder&&(preparationOrder.run!==run||preparationOrder.chapter!==run.chapter||preparationOrder.level!==run.level||preparationOrder.attempts!==run.attempts))preparationOrder=null;
+  if(series&&mode==='plan'&&!run.coins){
+   if(!preparationOrder){
+    const rank=unit=>run.recruitOrder?run.recruitOrder.indexOf(unit.role)-run.recruitOrder.length:owned.indexOf(unit);
+    preparationOrder={run,chapter:run.chapter,level:run.level,attempts:run.attempts,roles:[...owned].sort((a,b)=>Number(bench.includes(b))-Number(bench.includes(a))||rank(a)-rank(b)).map(unit=>unit.role)};
+   }
+   for(const unit of owned)if(!preparationOrder.roles.includes(unit.role))preparationOrder.roles.push(unit.role);
+  }
   const needsCard=deploying&&!bench.includes(selected);
   const wasPending=army.dataset.pending;
   if(deploying)army.dataset.pending=String(run.vacancies);
@@ -17103,7 +17169,10 @@ const SeriesUI=(()=>{
    card.dataset.offerRole=unit.role;
    card.toggleAttribute('data-fusion-ready',!combat&&visibleCanFuse(unit,count));
    if(secretFor(unit.role))card.dataset.secret='true';
-   if(run.recruitOrder){
+   if(preparationOrder&&series){
+    const rank=preparationOrder.roles.indexOf(unit.role);
+    card.style.order=rank<0?preparationOrder.roles.length:rank;
+   }else if(run.recruitOrder){
     const rank=run.recruitOrder.indexOf(unit.role)-run.recruitOrder.length;
     card.style.order=deploying&&reserve?rank-run.recruitOrder.length-1:rank;
    }
@@ -17216,7 +17285,7 @@ const SeriesUI=(()=>{
    empty.append(portrait(role),roleName(role),zero);markCodex(empty,role);
    $('bench').append(empty);
   }
-  if(needsCard&&wasPending!==army.dataset.pending)army.scrollLeft=0;
+  if(needsCard&&wasPending===undefined)army.scrollLeft=0;
   CrownMini.fit(army.querySelectorAll('.pick>canvas[data-role]'));
   if(combat)updateVitals(outcome.frames.at(mode==='result'?-1:0));
   else signalCards(clawAim?.options[clawAim.index]);
@@ -18179,6 +18248,7 @@ const SeriesUI=(()=>{
  }
  function enter(next,slot=null){
   stopRecruitment();entryVersion++;
+  preparationOrder=null;
   lastDraw=null;$('recruitStatus').textContent='';
   clearCursorPreview();clearDrag();cancelAnimationFrame(animation);resumeBattle=null;
   legacySlot=slot;legacyDone=false;guideSpace=false;outcome=null;selected=null;
