@@ -13963,7 +13963,7 @@ function recruitmentSequence({crank,free=false,accents=null,destination=null,dro
 function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=()=>false,openMenu=()=>{}}={}){
  const lab=document.getElementById('lab'),layer=document.getElementById('layer');
  const memories=new Map();
- let backClosedAt=-Infinity;
+ let backClosedAt=-Infinity,receiptOrigin=null;
  let controlled=false,last=null,queued=false,sheetTitle=null,recentFriendly=null,battleFriendly=null,pendingFlow=null,rewardOpen=false;
  const visible=element=>!!element&&!element.disabled&&!element.closest('[hidden],[inert]')&&
   element.getClientRects().length>0&&getComputedStyle(element).visibility!=='hidden';
@@ -14106,6 +14106,14 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
    return;
   }
   const horizontal=direction==='left'||direction==='right',sign=direction==='left'||direction==='up'?-1:1;
+  if(direction==='down'&&active.matches('#drawTray button')){
+   activate(active);
+   return;
+  }
+  if(direction==='up'&&visible(receiptOrigin)){
+   focus(receiptOrigin);
+   return;
+  }
   // Deployed and reserve cards share a grid in recruitment order. Triggers
   // can still jump between the groups, but arrows follow adjacent cards.
   const roster=id=>id==='#labTeam'||id==='#bench';
@@ -14128,6 +14136,10 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
     }).filter(candidate=>candidate.forward>2&&candidate.cross<candidate.limit)
     .sort((a,b)=>a.forward-b.forward);
    if(candidates.length)focus(candidates[0].element);
+   else if(direction==='up'&&lab.dataset.mode==='plan'){
+    const receipt=document.getElementById('showRecruit-'+card.dataset.offerRole);
+    focus(visible(receipt)?receipt:document.getElementById('drawLab'));
+   }
    return;
   }
   const box=controlRect(active),x=box.x+box.width/2,y=box.y+box.height/2;
@@ -14248,6 +14260,8 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
  },true);
  document.addEventListener('pointerdown',()=>{controlled=false;pendingFlow=null;recentFriendly=null;clearMark()},true);
  document.addEventListener('focusin',event=>{
+  receiptOrigin=event.target.matches('.pick')&&event.relatedTarget?.matches?.('#drawTray button')?
+   event.relatedTarget:null;
   if(pendingFlow&&event.target!==pendingFlow.origin)pendingFlow=null;
   if(blocked())return;
   if(!lab.contains(event.target)&&!layer.contains(event.target))return;
