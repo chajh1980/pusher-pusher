@@ -920,7 +920,7 @@ body.front-overlay #frontDoor .fd-backbar{width:100%;background:var(--court-pane
  #frontDoor{--menu-span:min(620px,calc(100vw - 24px));--menu-inset:12px}
  .fd-content{padding:14px 0 10px}
  .fd-brand{width:min(260px,55%);margin-bottom:8px}
- .fd-page{width:100%;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:0 8px;padding:10px 12px 16px;scrollbar-gutter:stable}
+ .fd-page{width:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:0 8px;padding:10px 12px 16px;scrollbar-gutter:stable}
  .fd-page :is(h2,.fd-copy,.fd-control,.fd-storage){grid-column:1/-1}
  .fd-option,.fd-option:has(svg){min-height:42px;padding:6px 7% 6px 16%;font-size:15px;line-height:1.2}
  .fd-option svg{left:5%;width:7%}
@@ -928,11 +928,31 @@ body.front-overlay #frontDoor .fd-backbar{width:100%;background:var(--court-pane
  .fd-backbar{width:100%}
  #frontDoor[data-screen=controls] .fd-scrollframe{display:flex;flex:1;min-height:0;width:100%;background:#211c2ef5;box-shadow:var(--court-frame)}
  #frontDoor[data-screen=controls] .fd-page{display:block;flex:1;width:100%;padding-bottom:24px;background:transparent;box-shadow:none;mask-image:linear-gradient(to bottom,transparent 20px,#000 20px calc(100% - 20px),transparent calc(100% - 20px))}
- body.front-overlay #frontDoor .fd-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 16px 18px}
+ body.front-overlay #frontDoor .fd-page{display:grid;grid-template-columns:minmax(0,1fr);padding:12px 16px 18px}
  body.front-overlay #frontDoor .fd-option,body.front-overlay #frontDoor .fd-option:has(svg){min-height:42px;padding:6px 7% 6px 16%;font-size:15px;line-height:1.2}
  body.front-overlay #frontDoor .fd-option small{font-size:11px;line-height:1.2}
  body.front-overlay #frontDoor[data-screen=controls] .fd-page{display:block;padding-bottom:24px}
  body.front-overlay #frontDoor[data-screen=controls] .fd-scrollframe{background:var(--court-panel)}
+}
+
+/* Title choices follow the same vertical order for touch, keys and gamepad. */
+#frontDoor[data-screen=title] .fd-page{display:flex;flex-direction:column;gap:0;padding:12px}
+#frontDoor[data-screen=title] .fd-option{flex:none;min-height:clamp(48px,7dvh,65px);padding:10px 10% 10px 19%;font-size:clamp(18px,2.65dvh,26px)}
+#frontDoor[data-screen=title] .fd-primary{min-height:clamp(70px,10dvh,96px)}
+#frontDoor[data-screen=title] .fd-primary small{font-size:clamp(14px,1.7dvh,16px);line-height:1.4}
+#frontDoor[data-screen=title] .fd-secondary{margin-top:8px;border-top:1px solid #8b624344;border-bottom:0;font-size:clamp(15px,2dvh,19px);color:#cfc1b7}
+#frontDoor[data-screen=title] .fd-secondary:focus{color:#391f18}
+#frontDoor[data-screen=more] .fd-brand{display:none}
+#frontDoor[data-screen=more] .fd-content{justify-content:center}
+@media(max-height:450px) and (min-width:500px) and (orientation:landscape){
+ #frontDoor:is([data-screen=title],[data-screen=more]){--menu-span:min(410px,calc(100vw - 48px));--menu-inset:24px}
+ #frontDoor[data-screen=title] .fd-content{padding:12px 0}
+ #frontDoor[data-screen=title] .fd-brand{width:180px;margin-bottom:8px}
+ #frontDoor[data-screen=title] .fd-page{padding:8px 10px;scrollbar-gutter:auto}
+ #frontDoor[data-screen=title] .fd-option{min-height:40px;padding-block:7px;font-size:16px;line-height:1.3}
+ #frontDoor[data-screen=title] .fd-primary{min-height:54px}
+ #frontDoor[data-screen=title] .fd-primary small{font-size:12px;line-height:1.3}
+ #frontDoor[data-screen=title] .fd-secondary{margin-top:4px;font-size:14px}
 }
 
 .battle-feedback-layer{position:absolute;inset:-6% -4%;width:108%;height:112%;pointer-events:none;z-index:4;overflow:hidden}
@@ -12615,6 +12635,7 @@ function expeditionJournal({getRun,portrait,roleName,allyName=roleName,recordedN
  function returnLabel(){
   const front=document.getElementById('frontDoor');
   return front?.dataset.journalOrigin==='title'?L('타이틀로 돌아가기','Back to title','返回标题','返回標題'):
+   front?.dataset.journalOrigin==='more'?L('더 보기로 돌아가기','Back to More','返回更多','返回更多'):
    front?.dataset.journalOrigin==='pause'?L('메뉴로 돌아가기','Back to menu','返回菜单','返回選單'):
    L('계속하기','Keep playing','继续游戏','繼續遊戲');
  }
@@ -14722,6 +14743,7 @@ function createFrontDoor(api){
   fdBook:'<path d="M0 2h6v1h4V2h6v12h-6v1H6v-1H0zm2 2v8h4v1h1V5H6V4zm7 1v8h1v-1h4V4h-4v1z"/>',
   fdSettings:icons.gear,fdTitle:'<path d="M7 0h2v2h2v2h2v2h2v2h1v2h-3v6H9v-5H7v5H3v-6H0V8h1V6h2V4h2V2h2z"/>',fdAbandon:icons.reset
  };
+ seals.fdPractice=seals.fdTrain;
  root.addEventListener('pointermove',event=>{
   if(event.pointerType==='mouse'){pointerKind='pointer';refreshPrompts()}
   const item=event.target.closest('.fd-option');
@@ -14734,6 +14756,7 @@ function createFrontDoor(api){
   if(visible&&root.contains(document.activeElement)&&document.activeElement.id)focusByScreen[screen]=document.activeElement.id;
   if(typeof setScoreRegion==='function')setScoreRegion('title');
   delete root.dataset.journalOrigin;
+  if(mode==='title'&&screen==='pause'&&api.hasSave())focusByScreen.title='fdContinue';
   screen=mode;visible=true;external=null;root.hidden=false;document.body.classList.add('front-visible');document.body.classList.remove('front-boot');document.getElementById('lab').inert=true;
   root.dataset.screen=mode;
   const overlay=mode.startsWith('pause')||(mode==='controls'&&controlsReturn.startsWith('pause'))||(mode==='practice'&&practiceReturn==='pause');
@@ -14750,7 +14773,7 @@ function createFrontDoor(api){
   function line(text,cls='fd-copy'){const p=document.createElement('p');p.className=cls;p.textContent=text;page.append(p)}
   function button(id,label,fn,detail){const b=document.createElement('button');b.type='button';b.id=id;b.className='fd-option';
    if(seals[id])b.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">'+seals[id]+'</svg>';
-   const s=document.createElement('span');s.textContent=label;b.append(s);if(detail){const d=document.createElement('small');d.textContent=detail;b.append(d)}b.addEventListener('click',fn);page.append(b);return b}
+   const s=document.createElement('span');s.textContent=label;b.append(s);if(detail){const d=document.createElement('small');d.textContent=detail;b.append(d)}b.addEventListener('click',()=>{b.focus({preventScroll:true});focusByScreen[mode]=id;fn()});page.append(b);return b}
   function game(){if(api.locked()){storageNotice();return}hide();api.continueRun()}
   function train(){hide();api.tutorial(()=>show('practice'))}
   function practice(){practiceReturn=mode;show('practice')}
@@ -14765,17 +14788,25 @@ function createFrontDoor(api){
    if(page.querySelector('.fd-storage'))return;
    line(L('저장을 불러올 수 없어 원정을 시작할 수 없습니다. 기존 저장은 보존됩니다.','The save is unavailable. Your existing save is preserved; a new expedition cannot start.','存档不可用，无法开始远征。现有存档会保留。','存檔無法讀取，無法開始遠征。現有存檔會保留。'),'fd-storage');
   }
+  function book(){button('fdBook',L('수첩 · 도감','Journal & codex','手册与图鉴','手冊與圖鑑'),()=>openExternal('book'))}
   if(mode==='title'){
-   if(api.hasSave())button('fdContinue',L('이어하기','Continue expedition','继续远征','繼續遠征'),game,api.summary());
-   if(!api.hasSave())button('fdStory',CrownStory.title,()=>{
+   const saved=api.hasSave();root.dataset.saved=String(saved);
+   if(saved){
+    button('fdContinue',L('이어하기','Continue expedition','继续远征','繼續遠征'),game,api.summary()).classList.add('fd-primary');
+    button('fdNew',L('새 원정','New expedition','新远征','新遠征'),()=>openExternal('newRun'));
+    book();
+   }else button('fdStory',L('플레이','Play','开始游戏','開始遊戲'),()=>{
     if(api.locked()){storageNotice();return}
     hide();api.story();
-   },L('첫 원정 · 린과 함께 배우기','Recruit guards and defend the gate with Lyn','和琳一起招募守军，守住城门','和琳一起招募守軍，守住城門'));
-   button('fdNew',api.hasSave()?L('새 원정','New expedition','新远征','新遠征'):L('자유 원정','Free expedition','自由远征','自由遠征'),()=>api.hasSave()?openExternal('newRun'):game(),
-    api.hasSave()?L('이야기 다시 시작 또는 새 여정','Restart the story or choose a new route','重启故事或选择新路线','重啟故事或選擇新路線'):L('대사 없이 12전','Twelve battles without dialogue','十二战 · 无剧情对话','十二戰 · 無劇情對話'));
-   button('fdPractice',L('연습','Practice','练习','練習'),practice,L('원정 저장 유지','Learn without changing your expedition save','练习不影响远征存档','練習不影響遠征存檔'));
-   button('fdBook',L('병영 · 수첩','Barracks & journal','兵营与手册','兵營與手冊'),()=>openExternal('book'));
+   },CrownStory.title).classList.add('fd-primary');
+   button('fdPractice',L('연습','Practice','练习','練習'),practice);
    button('fdSettings',L('설정','Settings','设置','設定'),()=>show('settings'));
+   if(!saved)button('fdMore',L('더 보기','More','更多','更多'),()=>show('more')).classList.add('fd-secondary');
+  }else if(mode==='more'){
+   heading(L('더 보기','More','更多','更多'));
+   button('fdNew',L('자유 원정','Free expedition','自由远征','自由遠征'),()=>api.hasSave()?openExternal('newRun'):game(),L('대사 없이 12전','Twelve battles without dialogue','十二战 · 无剧情对话','十二戰 · 無劇情對話'));
+   book();
+   button('fdBack',L('돌아가기','Back','返回','返回'),()=>show('title'));
   }else if(mode==='pause'){
    heading(L('잠시 쉬어가기','A moment by the fire','在篝火旁稍作歇息','在篝火旁稍作歇息'));
    button('fdResume',L('계속','Resume expedition','继续','繼續'),game,api.summary());
@@ -14855,14 +14886,14 @@ function createFrontDoor(api){
   else if(action==='left'||action==='right'){if(document.activeElement?.id==='fdVolume')volume(action==='left'?-1:1);else if(['fdSpeed','fdFast','fdLanguage'].includes(document.activeElement?.id))document.activeElement.click()}
   else if(action==='accept'||action==='primary')document.activeElement?.click();
   else if(action==='back'||action==='menu'){if(screen==='pause'){hide();api.continueRun()}else if(screen==='controls')show(controlsReturn);else if(screen==='practice')show(practiceReturn);else if(screen!=='title')show(screen.startsWith('pause')?'pause':'title')}
-  else if(action==='book'&&screen==='title')root.querySelector('#fdBook')?.click();
+  else if(action==='book'&&(screen==='title'||screen==='more')){if(screen==='title'&&!api.hasSave()){show('more');focusByScreen.title='fdMore'}root.querySelector('#fdBook')?.click()}
   return true;
  }
  window.addEventListener('keydown',e=>{if(!visible||e.altKey||e.ctrlKey||e.metaKey)return;const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'accept',' ':'accept',Escape:'back',x:'primary',X:'primary',y:'book',Y:'book'};if(screen==='intro'||map[e.key]||e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();if(document.body.dataset.input!=='keys')document.body.dataset.input='keys';refreshPrompts();press(e.key==='Tab'?(e.shiftKey?'up':'down'):map[e.key]||'accept')}},true);
  const layer=document.getElementById('layer');if(layer)new MutationObserver(()=>{if(external&&layer.hidden){delete root.dataset.journalOrigin;const previous=external;external=null;if(api.sessionVersion?.()===previous.version)show(previous.origin)}}).observe(layer,{attributes:true,attributeFilter:['hidden']});
  if(new URL(location.href).searchParams.has('seed'))hide();
  else{const returning=get('rollbrawl-front-return');put('rollbrawl-front-return','');if(['settings','pause-settings'].includes(returning)){focusByScreen[returning]='fdLanguage';focusByScreen[returning==='pause-settings'?'pause':'title']='fdSettings';show(returning);}else if(!api.hasSave()&&!get(seenKey))intro(()=>show('title'));else show('title')}
- return {title:()=>show('title'),open(){if(visible)return;api.pause?.();show('pause')},press,isOpen:()=>visible};
+ return {title:()=>{if(api.hasSave())focusByScreen.title='fdContinue';show('title')},open(){if(visible)return;api.pause?.();show('pause')},press,isOpen:()=>visible};
 }
 
 const BattleFeedback=(()=>{
