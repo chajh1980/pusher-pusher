@@ -4073,7 +4073,8 @@ body:has(#layer:not([hidden])) #story{visibility:hidden}
 #chargeTube i{height:6px;width:clamp(9px,3.8cqw,18px);background:#453246}
 #chargeTube i.lit{background:#4bceac;box-shadow:inset 0 2px #afffef}
 @media(max-width:700px) and (orientation:portrait),(max-width:559px){
- #lab #pressBox #chargeTube{top:5px;bottom:auto;left:calc(50% + 10px)}
+ #lab #pressBox #chargeTube{top:5px;bottom:auto;left:auto;right:calc(clamp(44px,17cqw,74px) + 8px);flex-direction:column-reverse;max-height:calc(100% - 10px);gap:1px;overflow:hidden}
+ #lab #pressBox #chargeTube i{min-height:0;flex-shrink:1}
  #lab[data-series] .layout .recruit #rollStatus #voucher{left:76px}
 }
 #lab[data-series] .layout .recruit #rollStatus #voucher:not([hidden]){z-index:6}
@@ -4489,6 +4490,34 @@ body:has(#layer:not([hidden])) #story{visibility:hidden}
 }
 @media(hover:hover){
  #lab #drawTray>span>button:hover{box-shadow:inset 0 0 0 2px #ffda84}
+}
+/* The name gets the full width below the portrait and count on narrow trays. */
+@media(max-width:999px),(max-height:639px){
+ #lab[data-series] .layout .recruit #drawTray[data-size]:not(.dense)>span{
+  container-type:inline-size;display:flex;flex:1;flex-wrap:wrap;gap:0 2px;height:100%;
+  padding:0;align-content:center;align-items:center;justify-content:center
+ }
+ #lab[data-series] .layout .recruit #drawTray[data-size]:not(.dense)>span b{
+  display:block;order:1;flex-basis:100%;text-align:center;font-size:11px;
+  line-height:13px;white-space:nowrap
+ }
+ #lab[data-series] .layout .recruit #drawTray[data-size]:not(.dense)>span canvas{
+  width:26px;height:26px;max-width:none;object-fit:contain
+ }
+ #lab[data-series] .layout .recruit #drawTray[data-size]:not(.dense)>span strong{
+  display:inline;font-size:12px
+ }
+ #lab[data-series] .layout .recruit #drawTray[data-size]:not(.dense)>span small{display:none}
+ @container (max-width:105px){
+  #lab[data-series] .layout .recruit #drawTray[data-size]:not(.dense)>span b{letter-spacing:-.35px}
+ }
+ @container (max-width:96px){
+  #lab[data-series] .layout .recruit #drawTray[data-size]:not(.dense)>span b{white-space:normal;overflow-wrap:anywhere;line-height:12px}
+  #lab[data-series] .layout .recruit #drawTray[data-size]:not(.dense)>span canvas{width:18px;height:18px}
+ }
+ @container (max-width:62px){
+  #lab[data-series] .layout .recruit #drawTray[data-size]:not(.dense)>span b{font-weight:500;letter-spacing:-.5px}
+ }
 }
 
 /* The rail and the troop cards occupy distinct rows even when Fuse all appears. */
