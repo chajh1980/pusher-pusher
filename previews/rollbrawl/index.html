@@ -3952,20 +3952,13 @@ body:has(#layer:not([hidden])) #story{visibility:hidden}
  #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick>span[data-short]:after{content:attr(data-short)}
  #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick b,
  #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick:has(.fused-bonus) b{
-  position:static;grid-area:2/1/3/3;justify-self:start;align-self:center;height:auto;line-height:10px;font-size:0;letter-spacing:-.4px
+  position:static;grid-area:2/1/3/3;justify-self:start;align-self:center;height:auto;line-height:10px;font-size:9px;letter-spacing:-.4px
  }
  #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick .fused-bonus{
   position:static;grid-area:2/1/3/3;justify-self:end;align-self:center;width:auto;max-width:none;font:9px/10px system-ui;white-space:nowrap;gap:0;letter-spacing:-.3px;flex-direction:row
  }
  #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick .fused-bonus>i.rank-stars{display:inline;position:static;padding:0;font:9px/10px system-ui;letter-spacing:-2px}
  #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick .codex-mark{display:none}
-}
-
-@media(min-width:560px) and (max-width:800px) and (max-height:480px) and (orientation:landscape){
- #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick b:after{content:attr(data-count);font:9px/10px system-ui}
-}
-
-@media(min-width:560px) and (max-width:800px) and (max-height:480px) and (orientation:landscape){
  #lab[data-series]:is([data-mode=plan],[data-mode=draw]) .deck .armyLab:not([data-layout=single]) .card .pick span .worn-item{left:1px;right:auto;top:9px;bottom:auto;width:6px;height:6px}
 }
 
@@ -14050,7 +14043,8 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
    if(lab.dataset.mode==='draw')return;
    const flow=pendingFlow;pendingFlow=null;
    if(lab.dataset.mode==='plan'&&(flow.kind==='fuse'||!visible(flow.origin))){
-    const target=preparationTarget();
+    const series=flow.origin.id==='voucher'&&lab.querySelector('#seriesStrip [aria-pressed=true]');
+    const target=visible(series)?series:preparationTarget();
     if(target){focus(target);return}
    }
   }
@@ -14178,7 +14172,7 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   const reserve=element.closest('#bench')&&element.matches('.pick')||element.matches('#drawLab:has(#formationDrill:not([hidden]))');
   const placing=element.classList.contains('deployable');
   focus(element);
-  if(controlled&&(element.matches('#drawLab,#drawRest:not(#pressPlate *)')&&!reserve||element.matches('#fuseAll,.fuse')))
+  if(controlled&&(element.matches('#drawLab,#drawRest:not(#pressPlate *),#voucher')&&!reserve||element.matches('#fuseAll,.fuse')))
    pendingFlow={origin:element,kind:element.matches('#fuseAll,.fuse')?'fuse':'draw'};
   element.click();
   if(reserve)focus(reserveTarget());
@@ -14216,7 +14210,11 @@ function setupDeckControls({cancelSelection=()=>{},blocked=()=>false,intercept=(
   if(action==='primary'){
    if(rewardChoices().length)return;
    if(!modal()&&document.activeElement?.matches('#labGrid .deployable'))activate(document.activeElement);
-   else if(!modal())activate([lab.querySelector('button.story-cue'),lab.querySelector('#lab:has(#goLab:disabled:not([hidden])) #bench .pick'),...(!lab.querySelector('#pressBox:not([hidden])')?['goLab','drawRest','drawLab']:['goLab','drawLab']).map(id=>document.getElementById(id))].find(visible));
+   else if(!modal()){
+    const reserve=lab.querySelector('#goLab[data-placement-pending]')&&lab.querySelector('#bench .pick:enabled');
+    const actions=lab.querySelector('#pressBox:not([hidden])')?['goLab','drawLab']:['goLab','drawRest','drawLab'];
+    activate([lab.querySelector('button.story-cue'),reserve,...actions.map(id=>document.getElementById(id))].find(visible));
+   }
    return;
   }
   if(action==='book'){
@@ -14289,6 +14287,8 @@ function connectGamepad(press){
   const items=aiming?['← →',L('조준','Aim','瞄准','瞄準'),kind==='pad'?'A':'Enter',L('잡기','Grab','抓取','抓取'),kind==='pad'?'B':'Esc',L('취소','Cancel','取消','取消')]:kind==='pad'?['A',L('선택','Select','选择','選擇'),'B',L('취소','Cancel','取消','取消'),'X',$('goLab').hidden?(document.querySelector('#pressBox:not([hidden])')?$('drawLab').getAttribute('aria-label').split(' · ')[0]:$('drawRest').hidden?L('1회 뽑기','Recruit once','招募一次','招募一次'):$('drawRest').firstChild.textContent.trim()):$('goLab').textContent,'LB RB',L('영역','Area','区域','區域')]:
    [L('방향키','Arrows','方向键','方向鍵'),L('이동','Move','移动','移動'),'Enter',L('선택','Select','选择','選擇'),'Esc',L('취소','Cancel','取消','取消'),'Q E',L('영역','Area','区域','區域')];
   const cue=document.querySelector('button.story-cue');
+  if(kind==='pad'&&!aiming&&$('goLab').hasAttribute('data-placement-pending'))
+   items[5]=L('배치','Deploy','部署','部署');
   if(kind==='pad'&&!aiming&&cue)items[5]=cue=== $('drawLab')?cue.getAttribute('aria-label').split(' · ')[0]:cue.querySelector('span')?.textContent.trim()||cue.firstChild.textContent.trim();
   if(kind==='pad'&&document.querySelector('#tutorial[data-step="done"]:not([hidden])'))
    items.splice(0,items.length,'A',L('원정으로 이동','Go to expedition','进入远征','進入遠征'));
