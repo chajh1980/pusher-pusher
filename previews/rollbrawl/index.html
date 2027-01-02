@@ -3617,11 +3617,11 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
 #layer #details .journal-route [aria-current] strong{color:var(--court-gold)}
 
 /* Expedition restart and the destructive-action confirmation. */
-#layer .sheet:has(:is([data-choice=reset] .merit-summary,[data-choice=commit-restart])){
+#layer .sheet.restart-sheet{
  width:min(460px,100%);padding:18px 20px 12px;background:#1b192d;scrollbar-gutter:auto;
  box-shadow:0 0 0 2px #150f20,inset 0 0 0 2px #bd7942,inset 0 0 0 5px #422735,0 8px #100e19aa;
 }
-#layer .sheet:has([data-choice=reset] .merit-summary) #sheetTitle{
+#layer .restart-sheet #sheetTitle:has(canvas){
  position:relative;isolation:isolate;display:flex;align-items:end;
  min-height:clamp(58px,13dvh,80px);margin:-11px -13px 12px;
  padding:6px 50px 6px 14px;font-size:clamp(18px,4vw,24px);color:#fff0c0;
@@ -3629,34 +3629,32 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
 }
 #layer #sheetTitle canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 #layer #sheetTitle:has(canvas):before{content:'';position:absolute;inset:0;background:linear-gradient(transparent,#141124d9);z-index:-1}
-#layer .sheet:has(.merit-summary):has([data-choice=reset]) #sheetTitle:after,
-#layer .sheet:has([data-choice=commit-restart]) #sheetTitle:after{content:none}
-#layer .sheet:has(:is([data-choice=reset] .merit-summary,[data-choice=commit-restart])) #closeSheet{top:11px;right:11px;z-index:2;background:#201932da;border:0;box-shadow:none}
-#layer .sheet:has(:is([data-choice=reset] .merit-summary,[data-choice=commit-restart])) #details p{font-size:14px;margin:6px 0 12px;color:#ede0ca}
-#layer #choices:has([data-choice=reset] .merit-summary),#layer #choices:has([data-choice=commit-restart]){gap:6px;grid-template-columns:1fr}
-#layer #choices:has([data-choice=reset] .merit-summary) button,#layer #choices:has([data-choice=commit-restart]) button{
+#layer .restart-sheet #sheetTitle:after{content:none}
+#layer .restart-sheet #closeSheet{top:11px;right:11px;z-index:2;background:#201932da;border:0;box-shadow:none}
+#layer .restart-sheet #details p{font-size:14px;margin:6px 0 12px;color:#ede0ca}
+#layer .restart-sheet #details p.merit-summary{margin-top:-5px;font-weight:650;color:#fff1be}
+#layer .restart-sheet #choices{gap:6px;grid-template-columns:1fr}
+#layer .restart-sheet #choices button{
  min-height:44px;display:flex;align-items:center;gap:10px;padding:8px 12px;flex-wrap:wrap;clip-path:none;
  background:#2d2533;box-shadow:none;border:1px solid #624036;font-size:15px;color:#ffe3af
 }
-#layer #choices:has([data-choice=reset] .merit-summary) button svg,#layer #choices [data-choice=commit-restart] svg{width:22px;height:22px}
-#layer #choices:has([data-choice=reset] .merit-summary) button small{margin-left:auto;font-size:13px;color:#d5bdac}
-#layer #choices button[data-choice=reset]:has(.merit-summary){
+#layer .restart-sheet #choices button svg{width:22px;height:22px}
+#layer .restart-sheet #choices button small{margin-left:auto;font-size:13px;color:#d5bdac}
+#layer .restart-sheet #choices button[data-choice=reset]{
  background:#593528;border-color:#df9f52;box-shadow:inset 0 2px #935534,inset 0 -3px #371f29;color:#ffdc88
 }
-#layer #choices button[data-choice=reset] .merit-summary{font-weight:650;color:#fff1be}
-#layer #choices:has([data-choice=reset] .merit-summary) button[data-choice=back],
-#layer #choices:has([data-choice=commit-restart]) button[data-choice=cancel]{
+#layer .restart-sheet #choices button:is([data-choice=back],[data-choice=cancel]){
  border:none;justify-content:center;background:transparent;color:#92e2d1;font-size:15px
 }
-#layer #choices:has(:is(.merit-summary,[data-choice=commit-restart])) button:is(:hover,:focus-visible,[data-deck-focus]){
+#layer .restart-sheet #choices button:is(:hover,:focus-visible,[data-deck-focus]){
  outline:2px solid #f7d897;outline-offset:-2px;background:#493445
 }
 @media(max-width:410px){
- #layer #choices:has([data-choice=reset] .merit-summary) button{padding:8px;gap:5px;font-size:14px}
- #layer #choices:has([data-choice=reset] .merit-summary) button small{font-size:12px}
+ #layer .restart-sheet #choices button{padding:8px;gap:5px;font-size:14px}
+ #layer .restart-sheet #choices button small{font-size:12px}
 }
 
-#layer #choices:has([data-choice=commit-restart]) button[data-choice=cancel]{background:#203739;border:1px solid #478a80}
+#layer .restart-sheet #choices button[data-choice=cancel]{background:#203739;border:1px solid #478a80}
 
 /* Carryover is a choice first. The region ledger follows the choice grid. */
 #layer .sheet.carry-sheet{display:flex;flex-direction:column;width:min(940px,100%);padding:18px 22px}
@@ -4060,7 +4058,9 @@ html body{font-family:var(--court-body);font-variant-numeric:tabular-nums}
  #labGrid button.stacked i{bottom:92%}
  #labGrid button.boss:after{left:90%;top:30%;transform:none;font-size:12px}
 }
-body.front-boot,body.front-visible{background-image:none}.front-boot .workshop,.front-visible .workshop{background-image:none}</style></head><body class="front-boot">
+body.front-boot,body.front-visible{background-image:none}.front-boot .workshop,.front-visible .workshop{background-image:none}</style>
+<script>document.fonts.load("16px Gal").catch(()=>{});</script>
+</head><body class="front-boot">
 <div id="saveError" role="alert" hidden>Storage unavailable · Progress may be lost when you close this window</div>
 <main id="lab">
 <nav>
@@ -12248,7 +12248,7 @@ function expeditionJournal({getRun,portrait,roleName,allyName=roleName,recordedN
   if(layer.hidden)previous=returnFocus||document.activeElement;
   $('lab').inert=true;
   $('sheetTitle').textContent=title;
-  layer.firstElementChild.classList.remove('relic-sheet','carry-sheet','clear-sheet','honor-sheet');
+  layer.firstElementChild.classList.remove('relic-sheet','carry-sheet','clear-sheet','honor-sheet','restart-sheet');
   details.replaceChildren();choices.replaceChildren();
   if(body)line(body);
   layer.hidden=false;
@@ -12656,17 +12656,18 @@ function expeditionJournal({getRun,portrait,roleName,allyName=roleName,recordedN
    const run=getRun();
    const title=L('원정 다시 시작','Restart expedition?','重新远征？','重新遠征？');
    open(title,L('지금 부대는 해산하고 전훈은 남습니다.','Your company will disband. You keep your merit.','当前队伍将解散，战功会保留。','目前隊伍將解散，戰功會保留。'));
+   layer.firstElementChild.classList.add('restart-sheet');
    const banner=CrownCourt.banner();
    banner.setAttribute('aria-hidden','true');$('sheetTitle').prepend(banner);
-   const restart=option('reset',L('새 원정','New expedition','新远征','新遠征'),'','reset',()=>startRun());
    if(replacementMerit){
     const {added,balance}=replacementMerit();
-    const reward=document.createElement('small');
-    reward.className='merit-summary';
-    reward.textContent=L('전훈 ','Merit ','战功 ','戰功 ')+(added?'+'+added+' → ':'')+balance;
-    restart.append(reward);
+    if(added||balance){
+     const reward=line(L('전훈 ','Merit ','战功 ','戰功 ')+(added?'+'+added+' → ':'')+balance);
+     reward.className='merit-summary';
+    }
    }
-   if(run.variants)option('story',L('이야기 다시 보기','Replay prologue','重温序章','重溫序章'),CrownStory.title,'flag',()=>startRun(0,false,true));
+   option('reset',L('자유 원정','Free expedition','自由远征','自由遠征'),L('대사 없음','No dialogue','无剧情对话','無劇情對話'),'reset',()=>startRun());
+   if(run.variants)option('story',L('이야기','Story','故事','故事'),CrownStory.title,'flag',()=>startRun(0,false,true));
    pacts();
    // Every route on this sheet replaces the same save. Require a deliberate
    // second activation while keeping B/Escape and the safe footer available.
@@ -12677,6 +12678,7 @@ function expeditionJournal({getRun,portrait,roleName,allyName=roleName,recordedN
       const label=button.querySelector('strong').textContent;
       open(L('현재 원정을 끝낼까요?','End this expedition?','结束当前远征？','結束目前遠征？'),
        L('현재 부대와 장비를 잃습니다.','You will lose your current troops and gear.','你会失去当前的队伍和装备。','你會失去目前的隊伍和裝備。'));
+      layer.firstElementChild.classList.add('restart-sheet');
       option('cancel',returnLabel(),'',null,()=>{});
       const confirm=option('commit-restart',label,'','reset',()=>{});
       confirm.onclick=proceed;
@@ -14785,14 +14787,18 @@ function createFrontDoor(api){
    if(document.getElementById('layer')?.hidden){delete root.dataset.journalOrigin;external=null;if(api.sessionVersion?.()===version)show(origin)}
   }
   function storageNotice(){
-   if(page.querySelector('.fd-storage'))return;
-   line(L('저장을 불러올 수 없어 원정을 시작할 수 없습니다. 기존 저장은 보존됩니다.','The save is unavailable. Your existing save is preserved; a new expedition cannot start.','存档不可用，无法开始远征。现有存档会保留。','存檔無法讀取，無法開始遠征。現有存檔會保留。'),'fd-storage');
+   const trigger=document.activeElement;
+   const notice=page.querySelector('.fd-storage[role="alert"]')||document.createElement('p');
+   notice.className='fd-storage';notice.setAttribute('role','alert');
+   notice.textContent=L('저장을 사용할 수 없습니다. 기존 데이터는 변경되지 않았습니다.','Save unavailable. Existing data was not changed.','存档不可用。现有数据未更改。','存檔無法使用。現有資料未更改。');
+   if(page.contains(trigger))trigger.after(notice);else page.append(notice);
+   notice.scrollIntoView({block:'nearest'});
   }
   function book(){button('fdBook',L('수첩 · 도감','Journal & codex','手册与图鉴','手冊與圖鑑'),()=>openExternal('book'))}
   if(mode==='title'){
    const saved=api.hasSave();root.dataset.saved=String(saved);
    if(saved){
-    button('fdContinue',L('이어하기','Continue expedition','继续远征','繼續遠征'),game,api.summary()).classList.add('fd-primary');
+    button('fdContinue',L('이어하기','Continue expedition','继续远征','繼續遠征'),game,api.locked()?L('저장 사용 불가','Save unavailable','存档不可用','存檔無法使用'):api.summary()).classList.add('fd-primary');
     button('fdNew',L('새 원정','New expedition','新远征','新遠征'),()=>openExternal('newRun'));
     book();
    }else button('fdStory',L('플레이','Play','开始游戏','開始遊戲'),()=>{
@@ -17916,7 +17922,13 @@ const SeriesUI=(()=>{
   }
   frontDoor=typeof createFrontDoor==='function'?createFrontDoor({
    hasSave:()=>lastSave!==null||!!Object.keys(legacy?.slots||{}).length,
-   summary:()=>$('stage').textContent+' · '+getMerit()+L(' 전훈',' merit',' 战功',' 戰功'),
+   summary:()=>{
+    const kind=legacySlot?L('구 원정','Legacy expedition','旧远征','舊遠征'):
+     run.main===true&&run.story===true?L('이야기','Story','故事','故事'):
+     run.main===true&&run.seriesVersion===1?L('자유 원정','Free expedition','自由远征','自由遠征'):
+     L('원정','Expedition','远征','遠征');
+    return kind+' · '+$('stage').textContent;
+   },
    sessionVersion:()=>entryVersion,locked:()=>storageLocked,pause:pauseForMenu,continueRun,
    newRun(){if(training||storageLocked)return;if(lastSave!==null||!run.main){journal.confirmRun();return}continueRun()},
    story(){
