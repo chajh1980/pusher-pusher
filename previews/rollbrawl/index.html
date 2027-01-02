@@ -1853,12 +1853,6 @@ body:has(#layer:not([hidden])) #story[data-callout] #storyAction{visibility:hidd
  #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])) #goLab{
   height:44px;min-height:44px;padding:3px 6px;font-size:15px;line-height:1.18
  }
- #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])) #goLab[data-placement-pending]:disabled{
-  background:#213440;border:1px solid #71929b;box-shadow:inset 3px 0 #86d9d4;
-  clip-path:none;color:#e3f3ee;font:600 12px/1.2 system-ui;text-shadow:none;
-  white-space:normal;text-align:center;cursor:default
- }
- #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])) #goLab[data-placement-pending]:before{content:none}
  #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])) #loadout:not([hidden]){
   display:inline-block;justify-self:start;width:max-content;max-width:54%;padding:2px 6px;
   color:#ffe69c;background:#332f3c;border:1px solid #8c7952;border-radius:3px;
@@ -4297,6 +4291,51 @@ body:has(#layer:not([hidden])) #story{visibility:hidden}
  #lab[data-series][data-mode=plan] .deck .armyLab:is([data-layout=eight],[data-layout=ten]) .card .pick .fused-bonus{
   grid-area:3/1!important;position:static!important;justify-self:end;align-self:center;
   width:auto!important;max-width:none;flex-direction:row
+ }
+}
+
+/* An empty deployment slot is a prompt at the cards, never an inert action. */
+#lab[data-series][data-mode=plan] .deck .orders .squad #reserveSize[data-deploy]{
+ color:#9debd9;white-space:nowrap;width:auto
+}
+#lab[data-series][data-mode=plan] .deck .armyLab[data-pending] .reserve .pick{
+ border-top:3px solid #87e5cf;background:linear-gradient(#264349,#192738)
+}
+#lab[data-series][data-mode=plan] .deck .armyLab[data-pending] .reserve .pick:not(.chosen):before{
+ content:"+";position:absolute;display:grid;place-items:center;top:32%;left:1px;
+ height:14px;width:12px;background:#96edd4;color:#0c3231;font:800 13px/1 system-ui;clip-path:none
+}
+#lab[data-series][data-mode=plan] .layout .recruit #command[data-stage-summary] #cmdTitle,
+#lab[data-series][data-mode=plan] .layout .recruit #command[data-stage-summary][data-shared-notice] #cmdHero{display:none}
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])):has(#command[data-stage-summary][data-shared-notice]){
+  grid-template-rows:minmax(44px,1fr) auto;align-content:center;padding:40px 10px 18px;
+  & #duel{height:24px;top:10px}
+  & #cmdFaces{grid-row:1;align-self:center;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;align-content:center}
+  & #cmdFaces:has(:nth-child(9)){grid-template-columns:repeat(5,minmax(0,1fr))}
+  & #cmdFaces:not(:has(:nth-child(7))){grid-template-columns:repeat(3,minmax(0,1fr))}
+  & #cmdFaces canvas{width:100%;height:auto;max-width:clamp(32px,6.8dvh,58px);max-height:6.8dvh;justify-self:center}
+  & #loadout:not([hidden]){grid-row:2;align-self:start;max-width:100%;font-size:11px}
+  & #hallStrip{align-content:center;bottom:68px;grid-auto-rows:clamp(36px,6dvh,48px);gap:5px}
+  & #hallStrip:has(#hallItems[hidden]):has(#bankCoins[hidden]){grid-template-columns:1fr}
+  & #hallStrip #pressRail #jackpot{max-width:none}
+  & #hallStrip #pressRail :is(#jackpot,#voucher){height:100%;font-size:12px}
+ }
+}
+@media(max-width:360px),(max-height:400px) and (max-width:690px){
+ #lab[data-series][data-mode=plan] .deck .orders .squad:has([data-deploy]) #teamSize:before{content:none}
+}
+@media(max-width:700px) and (orientation:portrait),(max-width:559px){
+ #lab[data-series][data-mode=plan] .layout .recruit:has(>#hallStrip:not([hidden])):has(#command:not([hidden])):has(#labInfo:not(:empty)){
+  grid-template-rows:minmax(0,1fr) auto;padding:38px 10px 16px;
+  & :is(#cmdFaces,#cmdHero,#cmdSummary,#cmdLinks,#cmdFoot){display:none}
+  & #labInfo:not(:empty){
+   display:block;position:static;grid-area:1/1;align-self:center;min-width:0;
+   width:100%;height:auto;max-height:100%;padding:5px;box-sizing:border-box;
+   text-align:left;white-space:pre-line;overflow:auto;overflow-wrap:anywhere;
+   font:500 clamp(12px,3.2vw,15px)/1.32 system-ui;background:var(--well)
+  }
+  & #loadout:not([hidden]){grid-area:2/1;max-width:100%;align-self:end}
  }
 }
 
@@ -14782,6 +14821,12 @@ const CrownStory=(()=>{
  }
  function position(){
   if(!target)return;
+  const roster=target.closest('.armyLab');
+  if(roster&&roster.scrollWidth>roster.clientWidth){
+   const card=target.closest('.card')||target;
+   const r=card.getBoundingClientRect(),v=roster.getBoundingClientRect();
+   if(r.left<v.left-1||r.right>v.right+1)roster.scrollLeft+=r.left-v.left;
+  }
   const anchor=target.id==='drawLab'?document.getElementById('drawCost'):target;
   const rect=anchor.getBoundingClientRect();
   pointer.hidden=!rect.width||!rect.height;
@@ -17031,8 +17076,17 @@ const SeriesUI=(()=>{
   $('teamSize').textContent=deployed+'/'+run.limit;
   $('teamSize').dataset.label=L('출전 ','Deployed ','出战 ','出戰 ');
   const reserveSize=$('reserveSize'),empty=$('emptySquad'),army=$('bench').parentElement;
+  const deploying=series&&mode==='plan'&&!run.coins&&run.vacancies>0;
+  const needsCard=deploying&&!bench.includes(selected);
+  const wasPending=army.dataset.pending;
+  if(deploying)army.dataset.pending=String(run.vacancies);
+  else delete army.dataset.pending;
   reserveSize.hidden=!series||combat||!owned.length;
-  if(!reserveSize.hidden)reserveSize.textContent=L('대기 ','Reserve ','待命 ','待命 ')+(owned.length-deployed);
+  reserveSize.toggleAttribute('data-deploy',deploying);
+  if(deploying)reserveSize.textContent=needsCard
+   ?L('대기 '+run.vacancies+'명 배치','Deploy '+run.vacancies+' more','还需部署'+run.vacancies+'人','還需部署'+run.vacancies+'人')
+   :L('빈칸 선택','Choose tile','选择空位','選擇空位');
+  else if(!reserveSize.hidden)reserveSize.textContent=L('대기 ','Reserve ','待命 ','待命 ')+(owned.length-deployed);
   empty.hidden=!series||owned.length>0;
   if(!empty.hidden)empty.textContent=L('첫 병종을 뽑으세요','Recruit your first troop','招募第一名士兵','招募第一名士兵');
   if(series)army.dataset.layout=owned.length<=5?'single':owned.length<=8?'eight':'ten';
@@ -17049,7 +17103,10 @@ const SeriesUI=(()=>{
    card.dataset.offerRole=unit.role;
    card.toggleAttribute('data-fusion-ready',!combat&&visibleCanFuse(unit,count));
    if(secretFor(unit.role))card.dataset.secret='true';
-   if(run.recruitOrder)card.style.order=run.recruitOrder.indexOf(unit.role)-run.recruitOrder.length;
+   if(run.recruitOrder){
+    const rank=run.recruitOrder.indexOf(unit.role)-run.recruitOrder.length;
+    card.style.order=deploying&&reserve?rank-run.recruitOrder.length-1:rank;
+   }
    const button=document.createElement('button');
    button.className='pick';
    button.dataset.recruitRole=unit.role;
@@ -17159,6 +17216,7 @@ const SeriesUI=(()=>{
    empty.append(portrait(role),roleName(role),zero);markCodex(empty,role);
    $('bench').append(empty);
   }
+  if(needsCard&&wasPending!==army.dataset.pending)army.scrollLeft=0;
   CrownMini.fit(army.querySelectorAll('.pick>canvas[data-role]'));
   if(combat)updateVitals(outcome.frames.at(mode==='result'?-1:0));
   else signalCards(clawAim?.options[clawAim.index]);
@@ -17195,6 +17253,7 @@ const SeriesUI=(()=>{
   else delete panel.dataset.event;
   panel.toggleAttribute('data-blast',!!data?.blast);
   panel.toggleAttribute('data-shared-notice',!!data?.sharedNotice);
+  panel.toggleAttribute('data-stage-summary',!!data?.stageSummary);
   if(!data){
    for(const id of ['cmdIcon','cmdTitle','cmdSub','cmdSummary','cmdFaces','cmdLinks','cmdRanks','cmdFoot'])$(id).replaceChildren();
    commandParts.clear();return;
@@ -17284,7 +17343,7 @@ const SeriesUI=(()=>{
   if(run.field&&(!run.relic||run.chapter>=2)){
    const code=run.field.code;
    command({role:enemy?.role||run.enemy[0].role,side:1,boss:!!run.relic,
-    title:StageText.name(code),sub:run.field.extra?StageText.notice(code):'',sharedNotice:!run.field.extra,faces:run.enemy.map(u=>u.role),faceSide:1,
+    stageSummary:true,title:StageText.name(code),sub:run.field.extra?StageText.notice(code):'',sharedNotice:!run.field.extra,faces:run.enemy.map(u=>u.role),faceSide:1,
     summary:[L('적군','Enemies','敌军','敵軍'),String(run.enemy.length)],links:links.map(term),
     foot:previous?.foot||[]});
    return;
@@ -17435,14 +17494,13 @@ const SeriesUI=(()=>{
    batch.innerHTML=amount+' '+icon('coin')+' '+cost;
    batch.setAttribute('aria-label',label+' '+cost+L("코인",cost===1?" coin":" coins","金币","金幣"));
   }
-  go.hidden=!$('drawLab').hidden;
+  go.hidden=!$('drawLab').hidden||!!(run.seriesVersion&&plan&&run.vacancies);
   $('replayLab').hidden=!result;
   $('newRun').disabled=training||playing||state==='draw';
   go.disabled=recruiting||state==='draw'||plan&&!!run.vacancies;
   go.textContent=playing?L("결과 보기","View result","查看结果","查看結果"):result?(outcome.win?(regionClear()?L("병종 계승","Carry","继承兵种","繼承兵種"):run.level===2?L("원정 결산","Results","远征结算","遠征結算"):run.level===1?L("유물 선택","Relics","选择遗物","選擇遺物"):L("장치 선택","Gear","选择装置","選擇裝置")):L("무료 재배치","Reposition · Free","免费重新部署","免費重新部署")):L("전투 시작","Start battle","开始战斗","開始戰鬥");
   if(result&&exitLesson&&outcome.win)go.textContent=L('연습 마치기','Finish lesson','结束练习','結束練習');
   go.toggleAttribute('data-placement-pending',plan&&!recruiting&&!!run.vacancies);
-  if(plan&&!recruiting&&run.vacancies)go.textContent=run.bench.includes(selected)?L('배치 '+run.vacancies+'명 남음 · 빈칸 선택','Deploy '+run.vacancies+' more · Choose tile','还需部署'+run.vacancies+'人 · 选择空位','還需部署'+run.vacancies+'人 · 選擇空位'):L('배치 '+run.vacancies+'명 남음 · 카드 → 빈칸','Deploy '+run.vacancies+' more · Card → tile','还需部署'+run.vacancies+'人 · 卡牌 → 空位','還需部署'+run.vacancies+'人 · 卡牌 → 空位');
   $('tempo').hidden=!playing;
   $('report').hidden=!result;
   $('book').disabled=!!exitLesson||playing||state==='draw';
